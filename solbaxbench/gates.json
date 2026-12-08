@@ -425,6 +425,14 @@
           "sha256": null
         },
         {
+          "path": "configs/templates/gemma4-think-capped-offline.jinja",
+          "sha256": null
+        },
+        {
+          "path": "configs/templates/gemma4-nothink-offline.jinja",
+          "sha256": null
+        },
+        {
           "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
           "sha256": null
         },
@@ -438,6 +446,10 @@
         },
         {
           "path": "gate_evidence/G4/template_parity.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G4/smoke_token_id_parity_verified.json",
           "sha256": null
         },
         {
@@ -891,7 +903,11 @@
         "tests/test_eval_solbaxbench.py",
         "scripts/check_template_parity.py",
         "configs/runtime_settings.json",
-        "scripts/runtime_settings.py"
+        "scripts/runtime_settings.py",
+        "tests/test_g4_parity_templates.py",
+        "configs/templates/gemma4-nothink-offline.jinja",
+        "configs/templates/gemma4-think-capped-offline.jinja",
+        "gate_evidence/G4/smoke_token_id_parity_verified.json"
       ],
       "training_insights": [
         "TI-2",
@@ -1106,7 +1122,7 @@
       ]
     }
   ],
-  "updated_at_utc": "2026-12-08T01:13:45Z",
+  "updated_at_utc": "2026-12-08T04:05:00Z",
   "training_insights": {
     "amended_at_utc": "2026-12-08T01:13:45Z",
     "approved_by": "pranay5255",

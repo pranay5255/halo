@@ -1,6 +1,6 @@
 {
-  "schema_version": "solbaxbench.runtime_settings.v1",
-  "description": "Single source of truth for the pinned generation, evaluation and Offline GRPO runtime settings. Imported by scripts/runtime_settings.py, which is used by generation rollouts, scripts/score_offline_grpo_solbax.py, scripts/eval_solbaxbench.py, scripts/check_template_parity.py and tests/test_offline_grpo_config.py validating both Halo YAML configs. Two pinned modes exist for the G4 24x8 A/B pilot: after the pilot, exactly one mode is locked for G5-G7 by setting default_mode and recording the decision in gate_evidence/G4/mode_decision.json.",
+  "schema_version": "solbaxbench.runtime_settings.v2",
+  "description": "Single source of truth for the pinned generation, evaluation and Offline GRPO runtime settings. Imported by scripts/runtime_settings.py, which is used by generation rollouts, scripts/score_offline_grpo_solbax.py, scripts/eval_solbaxbench.py, scripts/check_template_parity.py and tests/test_offline_grpo_config.py validating both Halo YAML configs. Two pinned modes exist for the G4 24x8 A/B pilot, and each one names its own trainer-side parity template: the vendored upstream file renders both prompts correctly but repeats the <|think|> block and a newline the engine never sampled (gate_evidence/G4/smoke_token_id_parity_verified.json). After the pilot, exactly one mode is locked for G5-G7 by setting default_mode and recording the decision in gate_evidence/G4/mode_decision.json.",
   "model": {
     "model_name_or_path": "google/gemma-4-26B-A4B-it",
     "model_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
@@ -27,14 +27,60 @@
     "sha256": "f798c1d688e85e062db91c7111f19c0e0eaeff57d2310a4da7f0d5b64ef5a798",
     "parity_samples": 20,
     "enable_thinking_reaches_trainer_render": false,
-    "offline_renderer_note": "halo/data/conversation.py chat_template_kwargs() builds the offline GRPO render from the row's tools, reasoning_effort and clear_thinking only, so enable_thinking reaches vLLM at generation time but NOT the trainer's own render: the pinned gemma4 template defaults thinking on. Storing reasoning_content on a completion is what reproduces the <|channel>thought ... <channel|> block during training."
+    "offline_renderer_note": "halo/data/conversation.py chat_template_kwargs() builds the offline GRPO render from the row's tools, reasoning_effort and clear_thinking only, so enable_thinking reaches vLLM at generation time but NOT the trainer's own render. Each mode therefore pins its own parity template: thinking_off hardcodes the switch off, and both templates render the completed turn the engine sampled, so the trainer row is the rollout's prompt + sampled tokens with nothing added and nothing dropped.",
+    "generation_prompt_identical_to_vendored": true,
+    "parity_templates": {
+      "thinking_off": {
+        "path": "configs/templates/gemma4-nothink-offline.jinja",
+        "sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d",
+        "halo_chat_template": "jinja-templates/gemma4/gemma4-nothink-offline.jinja",
+        "used_for": "vLLM serving and Halo Offline GRPO training in thinking_off mode",
+        "deltas": [
+          "hardcodes thinking off, so <|think|> never reaches the system turn even though Halo's offline renderer cannot pass enable_thinking",
+          "a completed model turn opens on the closed empty <|channel>thought\\n<channel|> block vLLM generated from",
+          "a completed row ends on <turn|> with no templated newline, the token generation stopped on",
+          "a model turn's content is rendered verbatim, with no trim, so whitespace the engine sampled before the stop token survives the row"
+        ]
+      },
+      "thinking_on_capped": {
+        "path": "configs/templates/gemma4-think-capped-offline.jinja",
+        "sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d",
+        "halo_chat_template": "jinja-templates/gemma4/gemma4-think-capped-offline.jinja",
+        "used_for": "vLLM serving and Halo Offline GRPO training in thinking_on_capped mode",
+        "deltas": [
+          "the thought channel renders <|channel>thought\\n + reasoning + <channel|>, with no templated newline before the close marker the model writes itself",
+          "a completed row ends on <turn|> with no templated newline, the token generation stopped on",
+          "a model turn's content is rendered verbatim, with no trim, so whitespace the engine sampled before the stop token survives the row"
+        ]
+      }
+    },
+    "parity_verified": {
+      "evidence": "gate_evidence/G4/smoke_token_id_parity_verified.json",
+      "smoke_raw": "eval_results/infra_smoke/g4_infra_smoke_raw.json",
+      "check": "python scripts/check_template_parity.py --smoke-raw eval_results/infra_smoke/g4_infra_smoke_raw.json",
+      "total": 25,
+      "matched": 24,
+      "off": {
+        "matched": 12,
+        "of": 12
+      },
+      "on_4096": {
+        "matched": 12,
+        "of": 13
+      },
+      "residual": {
+        "job": "on_4096:budget_probe:eth-vault-b01",
+        "tokens": 2,
+        "why": "the forced 64-token budget probe is 2 tokens longer than the row. The recorded engine window shows the thought close at the same index as the row and the answer starting immediately after it, so the two tokens sit inside the answer span, which no recorded window covers: the gemma4 parser trims boundary whitespace and the smoke artifact discarded token_ids, so neither their position nor their bytes are recoverable on CPU"
+      }
+    }
   },
   "default_mode": "thinking_on_capped",
   "modes": {
     "thinking_on_capped": {
       "label": "Capped thinking (default): 4096 thinking tokens then 4096 visible answer tokens",
       "enable_thinking": true,
-      "chat_template": "configs/templates/gemma4-reasoning-effort.jinja",
+      "chat_template": "configs/templates/gemma4-think-capped-offline.jinja",
       "force_chat_template": true,
       "reasoning_parser": "gemma4",
       "thinking_token_budget": 4096,
@@ -44,12 +90,14 @@
       "max_prompt_length": 2560,
       "store_reasoning_content": true,
       "halo_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
-      "trainer_render_exact": true
+      "trainer_render_exact": true,
+      "halo_chat_template": "jinja-templates/gemma4/gemma4-think-capped-offline.jinja",
+      "reasoning_effort": null
     },
     "thinking_off": {
       "label": "Thinking off (G4 A/B control arm): 6144 visible answer tokens, no reasoning block",
       "enable_thinking": false,
-      "chat_template": "configs/templates/gemma4-reasoning-effort.jinja",
+      "chat_template": "configs/templates/gemma4-nothink-offline.jinja",
       "force_chat_template": true,
       "reasoning_parser": "gemma4",
       "thinking_token_budget": null,
@@ -59,8 +107,9 @@
       "max_prompt_length": 2560,
       "store_reasoning_content": false,
       "halo_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
-      "trainer_render_exact": false,
-      "trainer_render_note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
+      "trainer_render_exact": true,
+      "halo_chat_template": "jinja-templates/gemma4/gemma4-nothink-offline.jinja",
+      "reasoning_effort": null
     }
   },
   "vllm_request_fields": {

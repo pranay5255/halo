@@ -362,45 +362,63 @@ def sample_parity(task_id: str = "parity-1", **overrides) -> parity.ParitySample
 
 
 class TemplateParityTest(unittest.TestCase):
-    """Jinja rendering parity for both modes, and a diff that names the first mismatching token."""
+    """Jinja rendering parity for both modes, and a diff that names the first mismatching token.
+
+    Each mode is held to its own parity template: the vendored upstream file renders the generation prompt correctly
+    but repeats a newline the engine never sampled, which is what the ``--smoke-raw`` replay caught on real GPU output.
+    """
 
     def setUp(self):
-        self.template = parity.load_template()
+        self.vendored = parity.load_template()
         self.tokenizer = parity.SyntheticTokenizer()
 
-    def check(self, sample, mode_name):
+    def check(self, sample, mode_name, template_source=None):
         return parity.check_sample(
-            sample, mode=runtime.resolve_mode(mode_name), template_source=self.template, tokenizer=self.tokenizer
+            sample,
+            mode=runtime.resolve_mode(mode_name),
+            template_source=template_source,
+            tokenizer=self.tokenizer,
         )
 
     def test_thinking_on_capped_renders_the_thought_block(self):
         result = self.check(sample_parity(), "thinking_on_capped")
         self.assertTrue(result.ok, result.problems)
-        self.assertIsNone(result.render_delta)
+        self.assertEqual(result.template_sha256, runtime.resolve_mode("thinking_on_capped").template_sha256)
 
-    def test_thinking_off_renders_the_closed_empty_block_and_records_the_delta(self):
+    def test_thinking_off_puts_the_closed_empty_block_in_the_prompt_not_the_turn(self):
         result = self.check(sample_parity(), "thinking_off")
         self.assertTrue(result.ok, result.problems)
-        self.assertIsNotNone(result.render_delta)
-        self.assertEqual(result.render_delta["trainer_render_tail"], parity.MODEL_TURN)
+        self.assertEqual(result.template_sha256, runtime.resolve_mode("thinking_off").template_sha256)
+        mode = runtime.resolve_mode("thinking_off")
+        prompt_text = runtime.render_conversation(
+            mode, sample_parity().prompt, add_generation_prompt=True
+        )
+        self.assertTrue(prompt_text.endswith(parity.MODEL_TURN + parity.EMPTY_THOUGHT_BLOCK))
+
+    def test_the_vendored_template_is_refused_by_both_modes(self):
+        """The bug the GPU smoke exposed: no newline before <channel|> and none after <turn|> either."""
+        for mode_name in runtime.MODES:
+            with self.subTest(mode=mode_name):
+                result = self.check(sample_parity(), mode_name, template_source=self.vendored)
+                self.assertFalse(result.ok)
+                self.assertTrue(result.problems)
 
     def test_a_completion_without_reasoning_loses_the_thought_block(self):
         mode = runtime.resolve_mode("thinking_on_capped")
         result = parity.check_sample(
             sample_parity(reasoning_content=""),
             mode=mode,
-            template_source=self.template,
             tokenizer=self.tokenizer,
         )
         self.assertFalse(result.thought_block_ok)
         self.assertFalse(result.ok)
 
     def test_a_template_that_drops_reasoning_fails_the_check(self):
-        broken = self.template.replace(
+        broken = self.vendored.replace(
             "{{- '<|channel>thought\\n' + thinking_text + '\\n<channel|>' -}}",
             "",
         )
-        self.assertNotEqual(broken, self.template, "the mutation must actually change the template")
+        self.assertNotEqual(broken, self.vendored, "the mutation must actually change the template")
         result = parity.check_sample(
             sample_parity(),
             mode=runtime.resolve_mode("thinking_on_capped"),
@@ -412,16 +430,13 @@ class TemplateParityTest(unittest.TestCase):
 
     def test_token_id_divergence_is_reported_with_an_index(self):
         mode = runtime.resolve_mode("thinking_on_capped")
-        prompt_text = parity.render(
-            self.template, sample_parity().prompt, enable_thinking=True, add_generation_prompt=True
-        )
+        prompt_text = runtime.render_conversation(mode, sample_parity().prompt, add_generation_prompt=True)
         correct = list(self.tokenizer.encode(prompt_text))
         wrong = list(correct)
         wrong[3] = wrong[3] + 1
         result = parity.check_sample(
             sample_parity(prompt_token_ids=wrong),
             mode=mode,
-            template_source=self.template,
             tokenizer=self.tokenizer,
         )
         self.assertFalse(result.token_ids_ok)
@@ -431,13 +446,10 @@ class TemplateParityTest(unittest.TestCase):
 
     def test_matching_engine_ids_pass(self):
         mode = runtime.resolve_mode("thinking_on_capped")
-        prompt_text = parity.render(
-            self.template, sample_parity().prompt, enable_thinking=True, add_generation_prompt=True
-        )
+        prompt_text = runtime.render_conversation(mode, sample_parity().prompt, add_generation_prompt=True)
         result = parity.check_sample(
             sample_parity(prompt_token_ids=list(self.tokenizer.encode(prompt_text))),
             mode=mode,
-            template_source=self.template,
             tokenizer=self.tokenizer,
         )
         self.assertTrue(result.token_ids_ok)
@@ -460,7 +472,6 @@ class TemplateParityTest(unittest.TestCase):
         report = parity.run_check(
             samples,
             modes=[runtime.resolve_mode(name) for name in runtime.MODES],
-            template_source=self.template,
             tokenizer=self.tokenizer,
         )
         self.assertTrue(report["passed"])
@@ -472,7 +483,6 @@ class TemplateParityTest(unittest.TestCase):
         report = parity.run_check(
             samples,
             modes=[runtime.resolve_mode(name) for name in runtime.MODES],
-            template_source=self.template,
             tokenizer=self.tokenizer,
         )
         self.assertEqual(report["samples"], 20)
@@ -481,7 +491,7 @@ class TemplateParityTest(unittest.TestCase):
     def test_a_tampered_template_is_refused_by_its_hash(self):
         tampered = WORK / "tampered.jinja"
         WORK.mkdir(parents=True, exist_ok=True)
-        tampered.write_text(self.template + "\n{# tampered #}\n", encoding="utf-8")
+        tampered.write_text(self.vendored + "\n{# tampered #}\n", encoding="utf-8")
         with self.assertRaises(parity.ParityError):
             parity.load_template(tampered)
 

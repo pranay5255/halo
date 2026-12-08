@@ -14,7 +14,7 @@
     "usd_per_gpu_second": 0.001386,
     "chat_template": "configs/templates/gemma4-reasoning-effort.jinja",
     "chat_template_sha256": "f798c1d688e85e062db91c7111f19c0e0eaeff57d2310a4da7f0d5b64ef5a798",
-    "chat_template_source": "halo-private jinja-templates/gemma4/gemma4-reasoning-effort.jinja (Halo's Gemma 4 RL template, the file Halo's trainer renders with)",
+    "chat_template_source": "halo-private jinja-templates/gemma4/gemma4-reasoning-effort.jinja (Halo's Gemma 4 RL template, the file Halo's trainer renders with, kept byte-identical here)",
     "vllm_args": [
       "--reasoning-parser",
       "gemma4",
@@ -26,7 +26,20 @@
     "gpu_memory_utilization": 0.9,
     "env": {
       "VLLM_SERVER_DEV_MODE": "0"
-    }
+    },
+    "mode_chat_templates": {
+      "off": {
+        "chat_template": "configs/templates/gemma4-nothink-offline.jinja",
+        "chat_template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d",
+        "halo_chat_template": "jinja-templates/gemma4/gemma4-nothink-offline.jinja"
+      },
+      "on_4096": {
+        "chat_template": "configs/templates/gemma4-think-capped-offline.jinja",
+        "chat_template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d",
+        "halo_chat_template": "jinja-templates/gemma4/gemma4-think-capped-offline.jinja"
+      }
+    },
+    "chat_template_rule": "A two-arm server (the G4 A/B pilot, one process for both thinking modes) serves server.chat_template, the vendored file: only that file reads chat_template_kwargs.enable_thinking, and the nothink parity copy hardcodes the switch off. That is safe because both parity templates render a byte-identical generation prompt in their mode (tests/test_offline_grpo_config.py holds all three files to each other per mode), so the tokens the engine samples are the same either way. A single-arm deployment (G5-G8, one frozen mode) serves its mode's parity template instead and the trainer pins the same file, so the deployment has one template in both roles."
   },
   "thinking_modes": {
     "off": {
@@ -34,14 +47,16 @@
         "enable_thinking": false
       },
       "thinking_token_budget": null,
-      "max_tokens": 6144
+      "max_tokens": 6144,
+      "chat_template": "configs/templates/gemma4-nothink-offline.jinja"
     },
     "on_4096": {
       "chat_template_kwargs": {
         "enable_thinking": true
       },
       "thinking_token_budget": 4096,
-      "max_tokens": 8192
+      "max_tokens": 8192,
+      "chat_template": "configs/templates/gemma4-think-capped-offline.jinja"
     }
   },
   "selected_thinking_mode": null,
@@ -93,6 +108,7 @@
     "thinking_modes.off": "modes.thinking_off",
     "thinking_modes.on_4096": "modes.thinking_on_capped",
     "sampling.pilot": "rollout (temperature, top_p, num_generations)",
-    "sampling.eval": "evaluation (temperature, top_p, seeds)"
+    "sampling.eval": "evaluation (temperature, top_p, seeds)",
+    "server.mode_chat_templates": "template.parity_templates"
   }
 }

@@ -7,6 +7,14 @@ that the trainer-side chat template renders the same token ids vLLM generated fr
 completion goes through the frozen parser and Foundry grader, and one answer per mode through White Circle (final
 answer only). Nothing here touches val or held-out data, and no metric from it is a G4 result.
 
+Note on the in-container ``template_completion_parity`` check: it renders the file this run served, which is the
+vendored upstream template. That file is not the one the trainer pins — ``configs/templates/gemma4-*-offline.jinja``
+render the completed turn the engine actually sampled (see ``gate_evidence/G4/smoke_token_id_parity_verified.json``) —
+so its verdict stays FAIL and is kept as the audit trail that found the drift. The authoritative check is the host-side
+replay, which needs no GPU:
+
+    python scripts/check_template_parity.py --smoke-raw eval_results/infra_smoke/g4_infra_smoke_raw.json
+
     uv run modal run scripts/g4_infra_smoke.py                 # GPU run + host checks
     uv run modal run scripts/g4_infra_smoke.py --local-only    # re-run host checks on the saved raw output
 """

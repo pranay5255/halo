@@ -174,6 +174,21 @@ class ConfigFileTest(unittest.TestCase):
             self.assertIs(data["save_only_model"], True)
             self.assertEqual(data["report_to"], "none")
 
+    def test_each_config_pins_its_own_parity_template(self):
+        """The trainer must render the file the parity replay proved, not the vendored upstream one."""
+        parity_templates = self.settings["template"]["parity_templates"]
+        for mode_name in runtime.MODES:
+            with self.subTest(mode=mode_name):
+                data = self.config(mode_name)
+                self.assertEqual(data["chat_template"], parity_templates[mode_name]["halo_chat_template"])
+                self.assertIs(data["force_chat_template"], True)
+                self.assertNotEqual(data["chat_template"], self.settings["template"]["halo_chat_template"])
+                # The deployed file keeps the name the sha256 pin in runtime_settings identifies.
+                self.assertEqual(
+                    Path(data["chat_template"]).name,
+                    Path(parity_templates[mode_name]["path"]).name,
+                )
+
     def test_the_model_revision_is_pinned_in_both_configs(self):
         for mode_name in runtime.MODES:
             data = self.config(mode_name)
@@ -238,6 +253,72 @@ class RuntimeSettingsTest(unittest.TestCase):
         with self.assertRaises(runtime.RuntimeSettingsError):
             runtime.resolve_mode("thinking_maybe")
 
+    def test_every_mode_pins_a_parity_template_of_its_own(self):
+        settings = runtime.load_raw()
+        parity_templates = settings["template"]["parity_templates"]
+        self.assertEqual(sorted(parity_templates), sorted(runtime.MODES))
+        hashes = set()
+        for mode_name, entry in parity_templates.items():
+            path = ROOT / entry["path"]
+            self.assertTrue(path.is_file(), entry["path"])
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), entry["sha256"], mode_name)
+            self.assertNotEqual(entry["sha256"], settings["template"]["sha256"], mode_name)
+            hashes.add(entry["sha256"])
+            self.assertNotEqual(entry["path"], settings["template"]["vendored_chat_template"], mode_name)
+        self.assertEqual(len(hashes), len(runtime.MODES), "each mode needs its own file")
+
+    def test_the_render_delta_workaround_is_gone(self):
+        """No mode may train on a row it only claims is close enough."""
+        for mode_name in runtime.MODES:
+            mode = runtime.resolve_mode(mode_name)
+            self.assertIs(mode.trainer_render_exact, True, mode_name)
+            self.assertNotIn("trainer_render_note", runtime.load_raw()["modes"][mode_name])
+
+    def test_a_mode_that_keeps_the_vendored_template_is_refused(self):
+        settings = json.loads(json.dumps(runtime.load_raw()))
+        settings["modes"]["thinking_off"]["chat_template"] = settings["template"]["vendored_chat_template"]
+        with self.assertRaises(runtime.RuntimeSettingsError):
+            runtime.validate_settings(settings)
+
+    def test_a_mode_that_admits_a_render_delta_is_refused(self):
+        settings = json.loads(json.dumps(runtime.load_raw()))
+        settings["modes"]["thinking_off"]["trainer_render_exact"] = False
+        with self.assertRaises(runtime.RuntimeSettingsError):
+            runtime.validate_settings(settings)
+
+    def test_a_tampered_parity_template_is_refused_by_its_hash(self):
+        settings = json.loads(json.dumps(runtime.load_raw()))
+        settings["template"]["parity_templates"]["thinking_on_capped"]["sha256"] = "0" * 64
+        with self.assertRaises(runtime.RuntimeSettingsError) as caught:
+            runtime.validate_settings(settings)
+        self.assertIn("parity template", str(caught.exception))
+
+    def test_a_reasoning_effort_outside_the_known_levels_is_refused(self):
+        settings = json.loads(json.dumps(runtime.load_raw()))
+        settings["modes"]["thinking_on_capped"]["reasoning_effort"] = "maximal"
+        with self.assertRaises(runtime.RuntimeSettingsError):
+            runtime.validate_settings(settings)
+
+    def test_reasoning_effort_reaches_the_request_when_a_mode_pins_it(self):
+        mode = runtime.resolve_mode("thinking_on_capped")
+        self.assertIsNone(mode.reasoning_effort)
+        self.assertNotIn("reasoning_effort", mode.vllm_request_fields())
+        settings = json.loads(json.dumps(runtime.load_raw()))
+        settings["modes"]["thinking_on_capped"]["reasoning_effort"] = "low"
+        pinned = runtime.resolve_mode("thinking_on_capped", settings=settings)
+        self.assertEqual(pinned.vllm_request_fields()["reasoning_effort"], "low")
+        self.assertEqual(pinned.template_variables()["reasoning_effort"], "low")
+
+    def test_the_parity_verdict_matches_its_evidence_artifact(self):
+        settings = runtime.load_raw()
+        recorded = json.loads((ROOT / settings["template"]["parity_verified"]["evidence"]).read_text(encoding="utf-8"))
+        pinned = settings["template"]["parity_verified"]
+        self.assertEqual(pinned["total"], recorded["total"])
+        self.assertEqual(pinned["matched"], recorded["total_matched"])
+        self.assertEqual(pinned["off"], recorded["off"])
+        self.assertEqual(pinned["on_4096"], recorded["on_4096"])
+        self.assertEqual(recorded["smoke_raw"], pinned["smoke_raw"])
+
 
 class ConfigCheckEvidenceTest(unittest.TestCase):
     """The CPU audit artifact stays in sync with the resolver's own answer."""
@@ -282,6 +363,23 @@ class G4InferenceReconciliationTest(unittest.TestCase):
             self.serving["server"]["chat_template"], self.settings["template"]["vendored_chat_template"]
         )
         self.assertEqual(self.serving["server"]["chat_template_sha256"], self.settings["template"]["sha256"])
+
+    def test_each_serving_mode_names_its_parity_template(self):
+        parity_templates = self.settings["template"]["parity_templates"]
+        served = self.serving["server"]["mode_chat_templates"]
+        self.assertEqual(sorted(served), sorted(self.serving["mode_names"]))
+        for serving_name, mode_name in self.serving["mode_names"].items():
+            with self.subTest(mode=mode_name):
+                entry = served[serving_name]
+                self.assertEqual(entry["chat_template"], parity_templates[mode_name]["path"])
+                self.assertEqual(entry["chat_template_sha256"], parity_templates[mode_name]["sha256"])
+                self.assertEqual(entry["halo_chat_template"], parity_templates[mode_name]["halo_chat_template"])
+                self.assertEqual(self.serving["thinking_modes"][serving_name]["chat_template"], entry["chat_template"])
+
+    def test_two_arm_serving_file_is_the_vendored_one_by_rule(self):
+        """Only the vendored file reads enable_thinking, so a two-arm server cannot serve the nothink copy."""
+        self.assertIn("chat_template_rule", self.serving["server"])
+        self.assertIn("two", self.serving["server"]["chat_template_rule"].lower())
 
     def test_thinking_modes_agree_on_budget_and_switch(self):
         mapped = self.serving["mode_names"]

@@ -16,10 +16,14 @@ model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
 attn_implementation: sdpa  # only viable backend for Gemma 4 (global_head_dim 512)
 moe_balancing: none       # Gemma 4 has no aux-loss wiring and no bias-update export
 
-# --- Chat template (byte-identical to Halo's file; see configs/templates/) ---
-# The same file is served to vLLM (--chat-template), so the trainer's render and the rollout's prompt are the same
-# tokens. The completions carry reasoning_content, which this template renders as <|channel>thought ... <channel|>.
-chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+# --- Chat template (the mode's parity copy; see configs/templates/ and configs/runtime_settings.json) ---
+# `gemma4-think-capped-offline.jinja` is byte-identical to Halo's file except for the two deltas the $0.40 G4 smoke
+# exposed: the turn renders <|channel>thought\n + reasoning + <channel|> with no templated newline before the close
+# marker, and a completed row ends on <turn|> with no templated newline, because generation stops on that token.
+# Deploy it into the checkout as jinja-templates/gemma4/gemma4-think-capped-offline.jinja before launch; the sha256
+# pinned in configs/runtime_settings.json (template.parity_templates.thinking_on_capped) identifies the exact file.
+# Evidence: gate_evidence/G4/smoke_token_id_parity_verified.json.
+chat_template: jinja-templates/gemma4/gemma4-think-capped-offline.jinja
 force_chat_template: true
 
 # --- Parallelism (EP=4: one dispatch group per H200:4 update container) ---

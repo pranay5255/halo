@@ -6,10 +6,11 @@
 #
 # There is deliberately no `enable_thinking` key here: OfflineGRPOConfig does not declare one, and Halo's offline
 # renderer (halo/data/conversation.py chat_template_kwargs) builds the trainer's template variables from the row's
-# tools, reasoning_effort and clear_thinking only. The switch reaches vLLM at generation and evaluation time
+# tools, reasoning_effort and clear_thinking only. That is exactly why this arm pins `gemma4-nothink-offline.jinja`,
+# which hardcodes the switch off and opens every completed model turn on the closed empty
+# `<|channel>thought\n<channel|>` block vLLM generated from, so the trainer's row is the rollout's prompt plus the
+# sampled tokens. The switch still reaches vLLM at generation and evaluation time
 # (scripts/eval_solbaxbench.py sends chat_template_kwargs={enable_thinking: false} from configs/runtime_settings.json).
-# So this arm is exact for rollout and evaluation; if it wins the pilot, G4's mode_decision.json must record the
-# trainer render delta as accepted before G5 trains it (see trainer_render_note in configs/runtime_settings.json).
 #
 # Launch: torchrun --nproc_per_node=4 scripts/training/grpo/offline.py <this config>
 
@@ -19,8 +20,11 @@ model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
 attn_implementation: sdpa
 moe_balancing: none
 
-# --- Chat template (byte-identical to Halo's file) ---
-chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+# --- Chat template (this mode's parity copy) ---
+# Byte-identical to Halo's file except the empty thought block on a completed turn and the missing newline after the
+# closing <turn|>; deploy it into the checkout as jinja-templates/gemma4/gemma4-nothink-offline.jinja before launch.
+# Evidence: gate_evidence/G4/smoke_token_id_parity_verified.json.
+chat_template: jinja-templates/gemma4/gemma4-nothink-offline.jinja
 force_chat_template: true
 
 # --- Parallelism ---

@@ -507,6 +507,76 @@ class JsonlWriterTest(unittest.TestCase):
         self.assertEqual(sorted(off), ["content", "role"])
         self.assertNotIn("reasoning_content", off)
 
+    def test_the_row_is_rebuilt_from_the_engines_own_sampled_text(self):
+        """The parser strips boundary whitespace; the row must keep it, or the trainer sees other tokens."""
+        sampled = f"<|channel>thought\nthink\n    <channel|>{CODE}\n\n<turn|>"
+        target = scorer.PromptGroup(
+            task_id="jsonl-1",
+            task_path=self.task,
+            prompt_messages=[{"role": "user", "content": "write the contract"}],
+            completions=[
+                scorer.Completion(
+                    index=index,
+                    content=CODE,
+                    reasoning_content="think",  # the parser's cleaned text, missing the trailing spaces
+                    finish_reason="stop",
+                    sampled_text=sampled,
+                )
+                for index in range(8)
+            ],
+            archetype="family",
+            split="train",
+        )
+        results = [graded(func_passed=4, func_total=4)] * 4 + [
+            graded(func_passed=0, func_total=4, failure="func_fail")
+        ] * 4
+        with mock.patch.object(scorer, "_grade_partial", side_effect=results):
+            outcome = scorer.score_groups(
+                [target],
+                forge=Path("forge"),
+                solc=Path("solc"),
+                mode=runtime.resolve_mode("thinking_on_capped"),
+                settings=REWARDS,
+            )
+        self.assertTrue(outcome.rows, [entry["task_id"] for entry in outcome.manifest.dropped_harness_noise])
+        message = outcome.rows[0]["completions"][0][0]
+        self.assertEqual(message["reasoning_content"], "think\n    ")
+        self.assertEqual(message["content"], f"{CODE}\n\n")
+
+    def test_a_completion_whose_row_would_drift_is_refused(self):
+        """One token the engine never wrote is a distribution it never sampled: the row never reaches the trainer."""
+        target = scorer.PromptGroup(
+            task_id="jsonl-1",
+            task_path=self.task,
+            prompt_messages=[{"role": "user", "content": "write the contract"}],
+            completions=[
+                scorer.Completion(
+                    index=index,
+                    content=CODE,
+                    reasoning_content="think",
+                    finish_reason="stop",
+                    # A thinking-off turn cannot carry a thought channel: the engine's turn is not one this mode renders.
+                    sampled_text=f"<|channel>thought\nthink<channel|>{CODE}<turn|>",
+                )
+                for index in range(8)
+            ],
+            archetype="family",
+            split="train",
+        )
+        results = [graded(func_passed=4, func_total=4)] * 4 + [
+            graded(func_passed=0, func_total=4, failure="func_fail")
+        ] * 4
+        with mock.patch.object(scorer, "_grade_partial", side_effect=results):
+            with self.assertRaises(scorer.ScoringError) as caught:
+                scorer.score_groups(
+                    [target],
+                    forge=Path("forge"),
+                    solc=Path("solc"),
+                    mode=runtime.resolve_mode("thinking_off"),
+                    settings=REWARDS,
+                )
+        self.assertIn("a thinking-off turn must carry no open thought channel", str(caught.exception))
+
     def test_user_only_prompt_when_requested(self):
         row = self.build("thinking_on_capped", drop_system_prompt=True).rows[0]
         self.assertEqual(row["prompt"], [{"role": "user", "content": "write the contract"}])

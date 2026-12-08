@@ -1,5 +1,5 @@
 {
-  "schema_version": "solbaxbench.template_parity.v1",
+  "schema_version": "solbaxbench.template_parity.v2",
   "samples": 20,
   "modes": [
     "thinking_on_capped",
@@ -7,6 +7,10 @@
   ],
   "checks": 40,
   "passed": true,
+  "template_sha256": {
+    "thinking_on_capped": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d",
+    "thinking_off": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
+  },
   "failures": [],
   "results": [
     {
@@ -20,9 +24,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "56e74d8a97f4b2eae87ce253c75262366d65f9194ea7af2a5bcea63077f31cbd",
-      "completion_sha256": "2be0e4578110bd7dc1767f4557481cf5dd7307ecbacb3da5cdf4a0eb023131e5"
+      "completion_sha256": "97043ebdb5fc56e453a10b880631f7044915625ee45bfd844168b95a73b3790c",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "collateralized-lending-vault-b02",
@@ -35,9 +39,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "49c3a49b88b31e0fef51b4827e9707c9a814765f68fd946bd56edefedff65a8a",
-      "completion_sha256": "dd4f597746b222f43a7dcb155ccedba30bc4f0b5051736c54b91024efc4de466"
+      "completion_sha256": "28543aa4c873a8e855857579a07dd0116dbbcecee2c77b29c753111edef64fd5",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "collateralized-lending-vault-b03",
@@ -50,9 +54,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "ba0b142b7dd3db2ddee4c1f148db47c6d8c1d31da52cd052f0891169fb76835d",
-      "completion_sha256": "2da2067370cc85bb36302f78875f4bfc9bc0ed54e7e2f04cb4beefa44dc5474b"
+      "completion_sha256": "603e3e77e98a7da57af580c9d58d6a1a210ff8fe9fb4fccfee97bca3fc877d57",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "collateralized-lending-vault-b04",
@@ -65,9 +69,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "8dfaeab4ff3fb3e451fa84c6e4fb8c874161461fe10b412def693ccc4c7aac97",
-      "completion_sha256": "c7cad2a1e5d57e132bc9d24bf9d9acf588272a1fbc5d10375bd1092f49d062bb"
+      "completion_sha256": "b30d880b3399157ecee5be9dd661f45da9c63b7a803540ef91b30003c60bcb46",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "collateralized-lending-vault-b05",
@@ -80,9 +84,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "4c7f0cf272021a119945d7391738e9ae98e04c4213ee45c995f4f76f2d573b52",
-      "completion_sha256": "c90d5e90389aebec037e25cf1192c9e463c67fd7c63699faaf5cf5421aea4099"
+      "completion_sha256": "a54a0643c93fe4422a1f5a7c295a72e94bf88d00618fdf6d319abe61b12b20b1",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "collateralized-lending-vault-b06",
@@ -95,9 +99,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "f7a01fdfc90e35ab3d2c808fe88c9b6e3fd9865146000d8d20182f373b1a40c5",
-      "completion_sha256": "2e32ce16e28e5de96f617d7b556d2e604afb7d015f0a0d23709da645087f7fd1"
+      "completion_sha256": "5b0b8eb0fea9f75d64e1ab3d59fc0a716b5c0fb4a5324356b9c0ae3551ceb6dd",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "collateralized-lending-vault-b07",
@@ -110,9 +114,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "9b61e7299300277b14305fde07001332dff91b95f4365a9884558a924ad28893",
-      "completion_sha256": "ceeadd6de08b57c740ce838837502af7cd841e54622cb4fa83a7fe4933c5d71b"
+      "completion_sha256": "959f3afed22634e89a228be198a1474ffe91e9cb7ab7c27541bbb84c5da6409c",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "commit-reveal-raffle-b01",
@@ -125,9 +129,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "a9fe5f83f6ed6a2a4a668e714c684b649a079b9a8b4b010faabffc0423cd245c",
-      "completion_sha256": "6775a9e14d60a6b4a78658347c3dc69d9cd28d7c0a57078e533f69ad2d325940"
+      "completion_sha256": "b134a05f24709793e770b50b12a94ce4a38fce256925cfc453e1f33d20eb4109",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "commit-reveal-raffle-b02",
@@ -140,9 +144,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "d369a781cd1749933721ebc1a4427f451919ceae28846419f21baf41bbf9f5f5",
-      "completion_sha256": "b889db0dc05329474699b9d2fa44cb27a50d2224701287cc1b5ed9103f3d8cec"
+      "completion_sha256": "b717464b1452220d8e663ff9ea98d35146824250bf6ae019778624c74195188a",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "commit-reveal-raffle-b03",
@@ -155,9 +159,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "9f8c076ff6ccf2e5b57d164b74f1138262c648686023824d2fe7b0c1e1d0fafc",
-      "completion_sha256": "2be6e25fdf5b632fa42ec0898f266a4b208eed9c4d61429e3a31a4f3441a0ce6"
+      "completion_sha256": "53f0056b1c86ead0483bac399e747192fd9c7b3f5c7b4b8e4a33d413da68fab5",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "commit-reveal-raffle-b04",
@@ -170,9 +174,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "9d01bdf0e7960dbf0f5cca384f6a94c396693e2a661e88ee5c2dc91c2d0f3ec4",
-      "completion_sha256": "2d1e740c37bd9cead84360321b8c81b5aad3740603bd261a189465c6602419ef"
+      "completion_sha256": "e1ed4a0350c9450491d97b3e3a2faf35c6b4a8cfbc3e4285ec33b8fe004e9fb5",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "commit-reveal-raffle-b05",
@@ -185,9 +189,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "07683c984da3b5e4a184ca426ae87ec8628b3dd0dc6d0c648661f2de99639d62",
-      "completion_sha256": "f5b8496d95ba2379f48f1e383aed0ea89369bad3f788c021b33dfe8cbbdd2e1a"
+      "completion_sha256": "a5e768101f9be310ea883380cf5af9c87fbc22c56b720b115841bcf9cab3b79b",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "commit-reveal-raffle-b06",
@@ -200,9 +204,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "d8e38fa8923b540c119d15bff341ae02d5581718d91b28c28ae0bce9f2e01edf",
-      "completion_sha256": "ae58150db26181d7748b9fba0f298dba983a777ea5c2a1845b8e72d546ceacd5"
+      "completion_sha256": "ed61332e471a018474255d48df6d90b49316720814b5a6751a69a2d7453d26f7",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "commit-reveal-raffle-b07",
@@ -215,9 +219,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "0438e4a3ce0dfad47e902447be53ed07d21d87e34a534f510ec4c23dd1af40a9",
-      "completion_sha256": "b6fffe3210f84bc318d4ef805d2e259801bee3883290685ef9677eeef29f6fb1"
+      "completion_sha256": "10f75ce2706b393efb31494b5107faa66e255758955949f0a9bcf1da99c7272f",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "constant-product-mini-amm-b01",
@@ -230,9 +234,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "dc00f302c8a530f76d9ce60e82f82193f8294d33111501b286dd4621737f443f",
-      "completion_sha256": "147d55a80964325d17f2504cb1012973278567928f0634fd1d84c41be99be084"
+      "completion_sha256": "ddda34eb951b02134bf1638fc949d0d1ce8b5fcc4beb371e8d6b02598dfb7dba",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "constant-product-mini-amm-b02",
@@ -245,9 +249,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "c21ec224b35da102266e99a0af97e83486b94f84018cdc9773ba112056a2f795",
-      "completion_sha256": "9d89d368d1f9f82c7e46de53fd8ef4fea8ad409ca00e001efa3fbfbc1cdc0eab"
+      "completion_sha256": "ce2766a098bd97473c52d6347c010405052d888cc497df32578c597918fcddfd",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "constant-product-mini-amm-b03",
@@ -260,9 +264,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "f940a0e7f09c79ff5748bd7127fddd713767412189099c17b6a1894c43aa47d4",
-      "completion_sha256": "b1a1109221ce2e738792974ae0dee2f46f64742811f0ac00307dea43c0c65578"
+      "completion_sha256": "08a832be9fed66527dfcb1ddd8ab0fcb9c6456f983fcc68947ab3683259c989b",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "constant-product-mini-amm-b04",
@@ -275,9 +279,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "f4a4f5eabcd636cd7488c81c60bcd234d6a89e27d7342489fa6a09469ffbfa43",
-      "completion_sha256": "a04a5a658e972127ae795750d6091541c84e662c4cdac64aaa40d8d9a46305e2"
+      "completion_sha256": "604392204067a7bae926285a5730664f0bc0b51e3de2cd20e4164c3ac636c874",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "constant-product-mini-amm-b05",
@@ -290,9 +294,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "81b6fda9d294a6e795cc31c9f6da33c10371c2004ecfadb71a162058ec152e1e",
-      "completion_sha256": "104ce5f8ba943f125f11b0b5072b59990245b0e26cfb73ab2c734ce36a5e51d6"
+      "completion_sha256": "5f1bb9b5cf70f490258189a1e0ee1c024b720055ad49ce52a4d15cdbebd88847",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "constant-product-mini-amm-b06",
@@ -305,9 +309,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": null,
       "prompt_sha256": "63e0bd13f655a98e574ca1258d90cc9c652e9986652709111335db79654de166",
-      "completion_sha256": "05e77d20c5a37f86098fc597778f30e15ccc14927982ae6ddee207f51d41db03"
+      "completion_sha256": "21a0ad9a581ff4c4712a2c5d0171de1505e903e4b22ef862667967d957675198",
+      "template_sha256": "c4c3e335e139ea83428bb965277b4337992d436de55e7fa65a5d9a5e69307f4d"
     },
     {
       "task_id": "collateralized-lending-vault-b01",
@@ -320,13 +324,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "0269e89d06c19ae7c9dc04320530d9b4c7e8a80159549297595f21bac073aaed",
-      "completion_sha256": "fed38f4ceb655a3c0b979985e3eca0975cf3d9d3cad956851b1c05dfadce05d1"
+      "completion_sha256": "5b4b8fd676872273be714231e1b5d0b942ead14122f97348f2a306e894f54afd",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "collateralized-lending-vault-b02",
@@ -339,13 +339,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "73da747d2b50cb034c58a3886b2cd3d064ca2a5a4eb34333bb77ad04c9a2b839",
-      "completion_sha256": "4779af502ade3f7ea6d1072875ba578d8beecac1ef55fa94d4b164cf7bd27a5a"
+      "completion_sha256": "b00689bdaa01c7122c3a6c09c940516b65278adac3a1f5ec1f3d61bb66234821",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "collateralized-lending-vault-b03",
@@ -358,13 +354,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "8e57355a4aa65d3da7e17c4f8445aa7f86cce91ae11cc527e44b2c8d07dc47cd",
-      "completion_sha256": "d4d037a62eb48dac28ee2de8a647e020ca438ad1898d69f560104c1e1b08a2f0"
+      "completion_sha256": "1264801b3c478ea8fd4f7380358000f175c9bfd858883c62b206589e86211e5c",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "collateralized-lending-vault-b04",
@@ -377,13 +369,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "d22f19fc8f682b1badc8395c7e49225314e50c0e0aa2f4ad6bd91e7e3a614d78",
-      "completion_sha256": "a9484d57770ffa60cd6ca697434ed18168c56182bdc5b30b35a3a70a2b1c6513"
+      "completion_sha256": "e78196e1d21f08cf31e0f9cf969b09e942d263d1bb9c9cfe57c102e594b08370",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "collateralized-lending-vault-b05",
@@ -396,13 +384,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "deeeabbc283132ea7cb383f9c97fc808e78fd37d76fec4d86dae2ec48de40e90",
-      "completion_sha256": "48c5e01603da8ebf2c540938853a079b7b298d5a477e4557a91526ca7fe51511"
+      "completion_sha256": "55ffe51fc517e143486d089d940a9fef48495b8659722eba8f27ba7b21e596c5",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "collateralized-lending-vault-b06",
@@ -415,13 +399,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "a886382f4ad841b743cadee2b8c1eb05d26aa0416c511eee648afbedc3878af4",
-      "completion_sha256": "b08c0bade4a5d3b4d739c535bd50be327a57e5368e7481c2c711a7f65925ebc1"
+      "completion_sha256": "12e95810b5ddc12e865fbd4e0281b796bb7198cf31df16148a194d06aa368513",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "collateralized-lending-vault-b07",
@@ -434,13 +414,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "756837f13ae69ffae5f0f2801f6fe9ee77673c5057a63fa165ee299ed1aef5c2",
-      "completion_sha256": "61d932658b70f80837d982b58602ade49ff84f7c93ae6e5713c5de2f62f41403"
+      "completion_sha256": "d257dd70a5ec5087bd37bfa678a305e1d0361b7a6b9442eac9c5103e5280da73",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "commit-reveal-raffle-b01",
@@ -453,13 +429,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "e9f05648bd7d63dcc0491e5f448bfbc4e6ec63df406759b361b549440d99a195",
-      "completion_sha256": "1a8e5514c5b31a8a969aeb0c28801199541ec8bb39388ab91e0984a6b27b3946"
+      "completion_sha256": "a93e3736d86f498dd86add9ae5daf7b857b9080b69ec1c33c411df56f0acf968",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "commit-reveal-raffle-b02",
@@ -472,13 +444,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "ecb91cc7724e2bfb3f00a6b719abacacd5e736260316e936bb9ad8c23f6cb999",
-      "completion_sha256": "6b79f03d2a2065352df02d479d1bf1d587df4b686501f9af5a3c4db6e065afd3"
+      "completion_sha256": "474eed39b08b2c53899149034e9970edfb9d3ef5abb0874b6ac3d00955a7296e",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "commit-reveal-raffle-b03",
@@ -491,13 +459,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "317d371e9d45d39d9bdd4b154b24f5b1b84474f77c2bb57c54e2a31a54c844eb",
-      "completion_sha256": "a423d57f660d51ea29a1f0c8d496d10e52959d7688f2061876ba443159d744c8"
+      "completion_sha256": "72b3772d155ab11c16417da0a4cb54c84393ded9e858ba9b46b9b10da082d0d6",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "commit-reveal-raffle-b04",
@@ -510,13 +474,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "5049300fccb602c4b997d04abea783f1f3021ea98553cea06dbc1fcc96d55c51",
-      "completion_sha256": "338e168083202dede9e36170f55b16acc4d34ae00cfd4a1b67679c9770dda6f4"
+      "completion_sha256": "445a73f9452af0d607a8111d73966412928595c0eaa074a9b3546c7fe2dbe8e5",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "commit-reveal-raffle-b05",
@@ -529,13 +489,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "3317b04a17c1115bfbc09169c633e8ba4a147a81aef4f31491f3739e82b7cb68",
-      "completion_sha256": "0b381413ec62e1a9a11b4aac332b352e35cd78431918225f9c76df0c23917978"
+      "completion_sha256": "d063cb5f5413eda30fe07081e609517eb9c5eee5b210b5a0d08c97cddbcfa0c7",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "commit-reveal-raffle-b06",
@@ -548,13 +504,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "4a32348ed8fee313fc036542b66c7edfe8041a7baa209cc16074238741e48aaa",
-      "completion_sha256": "aa2716738bc07feeed85a70db2515170d2020f300d43e4d75ecdc63e9e96d2cf"
+      "completion_sha256": "2ece98c28e58afd2fac54469c223f0fd21f31e50f5539b2610f8a5722a3d930c",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "commit-reveal-raffle-b07",
@@ -567,13 +519,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "b652d4873f06282c577fe730f96b3e9416e277c29f3871b470f3628610195835",
-      "completion_sha256": "9d884d47d513b860cefc03cc6a02e71c37df06a4f25b3646a29bd84ef9b93352"
+      "completion_sha256": "65b5ac44f2b7b3abfe55480d7837e8cafea47fea0906d7cf6ec2ce99926e1d31",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "constant-product-mini-amm-b01",
@@ -586,13 +534,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "f52a81cd88b6492f22c8686d36c284f33e0daefa4713b5793d511acfe223384e",
-      "completion_sha256": "e584cbd308a3ac9045a795cd1408a4eaef7311df4910fc5704cfb57e0ed9b165"
+      "completion_sha256": "104a73fc73871d1b8179433bbd3563eb4bdd437d98d8c638ec4eca5b186de04d",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "constant-product-mini-amm-b02",
@@ -605,13 +549,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "53358945ad28b3c570234d377bba61d470ee93b7414644f8d1a9c22bb392e5e6",
-      "completion_sha256": "932845960ffb652c747ea1d6bc75f91fed45a1c278394651744ebc884c26febe"
+      "completion_sha256": "b19c0ee85ab4a4f4b8b25dd78467fd7ff6fdaead08f0ec4947759f6252cdf147",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "constant-product-mini-amm-b03",
@@ -624,13 +564,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "b496b2863b8664d7cbdc789d7e27535be04557f4da8cf6d679276b934f50a60f",
-      "completion_sha256": "1d2745a24d84bc94a784e47503bacbb9e559f624eaa2614b50393192b82136a9"
+      "completion_sha256": "77cdaf2bd0c2bf1abf96d0a68a402e16d1254fb837492a43d8500b794e4c0757",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "constant-product-mini-amm-b04",
@@ -643,13 +579,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "ef85ada801328c1c2a567b6dd130d791becc257b494c4861331a2cedeb62a4be",
-      "completion_sha256": "2b1fcbcd52268422da737d8a61554b8a15cd1975da699790e642523e1bf2cda9"
+      "completion_sha256": "7f0ac30d1b230062463e187d882de428a2654ff9ed5a09fd267e4db7abeda63d",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "constant-product-mini-amm-b05",
@@ -662,13 +594,9 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "2147833e9bab7a18230476f05fe7494935fecf79910deabb3e4460698852158b",
-      "completion_sha256": "63bf05c24935c3217d50ad402592d8bcac4f47872372e7cd2e9daa1aa2803dd5"
+      "completion_sha256": "313f4365b353d9ee1d8e7d27046f4fddc14b6eaa7a1633bf09bf98b501f96a9b",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     },
     {
       "task_id": "constant-product-mini-amm-b06",
@@ -681,16 +609,11 @@
       "token_ids_ok": true,
       "problems": [],
       "first_token_mismatch": null,
-      "render_delta": {
-        "served_prompt_tail": "<|turn>model\n<|channel>thought\n<channel|>",
-        "trainer_render_tail": "<|turn>model\n",
-        "note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
-      },
       "prompt_sha256": "de4647c21e950fd2ea508711fabf6cd2b6e4eb2607ada96c097469b56c1be41e",
-      "completion_sha256": "0c99d30d402d60adabd4a4a8d1c236d1e5bec59b96f0617c50df39e26e44b854"
+      "completion_sha256": "e6df39a457e2ba2a0dec62834fc41eaf8d2370535223e7a2ba0be07e45384963",
+      "template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d"
     }
   ],
-  "template_sha256": "f798c1d688e85e062db91c7111f19c0e0eaeff57d2310a4da7f0d5b64ef5a798",
-  "tokenizer": "synthetic",
+  "tokenizer": "hf",
   "token_id_source": "rendered-only"
 }

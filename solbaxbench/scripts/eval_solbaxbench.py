@@ -111,6 +111,11 @@ class SampleRecord:
     suite_compile_error: bool = False
     grade: dict[str, Any] = field(default_factory=dict)
     wc: dict[str, Any] | None = None
+    # The engine's own ids and per-token strings: scripts/check_template_parity.py --fixtures replays them to prove
+    # the trainer's row is these tokens and nothing else. Never graded.
+    prompt_token_ids: list[int] | None = None
+    token_ids: list[int] | None = None
+    sampled_text: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -131,6 +136,9 @@ class SampleRecord:
             "suite_compile_error": self.suite_compile_error,
             "content_sha256": self.grade.get("code_sha256"),
             "wc": self.wc,
+            "prompt_token_ids": self.prompt_token_ids,
+            "token_ids": self.token_ids,
+            "sampled_text": self.sampled_text,
         }
 
 
@@ -191,7 +199,7 @@ def generation_body(
         "top_p": top_p,
         "seed": seed,
     }
-    body.update(runtime.request_fields(mode, temperature=temperature, top_p=top_p, seed=seed))
+    body.update(runtime.request_fields(mode, temperature=temperature, top_p=top_p, seed=seed, capture_token_ids=True))
     return body
 
 
@@ -287,6 +295,9 @@ def evaluate_sample(
         content=content,
         reasoning_content=answer.get("reasoning_content") or "",
         finish_reason=None if finish_reason is None else str(finish_reason),
+        prompt_token_ids=answer.get("prompt_token_ids"),
+        token_ids=answer.get("token_ids"),
+        sampled_text=runtime.sampled_text(answer),
     )
     if answer.get("error"):
         record.outcome = "invalid_episode"
@@ -428,6 +439,8 @@ def summarize(
             "max_completion_length": mode.max_completion_length,
             "max_prompt_length": mode.max_prompt_length,
             "chat_template": str(mode.chat_template.relative_to(ROOT)),
+            "chat_template_sha256": mode.template_sha256,
+            "reasoning_effort": mode.reasoning_effort,
             "reasoning_parser": mode.reasoning_parser,
         },
         "counts": {
@@ -539,6 +552,13 @@ def main(argv: list[str] | None = None) -> int:
             "content": message.get("content") or "",
             "reasoning_content": message.get("reasoning_content") or "",
             "finish_reason": choice.get("finish_reason"),
+            "prompt_token_ids": payload.get("prompt_token_ids") or choice.get("prompt_token_ids"),
+            "token_ids": choice.get("token_ids"),
+            "tokens": [
+                entry.get("token", "")
+                for entry in ((choice.get("logprobs") or {}).get("content") or [])
+                if isinstance(entry, Mapping)
+            ],
         }
 
     started = time.monotonic()

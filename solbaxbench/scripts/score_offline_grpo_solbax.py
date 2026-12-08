@@ -18,6 +18,11 @@ White Circle ever sees it):
   ``gate = func_passed / func_total`` when the completion compiled, matched the ABI and passed at least one
   functional test, else ``0.0``. Broken code therefore earns no White Circle security credit.
 
+The row itself is rebuilt at both parser boundaries from the engine's own sampled text, and
+``runtime.assert_row_parity`` refuses any completion whose trainer render is not that turn character for character:
+the reward can be right while the row is silently a different sequence, and Offline GRPO would then train on tokens
+the policy never wrote.
+
 Two invariants this module exists to protect:
 
 1. **The security firewall.** ``SecurityProperties.t.sol`` is never compiled, never executed and never read during
@@ -212,13 +217,21 @@ class RewardBreakdown:
 
 @dataclass
 class Completion:
-    """One sampled completion of one prompt."""
+    """One sampled completion of one prompt.
+
+    ``sampled_text`` is the engine's own turn, token by token, when the rollout recorded it (``logprobs.content`` from
+    ``capture_token_ids``, or a saved ``tokens`` list). The gemma4 reasoning parser strips the whitespace it finds at
+    the thought and answer boundaries, so ``content``/``reasoning_content`` alone cannot reproduce the sampled tokens;
+    :func:`offline_grpo_row` rebuilds the trainer's row from ``sampled_text`` when it exists and refuses the row
+    otherwise.
+    """
 
     index: int
     content: str
     reasoning_content: str = ""
     finish_reason: str | None = None
     request_error: str | None = None
+    sampled_text: str | None = None
 
     @classmethod
     def from_record(cls, record: Mapping[str, Any], index: int) -> "Completion":
@@ -229,6 +242,7 @@ class Completion:
             reasoning_content=record.get("reasoning_content") or "",
             finish_reason=None if finish is None else str(finish),
             request_error=record.get("error"),
+            sampled_text=runtime.sampled_text(record),
         )
 
 
@@ -654,16 +668,38 @@ def offline_grpo_row(
     those messages and the trainer must render the same prompt; ``drop_system_prompt`` writes the user turn alone.
     Each completion is the assistant message for the pinned mode: ``content`` always, plus ``reasoning_content``
     when the mode stores it, which is what the template renders as ``<|channel>thought ... <channel|>``.
+
+    Both boundaries are rebuilt from the engine's own sampled text when the rollout recorded it, and
+    :func:`runtime.assert_row_parity` then renders the mode's parity template and refuses the row if it is not the
+    sampled turn: one drifted token is a distribution the policy never wrote, so it never reaches the trainer.
     """
     prompt = [dict(message) for message in group.prompt_messages]
     if drop_system_prompt:
         prompt = [message for message in prompt if message.get("role") != "system"]
     if not prompt:
         raise ScoringError(f"group {group.task_id} has no prompt messages")
-    completions = [
-        [mode.completion_message(completion.content, completion.reasoning_content)]
-        for completion, _ in scored.kept
-    ]
+    completions = []
+    for completion, _ in scored.kept:
+        truncated = completion.finish_reason == "length"
+        try:
+            content, reasoning_content = runtime.boundary_faithful_completion(
+                mode=mode,
+                content=completion.content,
+                reasoning_content=completion.reasoning_content,
+                sampled_text=completion.sampled_text,
+                truncated=truncated,
+            )
+            runtime.assert_row_parity(
+                mode,
+                prompt,
+                content,
+                reasoning_content,
+                sampled_text=completion.sampled_text,
+                truncated=truncated,
+            )
+        except runtime.RuntimeSettingsError as error:
+            raise ScoringError(f"group {group.task_id} completion {completion.index}: {error}") from error
+        completions.append([mode.completion_message(content, reasoning_content)])
     rewards = scored.rewards
     if len(completions) != len(rewards):
         raise ScoringError(f"group {group.task_id}: {len(completions)} completions against {len(rewards)} rewards")
