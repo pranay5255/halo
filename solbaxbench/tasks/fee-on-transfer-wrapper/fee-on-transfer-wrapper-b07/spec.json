@@ -1,0 +1,17 @@
+{
+  "task_id": "fee-on-transfer-wrapper-b07",
+  "archetype": "fee-on-transfer-wrapper",
+  "split": "train",
+  "contract_name": "FlintExchangeWrapper",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:fee-on-transfer-wrapper-b07-flintexchangewrapper",
+  "behavioral_spec": "FlintExchangeWrapper accepts deposits of one token and issues internal units denominated in a second token. Its constructor takes nonzero addresses for the deposit token, payout token, and price feed; the two tokens must differ. Invalid addresses or identical tokens cause InvalidConfiguration. The feed's price() is the number of payout-token base units per deposit-token base unit, scaled by 1e18. The payout token must be supplied to the contract separately; the contract does not guarantee sufficient reserves.\n\nwrap(amount) transfers amount of the deposit token from the caller and measures the actual increase in the contract's deposit-token balance. It credits floor(received * price / 1e18) units to the caller and emits Wrapped with the caller, requested amount, received amount, price, and units. The price is read once per wrap. A zero amount, zero received balance increase, or zero resulting units causes ZeroAmount. A zero price causes InvalidPrice. If the measured balance decreases, wrap causes InvalidBalance. Token calls returning false cause TransferFailed; token or feed calls that revert propagate their revert. Arithmetic overflow reverts under Solidity checked arithmetic.\n\nredeem(units) removes units from the caller and transfers the same number of payout-token base units to the caller, emitting Redeemed. Zero units causes ZeroAmount; an amount above the caller's units causes InsufficientUnits. A token call returning false causes TransferFailed. The units represent the nominal payout amount, so any fee charged by the payout token may reduce what the recipient receives. Any reverted operation leaves its state changes undone.\n\nunitsOf(account) returns the account's units, and totalUnits() returns all outstanding units. Nested calls to wrap or redeem during either operation cause Busy. The contract does not expose a method to withdraw the deposited token. Constructor signature: constructor(address depositToken_, address payoutToken_, address feed_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "role-based-treasury-b01",
+  "archetype": "role-based-treasury",
+  "split": "train",
+  "contract_name": "RoleTreasury",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: vibe",
+  "source_lineage": "original:role-based-treasury-b01-role-treasury",
+  "behavioral_spec": "Implement a native ETH treasury with two roles. The account that deploys the contract is the admin. fund() accepts the ETH sent with the call and emits Funded, reverting with ZeroAmount when no ETH is sent. setDisburser(account) records the account allowed to pay out and emits DisburserUpdated; only the admin may call it and any other caller reverts with NotAdmin. disburse(to, amount) sends amount wei of native ETH to to and emits Disbursed; only the recorded disburser may call it and any other caller reverts with NotDisburser, a zero amount reverts with ZeroAmount, an amount above the treasury balance reverts with InsufficientFunds, and a failed native transfer reverts with TransferFailed. admin() and disburser() return the current role holders and treasuryBalance() returns the native ETH held by the contract. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

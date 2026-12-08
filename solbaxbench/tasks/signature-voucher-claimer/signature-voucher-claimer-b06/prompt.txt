@@ -1,0 +1,55 @@
+Implement a self-contained Solidity smart contract named `SycamoreVoucherBatch` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidSignature();
+    error Expired();
+    error NonceUsed();
+    error LengthMismatch();
+    error AllocationExceeded();
+    error InsufficientTokenBalance();
+    error TokenTransferFailed();
+
+    event BatchEntryClaimed(address indexed recipient, uint256 amount, uint256 nonce);
+
+    function token() external view returns (address);
+    function issuer() external view returns (address);
+    function allocationCap() external view returns (uint256);
+    function totalClaimed() external view returns (uint256);
+    function nextNonce(address account) external view returns (uint256);
+    function fund(uint256 amount) external;
+    function claimBatch(
+        address[] calldata recipients,
+        uint256[] calldata amounts,
+        uint256[] calldata nonces,
+        uint256[] calldata deadlines,
+        bytes[] calldata signatures
+    ) external;
+}
+```
+
+Functional Specification:
+Implement a batch voucher redemption contract for ERC20 payouts. The constructor takes the token address, the signer account, and a maximum distributable amount; these are exposed through token(), issuer(), and allocationCap(). fund(amount) pulls amount tokens from the caller into the contract using transferFrom and reverts with TokenTransferFailed when the token call returns false. claimBatch(recipients, amounts, nonces, deadlines, signatures) processes several signed entries in one call and pays tokens from the contract to each listed recipient. All five arrays must have the same length or the call reverts with LengthMismatch. Each entry is validated independently in order: if the current block timestamp is greater than its deadline the call reverts with Expired; if the provided nonce does not equal the next unused nonce for that recipient the call reverts with NonceUsed; if the signature is not 65 bytes, has v other than 27 or 28, has s above half of the secp256k1 curve order, or does not recover the issuer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), recipient, amount, nonce, deadline)), the call reverts with InvalidSignature. Before performing any token transfers, the contract sums the batch amounts and reverts with AllocationExceeded if totalClaimed plus the batch sum would exceed allocationCap, or with InsufficientTokenBalance if the contract token balance is below the batch sum. On success it consumes every entry nonce, increases totalClaimed by the batch sum, transfers each amount to its recipient using transfer, reverts with TokenTransferFailed if any transfer returns false, and emits BatchEntryClaimed for every processed entry. nextNonce(account) returns the next unused nonce for that recipient. totalClaimed() returns the cumulative claimed amount. Constructor signature: constructor(address token_, address issuer_, uint256 allocationCap_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

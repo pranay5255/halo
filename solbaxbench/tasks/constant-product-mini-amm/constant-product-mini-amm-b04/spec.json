@@ -1,0 +1,17 @@
+{
+  "task_id": "constant-product-mini-amm-b04",
+  "archetype": "constant-product-mini-amm",
+  "split": "train",
+  "contract_name": "ZephyrTimelockPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:constant-product-mini-amm-b04-zephyrtimelockpool",
+  "behavioral_spec": "Implement a miniature constant-product liquidity pool over two ERC20 tokens with a timelock between swap request and execution. The constructor takes tokenA, tokenB, and a delay in seconds, exposed via tokenA(), tokenB(), and delay(); it reverts with ZeroAddress if either token is the zero address. addLiquidity(amountA, amountB) pulls both tokens from the caller with transferFrom, credits the pool only with the tokens it actually received because a token may deduct a portion in transit, mints liquidity shares from those actually received amounts, keeps reserveA() and reserveB() equal to the pool's real token balances, and emits LiquidityAdded; it reverts with ZeroAmount for a zero input, TransferFailed when a pull returns false, and InsufficientReserves when the received amount is zero or the proportional share rounds to zero. removeLiquidity(shares) burns the caller's shares and sends the proportional share of both reserves with transfer, emitting LiquidityRemoved; it reverts with ZeroAmount, InsufficientShares, InsufficientReserves, or TransferFailed as applicable. requestSwap(aToB, amountIn, minOut) pulls the input token from the caller, records as the pending input the amount the pool actually received, so paying out more than that amount supports never happens, stores the requester, direction, minimum output, and a ready time of block.timestamp plus delay, emits SwapRequested, and returns the request id; it reverts with ZeroAmount, TransferFailed, or InsufficientReserves. executeSwap(requestId) looks up the pending request, reverts with UnknownRequest when absent and NotReady before the ready time, computes the constant-product output with a 0.3 percent fee from the stored input amount and current reserves, reverts with InsufficientReserves or SlippageExceeded when the output is zero, exceeds the output reserve, or is below minOut, deletes the request, sends the output token to the requester, leaves reserves equal to the pool's real token balances, and emits SwapExecuted. balanceOf(account) returns liquidity shares, totalShares() returns all shares, reserveA() and reserveB() return the pool's tracked real reserves, and pendingSwap(requestId) returns the stored tuple. Constructor signature: constructor(address tokenA__, address tokenB__, uint256 delay__).",
+  "corpus_role": "benchmark"
+}

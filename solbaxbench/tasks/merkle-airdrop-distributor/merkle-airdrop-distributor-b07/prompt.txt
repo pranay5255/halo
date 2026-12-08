@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `WrenMerkleConversionDrop` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function quote() external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error NotAdmin();
+    error ZeroAmount();
+    error InvalidProof();
+    error AlreadyClaimed();
+    error TransferFailed();
+
+    event FeedChanged(address indexed feed);
+    event Converted(address indexed account, uint256 inputAmount, uint256 outputAmount);
+
+    function admin() external view returns (address);
+    function inputToken() external view returns (address);
+    function outputToken() external view returns (address);
+    function feed() external view returns (address);
+    function root() external view returns (bytes32);
+    function claimed(address account) external view returns (bool);
+    function setFeed(address newFeed) external;
+    function claim(uint256 inputAmount, bytes32[] calldata proof) external;
+}
+```
+
+Functional Specification:
+Deploy with nonzero input token, output token and feed addresses, and a Merkle root. The deployer is the admin. Each leaf is keccak256(abi.encode(account, inputAmount)); proofs combine each sibling with the current hash in ascending bytes32 order using keccak256(abi.encodePacked(smaller, larger)). A leaf grants its account one conversion of the stated input amount. The distributor must already hold enough output tokens, and the account must approve its input tokens. claim(inputAmount, proof) verifies the caller's leaf, reads the feed's unsigned quote in output base units per 1e18 input base units, and sends floor(inputAmount * quote / 1e18) output units to the caller in exchange for inputAmount input units. A successful conversion records the caller as claimed and emits Converted, and both asset movements succeed or the whole claim reverts, so a caller whose claim fails, for instance because the output transfer returns false, remains unclaimed with every token balance unchanged. A caller may claim only once, even if multiple leaves name that caller. A zero input amount or a zero calculated output reverts with ZeroAmount; an invalid proof reverts with InvalidProof; a previously claimed caller reverts with AlreadyClaimed. A token transfer returning false reverts with TransferFailed. Feed calls and token calls that revert propagate their errors, and arithmetic overflow reverts. setFeed(newFeed) may be called only by the admin, rejects the zero address, and emits FeedChanged. Other callers receive NotAdmin. The constructor and setFeed reject zero addresses with ZeroAddress. admin, inputToken, outputToken, feed, root and claimed expose their corresponding values. The feed and tokens are expected to implement the declared interfaces. Constructor signature: constructor(address input_, address output_, address feed_, bytes32 root_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

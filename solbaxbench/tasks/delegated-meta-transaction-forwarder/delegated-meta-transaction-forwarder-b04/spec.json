@@ -1,0 +1,17 @@
+{
+  "task_id": "delegated-meta-transaction-forwarder-b04",
+  "archetype": "delegated-meta-transaction-forwarder",
+  "split": "heldout",
+  "contract_name": "SundialMetaRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:delegated-meta-transaction-forwarder-b04-sundialmetarelay",
+  "behavioral_spec": "Implement a meta-transaction relay that forwards calls delegated by signed requests, with a timelock delay between request and execution. The constructor takes the owner account, exposed via owner(). fund() accepts native ETH sent with the call. A ForwardRequest bundles target, data, value, nonce, deadline, and delay. submit(req, signature) verifies the signature and returns a requestHash, scheduling execution at block.timestamp + delay and emitting RequestScheduled. The signature must be 65 bytes, have v equal to 27 or 28, have an s value at most half of the secp256k1 curve order, and ecrecover over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), req.target, keccak256(req.data), req.value, req.nonce, req.deadline, req.delay)) must return the owner, otherwise the call reverts with InvalidSignature. A deadline in the past reverts with Expired. A nonce different from the next expected nonce reverts with AlreadyUsed, and the nonce is consumed when the request is scheduled, so each signed request can be scheduled only once. execute(requestHash) reverts with NotScheduled when the hash is unknown or already executed, with TimelockNotMet when block.timestamp is earlier than the scheduled execution time, with InsufficientBalance when the contract balance is below the request value, and with ExecutionFailed when the forwarded call fails; otherwise it performs target.call{value: value}(data), marks the request executed, and emits Executed with the caller as executor. The views nextNonce(), isScheduled(bytes32), and executeAt(bytes32) expose the next expected nonce, whether a request is scheduled, and its scheduled execution timestamp. Constructor signature: constructor(address owner_).",
+  "corpus_role": "benchmark"
+}

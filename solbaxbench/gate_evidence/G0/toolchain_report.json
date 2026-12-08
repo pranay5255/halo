@@ -1,0 +1,37 @@
+{
+  "task_id": "T0.3",
+  "status": "DONE",
+  "workspace": "/root/experiments/erogat-short",
+  "project_python": "3.12.16",
+  "git": "2.34.1",
+  "whitehalo": "1.3.0",
+  "whitecircle_sdk": "0.2.0",
+  "whitecircle_sdk_import_ok": true,
+  "modal_cli": "1.6.4",
+  "hugging_face_cli": "2.4.0",
+  "forge": {
+    "version": "1.10.1",
+    "revision": "7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378",
+    "release_archive_sha256": "577ba5548f74748c7e75bd324a98084b8812b1a34001b5c9527c832975ad06bc"
+  },
+  "solc": {
+    "version": "0.8.24+commit.e11b9ed9",
+    "sha256": "fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f"
+  },
+  "offline_build": {
+    "command": "forge build --force --offline --use <local pinned solc 0.8.24>",
+    "ffi": false,
+    "contract": "Smoke",
+    "artifact_verified": true
+  },
+  "workspace_directories": ["configs", "policies", "splits", "tasks", "data", "scripts", "gate_evidence", "eval_results"],
+  "gitignore": {
+    "verified_with_check_ignore": [".env", ".env.production", ".secrets/token", ".venv/bin/python", ".g0-toolchain/forge", "out/Smoke.json", "cache/build", "checkpoints/test", "checkpoint-10/weights.safetensors"],
+    "dotenv_file_mode": "0600"
+  },
+  "private_material_review": {
+    "scope": "SolBaxBench project files and new G0 artifacts",
+    "prior_private_experiment_details_removed_from_project_report": true,
+    "private_material_or_runtime_dependencies_observed": false
+  }
+}

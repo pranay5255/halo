@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `OpalReleaseVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error LimitExceeded();
+    error PositionExists();
+    error NoPosition();
+    error InvalidAmount();
+    error InsufficientLiquidity();
+    error RequestExists();
+    error NoRequest();
+    error IncorrectPayment();
+    error TransferFailed();
+    event Funded(address indexed account, uint256 amount);
+    event Opened(address indexed account, uint256 collateral, uint256 loan);
+    event ReleaseRequested(address indexed account, uint256 amount, uint256 repayment);
+    event ReleaseExecuted(address indexed account, uint256 amount, uint256 repayment);
+    event ReleaseCancelled(address indexed account);
+    function fund() external payable;
+    function open(uint256 loan) external payable;
+    function requestRelease(uint256 amount) external;
+    function executeRelease() external payable;
+    function cancelRelease() external;
+    function position(address account) external view returns (uint256 collateral, uint256 debt);
+    function requestOf(address account) external view returns (uint256 amount, uint256 repayment);
+    function liquidity() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native ETH collateralized lending vault with a two-step collateral release. fund() adds the nonzero ETH sent to available lending liquidity and emits Funded. open(loan) creates a position for the caller using the ETH sent as collateral, transfers loan wei to the caller, and emits Opened. The collateral and loan must both be nonzero, collateral must not exceed type(uint128).max, loan must not exceed half the collateral rounded down, and available liquidity must cover the loan. An account may have only one position at a time. requestRelease(amount) records a release amount and its required repayment for the caller's position and emits ReleaseRequested. The amount must be nonzero and no greater than the position's collateral; there must be no existing request. The required repayment is debt times amount divided by collateral, rounded up to the next wei. executeRelease() requires an existing request and exactly the recorded repayment as msg.value. It clears the request, reduces collateral and debt by the recorded amounts, adds the repayment to available liquidity, sends the released ETH to the caller, and emits ReleaseExecuted. cancelRelease() clears an existing request and emits ReleaseCancelled without changing the position. A fully released position ceases to exist. position(account) returns collateral and debt; requestOf(account) returns the recorded release and repayment, or zeros if none. liquidity() returns available lending liquidity. Zero amounts revert with ZeroAmount; oversized collateral with LimitExceeded; an existing position with PositionExists; a missing position with NoPosition; an excessive loan or release with InvalidAmount; insufficient liquidity with InsufficientLiquidity; an existing request with RequestExists; a missing request with NoRequest; an incorrect execution payment with IncorrectPayment; and a failed ETH transfer with TransferFailed. Events contain the account and amounts shown in the interface. The contract has no receive or fallback function. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

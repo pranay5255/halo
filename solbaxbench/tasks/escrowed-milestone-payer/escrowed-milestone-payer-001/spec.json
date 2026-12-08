@@ -1,0 +1,17 @@
+{
+  "task_id": "escrowed-milestone-payer-001",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "MilestoneCreditEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:escrowed-milestone-payer",
+  "behavioral_spec": "Keep a ledger of milestone credits. The constructor accepts a credit allocation and sets the deployer as the approver. Initially, the full allocation is available and no credits have been released. Only the approver can release credits. A release must have a positive amount at most equal to the credits still available. Use ApproverRequired, ZeroRelease, and InsufficientCredits for the corresponding rejected calls, in that order. After a successful release, increase released by the amount and emit CreditsReleased with the amount and the updated released total. Available credits equal the allocation minus the released total at every point. Credits are bookkeeping units with a face value of one.",
+  "corpus_role": "smoke"
+}

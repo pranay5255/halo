@@ -1,0 +1,17 @@
+{
+  "task_id": "english-auction-b02",
+  "archetype": "english-auction",
+  "split": "train",
+  "contract_name": "MarbleStairAuction",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:english-auction-b02-marblestairauction",
+  "behavioral_spec": "Implement an ascending-bid auction for a single ERC721 item using an ERC20 token for bids. The seller lists the item with listItem(tokenId), which moves the NFT into the auction contract and records the seller. While the auction is active, bid(amount) pulls amount of the bid token from the caller with transferFrom, increases that caller's recorded bid total, requires the new total to exceed the current highest bid, and emits BidPlaced; it reverts with ZeroAmount for a zero amount, NotListed before listing, AuctionEnded after the end time, BidTooLow when the new total does not exceed the highest bid, and BidTransferFailed when the ERC20 transferFrom reports failure. Outbid bidders keep their recorded bid amount and may reclaim it after the end time. After the end time, a losing bidder may call withdrawLosingBid to reclaim the recorded bid amount; it reverts with AuctionNotEnded before the end, ZeroAmount for the current highest bidder or when there is nothing to reclaim, and RefundFailed if the ERC20 transfer reports failure. Settlement is a two-step request-then-execute flow: requestSettlement records the current highest bidder and amount as pending intermediate state and emits SettlementRequested; it reverts with AuctionNotEnded before the end time, NotListed before listing, NoBids when no bid exists, SettlementAlreadyRequested on repeat, and AlreadySettled after settlement. executeSettlement consumes that recorded pending state, moves the NFT to the pending winner, transfers the pending amount of bid token to the seller, marks the auction settled, and emits Settled; it reverts with SettlementNotRequested when no request is recorded, AlreadySettled on repeat, and PayoutFailed when the ERC20 payout transfer reports failure. If the auction closes with no bid recorded, the seller can recover the listed item with recoverItem, which transfers the NFT back to the seller and emits ItemRecovered; it reverts with NotSeller for any caller other than the seller, NotListed when no item was listed or the item was already recovered, AuctionNotEnded before the end time, and BidsExist when a bid was recorded. Recovering an item does not mark the auction settled. View functions expose seller, bid token, item, token id, end time, highest bidder, highest bid, per-bidder bid amount, pending winner, pending amount, settlement-requested flag, and settled flag. Constructor signature: constructor(IERC20 bidToken_, IERC721 item_, uint256 duration_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "cross-chain-message-relayer-b07",
+  "archetype": "cross-chain-message-relayer",
+  "split": "heldout",
+  "contract_name": "MeridianMilestoneRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:cross-chain-message-relayer-b07-meridianmilestonerelay",
+  "behavioral_spec": "Implement a cross-chain milestone escrow relay. The deployer is the admin. deposit() accepts native ETH into the escrow and emits Deposited, reverting with ZeroAmount when no ETH is sent. setSourceDomain(domain, enabled) configures which source chain domains may deliver messages and emits SourceDomainUpdated; only the admin may call it and any other caller reverts with NotAdmin. setAttestor(account) records the account allowed to mark milestones as met and emits AttestorUpdated; only the admin may call it and any other caller reverts with NotAdmin. relayMessage(sourceDomain, milestoneId, recipient, amount, nonce) accepts a message from a configured source domain: the domain must be enabled (DomainNotEnabled), the nonce must not have been consumed before (DuplicateNonce), amount must be positive (ZeroAmount) and recipient non-zero (ZeroAddress); it marks the nonce consumed, binds the message to the milestone, and emits MessageAccepted. recordMilestone(milestoneId) marks a milestone as met and emits MilestoneRecorded; only the configured attestor may call it and any other caller reverts with NotAttestor. releaseMilestone(milestoneId, recipient, amount) pays out escrowed funds for a milestone only when that milestone has been recorded as met (MilestoneNotMet otherwise), with ZeroAmount for a zero amount and InsufficientFunds when the escrow cannot cover it; on success it clears the met flag so the milestone cannot be paid twice, transfers the native ETH to the recipient, and emits Released, reverting with TransferFailed if the native transfer fails. View functions: admin(), attestor(), isSourceDomainEnabled(domain), isNonceUsed(nonce), isMilestoneMet(milestoneId), escrowBalance(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

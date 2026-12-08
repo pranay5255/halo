@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `VerdigrisTimelockCounter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error AlreadyInitialized();
+    error ZeroAddress();
+    error ZeroDelay();
+    error NotOwner();
+    error PendingUpdateExists();
+    error NoPendingUpdate();
+    error DelayNotElapsed();
+
+    event Initialized(address indexed owner, uint256 initialCounter, uint256 delaySeconds);
+    event CounterUpdateRequested(address indexed requester, uint256 newCounter, uint256 readyAt);
+    event CounterUpdateExecuted(address indexed executor, uint256 newCounter, uint256 version);
+    event CounterUpdateCancelled(address indexed canceller);
+
+    function initialize(address owner_, uint256 initialCounter, uint256 delaySeconds) external;
+    function requestCounterUpdate(uint256 newCounter) external;
+    function executeCounterUpdate() external;
+    function cancelCounterUpdate() external;
+    function counter() external view returns (uint256);
+    function pendingCounter() external view returns (uint256);
+    function pendingReadyAt() external view returns (uint256);
+    function owner() external view returns (address);
+    function delaySeconds() external view returns (uint256);
+    function version() external view returns (uint256);
+    function isInitialized() external view returns (bool);
+}
+```
+
+Functional Specification:
+Maintain a persistent counter and a version number for a versioned counter deployment. initialize(owner_, initialCounter, delaySeconds) sets the owner, initial counter value, delay, version 1, and marks the contract initialized, then emits Initialized. It reverts with ZeroAddress when owner_ is the zero address, with ZeroDelay when delaySeconds is zero, and with AlreadyInitialized when initialization has already occurred. requestCounterUpdate(newCounter) is restricted to the owner and records a pending counter value with readyAt equal to block.timestamp plus delaySeconds, then emits CounterUpdateRequested. It reverts with NotOwner when the caller is not the owner and with PendingUpdateExists when a request is already pending. executeCounterUpdate() applies the pending counter value once block.timestamp is at least readyAt, increments the version, clears the pending request, and emits CounterUpdateExecuted. It reverts with NoPendingUpdate when no request exists and with DelayNotElapsed when the delay has not elapsed. cancelCounterUpdate() is restricted to the owner, clears the pending request, and emits CounterUpdateCancelled; it reverts with NotOwner when the caller is not the owner and with NoPendingUpdate when no request exists. Getter functions return counter(), pendingCounter(), pendingReadyAt(), owner(), delaySeconds(), version(), and isInitialized(). Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

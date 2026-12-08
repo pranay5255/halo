@@ -1,0 +1,75 @@
+{
+  "archetype": "commit-reveal-raffle",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0943a031d1966830016b15d59b38a487d2b32d4c250162184e",
+  "usage": {
+    "input_tokens": 189,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1285,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1474
+  },
+  "estimated_cost_usd": "0.006614",
+  "briefs": [
+    {
+      "title": "Lantern Color Draw",
+      "functional_spec": "Participants join by paying a fixed entry fee and submitting a commitment to a lantern color and secret. Before the reveal deadline, each participant may reveal once; a matching reveal records the color. After the deadline, anyone may settle the draw, splitting the prize pool equally among participants who revealed the designated winning color. Emit events for joining, successful reveals, and settlement. Reject late entries, mismatched or repeated reveals, and repeated settlement; if nobody wins, retain the pool for organizer withdrawal.",
+      "defensive_property": "The sum of winner payouts and the organizer's permitted remainder withdrawal equals the total entry fees collected."
+    },
+    {
+      "title": "Garden Guess Closest",
+      "functional_spec": "Gardeners enter a fixed-fee contest with commitments to whole-number guesses. During the reveal window they disclose their guesses, and afterward the organizer publishes the measured pumpkin weight and settles the prize to the valid reveal closest to it. Break ties by earliest entry. Emit entry, reveal, measurement, and prize-settlement events. Reject guesses revealed outside the window and measurements published before it closes; if no guess is revealed, allow each entrant to reclaim the entry fee.",
+      "defensive_property": "Revealing one gardener's guess does not change any other gardener's recorded entry or revealed guess."
+    },
+    {
+      "title": "Paper Kite Teams",
+      "functional_spec": "Entrants select one of two kite teams, pay the entry fee, and commit to a secret score. They reveal their scores during the stated window; after it closes, the team with the higher sum of revealed scores wins, and its revealing members share the pool equally. Emit events for entries, reveals, the team totals, and settlement. Reject invalid team selections and late reveals; on a tied total or no valid reveals, refund all entry fees.",
+      "defensive_property": "Each settled team total equals the sum of the valid scores revealed by its members."
+    },
+    {
+      "title": "Marble Jar Refund",
+      "functional_spec": "Players deposit a fixed amount and commit to a guess for the number of marbles in a jar. If fewer than three players enter by the entry deadline, cancel the contest and let each player withdraw the deposit. Otherwise, accept matching reveals during the reveal window, then let the organizer record the jar count and award the pool to the exact guessers equally. Emit entry, cancellation, reveal, count, and payout events. If there are no exact guessers, refund all deposits.",
+      "defensive_property": "A player can withdraw no more than the amount assigned to that player by cancellation, refund, or settlement."
+    },
+    {
+      "title": "Story Ending Ballot",
+      "functional_spec": "Readers enter without a fee and commit to one of three fictional story endings. They reveal their choices in the reveal window, and anyone may finalize the ballot afterward. The ending with the most valid reveals wins; resolve ties in favor of the lowest numbered ending. A separately funded fixed prize is divided equally among readers who revealed the winning ending. Emit funding, entry, reveal, result, and prize-claim events. If there are no reveals, return the prize funding to the funder.",
+      "defensive_property": "Finalizing the ballot records a winning ending that has at least as many valid revealed votes as every other ending."
+    },
+    {
+      "title": "Mooncake Rank Raffle",
+      "functional_spec": "Participants pay a fixed fee and commit to a whole number from one through ten. After matching reveals close, rank revealers by number from highest to lowest, breaking ties by entry order. Award half the pool to first place, one quarter to second, and the remainder to third. Emit entry, reveal, ranking, and award events. Reject out-of-range reveals; if fewer than three participants reveal, divide the pool equally among those who did, or refund entrants if none did.",
+      "defensive_property": "No participant occupies more than one position in the final ranking."
+    },
+    {
+      "title": "River Pebble Rounds",
+      "functional_spec": "Run sequential numbered rounds in one contract. For each round, participants pay the stated fee and commit to a pebble color, then reveal during that round's reveal window. Afterward, the organizer selects a winning color and settles the pool equally among matching revealers; if there are none, entrants may reclaim their fees. Emit round-opening, entry, reveal, color-selection, and settlement events. Do not open the next round until the current round is settled.",
+      "defensive_property": "Operations in a later round leave the recorded entries, reveals, and result of every earlier round unchanged."
+    },
+    {
+      "title": "Baker's Batch Threshold",
+      "functional_spec": "Bakers enter by paying a fixed fee and committing to a batch size. They reveal positive whole-number sizes during the reveal window. After it closes, each revealer whose size reaches the published threshold receives an equal share of the pool. Emit threshold, entry, reveal, and settlement events. Reject zero-sized reveals and entries after the entry deadline; if nobody reaches the threshold, refund all entry fees.",
+      "defensive_property": "Every prize recipient revealed a batch size at least as large as the threshold published before entries opened."
+    },
+    {
+      "title": "Cloud Shape Sponsor Prize",
+      "functional_spec": "A sponsor funds a fixed prize before entries open. Participants enter for free with commitments to one of four cloud shapes, then reveal during the reveal window. After the window closes, the sponsor chooses a winning shape and settlement divides the prize equally among matching revealers. Emit funding, entry, reveal, winning-shape, and claim events. Reject invalid shapes and sponsor selection before reveals close; return the prize to the sponsor if nobody revealed the chosen shape.",
+      "defensive_property": "The total paid to participants and returned to the sponsor never exceeds the sponsor's recorded funding."
+    },
+    {
+      "title": "Festival Token Exchange",
+      "functional_spec": "Visitors enter by depositing between one and five festival tokens and committing to a secret whole number. They reveal during the reveal window; after it closes, each valid revealer receives one prize point per deposited token multiplied by the revealed number. Divide the token pool proportionally to prize points, with any indivisible remainder returned to the organizer. Emit deposit, reveal, point-total, and claim events. Reject deposits outside the range and zero-number reveals; if total prize points are zero, refund all deposits.",
+      "defensive_property": "Each visitor's recorded prize points equal that visitor's deposited token count multiplied by their valid revealed number."
+    }
+  ]
+}

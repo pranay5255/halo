@@ -1,0 +1,17 @@
+{
+  "task_id": "english-auction-b01",
+  "archetype": "english-auction",
+  "split": "train",
+  "contract_name": "GaleHarborBidStair",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:english-auction-b01-galeharborbidstair",
+  "behavioral_spec": "Implement an English-style ascending-bid auction that collects native ETH bids and later settles the winning bid to the seller. The constructor takes the seller address and fixes a per-account contribution ceiling of 3 ether and a minimum bid step of 1 ether. bid() is payable: it reverts with ZeroBid when no ETH is sent, with CapExceeded(3 ether) when the sender's cumulative contributed amount plus msg.value would exceed the 3 ether ceiling, and with BidTooLow(required) when msg.value is below highestBid + minIncrement, where required equals highestBid + minIncrement; otherwise it credits the sender's cumulative contribution, updates the highest bid and highest bidder when msg.value is the new highest, and emits BidPlaced(bidder, amount, totalContributed). settle() may be called only by the seller and reverts with NotSeller for every other caller regardless of auction state, reverts with NoBids when no bid exists and with AlreadySettled when called again; it marks the auction settled, records the winner and winning bid, clears the winner's contribution record, emits Settled(winner, winningBid), and transfers the winning bid amount of native ETH to the seller, reverting with TransferFailed if that transfer fails. claimRefund() may be called only after settlement and reverts with NotSettled while the auction is unsettled, even for a caller who has contributed; after settlement it reverts with NotWinner for the winner and with NothingToRefund when the caller has no remaining contribution; otherwise it clears the caller's contribution record, emits RefundClaimed(bidder, amount), and sends that amount of native ETH to the caller, reverting with TransferFailed if the transfer fails. View functions expose seller, capPerAccount, minIncrement, highestBid, highestBidder, contributedOf(account), and isSettled. Constructor signature: constructor(address seller_).",
+  "corpus_role": "benchmark"
+}

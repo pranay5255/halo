@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `PinecrestFlashDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IFlashBorrower {
+    function onFlashLoan(address token, uint256 amount, uint256 fee) external;
+}
+
+interface IContract {
+    error InvalidToken();
+    error Busy();
+    error ZeroAmount();
+    error PendingRequest();
+    error NoRequest();
+    error TokenFailure();
+
+    event Requested(address indexed borrower, uint256 amount);
+    event Executed(address indexed borrower, uint256 amount, uint256 fee);
+
+    function token() external view returns (address);
+    function pending(address account) external view returns (uint256);
+    function request(uint256 amount) external;
+    function execute() external;
+}
+```
+
+Functional Specification:
+PinecrestFlashDesk provides token loans using a request followed by execution. Its constructor takes a nonzero token address; a zero address reverts with InvalidToken. Liquidity is supplied by transferring tokens directly to the desk. The token is expected to implement standard boolean-returning transfer and transferFrom operations.
+
+request(amount) records one pending amount for the caller and emits Requested. It reverts with Busy while a loan is executing, ZeroAmount if amount is zero, and PendingRequest if the caller already has a request. pending(account) returns the recorded amount, or zero when none exists. token() returns the configured token address.
+
+execute() uses the caller's pending amount and reverts with Busy while another loan is executing or NoRequest if the caller has no request. It clears the request, transfers the principal to the caller, and calls the caller's onFlashLoan(token, amount, fee) function. The fee is one percent of the principal rounded up to the next whole token unit. After the callback, the desk pulls principal plus fee from the caller using transferFrom, then emits Executed. The borrower must provide sufficient balance and allowance. A token operation returning false causes TokenFailure. A token or callback revert propagates and restores the pending request and all other changes. Arithmetic overflow also reverts. The executing state prevents requests and executions until the current loan finishes. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,22 @@
+{
+  "task_id": "escrowed-milestone-payer-002",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "LanternStageAllocations",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:escrowed-milestone-payer",
+  "brief_source": {
+    "title": "Lantern Festival Staging",
+    "path": "gate_evidence/G2/briefs/escrowed-milestone-payer.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a credit ledger for three projects at indexes zero, one and two. The constructor sets initial allocations to 28, 21 and 36 credits and the deployer as organizer, and accepts a nonzero collector. State begins at zero for each project. Approval changes state to one and emits AllocationApproved. Only the collector can collect one approved allocation, setting state to two, incrementing totalCollected, returning the allocated credit amount and emitting AllocationCollected. available returns the allocation exactly while state equals one, and zero otherwise. Use RoleRequired for an incorrect role and InvalidProject for an invalid index or state change. The organizer is the only account that can approve. Approval follows index order from zero to two. All state changes are ledger entries.",
+  "corpus_role": "smoke"
+}

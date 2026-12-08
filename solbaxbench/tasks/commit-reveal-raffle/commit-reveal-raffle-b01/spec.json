@@ -1,0 +1,17 @@
+{
+  "task_id": "commit-reveal-raffle-b01",
+  "archetype": "commit-reveal-raffle",
+  "split": "train",
+  "contract_name": "BrambleCometRaffle",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:commit-reveal-raffle-b01-bramblecometraffle",
+  "behavioral_spec": "Implement a commit-reveal raffle that collects capped contributions, accepts secret reveals, and settles a single prize. The deployer is the organizer. The raffle starts in the Commit phase. commit(commitment) accepts a native ETH contribution and records the caller's commitment; it reverts with WrongPhase outside the Commit phase, with ZeroContribution when no ETH is sent, and with ContributionCapExceeded when the caller's lifetime contributions would exceed the fixed per-account entry cap returned by entryCap(); each accepted contribution grows pot() and emits Committed. startReveal() moves the raffle from Commit to Reveal and emits PhaseChanged; only the organizer may call it and any other caller reverts with NotOrganizer, and calling it in the wrong phase reverts with WrongPhase. reveal(secret) during the Reveal phase checks the caller's stored commitment; it reverts with WrongPhase outside Reveal, NoCommitment when the caller never committed, AlreadyRevealed on a second reveal, and InvalidReveal when keccak256 of the packed secret and caller address does not match the stored commitment; a valid reveal marks hasRevealed and emits Revealed. settle() moves the raffle from Reveal to Settled, selects one revealed participant using the previous block hash, sends the entire pot to that participant, and emits Settled; only the organizer may call it and any other caller reverts with NotOrganizer, it reverts with WrongPhase outside Reveal, with NoEligibleEntries when nobody revealed, and with TransferFailed when the native transfer fails. organizer(), phase(), pot(), entryCap(), contributed(account), commitmentOf(account), and hasRevealed(account) expose the current state. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

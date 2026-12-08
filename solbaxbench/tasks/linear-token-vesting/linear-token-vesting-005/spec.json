@@ -1,0 +1,22 @@
+{
+  "task_id": "linear-token-vesting-005",
+  "archetype": "linear-token-vesting",
+  "split": "train",
+  "contract_name": "StorybookTrancheLedger",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:linear-token-vesting",
+  "brief_source": {
+    "title": "Storybook Illustrator Residue",
+    "path": "gate_evidence/G2/briefs/linear-token-vesting-04-10.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a fictional credit allocation across 3 ordered checkpoints. The constructor accepts a uint128 allocation and sets the deployer as registrar. The registrar can report a nondecreasing checkpoint from zero through 3; an invalid report uses InvalidCheckpoint. Each checkpoint before the last earns one fixed tranche computed by dividing the allocation by the number of checkpoints with integer division. The final checkpoint earns the full allocation, including any residual credits. claimable returns earned credits minus previously recorded claims. claim accepts any amount up to the currently available balance. The registrar records claims through claim. Reject zero or an unavailable amount with InvalidClaim, and use RegistrarRequired for an incorrect role. A recorded claim increments claimed and emits CreditsClaimed with the current checkpoint and amount. The ledger records units without transferring assets.",
+  "corpus_role": "smoke"
+}

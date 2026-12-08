@@ -1,0 +1,46 @@
+Implement a self-contained Solidity smart contract named `FoxgloveQuorumWallet` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidAddress();
+    error NotAdmin();
+    error NotOperator();
+    error InvalidNonce();
+    error InvalidSignature();
+    error InsufficientBalance();
+    error TransferFailed();
+
+    event OperatorChanged(address indexed previousOperator, address indexed newOperator);
+    event Funded(address indexed sender, uint256 amount);
+    event Executed(address indexed to, uint256 amount, uint256 nonce);
+
+    function adminOne() external view returns (address);
+    function adminTwo() external view returns (address);
+    function operator() external view returns (address);
+    function nextNonce() external view returns (uint256);
+    function setOperator(address replacement) external;
+    function fund() external payable;
+    function digest(address to, uint256 amount, uint256 nonce) external view returns (bytes32);
+    function execute(address payable to, uint256 amount, uint256 nonce, bytes calldata first, bytes calldata second) external;
+}
+```
+
+Functional Specification:
+Implement a native-currency wallet with two fixed, distinct, nonzero administrator signers and one nonzero operator. The constructor takes administrator addresses in signature order and the initial operator; invalid addresses revert with InvalidAddress. Either administrator may call setOperator with a nonzero address, emitting OperatorChanged with the previous and new operator. Other callers revert with NotAdmin, and a zero replacement reverts with InvalidAddress. adminOne, adminTwo, operator and nextNonce expose the corresponding values. Anyone may deposit native currency through fund, which emits Funded with the sender and amount. digest(to, amount, nonce) returns the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), to, amount, nonce)). Only the operator may call execute; other callers revert with NotOperator. The supplied nonce must equal nextNonce or the call reverts with InvalidNonce. Each signature must be 65 bytes encoded as r, s, v, with v equal to 27 or 28 and s no greater than the secp256k1 half-order; the first must recover adminOne and the second must recover adminTwo from the digest. Invalid signatures revert with InvalidSignature. The wallet must have at least amount wei or execution reverts with InsufficientBalance. A successful execution increments nextNonce, sends amount wei to to using a native-currency call, and emits Executed with to, amount and the consumed nonce. A failed call reverts with TransferFailed and leaves the nonce unchanged. The destination and amount may be zero. Validation occurs in the order described. Constructor signature: constructor(address first, address second, address initialOperator).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

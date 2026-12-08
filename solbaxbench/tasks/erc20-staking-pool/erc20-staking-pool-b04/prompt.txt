@@ -1,0 +1,60 @@
+Implement a self-contained Solidity smart contract named `WillowShiftStakePool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error Unauthorized();
+    error ZeroAddress();
+    error ZeroAmount();
+    error InsufficientStake();
+    error NoReward();
+    error InsufficientReserve();
+    error TransferFailed();
+    error Busy();
+    event OperatorSet(address indexed operator);
+    event RateSet(uint256 rate);
+    event Funded(address indexed operator, uint256 requested, uint256 received);
+    event Staked(address indexed account, uint256 requested, uint256 received);
+    event Withdrawn(address indexed account, uint256 amount);
+    event Claimed(address indexed account, uint256 amount);
+    function token() external view returns (address);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function rate() external view returns (uint256);
+    function totalStaked() external view returns (uint256);
+    function rewardReserve() external view returns (uint256);
+    function stakeOf(address account) external view returns (uint256);
+    function earned(address account) external view returns (uint256);
+    function setOperator(address next) external;
+    function setRate(uint256 next) external;
+    function fund(uint256 amount) external;
+    function stake(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function claim() external;
+}
+```
+
+Functional Specification:
+WillowShiftStakePool holds one ERC20 token for principal and rewards. Its constructor takes the token and initial operator addresses, both nonzero, and makes the deployer the admin. token(), admin(), operator(), rate(), totalStaked(), rewardReserve(), and stakeOf(account) expose the corresponding values. The admin alone may call setOperator(next), requiring a nonzero address and emitting OperatorSet. The operator alone may call setRate(next), which first records elapsed rewards at the old rate, then sets the reward rate and emits RateSet. The rate is reward units per staked unit per second, scaled by 1e18. The operator alone may call fund(amount), which requires a nonzero amount, pulls tokens, credits the actual increase in pool token balance to the reward reserve, and emits Funded with the requested and received amounts. Any account may call stake(amount), requiring a nonzero amount; it records accrued rewards, pulls tokens, credits the actual increase in pool token balance as principal, and emits Staked with the requested and received amounts. withdraw(amount) records accrued rewards, subtracts the specified principal from the caller and total, transfers that amount of tokens to the caller, and emits Withdrawn. It requires a nonzero amount no greater than the caller's principal. earned(account) returns recorded rewards plus rewards accrued since the account's last checkpoint, rounded down in token units. claim() records accrued rewards, requires a nonzero reward no greater than the reserve, reduces the reserve, transfers the reward to the caller, and emits Claimed. Transfers debit the pool by the specified amount; a token may deliver less to a recipient. Accrual uses a global cumulative rate updated on rate changes and account checkpoints; fractional rewards discarded at each account checkpoint are not carried forward. Unauthorized role calls revert Unauthorized, zero addresses revert ZeroAddress, zero requested amounts or zero received amounts revert ZeroAmount, insufficient principal reverts InsufficientStake, a zero claim reverts NoReward, insufficient reserve reverts InsufficientReserve, and a token transfer returning false reverts TransferFailed. Calls to fund, stake, withdraw, or claim during another such call revert Busy. Arithmetic overflow reverts. Constructor signature: constructor(address token_, address operator_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

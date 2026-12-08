@@ -1,0 +1,17 @@
+{
+  "task_id": "flash-loan-provider-b04",
+  "archetype": "flash-loan-provider",
+  "split": "train",
+  "contract_name": "AlderFlashStation",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:flash-loan-provider-b04-alderflashstation",
+  "behavioral_spec": "AlderFlashStation provides native-currency loans that must be repaid during the same transaction. The deployer is the administrator. Initially the operator is the zero address and the fixed fee is zero. admin(), operator(), and fee() return the corresponding settings. The administrator alone may call setOperator(account), which accepts any address including zero and emits OperatorSet(account), or setFee(amount), which accepts any amount and emits FeeSet(amount). Other callers receive Unauthorized. Anyone may call fund() with nonzero value to add liquidity and emit Funded(sender, amount); zero value causes ZeroAmount. Plain native-currency transfers are also accepted, without an event, including repayment transfers. Only the current operator may call loan(amount); other callers receive Unauthorized. A zero amount causes ZeroAmount, an amount greater than the station's current balance causes InsufficientLiquidity, and a loan attempted while another loan is outstanding causes LoanActive. The station sends amount to the operator while invoking onFlashLoan(amount, fee) on it. If that call fails, loan reverts with CallbackFailed. After the callback returns, the station's balance must be at least its balance immediately before the loan plus the fee captured at the start of the loan, or loan reverts with Underpaid. A successful loan emits LoanCompleted(operator, amount, fee). All state changes and transfers are reverted if the loan fails. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

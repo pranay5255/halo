@@ -1,0 +1,17 @@
+{
+  "task_id": "erc20-staking-pool-b06",
+  "archetype": "erc20-staking-pool",
+  "split": "train",
+  "contract_name": "WillowBatchStakePool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:erc20-staking-pool-b06-willowbatchstakepool",
+  "behavioral_spec": "Implement an ERC20 staking pool that accepts a batch of stake amounts in one call and tracks each deposited amount as a separate entry for the sender. The pool is created with a staking token address and a reward rate per second scaled by 1e18. stakeBatch(amounts) requires a non-empty array, requires every listed amount to be non-zero, sums the amounts, pulls the total token amount from the caller into the pool, creates one active entry per listed amount with amount, started-at time, and last-claimed time set to the current block timestamp, and emits BatchStaked with the caller, number of created entries, and total amount. claimBatch(entryIds) requires a non-empty array, requires every referenced entry to exist and still be active, computes each selected entry's accrued reward as amount * reward rate * elapsed seconds / 1e18 using the time since that entry was last claimed, updates each selected entry's last-claimed time to the current block timestamp, transfers the summed reward tokens to the caller when the summed reward is non-zero, and emits RewardsClaimed with the caller and the summed reward. exitBatch(entryIds) requires a non-empty array, requires every referenced entry to exist and still be active, computes each selected entry's accrued reward using the same formula, marks each selected entry inactive, zeroes its amount, sums principal and reward across the batch, transfers principal plus reward tokens to the caller, and emits BatchExited with the caller, number of processed entries, summed principal, and summed reward. pendingReward(account, entryId) returns zero for an inactive entry and otherwise returns the reward accrued since that entry's last-claimed time. entryCount(account) returns how many entries have ever been created for that account. getEntry(account, entryId) returns the stored amount, started-at time, last-claimed time, and active flag for the chosen entry and reverts if the entry does not exist. stakingToken() returns the token address and rewardRatePerSecond() returns the configured reward rate. stakeBatch reverts with EmptyBatch for an empty array, with ZeroAmount if any amount is zero, and with TokenTransferFailed if the token pull does not report success. claimBatch and exitBatch revert with EmptyBatch for an empty array, with InvalidEntry for an out-of-range entry id, with InactiveEntry for an already exited entry, and with TokenTransferFailed if the token payout does not report success. Constructor signature: constructor(address token_, uint256 rewardRatePerSecond_).",
+  "corpus_role": "benchmark"
+}

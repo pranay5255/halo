@@ -1,0 +1,75 @@
+{
+  "archetype": "delegated-meta-transaction-forwarder",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_076280e822dee079016b15d5f3062087d281827fa59aaf6ada",
+  "usage": {
+    "input_tokens": 186,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 954,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1140
+  },
+  "estimated_cost_usd": "0.004956",
+  "briefs": [
+    {
+      "title": "Parcel Pickup Delegate",
+      "functional_spec": "A parcel keeper records labeled parcels and lets their owners sign requests delegating pickup to named collectors. A collector presents the signed request to mark an available parcel as picked up. Emit events when parcels are recorded, pickup is delegated, and pickup occurs. Reject requests for unknown or already collected parcels, and reject requests after their stated expiry.",
+      "defensive_property": "Picking up one parcel leaves every other parcel's status unchanged."
+    },
+    {
+      "title": "Garden Plot Watering",
+      "functional_spec": "A garden coordinator registers plots with a remaining water allowance. Plot holders can sign requests allowing a named helper to record a watering amount. Emit events for registration, allowance changes, and watering. A watering amount must be positive and no greater than the remaining allowance; expired requests are not accepted.",
+      "defensive_property": "Each accepted watering reduces the plot's remaining allowance by exactly the recorded amount."
+    },
+    {
+      "title": "Workshop Seat Reservation",
+      "functional_spec": "A workshop organizer creates sessions with fixed seat capacities. Participants can sign requests authorizing a named assistant to reserve or cancel their seat. Emit events for session creation, reservations, and cancellations. Reject reservations for full sessions or already reserved seats, and reject cancellation of a seat that is not reserved.",
+      "defensive_property": "A session's reservation count always equals the number of seats currently reserved for that session."
+    },
+    {
+      "title": "Lantern Festival Votes",
+      "functional_spec": "A festival register lists lantern designs and gives each registered visitor one vote. A visitor may sign a request allowing a named representative to cast that vote for a listed design. Emit events for design listing, visitor registration, and votes. Reject votes for unlisted designs, requests from unregistered visitors, and a second vote by the same visitor.",
+      "defensive_property": "The sum of all design vote totals equals the number of visitors who have voted."
+    },
+    {
+      "title": "Bakery Credit Transfer",
+      "functional_spec": "A bakery ledger assigns nonnegative credit balances to customers. A customer may sign a request allowing a named clerk to transfer a specified positive amount of their credit to another registered customer. Emit events for customer registration, credit issuance, and transfers. Reject transfers exceeding the sender's balance or naming an unregistered recipient.",
+      "defensive_property": "An accepted transfer preserves the combined credit balance of all customers."
+    },
+    {
+      "title": "Museum Loan Returns",
+      "functional_spec": "A small museum records artifacts loaned to registered borrowers. A borrower can sign a request permitting a named courier to return a specified artifact. Emit events for artifact registration, loans, and returns. Reject a loan of an artifact already on loan and a return when the artifact is not on loan to the signing borrower.",
+      "defensive_property": "After a return, the returned artifact is available and the borrower's other loans remain unchanged."
+    },
+    {
+      "title": "Story Club Reading Progress",
+      "functional_spec": "A story club records books with fixed chapter counts and tracks each member's completed chapters. Members may sign requests allowing named companions to update their progress for a registered book. Emit events for book registration and progress updates. Accept progress only when it does not decrease and does not exceed the book's chapter count.",
+      "defensive_property": "A member's recorded progress for a book never exceeds that book's chapter count."
+    },
+    {
+      "title": "Community Pantry Claims",
+      "functional_spec": "A pantry records batches of meal tokens and assigns token allowances to registered households. A household may sign a request authorizing a named volunteer to claim a positive number of tokens from an available batch. Emit events for batch creation, allowance assignment, and claims. Reject claims larger than either the household's remaining allowance or the batch's remaining tokens.",
+      "defensive_property": "Each accepted claim decreases the household allowance and the batch remainder by the same claimed amount."
+    },
+    {
+      "title": "Music Room Equipment Checkout",
+      "functional_spec": "A music room registers instruments and members. A member may sign a request allowing a named attendant to check out an available instrument to that member or check it back in. Emit events for registration, checkout, and return. Reject checkout of an unavailable instrument and return of an instrument not checked out to the signing member.",
+      "defensive_property": "An instrument is assigned to at most one member at a time."
+    },
+    {
+      "title": "Town Mural Tile Labels",
+      "functional_spec": "A town mural maintains numbered tiles, each with an owner and a short label. An owner may sign a request permitting a named painter to replace the label on one owned tile. Emit events when tiles are created, ownership is reassigned, and labels are changed. Reject edits to nonexistent tiles, edits signed by someone other than the current owner, and labels longer than the stated limit.",
+      "defensive_property": "Changing a tile's label does not change its owner or the labels of other tiles."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "erc20-staking-pool-b05",
+  "archetype": "erc20-staking-pool",
+  "split": "train",
+  "contract_name": "ReedbankStakePool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:erc20-staking-pool-b05-reedbankstakepool",
+  "behavioral_spec": "ReedbankStakePool holds one ERC20 token for principal and rewards. Its constructor takes a nonzero token address, records the deployer as admin, starts with no operator and a zero reward rate, and initializes the reward index at the deployment timestamp. The token is expected to have conventional transfer and transferFrom behavior and return a boolean. admin(), operator(), token(), rate(), totalStaked(), rewardReserve(), stakeOf(account), and earned(account) report the corresponding values. The admin alone may call setOperator(account), which permits the zero address to disable the role and emits OperatorSet. The operator alone may call setRate(newRate), which first records rewards through the current timestamp at the old rate, then sets the new rate and emits RateSet. The rate is the reward index increment per second; an account earns its stake multiplied by the index increase divided by 1e18, rounded down whenever that account is checkpointed. The index increases even when nobody is staked. earned includes uncheckpointed rewards calculated through the current timestamp. stake(amount) checkpoints the caller, transfers a positive amount from the caller, increases principal, and emits Staked. withdraw(amount) checkpoints the caller, decreases principal, transfers the positive amount to the caller, and emits Withdrawn; an amount above the caller's stake reverts with InsufficientStake. Anyone may call fundRewards(amount) to transfer a positive amount into the separate reward reserve, emitting RewardsFunded. claim() checkpoints the caller and transfers all accrued rewards, decreasing the reserve and emitting Claimed. A zero claim reverts with ZeroAmount, and a claim exceeding the reserve reverts with InsufficientRewards. Zero token address reverts with ZeroAddress. Non-admin role assignment reverts with NotAdmin and non-operator rate changes revert with NotOperator; role checks occur before other work. Zero amounts revert with ZeroAmount. A token operation returning false reverts with TransferFailed; token reverts propagate. Solidity checked arithmetic applies to all calculations. Constructor signature: constructor(address tokenAddress).",
+  "corpus_role": "benchmark"
+}

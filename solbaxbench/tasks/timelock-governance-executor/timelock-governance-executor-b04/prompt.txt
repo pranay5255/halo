@@ -1,0 +1,44 @@
+Implement a self-contained Solidity smart contract named `VesperRoleTimelock` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidConfig();
+    error Unauthorized();
+    error InvalidTarget();
+    error NotPending();
+    error InvalidBatch();
+    error TooEarly();
+    error CallFailed();
+    event Scheduled(uint256 indexed id, address indexed target, uint256 readyAt, bytes data);
+    event Canceled(uint256 indexed id);
+    event Executed(uint256 indexed id);
+    event ExecutionFailed(uint256 indexed id);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function delay() external view returns (uint256);
+    function schedule(address target, bytes calldata data) external returns (uint256 id);
+    function cancel(uint256 id) external;
+    function execute(uint256[] calldata ids) external;
+    function operation(uint256 id) external view returns (address target, uint256 readyAt, uint8 status, bytes memory data);
+}
+```
+
+Functional Specification:
+VesperRoleTimelock schedules zero-value administrative calls for execution after a fixed delay. Its constructor takes nonzero admin and operator addresses and a nonzero delay in seconds; otherwise it reverts with InvalidConfig. The roles and delay never change. admin(), operator(), and delay() return those values. Only the admin may schedule or cancel operations; only the operator may execute them. An unauthorized caller receives Unauthorized before other checks. schedule(target, data) requires a nonzero target or reverts with InvalidTarget. It assigns an ID starting at 1 and increasing by one, stores the target, calldata, and earliest execution timestamp (the current timestamp plus delay), sets status to 1, emits Scheduled, and returns the ID. operation(id) returns the target, timestamp, status, and calldata; an unknown ID has zero values. Status 1 means pending, 2 means completed, 3 means canceled, and 4 means the scheduled call was attempted but its target reverted. cancel(id) requires a pending operation or reverts with NotPending; it sets status to 3 and emits Canceled. execute(ids) accepts one or more IDs, with no upper bound on the batch size, or reverts with InvalidBatch for an empty list. In order, each ID must be pending or the call reverts with NotPending, and the current timestamp must be at least its stored timestamp or the call reverts with TooEarly. The operation is marked completed and its target is called with the stored calldata and no native value. A successful call emits Executed. A call whose target reverts must not block the rest of the batch: that operation is marked with status 4, ExecutionFailed is emitted for it, and processing continues with the remaining IDs, so a single reverting target can never deny execution to other ready operations. Only the ordering checks are atomic: an unissued, already completed, canceled, or not yet ready ID reverts the whole call, so duplicate IDs in one batch revert with NotPending. A reverting target never rolls back the operations that already completed in the same call. Calls to a target without code can succeed under ordinary EVM call rules. The contract has no payable entry point. Constructor signature: constructor(address admin_, address operator_, uint256 delay_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

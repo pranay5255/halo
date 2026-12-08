@@ -1,0 +1,75 @@
+{
+  "archetype": "simple-multisig-wallet",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_00cbf0568fd04dd5016b15d50b990087d2be61bacf60ab8c3a",
+  "usage": {
+    "input_tokens": 190,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 981,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1171
+  },
+  "estimated_cost_usd": "0.005095",
+  "briefs": [
+    {
+      "title": "Orchard Payment Queue",
+      "functional_spec": "A fixed set of orchard signers can propose payments from the contract's native-currency balance. Each signer may approve a proposal once, and any participant may execute it after the fixed approval threshold is met. Emit events for deposits, proposals, approvals, and successful payments. Reject zero-value payments, payments above the available balance, duplicate approvals, and repeat execution.",
+      "defensive_property": "A successful payment reduces the contract balance by exactly the paid amount and leaves other proposals unchanged."
+    },
+    {
+      "title": "Lantern Festival Budget",
+      "functional_spec": "Festival signers propose allocations from a funded native-currency budget to named festival categories. Once the fixed threshold approves an allocation, anyone may finalize it, increasing that category's recorded allocation. Emit events for funding, proposals, approvals, and finalizations. Reject empty category names, zero allocations, duplicate approvals, and allocations exceeding the unallocated budget.",
+      "defensive_property": "The sum of finalized category allocations never exceeds the total budget funded."
+    },
+    {
+      "title": "Museum Exhibit Registry",
+      "functional_spec": "Museum signers propose adding or removing exhibit labels. A proposal takes effect when executed after the fixed approval threshold is reached. Emit events for proposals, approvals, additions, and removals. Reject empty labels, duplicate approvals, adding an existing label, removing an absent label, and executing a proposal more than once.",
+      "defensive_property": "Adding or removing one exhibit label leaves the presence of every other label unchanged."
+    },
+    {
+      "title": "Cloud Garden Supply Ledger",
+      "functional_spec": "Garden signers propose increases or decreases to the recorded stock of a named supply. After the fixed threshold approves, anyone may execute the stock change. Emit events for proposals, approvals, and applied stock changes. Reject empty supply names, zero changes, duplicate approvals, decreases larger than current stock, and repeat execution.",
+      "defensive_property": "Each executed stock change alters only the named supply's quantity by the proposed amount."
+    },
+    {
+      "title": "Riverboat Fare Setting",
+      "functional_spec": "Riverboat signers propose a new fare for a named route. Anyone may apply the proposed fare after the fixed approval threshold is met. Emit events for proposals, approvals, and fare updates, including the old and new fares. Reject empty route names, fares above a fixed maximum, duplicate approvals, and repeat execution; a zero fare is permitted.",
+      "defensive_property": "Every route's fare remains at or below the fixed maximum."
+    },
+    {
+      "title": "Star Theater Reservations",
+      "functional_spec": "Theater signers propose reservations of a specified number of seats for named performances. Once the fixed threshold approves, anyone may confirm the reservation. Emit events for proposals, approvals, and confirmations. Each performance has a fixed seat capacity; reject zero-seat reservations, duplicate approvals, reservations exceeding remaining capacity, and repeat execution.",
+      "defensive_property": "Confirmed reservations for a performance never total more than its seat capacity."
+    },
+    {
+      "title": "Pebble Club Membership",
+      "functional_spec": "Club signers propose admitting or removing named members. After the fixed threshold approves, anyone may execute the membership change. Emit events for proposals, approvals, admissions, and removals. Reject empty member names, duplicate approvals, admitting an existing member, removing a nonmember, and repeat execution.",
+      "defensive_property": "The recorded member count equals admissions minus removals from the initially empty club."
+    },
+    {
+      "title": "Meadow Grant Schedule",
+      "functional_spec": "Meadow signers propose a native-currency grant to a recipient with a future release time. After the fixed threshold approves, anyone may release the grant when that time arrives. Emit events for deposits, proposals, approvals, and releases. Reject zero grants, release times not in the future when proposed, duplicate approvals, early release, insufficient balance, and repeat release.",
+      "defensive_property": "No grant is paid before its specified release time."
+    },
+    {
+      "title": "Fictional Lighthouse Messages",
+      "functional_spec": "Lighthouse signers propose short text notices for a public notice board. Anyone may publish an approved notice after the fixed threshold is met, appending it to the board. Emit events for proposals, approvals, and publications with the notice's board position. Reject empty notices, notices longer than a fixed limit, duplicate approvals, and repeat publication.",
+      "defensive_property": "Publishing a notice appends exactly one entry without changing earlier entries."
+    },
+    {
+      "title": "Clockwork Workshop Tasks",
+      "functional_spec": "Workshop signers propose changing a named task's status among planned, active, and complete. Anyone may apply a change after the fixed threshold approves it, provided the task still has the status stated in the proposal. Emit events for proposals, approvals, and status changes. New tasks begin as planned; reject empty task names, changes to the current status, duplicate approvals, stale proposals, and repeat execution.",
+      "defensive_property": "Executing a status change leaves every other task's status unchanged."
+    }
+  ]
+}

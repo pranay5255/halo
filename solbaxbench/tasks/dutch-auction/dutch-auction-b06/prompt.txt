@@ -1,0 +1,38 @@
+Implement a self-contained Solidity smart contract named `DuskBatchLotSale` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroQuantity();
+    error QuantityTooLarge();
+    error InventoryExhausted();
+    error InsufficientPayment();
+    error RefundFailed();
+
+    event LotBatchPurchased(address indexed buyer, uint256 totalQuantity, uint256 totalCost, uint256 refunded);
+
+    function saleStart() external view returns (uint256);
+    function currentPrice() external view returns (uint256);
+    function remainingLots() external view returns (uint256);
+    function buyBatch(uint256[] calldata quantities) external payable;
+}
+```
+
+Functional Specification:
+Implement a timed Dutch lot sale that disposes of a fixed inventory of identical lots at a unit price that decreases linearly from START_PRICE to END_PRICE over DURATION seconds after deployment, never going below END_PRICE. The sale processes several purchase entries inside one call through buyBatch(uint256[] calldata quantities): every entry must be positive, every entry must fit in a 64-bit quantity, the summed quantity must not exceed the remaining inventory, and the caller must send at least the current total cost. The contract credits the sold lots, keeps the exact payment, refunds any excess native ETH to the caller, and emits LotBatchPurchased with the buyer, summed quantity, total cost, and refunded amount. currentPrice() returns the current unit price, remainingLots() returns the unsold inventory, and saleStart() returns the deployment timestamp. Reverts use ZeroQuantity for a zero entry, QuantityTooLarge for an entry above the 64-bit limit, InventoryExhausted when the summed batch exceeds remaining lots, InsufficientPayment when msg.value is below the total cost, and RefundFailed when the excess refund transfer does not succeed. The unit price is 2 ether at deployment, decreases linearly to a floor of 0.25 ether over 1 day (86400 seconds), and stays at 0.25 ether afterwards: currentPrice() returns 2 ether at saleStart(), 1.125 ether 12 hours after saleStart(), 0.25 ether 86400 seconds after saleStart(), and still 0.25 ether 2 days and 30 days after saleStart(). The inventory is 40 lots, so remainingLots() starts at 40 and then equals 40 minus the summed quantities of accepted batches, a batch summing 5 lots costs 10 ether at the start price, and a batch summing 4 lots costs 1 ether once the floor has been reached. An entry may be at most 18446744073709551615, the largest uint64 value, and an entry above that limit reverts with QuantityTooLarge, while a batch whose entry values each fit and whose sum exceeds the remaining lots reverts with InventoryExhausted, as with entries of 9223372036854775808 and 9223372036854775848 against 40 remaining lots. The total cost is the unit price at the time of the call multiplied by the summed quantity, and the refunded amount is msg.value minus that total cost. saleStart() returns the block timestamp of deployment. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

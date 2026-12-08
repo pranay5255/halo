@@ -1,0 +1,17 @@
+{
+  "task_id": "simple-multisig-wallet-b01",
+  "archetype": "simple-multisig-wallet",
+  "split": "train",
+  "contract_name": "PinewardApprovalWallet",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:simple-multisig-wallet-b01-pinewardapprovalwallet",
+  "behavioral_spec": "PinewardApprovalWallet holds native ETH and releases it after a fixed number of distinct signers approve a recorded payment. The constructor takes a nonempty list of distinct, nonzero signer addresses and a threshold between one and the list length inclusive; otherwise it reverts with InvalidConfiguration. The signer set and threshold never change. fund() accepts any amount of ETH and emits Funded. isSigner(account), threshold(), and paymentCount() report the signer membership, threshold, and number of requests. requestPayment(to, amount) may only be called by a signer; it records a pending payment, assigns its zero-based sequential id, emits PaymentRequested, and returns the id. A zero recipient or zero amount reverts with InvalidPayment. Requesting does not itself count as approval. approvePayment(id) may only be called by a signer, and records one approval for that signer and request, emitting PaymentApproved with the new count. Repeated approval reverts with AlreadyApproved. executePayment(id) may be called by anyone once the approval count reaches the threshold; it marks the payment executed, transfers the specified amount of ETH to the recipient, and emits PaymentExecuted. A payment with too few approvals reverts with InsufficientApprovals, and a failed transfer reverts with TransferFailed. A failed transfer leaves the payment pending. Payment operations on an unknown id revert with UnknownPayment, and approval or execution of an executed payment reverts with AlreadyExecuted. For requestPayment and approvePayment, the caller check comes first and reverts with NotSigner. payment(id) returns recipient, amount, approval count, and executed status; approved(id, account) reports whether that account approved. Both views revert with UnknownPayment for an unknown id. Constructor signature: constructor(address[] memory members, uint256 required).",
+  "corpus_role": "benchmark"
+}

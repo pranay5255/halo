@@ -1,0 +1,17 @@
+{
+  "task_id": "constant-product-mini-amm-b03",
+  "archetype": "constant-product-mini-amm",
+  "split": "train",
+  "contract_name": "QuartzTierPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Vault Share Inflation or First-Depositor Attack"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:constant-product-mini-amm-b03-quartztierpool",
+  "behavioral_spec": "Implement a two-token constant-product liquidity pool with tradable pool shares and a volume-tiered swap fee. The constructor takes tokenA and tokenB addresses and exposes them via tokenA() and tokenB(). deposit(amountA, amountB) pulls both tokens from the caller with transferFrom, mints pool shares for the caller, emits Deposited, and returns the minted shares; it reverts with ZeroAmount when either amount is zero, with InsufficientReserves when a non-initial deposit is not proportional enough to mint a positive share amount, and with TransferFailed when a token transfer returns false. The initial deposit mints the smaller of the two amounts as shares. Later deposits mint the smaller of amountA * totalShares / reserveA and amountB * totalShares / reserveB, with both divisions truncating toward zero, using the pool's internal reserve accounting rather than raw token balances, so tokens sent directly to the pool never change the share price used for a later depositor. A non-initial deposit transfers only the token amounts that back the minted shares, so any excess stays with the caller, and it reverts with InsufficientReserves when the supplied amounts cannot back those shares. A later depositor must be able to redeem at least 99 percent of the value it deposited. In particular, when one account deposits 1 unit of each token, 1e21 base units of tokenA are then transferred directly to the pool, and a second account deposits 1000 units of each token, that second account must receive back at least 99 percent of both deposited amounts when it redeems every share it received. redeem(shares) burns the caller's shares, sends the proportional reserveA and reserveB amounts with transfer, emits Redeemed, and returns both amounts; it reverts with ZeroAmount for zero shares, InsufficientShares when the caller balance is too low, and TransferFailed when a token transfer returns false. swap(tokenIn, amountIn, minOut) accepts only tokenA or tokenB, reverts with InvalidToken otherwise, pulls amountIn with transferFrom, applies the current tier fee, computes the constant-product output, reverts with ZeroAmount for zero input, InsufficientReserves when reserves are zero, SlippageExceeded when output is below minOut, and TransferFailed when the output transfer returns false; it emits Swapped with the actor, tokenIn, amountIn, amountOut, and the fee basis points and tier actually applied to that swap, which are the values in force before the swap input is added to cumulativeVolume, updates reserves and cumulativeVolume, and returns amountOut. The fee tier is derived from cumulativeVolume: tier 0 below 1e21 volume uses 30 bps, tier 1 below 1e24 uses 20 bps, tier 2 otherwise uses 10 bps; feeTier() and feeBps() expose the current values. balanceOf(account) returns pool shares, totalShares() returns shares in circulation, reserveA() and reserveB() return pool token balances, and cumulativeVolume() returns accumulated gross input volume. Constructor signature: constructor(address a, address b).",
+  "corpus_role": "benchmark"
+}

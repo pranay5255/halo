@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `SolsticeTokenVesting` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidConfig();
+    error Unauthorized();
+    error AlreadyFunded();
+    error NotFunded();
+    error NothingToRelease();
+    error TokenTransferFailed();
+
+    event Funded(address indexed admin, uint256 amount);
+    event Released(address indexed beneficiary, uint256 amount, uint256 cumulative);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function token() external view returns (address);
+    function beneficiary() external view returns (address);
+    function start() external view returns (uint64);
+    function duration() external view returns (uint64);
+    function allocation() external view returns (uint128);
+    function funded() external view returns (bool);
+    function released() external view returns (uint256);
+    function vested() external view returns (uint256);
+    function fund() external;
+    function release() external;
+}
+```
+
+Functional Specification:
+SolsticeTokenVesting holds one fixed token allocation for a beneficiary. The constructor takes the token, operator, beneficiary, start time, duration, and allocation; the deployer is the permanent admin. It reverts with InvalidConfig if any address is zero or the duration or allocation is zero. Allocation is a uint128 and duration and start are uint64. admin(), operator(), token(), beneficiary(), start(), duration(), allocation(), funded(), and released() expose the corresponding values. The admin alone may call fund() once. It transfers the entire allocation from the admin to the contract using transferFrom, marks the schedule funded, and emits Funded. A non-admin call reverts with Unauthorized; a second funding call reverts with AlreadyFunded; a token operation returning false reverts with TokenTransferFailed. The token is expected to transfer the stated amount without fees. vested() returns zero through the start time, the whole allocation at or after start plus duration, and otherwise the floor of allocation multiplied by elapsed time divided by duration. This calculation is independent of funding. The operator alone may call release(). It reverts with Unauthorized for any other caller, NotFunded before funding, and NothingToRelease when the vested amount does not exceed the amount already released. Otherwise it transfers the difference to the beneficiary, records the cumulative released amount, and emits Released with the amount and cumulative total. A token transfer returning false reverts with TokenTransferFailed. Token call reverts propagate. Constructor signature: constructor(address token_, address operator_, address beneficiary_, uint64 start_, uint64 duration_, uint128 allocation_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

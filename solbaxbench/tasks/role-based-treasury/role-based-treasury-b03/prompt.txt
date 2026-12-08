@@ -1,0 +1,63 @@
+Implement a self-contained Solidity smart contract named `SpruceTierTreasury` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function allowance(address owner, address spender) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error NotAdmin();
+    error NotCashier();
+    error ZeroAmount();
+    error ZeroAddress();
+    error TransferFailed();
+    error InvalidFeeConfig();
+
+    event Deposited(address indexed from, uint256 amount);
+    event CashierUpdated(address indexed account);
+    event FeeCollectorUpdated(address indexed account);
+    event FeeScheduleUpdated(uint256 tierOneVolume, uint256 tierTwoVolume, uint256 baseFeeBps, uint256 tierOneFeeBps, uint256 tierTwoFeeBps);
+    event Disbursed(address indexed recipient, uint256 grossAmount, uint256 feeAmount, uint256 feeBps);
+
+    function admin() external view returns (address);
+    function token() external view returns (address);
+    function cashier() external view returns (address);
+    function feeCollector() external view returns (address);
+    function treasuryBalance() external view returns (uint256);
+    function volumeOf(address account) external view returns (uint256);
+    function tierOneVolume() external view returns (uint256);
+    function tierTwoVolume() external view returns (uint256);
+    function baseFeeBps() external view returns (uint256);
+    function tierOneFeeBps() external view returns (uint256);
+    function tierTwoFeeBps() external view returns (uint256);
+    function deposit(uint256 amount) external;
+    function setCashier(address account) external;
+    function setFeeCollector(address account) external;
+    function configureFeeSchedule(uint256 newTierOneVolume, uint256 newTierTwoVolume, uint256 newBaseFeeBps, uint256 newTierOneFeeBps, uint256 newTierTwoFeeBps) external;
+    function quoteDisbursement(address cashierAccount, uint256 grossAmount) external view returns (uint256 feeAmount, uint256 netAmount, uint256 feeBps);
+    function disburse(address recipient, uint256 grossAmount) external;
+}
+```
+
+Functional Specification:
+Implement an ERC20 treasury with two roles and a volume-based fee schedule. The deployer is the admin. The contract stores one ERC20 token address set at deployment, one cashier address allowed to execute payouts, one fee collector address that receives payout fees, and a three-step fee schedule. deposit(amount) pulls amount tokens from the caller into the treasury using transferFrom, emits Deposited, and reverts with ZeroAmount when amount is zero or TransferFailed when the token transfer reports failure or reverts. setCashier(account) updates the cashier role, emits CashierUpdated, and only the admin may call it; any other caller reverts with NotAdmin. setFeeCollector(account) updates the fee collector address, emits FeeCollectorUpdated, and only the admin may call it; any other caller reverts with NotAdmin. The new fee collector cannot be the zero address; otherwise the call reverts with ZeroAddress. configureFeeSchedule(tierOneVolume, tierTwoVolume, baseFeeBps, tierOneFeeBps, tierTwoFeeBps) stores the tier thresholds and fee rates, emits FeeScheduleUpdated, and only the admin may call it; any other caller reverts with NotAdmin. tierTwoVolume must be greater than or equal to tierOneVolume, and each fee rate must be at most 10000 basis points; otherwise the call reverts with InvalidFeeConfig. The applicable fee rate for a payout depends on the cashier's recorded cumulative gross payout volume before that payout: baseFeeBps applies while volume is below tierOneVolume, tierOneFeeBps applies while volume is at least tierOneVolume and below tierTwoVolume, and tierTwoFeeBps applies once volume is at least tierTwoVolume. quoteDisbursement(cashierAccount, grossAmount) returns the fee amount, net recipient amount, and current fee rate for that cashier based on the stored volume and the grossAmount argument. A zero grossAmount returns zeros except for the current fee rate. disburse(recipient, grossAmount) may only be called by the cashier; any other caller reverts with NotCashier. It also reverts with ZeroAmount when grossAmount is zero. The function computes the current fee from the cashier's recorded volume, sends the fee portion to the fee collector and the net portion to recipient using ERC20 transfers, increments the cashier's recorded volume by grossAmount, and emits Disbursed with the gross amount, fee amount, and fee rate used. If either token transfer reports failure or reverts, the call reverts with TransferFailed. admin(), token(), cashier(), feeCollector(), treasuryBalance(), volumeOf(account), tierOneVolume(), tierTwoVolume(), baseFeeBps(), tierOneFeeBps(), and tierTwoFeeBps() expose the current configuration and state. Constructor signature: constructor(address tokenAddress, address initialFeeCollector, uint256 initialTierOneVolume, uint256 initialTierTwoVolume, uint256 initialBaseFeeBps, uint256 initialTierOneFeeBps, uint256 initialTierTwoFeeBps).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

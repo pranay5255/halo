@@ -1,0 +1,40 @@
+{
+  "archetype": "linear-token-vesting",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0b1d04686e8593f0016b15d2a663b087d29f12368867289549",
+  "usage": {
+    "input_tokens": 177,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 426,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 603
+  },
+  "estimated_cost_usd": "0.002307",
+  "briefs": [
+    {
+      "title": "Monthly Garden Grant",
+      "functional_spec": "A single contract holds a fixed allocation of a fictional Bloom token for one beneficiary. The allocation becomes available in twelve equal monthly installments, beginning one month after setup. Anyone may request a release, which sends all currently available, unreleased tokens to the beneficiary and emits a Release event with the beneficiary and amount. Before the first installment, or when nothing new is available, a request returns without a transfer or event. After the twelfth installment, the full allocation is available, and no further release occurs once it has all been sent.",
+      "defensive_property": "The total amount released plus the amount remaining in the allocation always equals the original allocation."
+    },
+    {
+      "title": "Museum Exhibit Schedules",
+      "functional_spec": "A single contract maintains separate fixed schedules for fictional museums, each with its own beneficiary, token allocation, start time, and end time. An authorized organizer may register a schedule before its start, emitting a ScheduleCreated event. Tokens become available evenly over time from start to end; the beneficiary may claim the currently available amount, emitting a Claimed event when tokens are sent. A claim at or before the start sends nothing, and a claim at or after the end can collect the entire unclaimed remainder.",
+      "defensive_property": "Registering or claiming one museum's schedule leaves every other museum's allocation and claimed amount unchanged."
+    },
+    {
+      "title": "Orchard Grant with Destination Change",
+      "functional_spec": "A single contract holds a fixed fictional Orchard token grant that becomes available in four equal installments at fixed quarterly dates. The current recipient may change the destination for future releases, emitting a DestinationChanged event, and may claim all available, unclaimed tokens, emitting a Released event when a transfer occurs. Changing the destination does not alter the schedule or move tokens already released. Claims before the first date or with no new tokens available send nothing and emit no release event; after the fourth date, the remaining allocation is fully available.",
+      "defensive_property": "Across all destination changes, the total amount released can never exceed the original grant."
+    }
+  ]
+}

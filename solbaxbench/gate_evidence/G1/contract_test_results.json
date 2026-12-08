@@ -1,0 +1,11 @@
+{
+  "test_module": "tests/test_prompt_contract.py",
+  "test_module_sha256": "f3457dc7541077c71b800e9374bc0bf3d66db64101c1cd20e72bb8a428da4273",
+  "executed_at_utc": "2026-12-06T18:20:57Z",
+  "tests_run": 14,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "prompt_contract_sha256": "953abef4b49761fb40b1c16dc7f0772c5ddefd783535c685ac12b66e33b3395b",
+  "matches_report_template": true
+}

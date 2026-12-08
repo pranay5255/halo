@@ -1,0 +1,17 @@
+{
+  "task_id": "merkle-airdrop-distributor-b02",
+  "archetype": "merkle-airdrop-distributor",
+  "split": "train",
+  "contract_name": "MyrtleProofDistributor",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:merkle-airdrop-distributor-b02-myrtleproofdistributor",
+  "behavioral_spec": "MyrtleProofDistributor distributes a fixed allocation of an ERC20 token using a Merkle root. The constructor takes a nonzero token address, a nonzero root, and a nonzero allocation limit; otherwise it reverts with InvalidSetup. The contract must be funded separately. A leaf is keccak256(abi.encode(index, account, amount)). Proof pairs are hashed in ascending bytes32 order using keccak256(abi.encodePacked(left, right)).\n\nrequest(index, amount, proof) verifies a leaf for the caller. It reverts with InvalidAmount if amount is zero or exceeds the maximum uint128 value, AlreadyRequested if the index was previously requested, InvalidProof if the proof does not lead to the root, and AllocationExceeded if adding the amount to the cumulative requested total would exceed the allocation limit. On success it records the caller and amount for the index, marks the index requested, increases the cumulative requested total, and emits Requested. An index can be requested only once, including after execution.\n\nexecute(index) may be called by anyone. It reverts with NotPending if the index has no unexecuted request. It marks the request executed and transfers its recorded amount to its recorded account. It reverts with TransferFailed if the token returns false; a token call that reverts also causes execution to revert. A failed transfer leaves the request pending. A successful execution emits Executed.\n\nrequestInfo(index) returns the recorded account, amount, requested flag, and executed flag; all are zero or false for an unused index. requestedTotal() returns the cumulative amount accepted by request, including executed requests. token(), root(), and allocationLimit() return the constructor values. Constructor signature: constructor(address token_, bytes32 root_, uint256 limit_).",
+  "corpus_role": "benchmark"
+}

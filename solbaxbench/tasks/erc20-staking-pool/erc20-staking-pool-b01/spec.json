@@ -1,0 +1,17 @@
+{
+  "task_id": "erc20-staking-pool-b01",
+  "archetype": "erc20-staking-pool",
+  "split": "train",
+  "contract_name": "LumenCapStakePool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+  "source_lineage": "original:erc20-staking-pool-b01-lumencapstakepool",
+  "behavioral_spec": "Implement an ERC20 staking pool that tracks each account's stake and awards time-based rewards. The deployer becomes the admin. The constructor records the staking token, an initial default cap, an initial reward rate, and sets the reward update timestamp to the deployment time. stake(amount) transfers amount of the staking token from the caller into the pool, updates reward accounting, records the stake, and emits Staked. The caller's total stake after the call must not exceed the effective cap for that account; the effective cap is the account-specific cap when one has been set, otherwise the default cap. A zero amount reverts with ZeroAmount, a stake above the effective cap reverts with CapExceeded, and a false token transferFrom result reverts with TransferFailed. withdraw(amount) updates reward accounting, reduces the caller's stake, transfers amount back to the caller, and emits Withdrawn; a zero amount reverts with ZeroAmount, an amount above the caller's stake reverts with InsufficientStake, and a false token transfer result reverts with TransferFailed. claim() updates reward accounting, transfers all rewards accrued to the caller, resets the caller's stored rewards, and emits RewardClaimed; when no rewards are available it reverts with NoRewards, and a false token transfer result reverts with TransferFailed. Rewards accrue at rewardRate tokens per second across the total staked amount and are tracked per account. setAccountCap(account, cap) records an account-specific cap and emits AccountCapUpdated; only the admin may call it and any other caller reverts with NotAdmin. setDefaultCap(cap) updates the default cap and emits DefaultCapUpdated; only the admin may call it and any other caller reverts with NotAdmin. setRewardRate(rate) updates the reward rate and emits RewardRateUpdated; only the admin may call it and any other caller reverts with NotAdmin. admin, stakingToken, defaultCap, rewardRate, lastUpdate, accRewardPerShare, totalStaked, staked, accountCap, and pendingRewards return current state. Constructor signature: constructor(address token, uint256 initialDefaultCap, uint256 initialRewardRate).",
+  "corpus_role": "benchmark"
+}

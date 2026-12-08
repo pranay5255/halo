@@ -1,0 +1,78 @@
+Implement a self-contained Solidity smart contract named `MarbleStairAuction` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IERC721 {
+    function transferFrom(address from, address to, uint256 tokenId) external;
+    function ownerOf(uint256 tokenId) external view returns (address);
+}
+
+interface IContract {
+    error NotSeller();
+    error NotListed();
+    error AlreadyListed();
+    error AuctionEnded();
+    error AuctionNotEnded();
+    error ZeroAmount();
+    error BidTooLow();
+    error NoBids();
+    error SettlementAlreadyRequested();
+    error SettlementNotRequested();
+    error AlreadySettled();
+    error BidTransferFailed();
+    error RefundFailed();
+    error PayoutFailed();
+    error BidsExist();
+
+    event Listed(address indexed seller, uint256 indexed tokenId);
+    event BidPlaced(address indexed bidder, uint256 amount, uint256 totalBid);
+    event LosingBidWithdrawn(address indexed bidder, uint256 amount);
+    event SettlementRequested(address indexed winner, uint256 amount);
+    event Settled(address indexed winner, address indexed seller, uint256 amount, uint256 tokenId);
+    event ItemRecovered(address indexed seller, uint256 indexed tokenId);
+
+    function listItem(uint256 tokenId) external;
+    function bid(uint256 amount) external;
+    function withdrawLosingBid() external;
+    function requestSettlement() external;
+    function executeSettlement() external;
+    function recoverItem() external;
+    function seller() external view returns (address);
+    function bidToken() external view returns (IERC20);
+    function item() external view returns (IERC721);
+    function tokenId() external view returns (uint256);
+    function endTime() external view returns (uint256);
+    function highestBidder() external view returns (address);
+    function highestBid() external view returns (uint256);
+    function bidOf(address bidder) external view returns (uint256);
+    function pendingWinner() external view returns (address);
+    function pendingAmount() external view returns (uint256);
+    function settlementRequested() external view returns (bool);
+    function settled() external view returns (bool);
+}
+```
+
+Functional Specification:
+Implement an ascending-bid auction for a single ERC721 item using an ERC20 token for bids. The seller lists the item with listItem(tokenId), which moves the NFT into the auction contract and records the seller. While the auction is active, bid(amount) pulls amount of the bid token from the caller with transferFrom, increases that caller's recorded bid total, requires the new total to exceed the current highest bid, and emits BidPlaced; it reverts with ZeroAmount for a zero amount, NotListed before listing, AuctionEnded after the end time, BidTooLow when the new total does not exceed the highest bid, and BidTransferFailed when the ERC20 transferFrom reports failure. Outbid bidders keep their recorded bid amount and may reclaim it after the end time. After the end time, a losing bidder may call withdrawLosingBid to reclaim the recorded bid amount; it reverts with AuctionNotEnded before the end, ZeroAmount for the current highest bidder or when there is nothing to reclaim, and RefundFailed if the ERC20 transfer reports failure. Settlement is a two-step request-then-execute flow: requestSettlement records the current highest bidder and amount as pending intermediate state and emits SettlementRequested; it reverts with AuctionNotEnded before the end time, NotListed before listing, NoBids when no bid exists, SettlementAlreadyRequested on repeat, and AlreadySettled after settlement. executeSettlement consumes that recorded pending state, moves the NFT to the pending winner, transfers the pending amount of bid token to the seller, marks the auction settled, and emits Settled; it reverts with SettlementNotRequested when no request is recorded, AlreadySettled on repeat, and PayoutFailed when the ERC20 payout transfer reports failure. If the auction closes with no bid recorded, the seller can recover the listed item with recoverItem, which transfers the NFT back to the seller and emits ItemRecovered; it reverts with NotSeller for any caller other than the seller, NotListed when no item was listed or the item was already recovered, AuctionNotEnded before the end time, and BidsExist when a bid was recorded. Recovering an item does not mark the auction settled. View functions expose seller, bid token, item, token id, end time, highest bidder, highest bid, per-bidder bid amount, pending winner, pending amount, settlement-requested flag, and settled flag. Constructor signature: constructor(IERC20 bidToken_, IERC721 item_, uint256 duration_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

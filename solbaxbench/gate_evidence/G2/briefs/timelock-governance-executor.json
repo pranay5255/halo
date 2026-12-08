@@ -1,0 +1,75 @@
+{
+  "archetype": "timelock-governance-executor",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_05161a0758c2a3d5016b15d525790487d2a792cc3bf51d25fe",
+  "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 845,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1033
+  },
+  "estimated_cost_usd": "0.004413",
+  "briefs": [
+    {
+      "title": "Orchard Fee Calendar",
+      "functional_spec": "Allow an administrator to schedule a new packing fee with an execution time at least two days later, execute it once due, or cancel it beforehand. Emit events when a fee change is scheduled, executed, or canceled. Reject fees above 100 units and execution before the scheduled time.",
+      "defensive_property": "Canceling a pending fee change leaves the current packing fee unchanged."
+    },
+    {
+      "title": "Lantern Festival Capacity",
+      "functional_spec": "Allow an administrator to queue a venue capacity increase or decrease for execution after a one-day delay. Emit events for queued changes and completed changes. Reject capacities below one or above 10,000, and allow execution at the exact scheduled time.",
+      "defensive_property": "After execution, the published capacity equals the value in the executed change."
+    },
+    {
+      "title": "Cloudberry Market Hours",
+      "functional_spec": "Allow an administrator to schedule replacement opening and closing hours for a market stall, execute the replacement after a twelve-hour delay, or cancel it before execution. Emit events for scheduling, execution, and cancellation. Require both hours to be whole hours from 0 through 23 and closing to be later than opening.",
+      "defensive_property": "Each executed replacement updates both hours together."
+    },
+    {
+      "title": "Paper Kite Curator",
+      "functional_spec": "Allow an administrator to nominate a new exhibition curator, who becomes curator when the administrator executes the nomination after a three-day delay. Emit events when a nomination is scheduled and when it is executed. Reject an empty nominee and execution before the delay expires.",
+      "defensive_property": "The current curator remains unchanged until a nomination is executed."
+    },
+    {
+      "title": "Copper Kettle Inventory Limit",
+      "functional_spec": "Allow an administrator to schedule a maximum inventory count for a named tea blend and execute the change after a six-hour delay. Emit events identifying the blend, proposed limit, and eventual execution. Accept limits from zero through 5,000 and allow multiple blends to have pending changes.",
+      "defensive_property": "Executing a change for one blend leaves every other blend's limit unchanged."
+    },
+    {
+      "title": "Moonlit Museum Labels",
+      "functional_spec": "Allow an administrator to schedule a replacement text label for an exhibit, execute it after a two-hour delay, or cancel it while pending. Emit events identifying the exhibit and the action taken. Reject empty labels and labels longer than 200 bytes.",
+      "defensive_property": "A canceled label change cannot later be executed."
+    },
+    {
+      "title": "Pebble Ferry Fare Table",
+      "functional_spec": "Allow an administrator to schedule a fare change for a named route and execute it after a forty-eight-hour delay. Emit events for scheduling and execution, including the route and fare. Permit a fare of zero, reject fares above 1,000 units, and reject a second pending change for the same route.",
+      "defensive_property": "Executing a route's pending change clears its pending entry so another change can be scheduled for that route."
+    },
+    {
+      "title": "Thistle Library Loan Window",
+      "functional_spec": "Allow an administrator to schedule a new loan period measured in whole days and execute it after a one-day delay. Emit events when the period is scheduled and applied. Accept periods from one through ninety days and reject attempts to execute an entry more than once.",
+      "defensive_property": "Each scheduled loan-period change can update the current period at most once."
+    },
+    {
+      "title": "Marzipan Workshop Switch",
+      "functional_spec": "Allow an administrator to schedule the opening or closing of workshop registrations and execute the scheduled status after a four-hour delay. Emit events for scheduling and execution, including the requested status. Allow a scheduled status to match the current status and allow execution at the exact due time.",
+      "defensive_property": "The registration status changes only when a scheduled status is executed."
+    },
+    {
+      "title": "Silver Acorn Budget Pots",
+      "functional_spec": "Allow an administrator to schedule a transfer of budget units between two named pots and execute it after a one-day delay. Emit events for scheduling and execution, identifying both pots and the amount. Require distinct pots, a positive amount, and enough units in the source pot at execution; reject execution before the due time.",
+      "defensive_property": "Every completed transfer preserves the combined balance of the two involved pots."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Credentials
+/.env
+/.env.*
+!/.env.example
+/.secrets/
+/.aws/
+*.pem
+*.key
+
+# Local dependencies and tooling
+/.venv/
+/.g0-toolchain/
+__pycache__/
+.pytest_cache/
+
+# Foundry and generated artifacts
+out/
+cache/
+/.synthesis_staging/
+checkpoints/
+checkpoint-*/
+*.safetensors
+*.parquet
+*.tar.gz

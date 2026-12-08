@@ -1,0 +1,44 @@
+Implement a self-contained Solidity smart contract named `LaurelDisbursementDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidAddress();
+    error ZeroAmount();
+    error Unauthorized();
+    error UnknownRequest();
+    error AlreadyExecuted();
+    error PaymentFailed();
+
+    event Funded(address indexed sender, uint256 amount);
+    event Requested(uint256 indexed id, address indexed recipient, uint256 amount);
+    event Executed(uint256 indexed id, address indexed recipient, uint256 amount);
+
+    function fund() external payable;
+    function requester() external view returns (address);
+    function executor() external view returns (address);
+    function nextId() external view returns (uint256);
+    function request(address recipient, uint256 amount) external returns (uint256);
+    function getRequest(uint256 id) external view returns (address recipient, uint256 amount, bool executed);
+    function execute(uint256 id) external;
+}
+```
+
+Functional Specification:
+Implement a native currency disbursement desk with a requester and an executor fixed at deployment. The constructor takes those two addresses and reverts with InvalidAddress if either is zero; the same address may hold both roles. fund() accepts native currency, reverts with ZeroAmount if no value is sent, and emits Funded with the sender and amount. The contract has no receive or fallback function. requester() and executor() return the respective role addresses. nextId() returns the next request identifier, initially 1. request(recipient, amount) may only be called by the requester; otherwise it reverts with Unauthorized. It reverts with InvalidAddress for a zero recipient and ZeroAmount for a zero amount, in that order. It records the recipient and amount under the next identifier, advances that identifier, emits Requested, and returns the assigned identifier. Requests do not reserve funds. getRequest(id) returns the recipient, amount, and execution status; for an unknown identifier it returns the zero address, zero, and false. execute(id) may only be called by the executor; otherwise it reverts with Unauthorized. It reverts with UnknownRequest if the identifier was not assigned, or AlreadyExecuted if it has already been executed. It marks the request executed and sends the specified amount of native currency to its recipient. If the payment fails, including when funds are insufficient, it reverts with PaymentFailed and the request remains unexecuted. On success it emits Executed. A request can be executed only once. Constructor signature: constructor(address requester_, address executor_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

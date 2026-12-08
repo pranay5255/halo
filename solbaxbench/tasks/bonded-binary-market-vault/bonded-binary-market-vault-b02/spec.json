@@ -1,0 +1,17 @@
+{
+  "task_id": "bonded-binary-market-vault-b02",
+  "archetype": "bonded-binary-market-vault",
+  "split": "heldout",
+  "contract_name": "OspreyBinaryReserve",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:bonded-binary-market-vault-b02-ospreybinaryreserve",
+  "behavioral_spec": "OspreyBinaryReserve holds native ETH for a single two-outcome market. The deployer is the resolver. Each wei deposited creates one unit of the selected outcome. The total deposited is limited to type(uint128).max so settlement arithmetic remains bounded. There is no receive or fallback function.\n\nbond(side) accepts ETH and credits the caller with units on side 0 or 1. It emits Bonded(account, side, amount). It reverts with Closed after settlement, BadSide for any other side, ZeroAmount for zero ETH, or LimitExceeded if the new total exceeds the limit, in that order.\n\nsettle(side) may only be called by the resolver, once, with side 0 or 1 and at least one unit on that side. It records the total deposited and total winning units as fixed settlement figures and emits Settled(side, pot, winningUnits). It reverts with Unauthorized, Closed, BadSide, or NoWinners, checked in that order.\n\nrequest(units) reserves a payout for the caller after settlement. The caller must have no outstanding request and must own at least units of the winning side. The payout is floor(units multiplied by the recorded pot divided by the recorded winning units); multiplication occurs before division. Units are removed immediately and the payout is recorded even when it is zero. It emits Requested(account, units, payout). It reverts with NotSettled, PendingRequest, ZeroAmount, or InsufficientUnits, checked in that order. Each request is rounded separately, and any remainder stays in the vault.\n\nexecute() clears the caller's outstanding request and sends its recorded payout to the caller, emitting Executed(account, payout). It reverts with NoRequest if none exists or TransferFailed if the native transfer fails. A failed transfer leaves the request intact. Zero-payout requests can be executed without a transfer.\n\nunitsOf(account, side) returns the account's units for that side, including zero for an unused side. pendingOf(account) returns whether a request exists and its recorded payout. market() returns whether settlement occurred, the winning side, the total deposited, and the recorded winning-unit count; before settlement the winning side and winning-unit count are zero. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

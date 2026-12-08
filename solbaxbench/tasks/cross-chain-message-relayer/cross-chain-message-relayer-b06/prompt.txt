@@ -1,0 +1,60 @@
+Implement a self-contained Solidity smart contract named `CairnMessageRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    struct Message {
+        uint32 sourceDomain;
+        uint64 nonce;
+        address recipient;
+        uint256 amount;
+        bytes payload;
+        bytes signature;
+    }
+
+    error Unauthorized();
+    error ZeroAddress();
+    error EmptyBatch();
+    error BatchTooLarge();
+    error UnknownDomain(uint32 sourceDomain);
+    error InvalidSignature();
+    error NonceAlreadyUsed(uint32 sourceDomain, uint64 nonce);
+    error IncorrectValue(uint256 expected, uint256 provided);
+    error PushFailed(uint256 index);
+    error NothingToWithdraw();
+    error TransferFailed();
+
+    event DomainVerifierSet(uint32 indexed sourceDomain, address indexed verifier);
+    event MessageRelayed(uint256 indexed index, uint32 indexed sourceDomain, uint64 indexed nonce, address recipient, uint256 amount);
+    event DeliveryFailed(uint256 indexed index, address indexed recipient, uint256 amount);
+    event PendingWithdrawn(address indexed account, uint256 amount);
+
+    function setDomainVerifier(uint32 sourceDomain, address verifier) external;
+    function relayBatch(Message[] calldata messages) external payable;
+    function withdrawPending() external;
+    function owner() external view returns (address);
+    function verifierOf(uint32 sourceDomain) external view returns (address);
+    function isNonceUsed(uint32 sourceDomain, uint64 nonce) external view returns (bool);
+    function pendingOf(address account) external view returns (uint256);
+    function maxBatchSize() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a cross-chain message relay that accepts authenticated messages from configured source domains. The deployer is the owner. setDomainVerifier(sourceDomain, verifier) lets the owner register the signing address for a source domain; it reverts with Unauthorized for non-owners and with ZeroAddress for a zero verifier, and emits DomainVerifierSet. relayBatch(messages) accepts a batch of up to 32 messages in a single call; each message carries a source domain, a nonce, a recipient, a native token amount, a payload, and a 96-byte signature over the message itself. The digest that the signature must cover is keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", structHash)), where structHash is keccak256(abi.encode(MESSAGE_TYPEHASH, sourceDomain, nonce, recipient, amount, keccak256(payload), address(this))), MESSAGE_TYPEHASH is keccak256("CairnMessage(uint32 sourceDomain,uint64 nonce,address recipient,uint256 amount,bytes payload,address verifyingContract)"), sourceDomain is the 32-bit source domain, nonce is the 64-bit nonce, recipient and amount are the entry's recipient and native amount, keccak256(payload) is the hash of the entry's raw payload bytes, and address(this) is the relay's own address. The signature bytes are exactly the 96 bytes of abi.encode(r, s, v), that is r and then s as two 32-byte words followed by v as a 32-byte left-padded word. The call must send exactly the sum of the entry amounts, otherwise it reverts with IncorrectValue. The batch reverts with EmptyBatch when empty and with BatchTooLarge above 32 entries. For each entry the relay reverts with UnknownDomain when the domain has no verifier, with NonceAlreadyUsed when that domain-nonce pair was already consumed, and with InvalidSignature when the recovered signer is not the domain verifier; a valid entry consumes its nonce and forwards the entry's amount to the recipient with a low-level call. A successful forward emits MessageRelayed with the entry index; a failed forward credits the amount to the recipient's pending balance and emits DeliveryFailed instead, so one undeliverable entry does not abort the remaining entries of the batch. withdrawPending() sends the caller's full pending balance and emits PendingWithdrawn, reverting with NothingToWithdraw when it is zero and with TransferFailed when the transfer fails. The views owner(), verifierOf(domain), isNonceUsed(domain, nonce), pendingOf(account), and maxBatchSize() expose the configuration and state. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,72 @@
+Implement a self-contained Solidity smart contract named `BanyanDelayCouncil` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error InvalidTier();
+    error FeeTooHigh();
+    error UnknownOperation();
+    error TooEarly();
+
+    event TierChangeScheduled(
+        uint256 indexed operationId,
+        uint256 indexed tierId,
+        uint256 minVolume,
+        uint256 feeBps,
+        uint256 executeAfter
+    );
+    event TierChangeCanceled(uint256 indexed operationId);
+    event TierChangeExecuted(uint256 indexed operationId, uint256 indexed tierId);
+    event TierConfigured(uint256 indexed tierId, uint256 minVolume, uint256 feeBps);
+
+    function admin() external view returns (address);
+    function delaySeconds() external view returns (uint256);
+    function nextOperationId() external view returns (uint256);
+    function getTier(uint256 tierId) external view returns (bool configured, uint256 minVolume, uint256 feeBps);
+    function getScheduledChange(uint256 operationId)
+        external
+        view
+        returns (
+            bool exists,
+            bool executed,
+            uint256 tierId,
+            uint256 minVolume,
+            uint256 feeBps,
+            uint256 executeAfter
+        );
+    function quoteFee(uint256 volume) external view returns (uint256);
+    function scheduleTierChange(uint256 tierId, uint256 minVolume, uint256 feeBps) external returns (uint256 operationId);
+    function cancelTierChange(uint256 operationId) external;
+    function executeTierChange(uint256 operationId) external;
+}
+```
+
+Functional Specification:
+Implement a timelocked administrator for a tiered fee schedule based on trade volume. The account that deploys the contract is the administrator and the constructor receives the minimum delay in seconds. Each fee tier is identified by a positive tier id and stores a minimum volume threshold and a fee rate in basis points. Tiers are considered in ascending order of id when quoting a fee for a given volume, and the active fee is the fee rate of the highest configured tier whose minimum volume is less than or equal to the provided volume. If no configured tier matches, the fee is zero.
+
+scheduleTierChange(tierId, minVolume, feeBps) creates a pending administrative operation and returns its operation id. Only the administrator may call it or the call reverts with NotAdmin. tierId must be nonzero or the call reverts with InvalidTier. feeBps must be at most 10000 or the call reverts with FeeTooHigh. The operation records the provided tier values, sets executeAfter to the current block timestamp plus the contract delay, marks the operation as not executed, emits TierChangeScheduled, and increases the next operation id counter.
+
+cancelTierChange(operationId) removes a pending operation that has not been executed. Only the administrator may call it or the call reverts with NotAdmin. If the referenced operation was never created, has already been canceled, or has already been executed, the call reverts with UnknownOperation. On success it deletes the stored operation and emits TierChangeCanceled.
+
+executeTierChange(operationId) applies a previously scheduled tier change after the waiting period. Only the administrator may call it or the call reverts with NotAdmin. If the referenced operation was never created, has already been canceled, or has already been executed, the call reverts with UnknownOperation. If the current block timestamp is still below the stored executeAfter value, the call reverts with TooEarly. Otherwise the contract stores the tier configuration as active, marks the operation as executed, emits TierChangeExecuted, and emits TierConfigured with the final tier values.
+
+quoteFee(volume) returns the fee amount for the provided volume using the active schedule. The result is volume multiplied by the selected fee rate and divided by 10000.
+
+getTier(tierId) returns whether the tier is configured together with its minimum volume threshold and fee rate. getScheduledChange(operationId) returns whether the operation exists, whether it has been executed, the target tier id, the pending minimum volume, the pending fee rate, and the earliest execution timestamp. admin() returns the administrator, delaySeconds() returns the configured delay, and nextOperationId() returns the next id that will be assigned. Constructor signature: constructor(uint256 delay_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

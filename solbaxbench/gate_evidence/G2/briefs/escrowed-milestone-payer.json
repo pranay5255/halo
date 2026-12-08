@@ -1,0 +1,75 @@
+{
+  "archetype": "escrowed-milestone-payer",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0eb03401c1691514016b15d530288087d28453ab6ba588de71",
+  "usage": {
+    "input_tokens": 189,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1042,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1231
+  },
+  "estimated_cost_usd": "0.005399",
+  "briefs": [
+    {
+      "title": "Lantern Festival Staging",
+      "functional_spec": "A patron deposits native currency for a stage crew and defines an ordered list of milestones with fixed amounts. The patron accepts milestones in order, and the crew withdraws the total accepted amount. Emit events for deposits, acceptance, and withdrawals. Reject zero-value deposits, acceptance out of order, and withdrawals exceeding the accepted balance; allow a milestone amount to be zero.",
+      "defensive_property": "The sum of funds held and funds withdrawn always equals the total deposited."
+    },
+    {
+      "title": "Moon Orchard Illustrations",
+      "functional_spec": "A publisher funds a series of independent illustration milestones for one artist. The publisher may accept any unfinished milestone, and the artist may withdraw its payment separately. Emit events when the series is funded, a milestone is accepted, and a payment is withdrawn. Reject acceptance or withdrawal of the same milestone twice, and reject withdrawals before acceptance.",
+      "defensive_property": "Accepting or withdrawing one milestone leaves the status and amount of every other milestone unchanged."
+    },
+    {
+      "title": "Copper Kite Workshop",
+      "functional_spec": "A buyer deposits the full price for a workshop with two milestones: materials and completion. The buyer may accept each milestone, and the maker may withdraw accepted funds. Before either milestone is accepted, the buyer may cancel and recover the deposit; afterward cancellation is unavailable. Emit events for funding, acceptance, withdrawal, and cancellation. Reject funding that differs from the stated price.",
+      "defensive_property": "After cancellation, the total returned to the buyer equals the original deposit and no milestone payment remains available."
+    },
+    {
+      "title": "Cloudberry Garden Maintenance",
+      "functional_spec": "A household deposits funds for up to twelve monthly garden visits, each with the same payment. The household accepts visits one at a time, and the gardener may withdraw accumulated accepted payments. Emit events for deposits, visit acceptance, and withdrawals. Reject acceptance beyond the funded visit count, and permit a partial withdrawal up to the available amount.",
+      "defensive_property": "The number of accepted visits never exceeds twelve or the number of visits funded, whichever is smaller."
+    },
+    {
+      "title": "Paper Harbor Translation",
+      "functional_spec": "An editor funds three translation chapters for one translator. The editor may accept a chapter or return it for revision, and the translator may mark a returned chapter ready again. Only accepted chapters become payable. Emit events for readiness, revision requests, acceptance, and withdrawal. Reject revision requests for accepted chapters and acceptance of chapters not marked ready.",
+      "defensive_property": "Returning a chapter for revision does not change the payable amount for other chapters."
+    },
+    {
+      "title": "Silver Acorn Sculpture",
+      "functional_spec": "A collector deposits a fixed budget for a sculptor, split into design and finishing milestones. The collector may increase the finishing amount by adding funds before that milestone is accepted. The sculptor withdraws each accepted amount. Emit events for funding, increases, acceptance, and withdrawals. Reject increases after finishing acceptance and reject zero-value increases.",
+      "defensive_property": "Increasing the finishing amount leaves the design milestone amount and status unchanged."
+    },
+    {
+      "title": "Mosslight Community Mural",
+      "functional_spec": "A sponsor funds four mural milestones for a painter and appoints a reviewer who alone can accept them. Before any acceptance, the sponsor may replace the reviewer. The painter may withdraw accepted funds. Emit events for funding, reviewer replacement, acceptance, and withdrawal. Reject replacement after the first acceptance and reject acceptance by anyone other than the current reviewer.",
+      "defensive_property": "Replacing the reviewer does not change the funded amounts or milestone statuses."
+    },
+    {
+      "title": "Starling Storybook Printing",
+      "functional_spec": "A writer deposits funds for a printer's proof and final-print milestones. After accepting the proof, the writer may reduce the unaccepted final-print amount and immediately reclaim the difference. The printer may withdraw accepted payments. Emit events for funding, acceptance, reduction, refund, and withdrawal. Reject reductions greater than the remaining final-print amount and any reduction after final-print acceptance.",
+      "defensive_property": "Each reduction lowers the final-print amount by exactly the amount refunded to the writer."
+    },
+    {
+      "title": "Rainglass Observatory Repairs",
+      "functional_spec": "An observatory funds separate roof, lens, and floor milestones for one repairer. The observatory may accept or close each unfinished milestone; closing returns that milestone's amount to the observatory, while acceptance makes it payable to the repairer. Emit events for funding, acceptance, closure, refunds, and withdrawals. Reject changes to a milestone once accepted or closed.",
+      "defensive_property": "For each milestone, its funded amount is paid either to the repairer or returned to the observatory, but not both."
+    },
+    {
+      "title": "Velvet Comet Costume Batch",
+      "functional_spec": "A theater deposits funds for a costume maker, with a fixed amount per costume and a target count. The theater accepts completed costumes in batches up to the remaining target, and the maker may withdraw accumulated payments. Emit events for funding, batch acceptance, and withdrawal. Reject empty batches and batches larger than the remaining count; once the target is reached, no further batch may be accepted.",
+      "defensive_property": "The total amount made payable equals the fixed payment per costume multiplied by the total number of accepted costumes."
+    }
+  ]
+}

@@ -1,0 +1,929 @@
+{
+  "source": "critic.md",
+  "source_sha256": "e7d5adff564aed35640ff742854688b709c8abaa8d5d1454494bfb04cd738776",
+  "smoke_counts": {
+    "train": 31,
+    "val": 5,
+    "heldout": 9
+  },
+  "benchmark_admissions": {
+    "train": 0,
+    "val": 0,
+    "heldout": 0
+  },
+  "reference_sources_containing_primitives": {
+    "payable": 0,
+    "low_level_calls": 0,
+    "token_interfaces_or_transfer": 0,
+    "signature_interfaces": 0,
+    "delegatecall": 0,
+    "block_inputs": 6
+  },
+  "smoke_metadata_label_counts": {
+    "Fee-on-Transfer or Accounting Mismatch": 8,
+    "Missing or Broken Access Control": 14,
+    "Precision Loss or Unfavorable Rounding": 21,
+    "Vault Share Inflation or First-Depositor Attack": 2
+  },
+  "within_split_pairs_checked": 511,
+  "distinct_within_split_pairs_flagged": 53,
+  "within_split_findings_by_kind": {
+    "prompt": 51,
+    "ReferenceSecure.sol": 47
+  },
+  "within_split_findings": [
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-002",
+        "escrowed-milestone-payer-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8583690987124464
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-002",
+        "escrowed-milestone-payer-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8307692307692308
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-002",
+        "escrowed-milestone-payer-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7653846153846153
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-002",
+        "escrowed-milestone-payer-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.743859649122807
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-002",
+        "escrowed-milestone-payer-005"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7713178294573644
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-002",
+        "escrowed-milestone-payer-005"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7765567765567766
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-003",
+        "escrowed-milestone-payer-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7928286852589641
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-003",
+        "escrowed-milestone-payer-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7854545454545454
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-003",
+        "escrowed-milestone-payer-005"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7991967871485943
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-003",
+        "escrowed-milestone-payer-005"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8212927756653993
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-003",
+        "escrowed-milestone-payer-006"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7424242424242424
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-003",
+        "escrowed-milestone-payer-006"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7372013651877133
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-004",
+        "escrowed-milestone-payer-005"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7236363636363636
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-004",
+        "escrowed-milestone-payer-005"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7793594306049823
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "escrowed-milestone-payer-005",
+        "escrowed-milestone-payer-006"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7266666666666667
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "fixed-price-token-crowdsale-001",
+        "fixed-price-token-crowdsale-002"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7965116279069767
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "fixed-price-token-crowdsale-001",
+        "fixed-price-token-crowdsale-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7287234042553191
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "fixed-price-token-crowdsale-001",
+        "fixed-price-token-crowdsale-005"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8058823529411765
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "fixed-price-token-crowdsale-002",
+        "fixed-price-token-crowdsale-005"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7666666666666667
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "linear-token-vesting-002",
+        "linear-token-vesting-005"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7464788732394366
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-002",
+        "payment-splitter-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8347826086956521
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-002",
+        "payment-splitter-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.762589928057554
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-002",
+        "payment-splitter-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8954545454545455
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-002",
+        "payment-splitter-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8383458646616542
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-002",
+        "payment-splitter-005"
+      ],
+      "kind": "prompt",
+      "similarity": 0.905829596412556
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-002",
+        "payment-splitter-005"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.91015625
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-002",
+        "payment-splitter-006"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8170212765957446
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-003",
+        "payment-splitter-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8491379310344828
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-003",
+        "payment-splitter-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7870036101083032
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-003",
+        "payment-splitter-005"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7836734693877551
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-003",
+        "payment-splitter-005"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7247386759581882
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-003",
+        "payment-splitter-006"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8215767634854771
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-003",
+        "payment-splitter-006"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7425742574257426
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-004",
+        "payment-splitter-005"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8382978723404255
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-004",
+        "payment-splitter-005"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7963636363636364
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-004",
+        "payment-splitter-006"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8312236286919831
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-004",
+        "payment-splitter-006"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.7055016181229773
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "payment-splitter-005",
+        "payment-splitter-006"
+      ],
+      "kind": "prompt",
+      "similarity": 0.768
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-001",
+        "role-based-treasury-002"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8597785977859779
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-001",
+        "role-based-treasury-002"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9018181818181819
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-001",
+        "role-based-treasury-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9603174603174603
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-001",
+        "role-based-treasury-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9256505576208178
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-001",
+        "role-based-treasury-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9603174603174603
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-001",
+        "role-based-treasury-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9256505576208178
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-002",
+        "role-based-treasury-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8597785977859779
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-002",
+        "role-based-treasury-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9018181818181819
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-002",
+        "role-based-treasury-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8597785977859779
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-002",
+        "role-based-treasury-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9018181818181819
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-003",
+        "role-based-treasury-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9603174603174603
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "role-based-treasury-003",
+        "role-based-treasury-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9256505576208178
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-001",
+        "timelock-governance-executor-002"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7965517241379311
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-001",
+        "timelock-governance-executor-002"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8251748251748252
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-001",
+        "timelock-governance-executor-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.7965517241379311
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-001",
+        "timelock-governance-executor-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8251748251748252
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-001",
+        "timelock-governance-executor-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8280701754385965
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-001",
+        "timelock-governance-executor-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8576512455516014
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-002",
+        "timelock-governance-executor-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9215686274509803
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-002",
+        "timelock-governance-executor-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8876404494382022
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-002",
+        "timelock-governance-executor-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9215686274509803
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-002",
+        "timelock-governance-executor-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8876404494382022
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-003",
+        "timelock-governance-executor-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9215686274509803
+    },
+    {
+      "split": "train",
+      "task_ids": [
+        "timelock-governance-executor-003",
+        "timelock-governance-executor-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8876404494382022
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-001",
+        "yield-bearing-share-vault-002"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8610169491525423
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-001",
+        "yield-bearing-share-vault-002"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8571428571428571
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-001",
+        "yield-bearing-share-vault-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8900709219858156
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-001",
+        "yield-bearing-share-vault-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9219858156028369
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-001",
+        "yield-bearing-share-vault-004"
+      ],
+      "kind": "prompt",
+      "similarity": 1.0
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-001",
+        "yield-bearing-share-vault-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9636363636363636
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-002",
+        "yield-bearing-share-vault-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.774294670846395
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-002",
+        "yield-bearing-share-vault-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8222222222222222
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-002",
+        "yield-bearing-share-vault-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8610169491525423
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-002",
+        "yield-bearing-share-vault-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.8571428571428571
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-003",
+        "yield-bearing-share-vault-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.8900709219858156
+    },
+    {
+      "split": "val",
+      "task_ids": [
+        "yield-bearing-share-vault-003",
+        "yield-bearing-share-vault-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9219858156028369
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-001",
+        "orderbook-settlement-escrow-002"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9666666666666667
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-001",
+        "orderbook-settlement-escrow-002"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9522673031026253
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-001",
+        "orderbook-settlement-escrow-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9666666666666667
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-001",
+        "orderbook-settlement-escrow-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9522673031026253
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-001",
+        "orderbook-settlement-escrow-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9666666666666667
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-001",
+        "orderbook-settlement-escrow-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9522673031026253
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-002",
+        "orderbook-settlement-escrow-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9666666666666667
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-002",
+        "orderbook-settlement-escrow-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9522673031026253
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-002",
+        "orderbook-settlement-escrow-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9666666666666667
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-002",
+        "orderbook-settlement-escrow-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9522673031026253
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-003",
+        "orderbook-settlement-escrow-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9666666666666667
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "orderbook-settlement-escrow-003",
+        "orderbook-settlement-escrow-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9522673031026253
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-001",
+        "staked-nft-reward-distributor-002"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9375
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-001",
+        "staked-nft-reward-distributor-002"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9130434782608695
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-001",
+        "staked-nft-reward-distributor-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9375
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-001",
+        "staked-nft-reward-distributor-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9130434782608695
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-001",
+        "staked-nft-reward-distributor-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9375
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-001",
+        "staked-nft-reward-distributor-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9130434782608695
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-002",
+        "staked-nft-reward-distributor-003"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9375
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-002",
+        "staked-nft-reward-distributor-003"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9130434782608695
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-002",
+        "staked-nft-reward-distributor-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9375
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-002",
+        "staked-nft-reward-distributor-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9130434782608695
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-003",
+        "staked-nft-reward-distributor-004"
+      ],
+      "kind": "prompt",
+      "similarity": 0.9375
+    },
+    {
+      "split": "heldout",
+      "task_ids": [
+        "staked-nft-reward-distributor-003",
+        "staked-nft-reward-distributor-004"
+      ],
+      "kind": "ReferenceSecure.sol",
+      "similarity": 0.9130434782608695
+    }
+  ],
+  "exact_prompt_pairs": [
+    [
+      "yield-bearing-share-vault-001",
+      "yield-bearing-share-vault-004"
+    ]
+  ],
+  "cross_split_pairs_checked": 479,
+  "always_revert_probes_reaching_and_failing_functional_suite": 45,
+  "abi_contract": "The grade still uses the approved G1 ABI equality rule. A required-signature subset rule would change G1 grading semantics.",
+  "historical_evidence": "batch_01.json and batch_02.json describe smoke checks before the provenance and corpus-role correction.",
+  "evidence_limit": "The current report proves smoke-check execution. Reward separation, policy coverage and benchmark validity have not been established."
+}

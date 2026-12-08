@@ -1,0 +1,75 @@
+{
+  "archetype": "role-based-treasury",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0276c3ecfb90dbc7016b15d575094487d286429b977d3c39f7",
+  "usage": {
+    "input_tokens": 189,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 959,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1148
+  },
+  "estimated_cost_usd": "0.004984",
+  "briefs": [
+    {
+      "title": "Orchard Harvest Stipends",
+      "functional_spec": "A coordinator enrolls pickers and records stipend amounts. A treasurer releases recorded stipends from deposited funds, and a picker may view their own unpaid amount. Emit events for enrollment, stipend recording, deposits, and releases. Reject releases above the unpaid amount or available funds, and reject zero-value releases.",
+      "defensive_property": "After a release, the picker's unpaid amount falls by exactly the amount released."
+    },
+    {
+      "title": "Lighthouse Supply Reimbursements",
+      "functional_spec": "A keeper submits supply expenses with a description and amount. A reviewer approves or declines each pending expense, and a cashier pays approved expenses once from deposited funds. Emit events for submissions, decisions, deposits, and payments. Reject decisions on nonpending expenses and payments of unapproved or already paid expenses.",
+      "defensive_property": "Paying one expense leaves the status and amount of every other expense unchanged."
+    },
+    {
+      "title": "Traveling Theatre Advances",
+      "functional_spec": "A producer sets a maximum advance for each performer. A bursar grants advances within that limit and records repayments; performers may view their outstanding balances. Emit events for limit changes, grants, and repayments. Reject grants that would exceed the current limit or available funds, and reject repayments larger than the outstanding balance.",
+      "defensive_property": "A performer's outstanding balance equals advances granted minus repayments recorded."
+    },
+    {
+      "title": "Cloud Garden Monthly Grants",
+      "functional_spec": "A gardener manager assigns each garden a monthly grant amount. A fund steward deposits funds and releases at most one grant per garden in each calendar month. Emit events for assignments, deposits, and grant releases. Reject duplicate releases for the same garden and month, and reject releases when funds are insufficient.",
+      "defensive_property": "No garden receives more than one grant release for the same calendar month."
+    },
+    {
+      "title": "Museum Restoration Milestones",
+      "functional_spec": "A curator creates a restoration project with named milestones and fixed payment amounts. An inspector marks milestones complete, and a treasurer pays each completed milestone once from deposited funds. Emit events for project creation, completion, deposits, and payments. Reject payment before completion, repeat payment, or payment with insufficient funds.",
+      "defensive_property": "The total paid for a project equals the sum of its milestone payments recorded as paid."
+    },
+    {
+      "title": "Village Ferry Fare Refunds",
+      "functional_spec": "A registrar records refundable fares for passengers. A refund officer pays any portion of a passenger's remaining refund from deposited funds. Emit events for fare records, deposits, and refunds. Reject refunds of zero, refunds above the remaining entitlement, and refunds above available funds.",
+      "defensive_property": "The total refunded to a passenger never exceeds that passenger's recorded refundable fares."
+    },
+    {
+      "title": "Festival Prize Payouts",
+      "functional_spec": "A judge records prize amounts for named winners before a designated closing time. After closing, a paymaster pays each winner's recorded prize once from deposited funds. Emit events for prize records, deposits, and payouts. Reject prize changes at or after closing and reject payouts before closing, repeat payouts, or payouts with insufficient funds.",
+      "defensive_property": "A winner's recorded prize remains unchanged after the closing time."
+    },
+    {
+      "title": "Winter Pantry Allocations",
+      "functional_spec": "A planner assigns food-purchase allowances to pantry teams. A cashier pays a team's designated supplier from its remaining allowance using deposited funds, while the planner may increase or decrease an allowance no lower than the amount already paid. Emit events for allowance changes, deposits, and supplier payments. Reject zero payments and payments beyond the remaining allowance or available funds.",
+      "defensive_property": "Changing one team's allowance leaves every other team's allowance and payment total unchanged."
+    },
+    {
+      "title": "Storytelling Circle Royalties",
+      "functional_spec": "An editor records a fixed royalty share for each storyteller, with shares totaling exactly one hundred percent before a distribution is opened. A steward deposits funds and opens a distribution for a chosen amount; each storyteller can then claim their rounded-down share once. Emit events for share settings, deposits, distribution openings, and claims. Reject opening with incomplete shares or insufficient funds, and reject repeat claims.",
+      "defensive_property": "The sum of claims from a distribution cannot exceed the amount opened for that distribution."
+    },
+    {
+      "title": "Mountain Weather Observer Fees",
+      "functional_spec": "A station chief registers observers and sets a fixed fee per accepted report. An assessor accepts or rejects each submitted report, and a cashier pays an observer's accumulated accepted-report fees from deposited funds. Emit events for registration, fee changes, report submission and assessment, deposits, and payments. Reject repeat assessments and payments exceeding accrued unpaid fees or available funds; a fee change applies only to reports accepted afterward.",
+      "defensive_property": "Changing the fee does not alter fees already accrued for previously accepted reports."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "brief_counts": {
+    "eth-vault": 10,
+    "erc20-staking-pool": 10,
+    "fixed-price-token-crowdsale": 10,
+    "english-auction": 10,
+    "linear-token-vesting": 10,
+    "simple-multisig-wallet": 10,
+    "merkle-airdrop-distributor": 10,
+    "timelock-governance-executor": 10,
+    "escrowed-milestone-payer": 10,
+    "constant-product-mini-amm": 10,
+    "collateralized-lending-vault": 10,
+    "flash-loan-provider": 10,
+    "signature-voucher-claimer": 10,
+    "role-based-treasury": 10,
+    "payment-splitter": 10,
+    "upgradeable-storage-counter": 10,
+    "commit-reveal-raffle": 10,
+    "fee-on-transfer-wrapper": 10,
+    "yield-bearing-share-vault": 10,
+    "dutch-auction": 10,
+    "cross-chain-message-relayer": 10,
+    "liquidatable-margin-manager": 10,
+    "delegated-meta-transaction-forwarder": 10,
+    "orderbook-settlement-escrow": 10,
+    "staked-nft-reward-distributor": 10,
+    "bonded-binary-market-vault": 10
+  },
+  "failures": {}
+}

@@ -1,0 +1,62 @@
+Implement a self-contained Solidity smart contract named `BrambleGateRaffleSettlement` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotOwner();
+    error ZeroAmount();
+    error CommitPhaseOpen();
+    error CommitClosed();
+    error RevealClosed();
+    error AlreadyCommitted();
+    error NoCommitment();
+    error AlreadyRevealed();
+    error InvalidReveal();
+    error WinnerNotRevealed();
+    error NoPrizePool();
+    error SettlementPending();
+    error SettlementNotRequested();
+    error TimelockNotElapsed();
+    error TransferFailed();
+
+    event Funded(address indexed from, uint256 amount);
+    event Committed(address indexed entrant, bytes32 commitment);
+    event Revealed(address indexed entrant, uint256 secret);
+    event SettlementRequested(address indexed winner, uint256 readyAt);
+    event Settled(address indexed winner, uint256 amount);
+
+    function owner() external view returns (address);
+    function commitDeadline() external view returns (uint256);
+    function revealDeadline() external view returns (uint256);
+    function settlementDelay() external view returns (uint256);
+    function prizePool() external view returns (uint256);
+    function commitmentOf(address entrant) external view returns (bytes32);
+    function revealed(address entrant) external view returns (bool);
+    function pendingWinner() external view returns (address);
+    function settlementRequestedAt() external view returns (uint256);
+    function fund() external payable;
+    function commit(bytes32 commitment) external;
+    function reveal(uint256 secret, bytes32 salt) external;
+    function requestSettlement(address winner) external;
+    function executeSettlement() external;
+}
+```
+
+Functional Specification:
+Implement a commit-reveal raffle with a delayed settlement step. The deployer is the owner. fund() accepts native ETH and adds it to the prize pool, emitting Funded and reverting with ZeroAmount when no ETH is sent. During the commit window, commit(commitment) records one commitment per caller and emits Committed; it reverts with CommitClosed after the commit deadline, with CommitPhaseOpen if called during reveal, and with AlreadyCommitted for a second commitment. During the reveal window, reveal(secret, salt) checks that the caller has a commitment, has not revealed yet, and that keccak256(abi.encodePacked(secret, salt)) equals the stored commitment; it emits Revealed and reverts with CommitPhaseOpen before the commit deadline, RevealClosed after the reveal deadline, NoCommitment without a commitment, AlreadyRevealed on repeat, and InvalidReveal on a hash mismatch. After the reveal deadline, requestSettlement(winner) may be called only by the owner, requires the winner to be a revealed entrant and the prize pool to be positive, stores the pending winner and the request timestamp, emits SettlementRequested with the ready time, and reverts with NotOwner for any other caller, WinnerNotRevealed for an unrevealed winner, NoPrizePool when empty, and SettlementPending if a request is already pending. executeSettlement() may be called only by the owner, requires a pending request, requires block.timestamp to be at least request time plus settlementDelay otherwise reverting TimelockNotElapsed, pays the whole prize pool to the pending winner, emits Settled, clears the pending request, reverts with SettlementNotRequested when none exists, NotOwner for any other caller, NoPrizePool when empty, and TransferFailed if the native transfer fails. View functions expose owner, deadlines, delay, prize pool, commitments, reveal flags, pending winner, and request timestamp. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "timelock-governance-executor-b01",
+  "archetype": "timelock-governance-executor",
+  "split": "train",
+  "contract_name": "VesperPolicyTimelock",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:timelock-governance-executor-b01-vesperpolicytimelock",
+  "behavioral_spec": "Implement a delayed administrative setting. The deployer is the immutable governor, the initial setting is zero, and the delay is exactly one day. governor(), delay(), and setting() return those values. pending() returns whether a request exists, its proposed value, and its ready timestamp; initially all three values are zero or false. request(value) may be called only by the governor and records one proposed setting with a ready timestamp equal to the current block timestamp plus the delay. It emits Requested(value, readyAt). A second request while one is pending reverts with AlreadyPending. cancel() may be called only by the governor; it clears an existing request and emits Cancelled(value). execute() may be called by anyone once the ready timestamp is reached, including exactly at that timestamp. It applies the proposed value, clears the request, and emits Executed(value). cancel() and execute() revert with NoPending if there is no request, and execute() reverts with TooEarly if called before the ready timestamp. Calls to request() or cancel() by anyone other than the governor revert with NotGovernor before other checks. Any uint256 value, including zero, is a valid proposed setting. After cancellation or execution, pending() returns false, zero, and zero, and a new request may be made. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

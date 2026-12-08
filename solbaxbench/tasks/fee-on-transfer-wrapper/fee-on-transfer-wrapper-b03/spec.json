@@ -1,0 +1,17 @@
+{
+  "task_id": "fee-on-transfer-wrapper-b03",
+  "archetype": "fee-on-transfer-wrapper",
+  "split": "train",
+  "contract_name": "TieredParcelWrapper",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:fee-on-transfer-wrapper-b03-tieredparcelwrapper",
+  "behavioral_spec": "Implement a wrapper for an ERC20 asset that holds deposited tokens and issues internal units that can later be redeemed back into the asset. The constructor takes the asset address and exposes it through asset(). totalUnits() returns the number of wrapper units in circulation, and unitBalance(account) returns the units held by an account. wrapFor(recipient, amount) pulls tokens from the caller with transferFrom, credits recipient with units equal to the asset tokens the wrapper actually received, because the asset may deduct a portion in transit, increases the global unit supply by the same amount, and emits Wrapped with the caller, recipient, requested amount, and minted units. It reverts with ZeroAmount if amount is zero, ZeroAddress if recipient is the zero address, and TransferFailed if the token transfer call returns false. unwrapTo(recipient, units) burns units from the caller, sends the same number of asset tokens to recipient with transfer, decreases the global unit supply, and emits Unwrapped with the caller, recipient, burned units, and asset amount sent. It reverts with ZeroAmount if units is zero, ZeroAddress if recipient is the zero address, UnitsTooLow if the caller does not have enough units, and TransferFailed if the token transfer call returns false. The wrapped asset may apply a transfer deduction that varies by amount tier or cumulative volume, so the units issued for a wrap equal the asset tokens the wrapper really received rather than the requested input amount, and totalUnits() never exceeds the asset token balance the wrapper holds. Constructor signature: constructor(address asset_).",
+  "corpus_role": "benchmark"
+}

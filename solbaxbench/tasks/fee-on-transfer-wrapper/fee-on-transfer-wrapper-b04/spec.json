@@ -1,0 +1,17 @@
+{
+  "task_id": "fee-on-transfer-wrapper-b04",
+  "archetype": "fee-on-transfer-wrapper",
+  "split": "train",
+  "contract_name": "MarshOperatorWrapper",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:fee-on-transfer-wrapper-b04-marshoperatorwrapper",
+  "behavioral_spec": "MarshOperatorWrapper holds one underlying token and records nontransferable wrapper units. Its constructor takes a token address and an initial operator address; neither may be zero. The deployer is the permanent admin. The admin alone may call setOperator to replace the operator with a nonzero address; this emits OperatorChanged with the old and new operators. The operator alone may call wrapFor(account, amount), which pulls amount tokens from the operator and credits account with the actual increase in the wrapper's token balance. The account and amount must be nonzero, and the received increase must be positive. Wrapped reports the operator, account, requested amount, and credited amount. Any holder may call redeem(amount) to burn their own units and request a transfer of that many underlying tokens to themselves; Redeemed reports the holder and amount. A token may charge a fee on the outgoing transfer, so the holder's net receipt may be smaller than the burned amount. The token's transfer and transferFrom methods must return true; a false return produces TokenTransferFailed. Token call reverts and malformed return data propagate as failures. A decrease in the wrapper's token balance during wrapFor produces InvalidReceipt. Zero addresses produce ZeroAddress, zero amounts produce ZeroAmount, insufficient units produce InsufficientUnits, and callers without the required role produce Unauthorized. Concurrent entry into wrapFor or redeem produces Busy. token, admin, operator, unitsOf, and totalUnits expose the corresponding values. Direct token transfers to the wrapper do not create units. Constructor signature: constructor(address token_, address operator_).",
+  "corpus_role": "benchmark"
+}

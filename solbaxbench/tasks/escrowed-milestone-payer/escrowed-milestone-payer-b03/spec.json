@@ -1,0 +1,17 @@
+{
+  "task_id": "escrowed-milestone-payer-b03",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "TerraceMilestoneEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:escrowed-milestone-payer-b03-terracemilestoneescrow",
+  "behavioral_spec": "Implement an ERC20 milestone escrow where a client opens a payment plan for a payee, deposits tokens into the escrow over time, and approves milestones one by one for release. Each escrow has a tiered platform fee based on the escrow's cumulative released volume after the milestone being approved: 500 basis points when cumulative released volume is at most 1,000,000 token units, 300 basis points when cumulative released volume is greater than 1,000,000 and at most 5,000,000 token units, and 100 basis points when cumulative released volume is greater than 5,000,000 token units. openEscrow(payee, token, milestoneAmounts) creates a new escrow owned by the caller, stores every milestone amount in order, computes the total amount, emits EscrowOpened, and returns the new escrow id. It reverts with ZeroAddress if payee or token is the zero address, with EmptyMilestones if no milestones are supplied, and with ZeroAmount if any milestone amount is zero. fundEscrow(escrowId, amount) may only be called by that escrow's client, pulls amount tokens from the client into the contract using transferFrom, increases the funded total, and emits EscrowFunded. It reverts with EscrowNotFound for an unknown id, NotClient when called by any address other than the client, ZeroAmount for amount zero, and TransferFailed if the token pull does not succeed. approveNextMilestone(escrowId) may only be called by that escrow's client. It takes the next unreleased milestone amount, requires that funded total minus released total is at least that amount, determines the fee tier from released total plus that milestone amount, sends the fee to the fee recipient and the remainder to the payee, advances the milestone index, increases released total by the full milestone amount, and emits MilestoneApproved with the milestone index, gross amount, fee amount, net amount, and applied fee basis points. It reverts with EscrowNotFound for an unknown id, NotClient when called by any address other than the client, EscrowFullyReleased when all milestones are already approved, InsufficientFundedBalance when the escrow lacks enough funded balance for the next milestone, and TransferFailed if either token payout does not succeed. escrowCount() returns the number of escrows created. getEscrow(escrowId) returns the client, payee, token, milestone count, next milestone index, total planned amount, total funded amount, and total released amount for the escrow, and reverts with EscrowNotFound for an unknown id. milestoneAmount(escrowId, index) returns the stored amount for a milestone and reverts with EscrowNotFound for an unknown id or MilestoneOutOfRange when index is not below the milestone count. currentFeeBps(escrowId) returns the fee basis points that would apply to the next milestone approval for that escrow, returns 0 once all milestones are already released, and reverts with EscrowNotFound for an unknown id. Constructor signature: constructor(address feeRecipient_).",
+  "corpus_role": "benchmark"
+}

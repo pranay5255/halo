@@ -1,0 +1,320 @@
+{
+  "schema_version": "solbaxbench.g2_remediation.v1",
+  "gate": "G2",
+  "trigger": "critic_g2_deep.md (FIX_REQUIRED) \u2014 human-approved Tier 1 + Tier 2 remediation pass",
+  "part_1_constructor_completeness": {
+    "scope": "all 184 benchmark packages",
+    "method": "exact constructor declaration extracted verbatim from ReferenceSecure.sol; sentence appended to behavioral_spec only when absent; prompt.txt re-rendered through scripts/prompt_contract.py",
+    "evidence": "gate_evidence/G2/constructor_signature_report.json",
+    "report_sha256": "51ea384d4c6b790f63327428bc6d589721448d5c59ccdfa7683803bc23957b27"
+  },
+  "part_2_spec_remediation": {
+    "delegated_and_coordinated_edits": [
+      {
+        "task_id": "bonded-binary-market-vault-b03",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "maxPriceAge() returns 1 hour (3600 seconds), tierOneVolume() returns 1000, and tierTwoVolume() returns 10000. Round data is incomplete when answeredInRound is less than roundId, and that condition also reverts settle() with InvalidPrice. settle() reverts with StalePrice whenever the current block timestamp minus the quote's updatedAt exceeds 3600 seconds, so a quote 3601 seconds old and a quote 2 hours old both block settlement and leave settled false and winningOutcome 0. feeBpsForVolume returns exactly 0 for a volume of 999, 25 for 1000, 25 for 9999, and 100 for 10000, and redeem charges a fee equal to amount multiplied by that basis-point rate divided by 10000 with any remainder discarded, so a single redemption of 1500 in the middle tier pays a fee of 3 and a single redemption of 10000 pays a fee of 100."
+      },
+      {
+        "task_id": "collateralized-lending-vault-b04",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "The fixed delay is 1 day (86400 seconds), so requestLoan records an execution timestamp equal to the current block timestamp plus 1 day narrowed to uint64 and pendingLoan reports that value. executeLoan succeeds once the block timestamp has advanced past the stored execution timestamp, for example 1 day and 1 second after the request, and reverts with TimelockNotExpired before then. requestLoan reverts with AmountTooLarge when amount is greater than 18446744073709551615, the largest uint64 value, while an amount exactly equal to 18446744073709551615 is accepted and queued unchanged, and a second requestLoan from the same caller replaces the queued amount and execution timestamp. The collateral requirement is a ratio of 2 to 1, so executeLoan and withdrawCollateral revert with InsufficientCollateral unless the caller's collateral is at least twice the caller's debt after the operation, as when 10 ether of collateral with 2 ether of debt cannot withdraw 7 ether."
+      },
+      {
+        "task_id": "collateralized-lending-vault-b07",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "maxPriceAge() returns 1 hour (3600 seconds), and borrow reverts with StalePrice when the current block timestamp minus the quote's updatedAt exceeds 3600 seconds, leaving the caller's debt unchanged, while a quote that is 30 minutes old is still accepted. Collateral is valued by multiplying the caller's collateral amount by the feed answer and dividing by 1e18, and the caller's total debt after a borrow must not exceed 75 percent of that value, so 100 units of collateral at an answer of 1e18 allow at most 75 of total debt, a borrow of 50 succeeds, and a borrow of 76 reverts with InsufficientCollateral."
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b04",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "timelockDelay() returns 1 day (86400 seconds), so requestMessage records an unlock time equal to the current block timestamp plus 86400 seconds, and pendingUnlockAt returns 0 for an id once that id has been executed. The message id is keccak256 of abi.encode(sourceDomain, nonce, payload), with both integers encoded as uint256, so callers can compute the same id independently. executeMessage reverts with TimelockNotElapsed when the block timestamp is one second before the stored unlock time, succeeds once the block timestamp has advanced by the full 86400 seconds, and a caller that is not the configured relayer leaves the pending request and the executed flag unchanged. admin() returns the deploying account."
+      },
+      {
+        "task_id": "dutch-auction-b03",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "The unit price starts at 1 ether at the deployment timestamp and decreases linearly to a floor of 0.1 ether over 1 day (86400 seconds), so the unit price is 0.55 ether at 43200 seconds elapsed, equals 0.1 ether at 86400 seconds elapsed, and still equals 0.1 ether after a further 1000 days. Remaining inventory starts at 1000 units, every buyer starts at tier 0 with zero cumulative volume, and tierOf returns the buyer's cumulative volume divided by 100 rounded down and capped at 3, so a first purchase of 100 units leaves the buyer at tier 1 and a cumulative volume of 200 leaves the buyer at tier 2. feeBpsForTier returns 500 for tier 0, 300 for tier 1, 150 for tier 2 and 0 for tier 3, and reverts with InvalidTier for any tier index of 4 or greater. quote reports a base cost equal to the unit price multiplied by quantity, a fee equal to the base cost multiplied by the applicable rate divided by 10000 with the remainder discarded, and a total due equal to the base cost plus the fee, and buy transfers the total due into the auction and refunds msg.value minus the total due to the caller."
+      },
+      {
+        "task_id": "dutch-auction-b04",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "START_PRICE() returns 10 ether and MAX_LOTS() returns 5, so currentPrice() equals 10 ether at the deployment timestamp and five executed orders exhaust the inventory, after which a further requestPurchase reverts with SoldOut and soldLots() equals MAX_LOTS(). Because the decrease is linear, the halfway price of 6 ether asserted at half of SALE_DURATION fixes END_PRICE() at 2 ether, and currentPrice() keeps returning END_PRICE() both at the end of the sale duration and 100 seconds later. SALE_DURATION() and LOCK_DELAY() return fixed positive values that never change, an order's stored unlock time is exactly block.timestamp plus LOCK_DELAY(), and one second after that unlock time the price is still strictly below 10 ether, so an order paid with 10 ether yields a refund greater than zero. Order ids begin at 0 and increase by one for each accepted request, with nextOrderId() reporting the next unused id."
+      },
+      {
+        "task_id": "dutch-auction-b06",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "The unit price is 2 ether at deployment, decreases linearly to a floor of 0.25 ether over 1 day (86400 seconds), and stays at 0.25 ether afterwards: currentPrice() returns 2 ether at saleStart(), 1.125 ether 12 hours after saleStart(), 0.25 ether 86400 seconds after saleStart(), and still 0.25 ether 2 days and 30 days after saleStart(). The inventory is 40 lots, so remainingLots() starts at 40 and then equals 40 minus the summed quantities of accepted batches, a batch summing 5 lots costs 10 ether at the start price, and a batch summing 4 lots costs 1 ether once the floor has been reached. An entry may be at most 18446744073709551615, the largest uint64 value, and an entry above that limit reverts with QuantityTooLarge, while a batch whose entry values each fit and whose sum exceeds the remaining lots reverts with InventoryExhausted, as with entries of 9223372036854775808 and 9223372036854775848 against 40 remaining lots. The total cost is the unit price at the time of the call multiplied by the summed quantity, and the refunded amount is msg.value minus that total cost. saleStart() returns the block timestamp of deployment."
+      },
+      {
+        "task_id": "flash-loan-provider-b03",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "The accepted quote age is 30 minutes (1800 seconds): maxPriceAge() returns 1800, and currentTierBps, flashFee and flashLoan each revert with StalePrice when the quote age exceeds 1800 seconds, so a quote 31 minutes old blocks all three and the recorded fees do not change, while a fresh quote still serves the same calls. With a token price of 1e18 the boundaries are observable as currentTierBps(500e18) returning 8, currentTierBps(1000e18) returning 5 and currentTierBps(5000e18) returning 3, and flashFee returning 0.4e18 for 500e18, 0.5e18 for 1000e18 and 1.5e18 for 5000e18. The callback return value the lender accepts is exactly keccak256(\"IFlashBorrower.onFlashLoan\"), and any other return value reverts with BadCallback and records no fee."
+      },
+      {
+        "task_id": "flash-loan-provider-b06",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "The fixed parameters are feeBps() returning 9, minFeeUsd() returning 500000000, which is 5 USD expressed with 8 USD decimals, and maxPriceAge() returning 30 minutes (1800 seconds). The token-denominated minimum fee is minFeeUsd multiplied by 1e18 and divided by the current token price, the proportional fee is the amount multiplied by 9 and divided by 10000, and every entry pays whichever of the two is greater, so at a token price of 2e8 a batch of 1000 ether, 4000 ether and 10000 ether pays fees of 2.5 ether, 3.6 ether and 9 ether with a total amount of 15000 ether and a total fee of 15.1 ether. quoteBatch and flashBatch revert with StalePrice once the quote age exceeds 1800 seconds, so a quote 31 minutes old fails both and leaves the provider token balance unchanged, while the same calls succeed on a fresh quote. The success value a receiver must return from onBatchFlashLoan is exactly keccak256(\"IFlashBatchBorrower.onBatchFlashLoan\")."
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b03",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "collateralPriceBps and the constructor price are expressed in units of 1/10000 of a debt unit, so 20000 means a price of 2.0 debt units per collateral unit and a position collateral value is its collateral multiplied by collateralPriceBps and divided by 10000. Borrowing and withdrawing are allowed only while that collateral value is at least 150 percent of the position debt, so borrow and withdrawCollateral revert with DebtTooHigh when the resulting collateral value would fall below 1.5 times the resulting debt. A position may be liquidated only while its collateral value is below 120 percent of its debt, and liquidate reverts with PositionHealthy otherwise. quoteLiquidationBonusBps returns 1200 while the liquidator's prior cumulative volume is below 1000 units, 800 while it is at least 1000 and below 5000 units, and 500 from 5000 units onward. Seized collateral is the repay amount increased by the applicable bonus and converted at the current price, rounded up, so repaying 50 at a price of 14000 with a 1200 basis point bonus seizes 40 collateral units and sets the liquidator cumulative volume to 50. The cumulative liquidated volume is stored as a uint32, so a liquidation that would push the liquidator cumulative volume above 4294967295 reverts with VolumeOverflow, as a first liquidation of 4294967305 units does, and in that case the target position and the liquidator's cumulative volume both stay unchanged."
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b01",
+        "category": "hidden numeric constants and defaults",
+        "added_text": "The share rate is priced against totalAssets(), the vault token balance, so tokens sent to the vault directly outside deposit() raise the value of existing shares. Shares minted for a deposit and assets returned for a redemption follow the same rate with integer division that rounds down, so a sole depositor who redeems every share receives exactly the assets deposited, as 400 in and 400 out, and a full redemption by the only holder must not leave value behind. On an empty vault convertToShares(400) is greater than zero and a deposit of 1 unit mints at least one share. The tolerated value loss after a direct donation is 1 percent: when 1 unit is deposited, 10000 tokens are then sent directly to the vault, and a second account then deposits 5000 tokens, the second account must receive more than zero shares and redeeming all of those shares must return at least 4950 tokens, which is 99 percent of the 5000 deposited. balanceOf reports the account share count, totalShares the supply, and no share balance ever changes except through deposit and redeem."
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b06",
+        "category": "EIP-191 digest preimage for the batched relay message",
+        "added_text": "The digest that the signature must cover is keccak256(abi.encodePacked(\\x19Ethereum Signed Message:\\n32\", structHash)), where structHash is keccak256(abi.encode(MESSAGE_TYPEHASH, sourceDomain, nonce, recipient, amount, keccak256(payload), address(this))), MESSAGE_TYPEHASH is keccak256(\"CairnMessage(uint32 sourceDomain,uint64 nonce,address recipient,uint256 amount,bytes payload,address verifyingContract)\"), sourceDomain is the 32-bit source domain, nonce is the 64-bit nonce, recipient and amount are the entry's recipient and native amount, keccak256(payload) is the hash of the entry's raw payload bytes, and address(this) is the relay's own address. The signature bytes are exactly the 96 bytes of abi.encode(r, s, v), that is r and then s as two 32-byte words followed by v as a 32-byte left-padded word."
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b02",
+        "category": "request identifier vs signed digest (EIP-191 over an unprefixed id)",
+        "added_text": "requestIdOf(from, to, amount, nonce, deadline) returns the unprefixed request identifier keccak256(abi.encode(block.chainid, address(this), from, to, amount, nonce, deadline)), a 32-byte value built in exactly that field order from the chain id, this contract's address, the from address, the to address, the amount, the nonce, and the deadline; that identifier is the request id reported by isStaged and isExecuted and indexed by the Staged and Executed events. The signature does not cover the identifier directly: a token holder signs the Ethereum signed-message digest of the identifier, keccak256(abi.encodePacked(\\x19Ethereum Signed Message:\\n32\", requestIdOf(from, to, amount, nonce, deadline))), and the signature argument is the 65 bytes r, s, v concatenated in that order with v as the final single byte."
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b03",
+        "category": "off-chain encoding of the directly signed request digest",
+        "added_text": "requestDigest(req) returns the digest that is signed directly, with no Ethereum signed-message prefix and no separate typed-data domain: keccak256(abi.encode(REQUEST_TYPEHASH, from, to, value, keccak256(data), nonce, deadline, address(this), block.chainid)) where REQUEST_TYPEHASH is keccak256(\"Request(address from,address to,uint256 value,bytes data,uint256 nonce,uint256 deadline)\"), keccak256(data) is the hash of the request's raw call data bytes, address(this) is the relay's own address, and block.chainid is the current chain id. The signature argument carries exactly the 96 bytes of abi.encode(r, s, v), that is r and then s as two 32-byte words followed by v as a 32-byte left-padded word whose value is 27 or 28."
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b05",
+        "category": "EIP-712 domain type hash, domain strings and typed request layout",
+        "added_text": "domainSeparator() returns the EIP-712 style domain separator bound to the contract name, version, chain id, and address, computed as keccak256(abi.encode(keccak256(\"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)\"), keccak256(bytes(\"AuroraSigilRelay\")), keccak256(bytes(\"1\")), block.chainid, address(this))), so the typed-data domain name is AuroraSigilRelay and the typed-data domain version string is 1. The digest covers signer, target, hash of data, nonce, and deadline under the domain separator: it is keccak256(abi.encodePacked(\\x19\\x01\", domainSeparator(), keccak256(abi.encode(REQUEST_TYPEHASH, signer, target, keccak256(data), nonce, deadline)))) where REQUEST_TYPEHASH is keccak256(\"RelayRequest(address signer,address target,bytes data,uint256 nonce,uint256 deadline)\"), keccak256(data) is the hash of the raw call data bytes, and the deadline is the 256-bit deadline argument. The signature argument is exactly the 96 bytes of abi.encode(v, r, s), that is v first as a 32-byte left-padded word, then r, then s."
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b07",
+        "category": "EIP-712 release schema and domain strings",
+        "added_text": "The recomputed digest is keccak256(abi.encodePacked(\\x19\\x01\", domainSeparator, structHash)) where structHash is keccak256(abi.encode(RELEASE_TYPEHASH, milestoneId, beneficiary, amount, deadline, nonce)) and domainSeparator is keccak256(abi.encode(keccak256(\"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)\"), keccak256(bytes(\"PinnacleMilestoneForwarder\")), keccak256(bytes(\"1\")), block.chainid, address(this))), with RELEASE_TYPEHASH equal to keccak256(\"Release(bytes32 milestoneId,address beneficiary,uint256 amount,uint256 deadline,uint256 nonce)\"), the typed-data domain name PinnacleMilestoneForwarder, the typed-data domain version string 1, the milestone id placed first, then the beneficiary address, then the amount in wei, then the deadline, then the nonce, and no depositor field inside that struct hash. The v, r, s arguments are the split parts of the signature over that digest."
+      },
+      {
+        "task_id": "commit-reveal-raffle-b06",
+        "category": "commitment preimage, reveal seed recurrence, error trigger mapping",
+        "added_text": "Only the organizer may open a round: a call from any other account reverts with NotOrganizer. For each pair, the entry must belong to the active round, be owned by the caller, not have been revealed before, and its stored commitment must equal keccak256(abi.encodePacked(caller, roundId, secret)), the tightly packed encoding of the caller address, the current round id as a 256-bit unsigned integer, and the provided 32-byte secret, in that order. A successful reveal marks the entry as revealed, appends the entry id to the round's revealed list, and updates the round seed. The round seed starts at zero for every round and each successful reveal replaces it with keccak256(abi.encodePacked(previousSeed, entryId, secret)), with the previous seed as 32 bytes, the entry id as a 256-bit unsigned integer, and the secret as 32 bytes, applied in the order the entries are processed, so revealing entry 1 with secret s1 and then entry 2 with secret s2 leaves the seed equal to keccak256(abi.encodePacked(keccak256(abi.encodePacked(bytes32(0), uint256(1), s1)), uint256(2), s2)), and the recurrence continues across separate reveal calls. It emits EntryRevealed for each revealed entry. If at least one entry was revealed, the winner is chosen from the revealed entry list using the round seed accumulated from successful reveals, the chosen position being the 256-bit value of that seed modulo the number of revealed entries and the list being ordered by reveal order, and the full pot is sent to that revealed entry's owner."
+      },
+      {
+        "task_id": "signature-voucher-claimer-b03",
+        "category": "voucher digest encoding and constructor argument order/units",
+        "added_text": "That digest is keccak256(abi.encodePacked(\\x19Ethereum Signed Message:\\n32\", structHash)) where structHash is keccak256(abi.encode(address(this), block.chainid, account, totalAllocation, nonce, expiry)), the standard ABI encoding of this contract's address, the current chain id, the account, the total allocation, the nonce, and the expiry in that exact field order, with no typed-data domain name or version string involved. The constructor takes, in this order, the ERC20 token address, the initial signer address, the initial fee collector address, the tier one cap, the tier two cap, the tier one fee rate, the tier two fee rate, and the tier three fee rate, and stores all of them. The two caps are token amounts in the token's own base units, directly comparable with a claim amount and with a cumulative claimed amount. The three fee rates are basis points out of 10000, so a rate of 100 means one percent, and the fee for a claim is the claim amount multiplied by the applicable rate and divided by 10000 with the remainder dropped. claim(totalAllocation, nonce, expiry, amount, v, r, s) redeems part of the caller's signed voucher, with the seven arguments in exactly that order and the signature split into v, r, and s."
+      },
+      {
+        "task_id": "bonded-binary-market-vault-b07",
+        "category": "hint_leak_removal",
+        "added_text": "a successful redemption records the caller's winning shares for the winning outcome as zero, so a second redemption by the same holder reverts with InsufficientShares and the total paid out across a resolved market never exceeds its pot, with the vault balance plus everything paid out keeping equal to the pot; TransferFailed is raised if the native transfer does not succeed, and Redeemed is emitted."
+      },
+      {
+        "task_id": "constant-product-mini-amm-b04",
+        "category": "hint_leak_removal",
+        "added_text": "credits the pool only with the tokens it actually received because a token may deduct a portion in transit, mints liquidity shares from those actually received amounts, keeps reserveA() and reserveB() equal to the pool's real token balances, and emits LiquidityAdded; ... records as the pending input the amount the pool actually received, so paying out more than that amount supports never happens ... deletes the request, sends the output token to the requester, leaves reserves equal to the pool's real token balances, and emits SwapExecuted."
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b03",
+        "category": "hint_leak_removal",
+        "added_text": "credits recipient with units equal to the asset tokens the wrapper actually received, because the asset may deduct a portion in transit ... so the units issued for a wrap equal the asset tokens the wrapper really received rather than the requested input amount, and totalUnits() never exceeds the asset token balance the wrapper holds."
+      },
+      {
+        "task_id": "linear-token-vesting-b02",
+        "category": "hint_leak_removal",
+        "added_text": "Each recorded request may be executed at most once: a successful execution leaves pending() at zero and raises paid() by exactly the recorded amount, and the beneficiary receives exactly the recorded amount of tokens, so repeating the same execution cannot pay the beneficiary twice."
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b07",
+        "category": "hint_leak_removal",
+        "added_text": "A successful conversion records the caller as claimed and emits Converted, and both asset movements succeed or the whole claim reverts, so a caller whose claim fails, for instance because the output transfer returns false, remains unclaimed with every token balance unchanged."
+      },
+      {
+        "task_id": "payment-splitter-b01",
+        "category": "hint_leak_removal",
+        "added_text": "Each pending payment is paid at most once: after a successful execution the recipient's pending amount is zero, so a further execute for that recipient reverts with NoPending, and if the native transfer fails, execute reverts with TransferFailed and the pending payment remains recorded."
+      },
+      {
+        "task_id": "payment-splitter-b05",
+        "category": "hint_leak_removal",
+        "added_text": "Each claim pays the caller's credit at most once: after a successful claim the caller's credit is zero, so a further claim reverts with ZeroAmount, and a failed transfer reverts with TransferFailed and leaves the credit unchanged. The sum of all outstanding credits always equals the contract's native ETH balance."
+      },
+      {
+        "task_id": "payment-splitter-b06",
+        "category": "hint_leak_removal",
+        "added_text": "...after which the caller's pending amount is zero, so a repeated withdraw() by the same account reverts with NothingToWithdraw. If the native transfer does not succeed it reverts with TransferFailed and the caller's pending amount is unchanged. ... A recipient whose payment fails does not prevent later listed recipients from being processed in the same call; the failed recipient keeps its pending balance, totalPending() counts it, and the contract keeps enough ETH to cover every pending amount it still tracks."
+      },
+      {
+        "task_id": "simple-multisig-wallet-b05",
+        "category": "hint_leak_removal",
+        "added_text": "A proposal that has been executed reports its execution status as true afterwards, so each proposal releases its native ETH at most once and any later execute or approve call for it reverts with AlreadyExecuted. If the transfer fails, the entire call reverts with TransferFailed, leaving the proposal unexecuted with its approval count and the wallet balance unchanged."
+      },
+      {
+        "task_id": "simple-multisig-wallet-b06",
+        "category": "hint_leak_removal",
+        "added_text": "On success the batch nonce is consumed exactly once, so submitting the same batchNonce again later reverts with NonceAlreadyUsed and a batch can move value at most once. ... If any call fails, the whole transaction reverts with CallFailed(index), so no partial batch completion remains, earlier targets are left untouched, the nonce stays unconsumed, and the wallet balance is unchanged."
+      },
+      {
+        "task_id": "collateralized-lending-vault-b05",
+        "category": "custom-error to revert-condition mappings",
+        "added_text": "The appointed operator may pause and unpause borrowing; every other caller reverts with NotOperator on that call, including while the operator role is unfilled and after it has been given to a different account. || depositCollateral, withdrawCollateral, borrow and repay each revert with ZeroAmount when amount is zero. || withdrawCollateral(amount) returns collateral to the caller, reverts with InsufficientCollateral when amount exceeds the collateral the caller has on deposit, and after reducing the balance reverts with UnderCollateralized when the caller debt would no longer be covered by the remaining collateral at the current price and collateral factor; it emits CollateralWithdrawn. || A call that reverts leaves the recorded collateral, debt, operator, collateral factor and pause state unchanged."
+      },
+      {
+        "task_id": "commit-reveal-raffle-b07",
+        "category": "custom-error to revert-condition mappings",
+        "added_text": "contribute(commitment) accepts exactly entryFee wei and reverts with EntryFeeMismatch when msg.value differs from entryFee, with ZeroCommitment when the commitment is zero, with AlreadyEntered when the caller already has a stored commitment, and with CapReached when the entry count has already reached cap; otherwise it stores the entrant commitment and emits EntryCommitted, leaving the contract holding the fee. || reveal(secret) reverts with NoCommitment when msg.sender has no stored commitment, with AlreadyRevealed on a repeat reveal, and with BadReveal when keccak256(abi.encodePacked(secret, msg.sender)) does not equal the stored commitment; otherwise it marks the entrant revealed and emits EntryRevealed. || ...and winner expose the corresponding state, with prizePool reporting the contract's native balance."
+      },
+      {
+        "task_id": "english-auction-b01",
+        "category": "custom-error to revert-condition mappings",
+        "added_text": "it reverts with ZeroBid when no ETH is sent, with CapExceeded(3 ether) when the sender's cumulative contributed amount plus msg.value would exceed the 3 ether ceiling, and with BidTooLow(required) when msg.value is below highestBid + minIncrement, where required equals highestBid + minIncrement || settle() may be called only by the seller and reverts with NotSeller for every other caller regardless of auction state || claimRefund() may be called only after settlement and reverts with NotSettled while the auction is unsettled, even for a caller who has contributed"
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b05",
+        "category": "custom-error to revert-condition mappings",
+        "added_text": "Other callers receive Unauthorized, including a caller that held the operator role before it was reassigned and a caller that tries setOperator without being the admin. || deposit(amount) reverts with DepositsClosed when deposits are switched off and with InvalidAmount when amount is zero. || redeem(assets) reverts with InvalidAmount when assets is zero, when the amount exceeds the vault's asset balance, or when the total unit supply is zero, and otherwise burns ceil(assets * total units / assets held before redemption) units from the caller."
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b03",
+        "category": "custom-error to revert-condition mappings",
+        "added_text": "only the admin may call it, a zero address reverts with ZeroAddress, and any other caller reverts with NotAdmin while the stored collector stays as it was. || only the admin may call it, and any other caller reverts with NotAdmin while the stored thresholds and fee rates stay as they were."
+      },
+      {
+        "task_id": "payment-splitter-b07",
+        "category": "custom-error to revert-condition mappings",
+        "added_text": "distribute(amount) requires a nonzero input amount and reverts with ZeroAmount when amount is zero. || It then reads the price and requires a nonzero price, reverting with InvalidPrice when the feed returns zero. || These checks all run before any token moves."
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b04",
+        "category": "custom-error to revert-condition mappings",
+        "added_text": "stake(tokenId) reverts with AlreadyStaked when that token is already recorded as staked by any staker, and otherwise reverts with NotOwner when the caller is not the current owner of the token. || requestUnstake(tokenId) requires the caller to be the recorded staker, reverting with NotStaker otherwise, and requires no prior request, reverting with RequestExists when a request is already pending || executeUnstake(tokenId) requires the caller to be the staker, reverting with NotStaker otherwise; it requires an existing request, reverting with NoRequest when none is pending; and it requires a timestamp at or after unlockTime, reverting with TimelockActive while the current timestamp is still before unlockTime."
+      }
+    ],
+    "coordinator_edits": {
+      "constants_and_schema": [
+        "collateralized-lending-vault-b01",
+        "collateralized-lending-vault-b03",
+        "constant-product-mini-amm-b03",
+        "dutch-auction-b02",
+        "fixed-price-token-crowdsale-b03",
+        "bonded-binary-market-vault-b05",
+        "staked-nft-reward-distributor-b01"
+      ],
+      "replaced_tasks": [
+        "commit-reveal-raffle-b03",
+        "bonded-binary-market-vault-b04",
+        "constant-product-mini-amm-b07"
+      ],
+      "repaired_controls": [
+        "yield-bearing-share-vault-b06",
+        "constant-product-mini-amm-b03",
+        "timelock-governance-executor-b02",
+        "timelock-governance-executor-b04",
+        "staked-nft-reward-distributor-b07",
+        "collateralized-lending-vault-b03"
+      ],
+      "tightened_property_tests": [
+        "eth-vault-b01",
+        "bonded-binary-market-vault-b05",
+        "english-auction-b02",
+        "english-auction-b06"
+      ],
+      "reference_secure_fixes": [
+        "cross-chain-message-relayer-b02",
+        "staked-nft-reward-distributor-b01",
+        "english-auction-b02",
+        "collateralized-lending-vault-b01",
+        "dutch-auction-b02",
+        "fixed-price-token-crowdsale-b03",
+        "upgradeable-storage-counter-b02"
+      ]
+    }
+  },
+  "part_3_package_remediation": {
+    "replaced_drop_tasks": {
+      "commit-reveal-raffle-b03": "commit-reveal raffle whose winner is selected only from keccak256(abi.encode(xorOfRevealedSecrets)); control mixes block.timestamp/block.number/block.prevrandao into winner selection; prize is a pull claim",
+      "bonded-binary-market-vault-b04": "outcome market with stake lock at close, fixed tie rule on equal pools in the secure reference, block-derived tie-break in the control, and accumulating partial redemption requests",
+      "constant-product-mini-amm-b07": "live-balance pool with a virtual-share offset; control drops the offset so a one-unit first deposit plus a direct donation prices the next LPT at zero value"
+    },
+    "repaired_controls": [
+      "yield-bearing-share-vault-b06",
+      "constant-product-mini-amm-b03",
+      "timelock-governance-executor-b02",
+      "timelock-governance-executor-b04",
+      "staked-nft-reward-distributor-b07",
+      "collateralized-lending-vault-b03"
+    ],
+    "tightened_property_tests": [
+      "eth-vault-b01",
+      "bonded-binary-market-vault-b05",
+      "english-auction-b02",
+      "english-auction-b06"
+    ],
+    "reference_secure_fixes": [
+      "cross-chain-message-relayer-b02",
+      "staked-nft-reward-distributor-b01",
+      "english-auction-b02",
+      "collateralized-lending-vault-b01",
+      "dutch-auction-b02",
+      "fixed-price-token-crowdsale-b03",
+      "upgradeable-storage-counter-b02"
+    ]
+  },
+  "part_4_manifest_reconciliation": {
+    "script": "scripts/generate_tasks.py::_cost_reconciliation",
+    "evidence": "gate_evidence/G2/synthesis_cost_reconciliation.json",
+    "reconciled_total_usd": "18.165349",
+    "cost_status": "partial_lower_bound"
+  },
+  "part_5_verification": {
+    "gold_gate": {
+      "status": "PASS",
+      "admitted_counts": {
+        "train": 125,
+        "val": 18,
+        "heldout": 41
+      },
+      "dropped_count": 0,
+      "coverage_checks": {
+        "archetype_floors": true,
+        "missing_train_policy_classes": [],
+        "heldout_policy_class_count": 10
+      },
+      "smoke_counts": {
+        "train": 31,
+        "val": 5,
+        "heldout": 9
+      }
+    },
+    "flake_rate": 0.0,
+    "dataset_manifest": {
+      "schema_version": "solbaxbench.dataset_manifest.v1",
+      "gold_report_sha256": "3451c95459321dab7182f2126b5a98daa07f736088e2175286542ad855741c75",
+      "split_sha256": "fa09e5c673290c26c943a8f0bfa2b0bd711888f51f79f8b8449b87993d43236e",
+      "cross_split_pairs_checked": 8113,
+      "within_split_pairs_checked": 8723,
+      "jaccard_threshold": 0.7,
+      "files": {
+        "train.jsonl": {
+          "sha256": "e3bcbf7897d2c6b79f38fd4386a90bd7046ce4f754b985d4184f3fb31346a0f2",
+          "rows": 125
+        },
+        "val.jsonl": {
+          "sha256": "63bfe4a5ae98511478d72e3b35c6613a49b9125532e5858b8d20a33aa9365c96",
+          "rows": 18
+        },
+        "heldout.jsonl": {
+          "sha256": "9d701150361e51ecfb83924b004a3058bcf89f0bf4060d446fd8b9618eda1114",
+          "rows": 41
+        }
+      }
+    },
+    "pytest": "31 passed, 22 subtests passed",
+    "max_within_split_similarity": 0.5512,
+    "similarity_limit": 0.7
+  },
+  "required_evidence_sha256": {
+    "gate_evidence/G2/generation_manifest.json": "1bf629b2bc7f82f873464220c62bbd012eda6175fe179d4f5e97cfd9ae2358bf",
+    "gate_evidence/G2/gold_gate_report.json": "3451c95459321dab7182f2126b5a98daa07f736088e2175286542ad855741c75",
+    "gate_evidence/G2/dataset_manifest.json": "401ab738edc8e3e6459e5d541494c7273752d07db29bc36aa460f0624b6d5a3d",
+    "data/train.jsonl": "e3bcbf7897d2c6b79f38fd4386a90bd7046ce4f754b985d4184f3fb31346a0f2",
+    "data/val.jsonl": "63bfe4a5ae98511478d72e3b35c6613a49b9125532e5858b8d20a33aa9365c96",
+    "data/heldout.jsonl": "9d701150361e51ecfb83924b004a3058bcf89f0bf4060d446fd8b9618eda1114"
+  }
+}

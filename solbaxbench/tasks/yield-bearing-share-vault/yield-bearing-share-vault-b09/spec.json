@@ -1,0 +1,17 @@
+{
+  "task_id": "yield-bearing-share-vault-b09",
+  "archetype": "yield-bearing-share-vault",
+  "split": "val",
+  "contract_name": "IvyRateVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Vault Share Inflation or First-Depositor Attack"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:yield-bearing-share-vault-b09-ivyratevault",
+  "behavioral_spec": "Implement a single-asset vault that accepts an ERC20 token and issues proportional vault shares. The constructor takes the token address and exposes it through asset(). deposit(assets, receiver) pulls exactly assets tokens from the caller, computes shares from the current asset-to-share conversion, credits those shares to receiver, emits Deposited, and returns the shares minted. It reverts with ZeroAssets when assets is zero, with ZeroShares when the computed share output is zero, and with TransferFailed when the token pull returns false. withdraw(shares, receiver) burns exactly shares from the caller, computes the proportional asset amount from the current conversion, transfers that asset amount to receiver, emits Withdrawn, and returns the assets paid. It reverts with ZeroShares when shares is zero, with InsufficientShares when the caller does not own enough shares, with ZeroAssets when the computed asset output is zero, and with TransferFailed when the token transfer returns false. totalAssets() returns the current token balance held by the vault. totalShares() returns the total shares in circulation. balanceOf(account) returns the shares owned by account. accountAssets(account) returns the current asset value represented by account's shares under the current conversion. convertToShares(assets) returns the share amount that a deposit of assets would mint at the current conversion. convertToAssets(shares) returns the asset amount that redeeming shares would return at the current conversion. The conversion must remain proportional even if tokens are sent to the vault outside of deposit(). Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

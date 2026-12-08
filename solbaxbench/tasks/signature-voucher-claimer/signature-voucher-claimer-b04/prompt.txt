@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `WillowVoucherAllocation` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address recipient, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error Unauthorized();
+    error BadLimit();
+    error BadAmount();
+    error Expired();
+    error Used();
+    error InvalidSignature();
+    error LimitExceeded();
+    error TransferFailed();
+    event OperatorSet(address indexed operator);
+    event LimitSet(uint256 limit);
+    event Redeemed(address indexed recipient, uint256 amount, bytes32 indexed id);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function signer() external view returns (address);
+    function token() external view returns (address);
+    function ceiling() external view returns (uint256);
+    function limit() external view returns (uint256);
+    function paid() external view returns (uint256);
+    function used(bytes32 id) external view returns (bool);
+    function setOperator(address next) external;
+    function setLimit(uint256 next) external;
+    function redeem(address recipient, uint256 amount, bytes32 id, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external;
+}
+```
+
+Functional Specification:
+Implement a token allocation desk. The constructor takes a token, an operator, a signer, and an allocation ceiling; each address must be nonzero or ZeroAddress is raised. The deployer is the admin. The initial allocation limit and total paid are zero. admin(), operator(), signer(), token(), ceiling(), limit(), paid(), and used(id) expose the corresponding state. Only the admin may call setOperator(next); a zero address raises ZeroAddress, and success emits OperatorSet. Only the operator may call setLimit(next); next must be at least paid and at most ceiling, otherwise BadLimit is raised. Success emits LimitSet. An unauthorized role call raises Unauthorized. Anyone may call redeem(recipient, amount, id, deadline, v, r, s). A zero recipient raises ZeroAddress, a zero amount raises BadAmount, a timestamp strictly greater than deadline raises Expired, and an already used id raises Used. The signature must have v equal to 27 or 28, s at most the secp256k1 half-order, and recover the nonzero signer. Otherwise InvalidSignature is raised. The signed digest is the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), recipient, amount, id, deadline)). If amount exceeds limit minus paid, LimitExceeded is raised. On success the id is marked used, paid increases by amount, and token.transfer(recipient, amount) must return true; a false return raises TransferFailed. A token call that itself reverts propagates its failure. Success emits Redeemed. Any failure leaves the desk's state unchanged. Constructor signature: constructor(address token_, address operator_, address signer_, uint256 ceiling_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

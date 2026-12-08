@@ -1,0 +1,17 @@
+{
+  "task_id": "orderbook-settlement-escrow-b05",
+  "archetype": "orderbook-settlement-escrow",
+  "split": "heldout",
+  "contract_name": "RillOrderEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:orderbook-settlement-escrow-b05-rillorderescrow",
+  "behavioral_spec": "Implement a single-token escrow for partially filled orders. The constructor takes a nonzero token address and a nonzero initial operator address; the deployer is the admin. token(), admin(), and operator() return these addresses. Only the admin may call setOperator with a nonzero address; it updates the operator and emits OperatorSet. Users call deposit with a positive requested amount. The contract pulls tokens from the caller and credits the actual increase in its token balance, emitting Deposited with the caller, requested amount, and credited amount. A zero increase reverts with ZeroAmount. balance(account) returns the account's available escrow credit. A user calls openOrder with a nonzero beneficiary and positive amount no greater than the caller's available credit. The amount is moved from available credit into a new order, IDs start at 1 and increase sequentially, and OrderOpened is emitted. order(id) returns the maker, beneficiary, and remaining amount; an unused ID returns zero values. Only the operator may call fill with an existing order ID and a positive amount no greater than its remaining amount. It reduces the remaining amount and credits the beneficiary's available balance, emitting Filled. The maker may call cancel on an order with a positive remainder, returning that remainder to the maker's available balance and emitting Cancelled. Completed and cancelled orders retain their maker and beneficiary with zero remaining. Users may withdraw a positive amount no greater than their available balance; the balance is reduced by that amount and tokens are sent to the caller, emitting Withdrawn. Withdrawals account for the amount debited from escrow; a token may deliver less to the recipient. Unauthorized calls revert with Unauthorized, zero addresses with ZeroAddress, zero amounts with ZeroAmount, insufficient available credit with InsufficientBalance, unknown or exhausted orders with InvalidOrder, excessive fills with ExcessFill, and a token transfer returning false with TransferFailed. Token calls that revert propagate their revert. For order operations, authorization is checked before other conditions where applicable; fill checks operator, then order, then amount, then remainder. cancel checks the order before the maker. deposit and withdraw check the amount first. Constructor signature: constructor(address token_, address operator_).",
+  "corpus_role": "benchmark"
+}

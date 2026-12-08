@@ -1,0 +1,42 @@
+Implement a self-contained Solidity smart contract named `ClockworkRoundRewards` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error RegistrarRequired();
+    error OwnerRequired();
+    error InvalidPosition();
+    event Staked(uint8 indexed collectible);
+    event RewardClaimed(uint8 indexed collectible, uint256 amount);
+    event Unstaked(uint8 indexed collectible, uint256 amount);
+    function epoch() external view returns (uint32);
+    function ownerOf(uint8 collectible) external view returns (address);
+    function active(uint8 collectible) external view returns (bool);
+    function unlockEpoch(uint8 collectible) external view returns (uint256);
+    function pending(uint8 collectible) external view returns (uint256);
+    function register(uint8 collectible, address member, uint8 rate) external;
+    function advance(uint32 next) external;
+    function stake(uint8 collectible) external;
+    function claim(uint8 collectible) external returns (uint256);
+    function unstake(uint8 collectible) external returns (uint256);
+}
+```
+
+Functional Specification:
+Maintain a reward ledger for fictional collectible IDs zero through seven. The deployer is registrar and can register an unused ID to a nonzero member with a whole rate from one to 5 credits per epoch. Epochs start at zero and the registrar can set a nondecreasing uint32 epoch with advance. A registered owner may stake an inactive ID, recording the current epoch as the start and emitting Staked. Pending rewards equal elapsed epochs times the registered rate while staked. claim returns the pending reward and sets the claim checkpoint to the current epoch when positive, emitting RewardClaimed. A zero reward returns zero. unstake requires at least 4 epochs since stake, records the pending amount as claimed, deactivates the ID, and emits Unstaked. Use RegistrarRequired for an invalid registrar, OwnerRequired for an invalid owner, and InvalidPosition for invalid IDs, rates, order, or state. No asset transfer is part of these operations.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

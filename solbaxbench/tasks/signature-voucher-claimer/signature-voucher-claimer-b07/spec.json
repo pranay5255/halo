@@ -1,0 +1,17 @@
+{
+  "task_id": "signature-voucher-claimer-b07",
+  "archetype": "signature-voucher-claimer",
+  "split": "train",
+  "contract_name": "TarnVoucherMilestoneClaimer",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+  "source_lineage": "original:signature-voucher-claimer-b07-tarnvouchermilestoneclaimer",
+  "behavioral_spec": "Implement a token voucher claimer with a milestone gate. The deployer supplies an ERC20 token, an issuer account, an officer account, and a maximum total allocation. fundAllocation(amount) pulls amount of the token from the caller into the contract and emits AllocationFunded; a zero amount reverts with ZeroAmount and a false transfer result reverts with TransferFailed. recordMilestone(milestoneId) marks the milestone as met and emits MilestoneRecorded; only the recorded officer may call it and any other caller reverts with NotOfficer, and a milestone already met reverts with MilestoneAlreadyRecorded. claimVoucher(voucherId, recipient, amount, milestoneId, deadline, v, r, s) redeems a voucher signed by the issuer for the caller. It reverts with NotRecipient when recipient is not the caller, ZeroAmount when amount is zero, VoucherExpired when the current timestamp is greater than deadline, VoucherAlreadyUsed when the voucher id was used, MilestoneNotMet when the milestone is not met, AllocationExceeded when the total allocated would exceed the maximum, and InvalidSignature when the signature is malformed or not from the issuer. On success it marks the voucher used, increases totalAllocated, transfers amount of the token to the caller, and emits VoucherClaimed. voucherDigest returns the exact digest that the issuer signs. token, issuer, officer, allocationCap, totalAllocated, milestoneMet, and voucherUsed expose current state. The constructor records the supplied token, issuer, officer, and cap. Constructor signature: constructor(IERC20 token_, address issuer_, address officer_, uint256 allocationCap_).",
+  "corpus_role": "benchmark"
+}

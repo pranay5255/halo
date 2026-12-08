@@ -1,0 +1,17 @@
+{
+  "task_id": "staked-nft-reward-distributor-b01",
+  "archetype": "staked-nft-reward-distributor",
+  "split": "heldout",
+  "contract_name": "MosaicStakeRewards",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:staked-nft-reward-distributor-b01-mosaicstakerewards",
+  "behavioral_spec": "MosaicStakeRewards holds collectibles from one ERC-721 collection and pays native-currency rewards at a fixed rate per staked collectible per second. The constructor takes the collection address and rate in wei per second; either being zero causes InvalidConfig. The collection must implement the standard transferFrom behavior. fund() accepts native currency, requires a nonzero value, and emits Funded with the sender and amount. stake(id) records the caller as the staker and the current timestamp, transfers the collectible from the caller to the contract, and emits Staked. It reverts with AlreadyStaked if the id is already recorded. The caller must own the collectible and have approved the contract; collection transfer failures propagate. requestReward(id) requires the caller to be the recorded staker and no existing request for the id. It calculates elapsed seconds since the recorded timestamp multiplied by the rate, requires a nonzero result, records that amount as pending, resets the timestamp to the current time, and emits RewardRequested. A non-staker receives NotStaker, an existing request causes PendingReward, and a zero result causes NothingAccrued. executeReward(id) requires the caller to be the recorded staker and a nonzero pending amount. It requires the contract to hold enough native currency, clears the pending amount, sends that amount to the caller, and emits RewardPaid. A caller other than the recorded staker reverts with NotStaker, an id without a pending amount reverts with NoRequest, a contract balance below the pending amount reverts with InsufficientFunds, and a failed native send reverts with PaymentFailed; every one of those rejections leaves the pending amount and the contract balance unchanged. cancelReward(id) lets the recorded staker discard a pending request: it clears the pending amount, emits RewardCancelled with the discarded amount, reverts with NotStaker for any other caller and with NoRequest when nothing is pending, and forfeits the discarded amount. A staker can therefore always recover the collectible: while a request is pending, unstake rejects with PendingReward, and cancelReward followed by unstake always succeeds regardless of whether the contract holds enough native currency to pay the pending amount. unstake(id) requires the caller to be the recorded staker and no pending request; it removes the stake record, transfers the collectible to the caller, and emits Unstaked. Any reward accrued since the last request is forfeited. Collection transfer failures propagate and restore the record. stakeInfo(id) returns the staker, timestamp and pending amount, all zero for an unrecorded id. Funding is shared among all stakes; requests do not reserve funds. Arithmetic overflow follows Solidity checked arithmetic. The contract has no receive function. Constructor signature: constructor(address collection_, uint256 rate_).",
+  "corpus_role": "benchmark"
+}

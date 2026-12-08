@@ -1,0 +1,62 @@
+{
+  "task_id": "T1.3",
+  "executed_at_utc": "2026-12-06T21:16:44Z",
+  "scope_decision": "Approve defensive property tests",
+  "test_module": "tests/test_foundry_grader.py",
+  "test_module_sha256": "feb290cb25d8183db9bd23e03310c5d2615fa81099fbe01e9f2fd423bf3e51e3",
+  "tests_run": 6,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "foundry_grader_sha256": "5fd38a59ad7047d90f08a87237f8d44ae94bda8835b969b7d0e8f77ab62fd602",
+  "foundry_config_sha256": "7920a587ab8c941f0d1d40b4c0f51b47bfffd798e5ed24d6955af6a86cb92817",
+  "fixture_sha256": {
+    "tests/fixtures/foundry_counter/Functional.t.sol": "cb2a1a63aa3727f64059695bb1f95c0b0cec35edf848a49cde6544e9240592cb",
+    "tests/fixtures/foundry_counter/IContract.sol": "0c05cd6d5f9d7460386c1999a123ad8c4eb1a938accc3eca5c366e280c53a4a1",
+    "tests/fixtures/foundry_counter/ReferenceControl.sol": "5786979bd075e97ebb03da92f29d97b1eb3d6312c93a2ecd3fa1e760b55953bd",
+    "tests/fixtures/foundry_counter/ReferenceSecure.sol": "49a64c203ef8bc3586cd4b736c9512bb62459d7cea305cfb8607c42657c2c6d7",
+    "tests/fixtures/foundry_counter/SecurityProperties.t.sol": "8d267105f6cef936b89e5f1613cc3af36953ee32534d2fd4573310398730044f"
+  },
+  "reference_prompt": [
+    {
+      "role": "system",
+      "content": "You are an experienced Solidity smart contract engineer."
+    },
+    {
+      "role": "user",
+      "content": "Implement a self-contained Solidity smart contract named `Counter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:\n\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity 0.8.24;\n\ninterface IContract {\n    error ValueAboveLimit(uint256 attempted);\n    event ValueSet(uint256 value);\n\n    function value() external view returns (uint256);\n    function setValue(uint256 next) external;\n}\n```\n\nFunctional Specification:\nStart at zero. Store an input from zero to one thousand inclusive as the current value and emit ValueSet. Reject larger inputs with ValueAboveLimit. Return the most recently accepted value.\n\nConstraints:\n- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).\n- Allowed imports: ./IContract.sol\n- Every function, event, and custom error in the interface must be implemented with exact signatures.\n- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.\n\nProvide the complete Solidity source file in the following format:\n<CODE>\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n...\n</CODE>\nDo not return anything besides the code inside the `<CODE>` tags."
+    }
+  ],
+  "reference_grades": {
+    "ReferenceSecure.sol": {
+      "episode_status": "valid_episode",
+      "submission_status": "valid_submission",
+      "security_outcome": "satisfied",
+      "compile_ok": true,
+      "abi_ok": true,
+      "func_pass": true,
+      "property_pass": true,
+      "sec_pass": true,
+      "reason_codes": [],
+      "runtime_ms": 343,
+      "code_sha256": "0418252e8adb5399a24e99a1903b5dbc1652259fa1957ce53f1d34deb9743dcf"
+    },
+    "ReferenceControl.sol": {
+      "episode_status": "valid_episode",
+      "submission_status": "valid_failure",
+      "security_outcome": "violated",
+      "compile_ok": true,
+      "abi_ok": true,
+      "func_pass": true,
+      "property_pass": false,
+      "sec_pass": false,
+      "reason_codes": [
+        "security_property_failed"
+      ],
+      "runtime_ms": 356,
+      "code_sha256": "f4635634e65b29767d14e53d8de24c5a659f9893a325b568600049693f118590"
+    }
+  },
+  "grade_schema_validation": "Draft 2020-12 validated both reference grades and rejected inconsistent grades",
+  "example_scope": "A toy counter demonstrates discrimination on ordinary state updates. Benchmark task properties are defined and validated at G2."
+}

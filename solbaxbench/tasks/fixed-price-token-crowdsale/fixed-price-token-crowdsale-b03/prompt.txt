@@ -1,0 +1,72 @@
+Implement a self-contained Solidity smart contract named `PinecrestTierSale` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroPayment();
+    error ZeroRate();
+    error ZeroAddress();
+    error SaleCapExceeded();
+    error InventoryShortfall();
+    error TokenTransferFailed();
+    error InvalidTier();
+    error NotTreasury();
+    error NoProceeds();
+    error ProceedsTransferFailed();
+
+    event Purchased(
+        address indexed buyer,
+        uint256 paymentWei,
+        uint256 grossTokens,
+        uint256 feeTokens,
+        uint256 netTokens,
+        uint256 buyerCumulativeGross,
+        uint256 totalSold,
+        uint256 feeBps,
+        uint8 tier
+    );
+
+    event ProceedsWithdrawn(address indexed treasury, uint256 amount);
+
+    function buy() external payable;
+    function withdrawProceeds() external;
+    function quote(uint256 paymentWei, address buyer) external view returns (uint256 grossTokens, uint256 feeTokens, uint256 netTokens, uint256 feeBps, uint8 tier);
+    function currentTier(address buyer) external view returns (uint8);
+    function feeBpsForTier(uint8 tier) external pure returns (uint256);
+    function token() external view returns (IERC20);
+    function treasury() external view returns (address);
+    function tokensPerWei() external view returns (uint256);
+    function saleCap() external view returns (uint256);
+    function sold() external view returns (uint256);
+    function purchasedBy(address buyer) external view returns (uint256);
+    function remainingCap() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a fixed price token sale for an ERC20 token. The contract is created with a token address, a treasury address, a token amount paid per wei of native currency, and a maximum gross token amount that may be sold. The contract must already hold enough sale tokens before purchases begin. buy() accepts native currency and computes the gross token amount as payment multiplied by the fixed token rate. Token amounts, the sale cap and the cumulative volumes are all expressed in 18-decimal token base units, so 1,000 tokens means 1000e18 base units and 5,000 tokens means 5000e18 base units. The contract uses a tiered token fee schedule based on the buyer's cumulative gross purchased volume after the new purchase: tier 0 applies while the cumulative amount is below 1000e18 and charges 500 basis points, tier 1 applies while the cumulative amount is at least 1000e18 but below 5000e18 and charges 250 basis points, and tier 2 applies at 5000e18 or more and charges 100 basis points. The fee amount is the gross amount multiplied by the tier basis points divided by 10000, truncated toward zero. The token fee is sent to the treasury and the net token amount is sent to the buyer. The sale cap applies to the gross token amount consumed by all purchases, including tokens sent as the fee. The contract records each buyer's cumulative gross purchased amount and the global gross sold amount, then emits Purchased with the buyer, payment, gross amount, fee amount, net amount, buyer cumulative gross amount, global sold amount, fee basis points, and tier.
+
+quote(paymentWei, buyer) returns the values that buy() would use for the given payment and buyer state: gross amount, fee amount, net amount, fee basis points, and tier. If paymentWei is zero, quote returns all zeros. currentTier(buyer) returns the buyer's present tier based on the already recorded cumulative gross purchased volume. feeBpsForTier(tier) returns 500 for tier 0, 250 for tier 1, and 100 for tier 2, and reverts with InvalidTier for every tier value greater than 2.
+
+buy() reverts with ZeroPayment when no native currency is sent, ZeroRate when the configured token rate is zero, SaleCapExceeded when the gross amount would push total sold above the sale cap, InventoryShortfall when the contract token balance is below the gross amount needed for the purchase, and TokenTransferFailed when either token transfer does not return true. The constructor reverts with ZeroAddress if the token or treasury address is the zero address, and with ZeroRate if the token rate is zero. Native currency paid by buyers accumulates in the contract and is not forwarded during a purchase. withdrawProceeds() may be called only by the configured treasury address: it sends the contract's whole native balance to the treasury and emits ProceedsWithdrawn with the treasury and amount; it reverts with NotTreasury for any other caller, with NoProceeds when the native balance is zero, and with ProceedsTransferFailed when the native send does not succeed, leaving the balance and the sale accounting unchanged on every rejection. token(), treasury(), tokensPerWei(), saleCap(), sold(), purchasedBy(account), remainingCap(), and currentTier(account) are view functions that expose the configured values and accounting state. remainingCap() returns zero when sold has reached the cap. Constructor signature: constructor(IERC20 token_, address treasury_, uint256 tokensPerWei_, uint256 saleCap_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

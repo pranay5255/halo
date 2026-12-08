@@ -1,0 +1,37 @@
+Implement a self-contained Solidity smart contract named `LanternVenueCapacity` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidSetting();
+    error AlreadyPending();
+    error AdministratorRequired();
+    error NoPending();
+    error NotDue();
+    event SettingScheduled(uint8 indexed key, uint64 value, uint256 dueAt);
+    event SettingApplied(uint8 indexed key, uint64 value);
+    function current(uint8 key) external view returns (uint64);
+    function pending(uint8 key) external view returns (uint64, uint256);
+    function schedule(uint8 key, uint64 value) external;
+    function applyChange(uint8 key) external;
+}
+```
+
+Functional Specification:
+Keep independently scheduled settings for two entries with keys zero and one and initial values of zero. The deployer is administrator. schedule accepts a uint64 value at most 10000 and assigns the key an execution time 86400 seconds after scheduling. Use InvalidSetting for a key above one or an out-of-range value, and AlreadyPending if that key already has a scheduled change. Only the administrator may schedule or apply a change. Use AdministratorRequired for other callers. Once the scheduled time is reached, applyChange stores that key's value and clears its pending record. Emit SettingScheduled when scheduled and SettingApplied when applied. Use NoPending if there is no scheduled change and NotDue before its execution time. current returns the current setting, and pending returns the next value and due time or two zeroes.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "staked-nft-reward-distributor-b04",
+  "archetype": "staked-nft-reward-distributor",
+  "split": "heldout",
+  "contract_name": "KestrelTimelockCollectibleRewards",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+  "source_lineage": "original:staked-nft-reward-distributor-b04-kestreltimelockcollectiblerewards",
+  "behavioral_spec": "Implement a staked collectible reward distributor. The constructor stores the collectible token, reward token, reward rate, and timelock delay, rejecting zero addresses with ZeroAddress and a zero delay with InvalidDelay. stake(tokenId) reverts with AlreadyStaked when that token is already recorded as staked by any staker, and otherwise reverts with NotOwner when the caller is not the current owner of the token. On success it moves the collectible into the distributor with transferFrom, records the caller as staker, starts reward accrual at the current timestamp, increments totalStaked, and emits Staked. requestUnstake(tokenId) requires the caller to be the recorded staker, reverting with NotStaker otherwise, and requires no prior request, reverting with RequestExists when a request is already pending; on success it accrues rewards up to the current timestamp, sets unlockTime to the current timestamp plus timelockDelay, and emits UnstakeRequested. executeUnstake(tokenId) requires the caller to be the staker, reverting with NotStaker otherwise; it requires an existing request, reverting with NoRequest when none is pending; and it requires a timestamp at or after unlockTime, reverting with TimelockActive while the current timestamp is still before unlockTime. On success it accrues rewards to the current timestamp, reduces rewardPool by the accrued reward, clears the stake and request, returns the collectible to the staker, transfers the reward when nonzero, and emits UnstakeExecuted. executeUnstake reverts with InsufficientRewards when the reward pool is below the accrued amount. fundRewards(amount) pulls reward tokens from the caller with transferFrom and increases rewardPool by the measured increase in the distributor's reward-token balance, emitting RewardsFunded with the requested amount and the credited amount; it reverts with ZeroAmount for zero and TransferFailed when the token transfer returns false. The reward token may deduct a portion on each transfer, so the credited pool amount is the measured balance increase. accruedRewards(tokenId) returns stored rewards plus rewards accrued since the last update for a staked token; unlockTime(tokenId) returns the pending unlock timestamp. stakerOf, totalStaked, rewardPool, rewardRate, timelockDelay, nft, and rewardToken expose the corresponding state. Constructor signature: constructor(address nft_, address rewardToken_, uint256 rewardRate_, uint256 timelockDelay_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,22 @@
+{
+  "task_id": "linear-token-vesting-001",
+  "archetype": "linear-token-vesting",
+  "split": "train",
+  "contract_name": "GardenGrantLedger",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:linear-token-vesting",
+  "brief_source": {
+    "path": "gate_evidence/G2/briefs/linear-token-vesting.json",
+    "title": "Monthly Garden Grant",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a grant ledger for credits vested across twelve monthly checkpoints. The constructor accepts a uint128 grant amount, stores it as the allocation, and sets the deployer as registrar. Initially no credits have been released. vestedAt returns the integer quotient of allocation times the elapsed month divided by twelve, capped at the full allocation for months twelve and beyond. Only the registrar may record a release, using releaseAt with the elapsed month. For an accepted call, add the amount vested at that month beyond what was already released, emit CreditsReleased with the month and amount, and return the amount. If the vested total does not exceed the recorded released total, return zero, keep the ledger unchanged, and emit no event. A caller other than the registrar must receive RegistrarRequired. The ledger records credits as whole units and does not transfer tokens.",
+  "corpus_role": "smoke"
+}

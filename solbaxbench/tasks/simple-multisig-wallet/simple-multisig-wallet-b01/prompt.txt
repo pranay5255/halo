@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `PinewardApprovalWallet` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidConfiguration();
+    error NotSigner();
+    error InvalidPayment();
+    error UnknownPayment();
+    error AlreadyApproved();
+    error AlreadyExecuted();
+    error InsufficientApprovals();
+    error TransferFailed();
+
+    event Funded(address indexed sender, uint256 amount);
+    event PaymentRequested(uint256 indexed id, address indexed requester, address indexed recipient, uint256 amount);
+    event PaymentApproved(uint256 indexed id, address indexed signer, uint256 count);
+    event PaymentExecuted(uint256 indexed id, address indexed recipient, uint256 amount);
+
+    function fund() external payable;
+    function isSigner(address account) external view returns (bool);
+    function threshold() external view returns (uint256);
+    function paymentCount() external view returns (uint256);
+    function requestPayment(address payable to, uint256 amount) external returns (uint256);
+    function approvePayment(uint256 id) external;
+    function executePayment(uint256 id) external;
+    function payment(uint256 id) external view returns (address recipient, uint256 amount, uint256 approvals, bool executed);
+    function approved(uint256 id, address account) external view returns (bool);
+}
+```
+
+Functional Specification:
+PinewardApprovalWallet holds native ETH and releases it after a fixed number of distinct signers approve a recorded payment. The constructor takes a nonempty list of distinct, nonzero signer addresses and a threshold between one and the list length inclusive; otherwise it reverts with InvalidConfiguration. The signer set and threshold never change. fund() accepts any amount of ETH and emits Funded. isSigner(account), threshold(), and paymentCount() report the signer membership, threshold, and number of requests. requestPayment(to, amount) may only be called by a signer; it records a pending payment, assigns its zero-based sequential id, emits PaymentRequested, and returns the id. A zero recipient or zero amount reverts with InvalidPayment. Requesting does not itself count as approval. approvePayment(id) may only be called by a signer, and records one approval for that signer and request, emitting PaymentApproved with the new count. Repeated approval reverts with AlreadyApproved. executePayment(id) may be called by anyone once the approval count reaches the threshold; it marks the payment executed, transfers the specified amount of ETH to the recipient, and emits PaymentExecuted. A payment with too few approvals reverts with InsufficientApprovals, and a failed transfer reverts with TransferFailed. A failed transfer leaves the payment pending. Payment operations on an unknown id revert with UnknownPayment, and approval or execution of an executed payment reverts with AlreadyExecuted. For requestPayment and approvePayment, the caller check comes first and reverts with NotSigner. payment(id) returns recipient, amount, approval count, and executed status; approved(id, account) reports whether that account approved. Both views revert with UnknownPayment for an unknown id. Constructor signature: constructor(address[] memory members, uint256 required).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

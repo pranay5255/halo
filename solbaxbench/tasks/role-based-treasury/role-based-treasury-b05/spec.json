@@ -1,0 +1,17 @@
+{
+  "task_id": "role-based-treasury-b05",
+  "archetype": "role-based-treasury",
+  "split": "train",
+  "contract_name": "BriarBudgetDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:role-based-treasury-b05-briarbudgetdesk",
+  "behavioral_spec": "Implement a native ETH disbursement desk with an administrator, an operator, and a separate remaining allowance for each recipient. The deployer is the administrator and the initial operator is the zero address. administrator(), operator(), allowanceOf(recipient), and balance() return the respective current values. Anyone may call deposit() with a positive amount of ETH; it emits Deposited, and zero value reverts with ZeroAmount. Only the administrator may call appoint(account), which sets the operator, including to the zero address, and emits OperatorAppointed. Only the administrator may call setAllowance(recipient, amount), which replaces that recipient's remaining allowance and emits AllowanceSet; the recipient must not be the zero address. Other callers of these two functions revert with NotAdministrator. Only the current operator may call pay(recipient, amount); other callers revert with NotOperator. A payment requires a nonzero recipient and amount, sufficient recipient allowance, and sufficient desk balance, checked in that order after the caller check. The corresponding errors are ZeroRecipient, ZeroAmount, AllowanceExceeded, and InsufficientBalance. A successful payment reduces the allowance by the amount, sends that amount of ETH to the recipient, and emits Paid. If the ETH transfer fails, the call reverts with TransferFailed and the allowance remains unchanged. No function changes the administrator. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

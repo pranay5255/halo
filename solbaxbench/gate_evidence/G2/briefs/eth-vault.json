@@ -1,0 +1,75 @@
+{
+  "archetype": "eth-vault",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0a30ab5c527aac82016b15d4cac25487d2b5bdad43bd04db43",
+  "usage": {
+    "input_tokens": 190,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 980,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1170
+  },
+  "estimated_cost_usd": "0.00509",
+  "briefs": [
+    {
+      "title": "Lantern Club Purse",
+      "functional_spec": "Members may deposit native assets into individual balances and withdraw any amount up to their own balance. Emit Deposited and Withdrawn events identifying the member, amount, and resulting balance. Reject zero-value deposits, zero withdrawals, and withdrawals above the available balance.",
+      "defensive_property": "A member's balance equals their accepted deposits minus their successful withdrawals."
+    },
+    {
+      "title": "Orchard Savings Goal",
+      "functional_spec": "Each participant may set a positive savings goal, deposit native assets toward it, and withdraw from their balance. Emit GoalSet, Deposited, and Withdrawn events with the participant and relevant values. A goal may be changed at any time; reject zero-value deposits and withdrawals or withdrawals above the balance.",
+      "defensive_property": "Changing a savings goal does not change the participant's deposited balance."
+    },
+    {
+      "title": "Mooncake Gift Jar",
+      "functional_spec": "A depositor may add native assets to a named recipient's balance, and each recipient may withdraw from their own balance. Emit Gifted with the depositor, recipient, and amount, and Withdrawn with the recipient and amount. Reject gifts with zero value and withdrawals that are zero or exceed the recipient's balance.",
+      "defensive_property": "A gift increases only the named recipient's balance."
+    },
+    {
+      "title": "Pebble Vault Ceiling",
+      "functional_spec": "Participants may deposit native assets into individual balances up to a fixed per-participant ceiling and withdraw available funds. Emit Deposited and Withdrawn events with the participant, amount, and resulting balance. Accept deposits that bring a balance exactly to the ceiling; reject deposits that exceed it and zero-value deposits or withdrawals.",
+      "defensive_property": "No participant's recorded balance exceeds the fixed ceiling."
+    },
+    {
+      "title": "Cloud Picnic Reserve",
+      "functional_spec": "Participants may deposit native assets and request withdrawals from their balances. Each participant may withdraw at most a fixed allowance per calendar day, with unused allowance expiring at the day's end. Emit Deposited and Withdrawn events with the participant and amount. Reject zero-value operations, withdrawals above the balance, and withdrawals exceeding the remaining daily allowance.",
+      "defensive_property": "The sum of a participant's successful withdrawals during any calendar day never exceeds the daily allowance."
+    },
+    {
+      "title": "Firefly Ticket Refunds",
+      "functional_spec": "Participants may deposit native assets into individual balances and reserve a stated amount for a fictional event. They may cancel a reservation to return its amount to their available balance or withdraw from their available balance. Emit Deposited, Reserved, ReservationCancelled, and Withdrawn events. Reject zero amounts, reservations above the available balance, withdrawals above the available balance, and cancellation when no reservation exists.",
+      "defensive_property": "For each participant, available balance plus reserved balance equals deposits minus withdrawals."
+    },
+    {
+      "title": "Riverstone Timed Pot",
+      "functional_spec": "A participant may create one pot with a future release time, add native assets to it, and withdraw its balance once that time is reached. Emit PotCreated, Deposited, and Withdrawn events with the participant and relevant values. Reject a release time that is not in the future, zero-value deposits, withdrawals before release, and withdrawals above the pot balance.",
+      "defensive_property": "The pot's release time remains unchanged when deposits or withdrawals are made."
+    },
+    {
+      "title": "Cobalt Shared Table",
+      "functional_spec": "Two named participants may deposit native assets into a shared balance. Either participant may withdraw up to a fixed amount per withdrawal from the shared balance. Emit Deposited and Withdrawn events identifying the acting participant, amount, and resulting shared balance. Reject operations by others, zero amounts, withdrawals above the shared balance, and withdrawals above the fixed amount.",
+      "defensive_property": "The shared balance equals the two participants' combined accepted deposits minus their combined successful withdrawals."
+    },
+    {
+      "title": "Willow Labeled Pockets",
+      "functional_spec": "A participant may deposit native assets into individually named pockets, transfer funds between their own pockets, and withdraw from a chosen pocket. Emit Deposited, Transferred, and Withdrawn events with the participant, pocket names, and amount. Reject zero amounts, transfers between the same pocket, and transfers or withdrawals exceeding the source pocket's balance.",
+      "defensive_property": "A transfer between a participant's pockets leaves that participant's total across all pockets unchanged."
+    },
+    {
+      "title": "Comet Round-Up Ledger",
+      "functional_spec": "Participants may deposit native assets and withdraw from their own balances. Each withdrawal also sets aside a fixed native-asset fee from the participant's balance into a common fee balance, which a designated collector may withdraw. Emit Deposited, Withdrawn, and FeesCollected events with the acting account and relevant amounts. Reject zero-value operations and participant withdrawals unless the balance covers both the requested amount and the fee.",
+      "defensive_property": "Each successful participant withdrawal reduces that participant's balance by exactly the requested amount plus the fixed fee."
+    }
+  ]
+}

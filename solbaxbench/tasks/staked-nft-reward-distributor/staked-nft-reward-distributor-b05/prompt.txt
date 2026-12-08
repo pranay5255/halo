@@ -1,0 +1,68 @@
+Implement a self-contained Solidity smart contract named `ThornGalleryStaking` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface ICollectibleToken {
+    function transferFrom(address from, address to, uint256 id) external;
+}
+
+interface IContract {
+    error BadAddress();
+    error Unauthorized();
+    error ZeroAmount();
+    error AlreadyStaked();
+    error NotStaked();
+    error InsufficientBudget();
+    error RewardPending();
+    error TransferFailed();
+
+    event OperatorSet(address indexed operator);
+    event Funded(uint256 amount);
+    event Staked(address indexed staker, uint256 indexed id);
+    event Allocated(uint256 indexed id, uint256 amount);
+    event Claimed(address indexed staker, uint256 indexed id, uint256 amount);
+    event Unstaked(address indexed staker, uint256 indexed id);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function collection() external view returns (address);
+    function budget() external view returns (uint256);
+    function stakerOf(uint256 id) external view returns (address);
+    function rewardOf(uint256 id) external view returns (uint256);
+    function setOperator(address next) external;
+    function fund() external payable;
+    function stake(uint256 id) external;
+    function allocate(uint256 id, uint256 amount) external;
+    function claim(uint256 id) external;
+    function unstake(uint256 id) external;
+}
+```
+
+Functional Specification:
+ThornGalleryStaking holds a specified collectible collection and distributes native currency rewards associated with individual staked token IDs. The constructor takes the collection and initial operator addresses, both nonzero; the deployer is the permanent admin. A zero address causes BadAddress. admin(), operator(), collection(), budget(), stakerOf(id), and rewardOf(id) return the corresponding stored values. Unknown token IDs have a zero staker and zero reward.
+
+Only the admin may call setOperator(next), which requires a nonzero address, changes the operator, and emits OperatorSet(next). Only the admin may call fund(), which accepts a positive amount of native currency, adds it to the unallocated budget, and emits Funded(amount). Unauthorized calls revert Unauthorized; a zero funding amount reverts ZeroAmount.
+
+stake(id) requires the ID not already be recorded as staked, records the caller as its staker, transfers the collectible from the caller to this contract using transferFrom, and emits Staked(caller, id). An already recorded ID causes AlreadyStaked. The collectible contract's transfer failures propagate. The caller must arrange any approval required by the collection.
+
+Only the operator may call allocate(id, amount). The ID must be staked, amount must be positive, and the unallocated budget must cover it. The call decreases the budget, increases the ID's reward, and emits Allocated(id, amount). These checks occur in that order after the role check and revert with NotStaked, ZeroAmount, or InsufficientBudget respectively.
+
+claim(id) requires a staked ID, its recorded staker as caller, and a positive reward, checked in that order. It clears the entire reward, sends that amount of native currency to the staker, and emits Claimed(caller, id, amount). The respective errors are NotStaked, Unauthorized, and ZeroAmount; an unsuccessful native transfer causes TransferFailed and leaves all state unchanged.
+
+unstake(id) requires a staked ID, its recorded staker as caller, and a zero reward, checked in that order. It clears the stake, transfers the collectible to the caller using transferFrom, and emits Unstaked(caller, id). The respective errors are NotStaked, Unauthorized, and RewardPending. Transfer failures propagate and revert the state change. Native currency enters through fund(); no general receive function is provided. Constructor signature: constructor(address collection_, address operator_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

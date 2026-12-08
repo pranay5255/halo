@@ -1,0 +1,84 @@
+Implement a self-contained Solidity smart contract named `RidgeFlashLender` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface INotionalPriceFeed {
+    function latestRoundData()
+        external
+        view
+        returns (
+            uint80 roundId,
+            int256 answer,
+            uint256 startedAt,
+            uint256 updatedAt,
+            uint80 answeredInRound
+        );
+}
+
+interface IFlashBorrower {
+    function onFlashLoan(
+        address initiator,
+        address token,
+        uint256 amount,
+        uint256 fee,
+        bytes calldata data
+    ) external returns (bytes32);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InvalidPrice();
+    error StalePrice();
+    error TransferFailed();
+    error BadCallback();
+    error InsufficientRepayment();
+
+    event FlashLoanExecuted(
+        address indexed initiator,
+        address indexed receiver,
+        uint256 amount,
+        uint256 fee,
+        uint256 tierBps
+    );
+
+    function loanToken() external view returns (address);
+    function priceFeed() external view returns (address);
+    function maxPriceAge() external view returns (uint256);
+    function availableLiquidity() external view returns (uint256);
+    function collectedFees() external view returns (uint256);
+    function currentTierBps(uint256 amount) external view returns (uint256);
+    function flashFee(uint256 amount) external view returns (uint256);
+    function flashLoan(address receiver, uint256 amount, bytes calldata data) external;
+}
+```
+
+Functional Specification:
+Implement a same-transaction lending contract for a single ERC20 token. The constructor takes the token address and a price feed address. The token address is exposed by loanToken(), the feed address by priceFeed(), and the accepted quote age by maxPriceAge(). availableLiquidity() returns the lender's current token balance. collectedFees() returns the cumulative fees recorded from completed loans.
+
+The fee schedule is tiered by the borrowed amount's notional value using the feed's latest token price. The contract reads the latest round data from the feed, requires a positive answer, and requires the quote to be no older than maxPriceAge(). The token price uses 18 decimals. The notional value is amount multiplied by price and divided by 1e18. currentTierBps(amount) returns the fee rate in basis points for that amount using these tiers: 8 basis points when notional value is below 1,000e18, 5 basis points when notional value is at least 1,000e18 and below 5,000e18, and 3 basis points when notional value is at least 5,000e18. flashFee(amount) returns amount multiplied by the tier basis points and divided by 10,000. Zero amounts revert with ZeroAmount. A non-positive oracle answer reverts with InvalidPrice. A quote older than maxPriceAge() reverts with StalePrice.
+
+flashLoan(receiver, amount, data) performs a same-transaction loan of the configured token. It reverts with ZeroAmount when amount is zero. It determines the applicable tier and fee from the latest accepted price quote. It records the lender token balance before sending funds, sends amount tokens to receiver, and reverts with TransferFailed if the token transfer returns false. It then calls onFlashLoan on the receiver, passing the original caller as initiator, the token address, the amount, the fee, and the provided data. The callback must return the expected selector value; otherwise the call reverts with BadCallback. After the callback, the lender requires its token balance to be at least the pre-loan balance plus the fee, otherwise it reverts with InsufficientRepayment. On success it increases collectedFees by the fee and emits FlashLoanExecuted with the initiator, receiver, amount, fee, and the tier basis points used.
+
+The contract exposes no administrative functions. Events: FlashLoanExecuted is emitted after a successful loan. The accepted quote age is 30 minutes (1800 seconds): maxPriceAge() returns 1800, and currentTierBps, flashFee and flashLoan each revert with StalePrice when the quote age exceeds 1800 seconds, so a quote 31 minutes old blocks all three and the recorded fees do not change, while a fresh quote still serves the same calls. With a token price of 1e18 the boundaries are observable as currentTierBps(500e18) returning 8, currentTierBps(1000e18) returning 5 and currentTierBps(5000e18) returning 3, and flashFee returning 0.4e18 for 500e18, 0.5e18 for 1000e18 and 1.5e18 for 5000e18. The callback return value the lender accepts is exactly keccak256("IFlashBorrower.onFlashLoan"), and any other return value reverts with BadCallback and records no fee. Custom errors: ZeroAmount, InvalidPrice, StalePrice, TransferFailed, BadCallback, and InsufficientRepayment. Constructor signature: constructor(address token_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

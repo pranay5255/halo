@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `SaffronFeedShareVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error BadAddress();
+    error BadPrice();
+    error ZeroAmount();
+    error ZeroValue();
+    error InsufficientShares();
+    error TransferFailed();
+    error Busy();
+
+    event Joined(address indexed account, bool isQuote, uint256 amount, uint256 shares);
+    event Exited(address indexed account, uint256 shares, uint256 baseAmount, uint256 quoteAmount);
+
+    function sharesOf(address account) external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function poolValue() external view returns (uint256);
+    function join(bool isQuote, uint256 amount) external returns (uint256);
+    function exit(uint256 shares) external returns (uint256 baseAmount, uint256 quoteAmount);
+}
+```
+
+Functional Specification:
+SaffronFeedShareVault holds two distinct ERC20 assets and issues internal shares. Its constructor takes the base token, quote token, and price feed addresses; each must be nonzero and the tokens must differ, otherwise BadAddress is raised. The feed returns the number of quote units per base unit scaled by 1e18. Token amounts are raw units; no decimal adjustment is performed. The tokens must return true on successful transfers and must transfer exactly the requested amount. The feed and tokens are expected to behave consistently during each call.
+
+sharesOf(account) and totalShares() return the internal share balances and supply. poolValue() reads the feed and returns the vault's base balance plus floor(quote balance * 1e18 / price). A zero price raises BadPrice. Arithmetic exceeding uint256 bounds reverts.
+
+join(isQuote, amount) deposits the selected token from the caller. It rejects zero amount with ZeroAmount. Before the transfer it reads the price and pool balances. The deposit value is amount for base tokens or floor(amount * 1e18 / price) for quote tokens. A zero deposit value raises ZeroValue. If supply is zero, minted shares equal deposit value; otherwise minted shares equal floor(deposit value * supply / pool value). A zero pool value with outstanding shares raises ZeroValue, as does a zero share result. The transfer must return true or TransferFailed is raised. The caller receives the minted shares and Joined is emitted. Assets sent directly to the vault are included in pool value; when supply is zero, the first participant receives shares based only on the new deposit.
+
+exit(shares) burns the caller's shares and transfers floor(base balance * shares / supply) base units and floor(quote balance * shares / supply) quote units to the caller. Zero shares raises ZeroAmount and more shares than the caller owns raises InsufficientShares. Zero-valued individual outputs are allowed and skipped. A transfer returning false raises TransferFailed. Exited reports both outputs. A call to join or exit while another join or exit is active raises Busy. Failed calls leave all changes reverted. Constructor signature: constructor(address base_, address quote_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

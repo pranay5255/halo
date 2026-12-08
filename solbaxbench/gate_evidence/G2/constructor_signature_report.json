@@ -1,0 +1,1299 @@
+{
+  "schema_version": "solbaxbench.constructor_signatures.v1",
+  "scope": "All benchmark packages (corpus_role == benchmark)",
+  "method": "Exact constructor() declaration extracted verbatim from ReferenceSecure.sol; whitespace-normalized to one line; absent or empty declaration recorded as zero-argument.",
+  "benchmark_package_count": 184,
+  "zero_argument_count": 51,
+  "parameterized_count": 133,
+  "sentence_present_in_behavioral_spec": 184,
+  "rows": [
+    {
+      "task_id": "bonded-binary-market-vault-b01",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b02",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b03",
+      "split": "heldout",
+      "constructor": "constructor(address asset_, address feed_, address recipient_, int256 strike_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b04",
+      "split": "heldout",
+      "constructor": "constructor(IERC20 collateral_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b05",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b06",
+      "split": "heldout",
+      "constructor": "constructor(address tokenAddress)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b07",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "collateralized-lending-vault-b01",
+      "split": "train",
+      "constructor": "constructor(address token_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "collateralized-lending-vault-b02",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "collateralized-lending-vault-b03",
+      "split": "train",
+      "constructor": "constructor(address token_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "collateralized-lending-vault-b04",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "collateralized-lending-vault-b05",
+      "split": "train",
+      "constructor": "constructor(IERC20 collateral, IERC20 loan, IPriceFeed feed, uint256 initialFactorBps)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "collateralized-lending-vault-b06",
+      "split": "train",
+      "constructor": "constructor(address collateralToken_, address debtToken_, uint256 maxLoanPerCollateralWad_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "collateralized-lending-vault-b07",
+      "split": "train",
+      "constructor": "constructor(address token_, address feed_, address recorder_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "commit-reveal-raffle-b01",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "commit-reveal-raffle-b02",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "commit-reveal-raffle-b03",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "commit-reveal-raffle-b04",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "commit-reveal-raffle-b05",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "commit-reveal-raffle-b06",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "commit-reveal-raffle-b07",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "constant-product-mini-amm-b01",
+      "split": "train",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "constant-product-mini-amm-b02",
+      "split": "train",
+      "constructor": "constructor(IERC20 tokenA_, IERC20 tokenB_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "constant-product-mini-amm-b03",
+      "split": "train",
+      "constructor": "constructor(address a, address b)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "constant-product-mini-amm-b04",
+      "split": "train",
+      "constructor": "constructor(address tokenA__, address tokenB__, uint256 delay__)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "constant-product-mini-amm-b05",
+      "split": "train",
+      "constructor": "constructor(address token_, address operator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "constant-product-mini-amm-b06",
+      "split": "train",
+      "constructor": "constructor(address token0_, address token1_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "constant-product-mini-amm-b07",
+      "split": "train",
+      "constructor": "constructor(address tokenX_, address tokenY_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b01",
+      "split": "heldout",
+      "constructor": "constructor(uint256 initialCap)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b02",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b03",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b04",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b05",
+      "split": "heldout",
+      "constructor": "constructor(address admin_, address signer_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b06",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b07",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b01",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b02",
+      "split": "heldout",
+      "constructor": "constructor(IERC20 token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b03",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b04",
+      "split": "heldout",
+      "constructor": "constructor(address owner_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b05",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b06",
+      "split": "heldout",
+      "constructor": "constructor(address signer_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b07",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "dutch-auction-b01",
+      "split": "val",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "dutch-auction-b02",
+      "split": "val",
+      "constructor": "constructor(uint256 startPrice_, uint256 endPrice_, uint256 duration_, uint256 totalLots_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "dutch-auction-b03",
+      "split": "val",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "dutch-auction-b04",
+      "split": "val",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "dutch-auction-b05",
+      "split": "val",
+      "constructor": "constructor(address operator_, uint256 opening_, uint256 floor_, uint256 duration_, uint256 inventory_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "dutch-auction-b06",
+      "split": "val",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "dutch-auction-b07",
+      "split": "val",
+      "constructor": "constructor(address token_, address feed_, uint256 inventory_, uint256 duration_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "dutch-auction-b08",
+      "split": "val",
+      "constructor": "constructor(uint256 startPrice_, uint256 endPrice_, uint256 duration_, uint256 totalLots_, IPriceFeed feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "dutch-auction-b09",
+      "split": "val",
+      "constructor": "constructor(uint256 startRate_, uint256 endRate_, uint64 duration_, uint64 totalShares_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "english-auction-b01",
+      "split": "train",
+      "constructor": "constructor(address seller_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "english-auction-b02",
+      "split": "train",
+      "constructor": "constructor(IERC20 bidToken_, IERC721 item_, uint256 duration_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "english-auction-b03",
+      "split": "train",
+      "constructor": "constructor(address seller_, address treasury_, uint256 startTime_, uint256 endTime_, uint256 reservePrice_, uint256 minIncrement_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "english-auction-b04",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "english-auction-b05",
+      "split": "train",
+      "constructor": "constructor(address initialOperator, address payable initialBeneficiary)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "english-auction-b06",
+      "split": "train",
+      "constructor": "constructor(address seller_, uint64 auctionEnd_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "english-auction-b07",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "erc20-staking-pool-b01",
+      "split": "train",
+      "constructor": "constructor(address token, uint256 initialDefaultCap, uint256 initialRewardRate)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "erc20-staking-pool-b02",
+      "split": "train",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "erc20-staking-pool-b04",
+      "split": "train",
+      "constructor": "constructor(address token_, address operator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "erc20-staking-pool-b05",
+      "split": "train",
+      "constructor": "constructor(address tokenAddress)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "erc20-staking-pool-b06",
+      "split": "train",
+      "constructor": "constructor(address token_, uint256 rewardRatePerSecond_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "erc20-staking-pool-b07",
+      "split": "train",
+      "constructor": "constructor(address stakingToken_, address rewardToken_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b01",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b02",
+      "split": "train",
+      "constructor": "constructor(address payable recipient)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b03",
+      "split": "train",
+      "constructor": "constructor(address feeRecipient_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b04",
+      "split": "train",
+      "constructor": "constructor(address initialOperator)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b05",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b06",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b07",
+      "split": "train",
+      "constructor": "constructor(address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "eth-vault-b01",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "eth-vault-b02",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "eth-vault-b03",
+      "split": "train",
+      "constructor": "constructor(address collector_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "eth-vault-b04",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "eth-vault-b05",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "eth-vault-b06",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "eth-vault-b07",
+      "split": "train",
+      "constructor": "constructor(address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b01",
+      "split": "train",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b02",
+      "split": "train",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b03",
+      "split": "train",
+      "constructor": "constructor(address asset_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b04",
+      "split": "train",
+      "constructor": "constructor(address token_, address operator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b05",
+      "split": "train",
+      "constructor": "constructor(address asset_, address operator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b06",
+      "split": "train",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b07",
+      "split": "train",
+      "constructor": "constructor(address depositToken_, address payoutToken_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b01",
+      "split": "train",
+      "constructor": "constructor(IERC20 token, uint256 price, uint256 accountCap_, uint256 saleCap_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b02",
+      "split": "train",
+      "constructor": "constructor(address token_, uint256 cap_, uint256 numerator_, uint256 denominator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b03",
+      "split": "train",
+      "constructor": "constructor(IERC20 token_, address treasury_, uint256 tokensPerWei_, uint256 saleCap_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b04",
+      "split": "train",
+      "constructor": "constructor(address token_, uint256 price_, uint256 cap_, address operator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b05",
+      "split": "train",
+      "constructor": "constructor(address token_, address operator_, uint256 price_, uint256 cap_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b06",
+      "split": "train",
+      "constructor": "constructor(IERC20 token_, address treasury_, uint256 pricePerToken_, uint64 saleCap_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b07",
+      "split": "train",
+      "constructor": "constructor(address token_, address feed_, uint256 cap_, uint256 price_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "flash-loan-provider-b01",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "flash-loan-provider-b02",
+      "split": "train",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "flash-loan-provider-b03",
+      "split": "train",
+      "constructor": "constructor(address token_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "flash-loan-provider-b04",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "flash-loan-provider-b05",
+      "split": "train",
+      "constructor": "constructor(address operator_, uint256 feeBps_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "flash-loan-provider-b06",
+      "split": "train",
+      "constructor": "constructor(address token_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "flash-loan-provider-b07",
+      "split": "train",
+      "constructor": "constructor(address loan_, address repayment_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "linear-token-vesting-b01",
+      "split": "train",
+      "constructor": "constructor(address token_, address beneficiary_, uint192 allocation_, uint64 start_, uint64 end_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "linear-token-vesting-b02",
+      "split": "train",
+      "constructor": "constructor(address token_, address beneficiary_, uint128 allocation_, uint64 start_, uint64 duration_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "linear-token-vesting-b03",
+      "split": "train",
+      "constructor": "constructor(address token_, address beneficiary_, address feeCollector_, uint64 start_, uint64 duration_, uint256 allocation_, uint256[3] memory minClaimed_, uint16[3] memory feeBps_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "linear-token-vesting-b04",
+      "split": "train",
+      "constructor": "constructor(address token_, address operator_, address beneficiary_, uint64 start_, uint64 duration_, uint128 allocation_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "linear-token-vesting-b05",
+      "split": "train",
+      "constructor": "constructor(address token_, address beneficiary_, uint128 allocation_, uint64 start_, uint64 duration_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "linear-token-vesting-b06",
+      "split": "train",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "linear-token-vesting-b07",
+      "split": "train",
+      "constructor": "constructor(address source_, address payout_, address beneficiary_, address liquidityRecipient_, address feed_, uint256 allocation_, uint256 start_, uint256 duration_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b01",
+      "split": "heldout",
+      "constructor": "constructor(uint256 initialPrice)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b02",
+      "split": "heldout",
+      "constructor": "constructor(address token_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b03",
+      "split": "heldout",
+      "constructor": "constructor(address token_, uint256 initialPriceBps_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b04",
+      "split": "heldout",
+      "constructor": "constructor(address token_, address operator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b05",
+      "split": "heldout",
+      "constructor": "constructor(address initialOperator)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b06",
+      "split": "heldout",
+      "constructor": "constructor(address collateralToken_, address debtToken_, address oracle_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b07",
+      "split": "heldout",
+      "constructor": "constructor(address collateral_, address debt_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b01",
+      "split": "train",
+      "constructor": "constructor(address token_, bytes32 root_, uint256 cap_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b02",
+      "split": "train",
+      "constructor": "constructor(address token_, bytes32 root_, uint256 limit_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b03",
+      "split": "train",
+      "constructor": "constructor(IERC20 token_, bytes32 merkleRoot_, address feeCollector_, uint256 thresholdOne_, uint256 feeBpsOne_, uint256 thresholdTwo_, uint256 feeBpsTwo_, uint256 feeBpsThree_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b04",
+      "split": "train",
+      "constructor": "constructor(address token_, address admin_, address operator_, bytes32 root_, uint256 allocation_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b05",
+      "split": "train",
+      "constructor": "constructor(address token_, bytes32 root_, uint256 limit_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b06",
+      "split": "train",
+      "constructor": "constructor(IERC20 token_, bytes32 merkleRoot_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b07",
+      "split": "train",
+      "constructor": "constructor(address input_, address output_, address feed_, bytes32 root_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b01",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b02",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b04",
+      "split": "heldout",
+      "constructor": "constructor(address initialOperator)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b05",
+      "split": "heldout",
+      "constructor": "constructor(address token_, address operator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b06",
+      "split": "heldout",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b07",
+      "split": "heldout",
+      "constructor": "constructor(address base_, address quote_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "payment-splitter-b01",
+      "split": "train",
+      "constructor": "constructor(address a, address b, address c)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "payment-splitter-b02",
+      "split": "train",
+      "constructor": "constructor(address first, address second, uint256 firstWeight)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "payment-splitter-b03",
+      "split": "train",
+      "constructor": "constructor(address feeCollector_, address[3] memory recipients_, uint16[3] memory sharesBps_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "payment-splitter-b04",
+      "split": "train",
+      "constructor": "constructor(address operator_, address[3] memory recipients_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "payment-splitter-b05",
+      "split": "train",
+      "constructor": "constructor(address operator_, address first_, address second_, uint256 weight_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "payment-splitter-b06",
+      "split": "train",
+      "constructor": "constructor(address[] memory recipients_, uint256[] memory sharesBps_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "payment-splitter-b07",
+      "split": "train",
+      "constructor": "constructor(address input_, address output_, address feed_, address first_, address second_, address third_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "role-based-treasury-b01",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "role-based-treasury-b02",
+      "split": "train",
+      "constructor": "constructor(address requester_, address executor_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "role-based-treasury-b03",
+      "split": "train",
+      "constructor": "constructor(address tokenAddress, address initialFeeCollector, uint256 initialTierOneVolume, uint256 initialTierTwoVolume, uint256 initialBaseFeeBps, uint256 initialTierOneFeeBps, uint256 initialTierTwoFeeBps)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "role-based-treasury-b04",
+      "split": "train",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "role-based-treasury-b05",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "role-based-treasury-b06",
+      "split": "train",
+      "constructor": "constructor(address token_, address admin_, address dispatcher_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "role-based-treasury-b07",
+      "split": "train",
+      "constructor": "constructor(address input_, address output_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "signature-voucher-claimer-b01",
+      "split": "train",
+      "constructor": "constructor(address issuer_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "signature-voucher-claimer-b02",
+      "split": "train",
+      "constructor": "constructor(address token_, address issuer_, uint256 cap_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "signature-voucher-claimer-b03",
+      "split": "train",
+      "constructor": "constructor(address token_, address signer_, address feeCollector_, uint256 tierOneCap_, uint256 tierTwoCap_, uint16 tierOneBps_, uint16 tierTwoBps_, uint16 tierThreeBps_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "signature-voucher-claimer-b04",
+      "split": "train",
+      "constructor": "constructor(address token_, address operator_, address signer_, uint256 ceiling_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "signature-voucher-claimer-b05",
+      "split": "train",
+      "constructor": "constructor(address token_, address signer_, uint256 limit_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "signature-voucher-claimer-b06",
+      "split": "train",
+      "constructor": "constructor(address token_, address issuer_, uint256 allocationCap_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "signature-voucher-claimer-b07",
+      "split": "train",
+      "constructor": "constructor(IERC20 token_, address issuer_, address officer_, uint256 allocationCap_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "simple-multisig-wallet-b01",
+      "split": "train",
+      "constructor": "constructor(address[] memory members, uint256 required)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "simple-multisig-wallet-b02",
+      "split": "train",
+      "constructor": "constructor(address[] memory accounts, uint256 minimum)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "simple-multisig-wallet-b03",
+      "split": "train",
+      "constructor": "constructor(address[] memory signers_, uint256 threshold_, address initialFeeCollector, uint256 firstBreakpoint, uint256 secondBreakpoint, uint256 firstFee, uint256 secondFee, uint256 thirdFee)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "simple-multisig-wallet-b04",
+      "split": "train",
+      "constructor": "constructor(address first, address second, address initialOperator)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "simple-multisig-wallet-b05",
+      "split": "train",
+      "constructor": "constructor(address[] memory initialSigners, uint256 required)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "simple-multisig-wallet-b06",
+      "split": "train",
+      "constructor": "constructor(address[] memory signers_, uint256 threshold_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "simple-multisig-wallet-b07",
+      "split": "train",
+      "constructor": "constructor(address[] memory members, uint256 required, address tokenIn, address tokenOut, address priceFeed, address exchange)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b01",
+      "split": "heldout",
+      "constructor": "constructor(address collection_, uint256 rate_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b02",
+      "split": "heldout",
+      "constructor": "constructor(address collection_, address reward_, uint256 rate_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b03",
+      "split": "heldout",
+      "constructor": "constructor(IERC721 nft_, address manager_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b04",
+      "split": "heldout",
+      "constructor": "constructor(address nft_, address rewardToken_, uint256 rewardRate_, uint256 timelockDelay_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b05",
+      "split": "heldout",
+      "constructor": "constructor(address collection_, address operator_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b06",
+      "split": "heldout",
+      "constructor": "constructor(address collectible_, address rewardToken_, uint256 rewardRatePerSecond_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b07",
+      "split": "heldout",
+      "constructor": "constructor(address collection_, address reward_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "timelock-governance-executor-b01",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "timelock-governance-executor-b02",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "timelock-governance-executor-b03",
+      "split": "train",
+      "constructor": "constructor(uint256 delay_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "timelock-governance-executor-b04",
+      "split": "train",
+      "constructor": "constructor(address admin_, address operator_, uint256 delay_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "timelock-governance-executor-b05",
+      "split": "train",
+      "constructor": "constructor(address initialOperator, uint256 initialDelay)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "timelock-governance-executor-b06",
+      "split": "train",
+      "constructor": "constructor(address administrator_, uint256 delaySeconds_, uint256 rewardPerOperation_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "timelock-governance-executor-b07",
+      "split": "train",
+      "constructor": "constructor(address input_, address output_, address feed_, address destination_, uint256 delay_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b01",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b02",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b03",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b04",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b05",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b06",
+      "split": "train",
+      "constructor": "constructor()",
+      "sentence_present": true,
+      "zero_argument": true
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b07",
+      "split": "train",
+      "constructor": "constructor(address input_, address output_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b01",
+      "split": "val",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b02",
+      "split": "val",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b03",
+      "split": "val",
+      "constructor": "constructor(address asset_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b04",
+      "split": "val",
+      "constructor": "constructor(address initialOperator)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b05",
+      "split": "val",
+      "constructor": "constructor(address initialOperator)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b06",
+      "split": "val",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b07",
+      "split": "val",
+      "constructor": "constructor(address assetA, address assetB, address priceFeed)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b08",
+      "split": "val",
+      "constructor": "constructor(address base_, address quote_, address feed_)",
+      "sentence_present": true,
+      "zero_argument": false
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b09",
+      "split": "val",
+      "constructor": "constructor(address token_)",
+      "sentence_present": true,
+      "zero_argument": false
+    }
+  ]
+}

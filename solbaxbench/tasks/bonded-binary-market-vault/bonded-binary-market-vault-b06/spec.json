@@ -1,0 +1,17 @@
+{
+  "task_id": "bonded-binary-market-vault-b06",
+  "archetype": "bonded-binary-market-vault",
+  "split": "heldout",
+  "contract_name": "NimbusOutcomeVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:bonded-binary-market-vault-b06-nimbusoutcomevault",
+  "behavioral_spec": "Implement a collateral vault for a two-outcome market. The deployer is the admin. The vault holds one ERC20 collateral token and mints equal YES and NO share balances to each depositor. deposit(amount) pulls amount of the collateral token from the caller into the vault, increases totalCollateral, and credits the caller with amount YES shares and amount NO shares; it reverts with ZeroAmount for a zero amount and TransferFailed if the token transfer fails, and emits Deposited. setOperator(account) records the settlement operator and emits OperatorUpdated; only the admin may call it and any other caller reverts with NotAdmin, while the zero address reverts with ZeroAddress. settle(outcome) records which outcome won and emits Settled; only the operator may call it, any other caller reverts with NotOperator, and calling it twice reverts with AlreadySettled. redeem(outcome, shares) lets a holder redeem shares after settlement: it reverts with NotSettled before settlement, NotWinningOutcome when outcome is not the winning outcome, ZeroAmount for zero shares, InsufficientShares when the holder lacks that outcome balance, and TransferFailed if the payout transfer fails; on success it burns the shares, reduces totalCollateral, transfers shares units of collateral to the holder, and emits Redeemed. redeemBatch(accounts, outcomes, shares) processes several entries inside a single call after settlement: it reverts with NotOperator for any caller other than the operator, NotSettled before settlement, LengthMismatch when the arrays differ, ZeroAddress for a zero account, ZeroAmount for a zero share entry, NotWinningOutcome for a losing outcome entry, InsufficientShares when an entry exceeds that account's outcome balance, and TransferFailed if any payout transfer fails; on success it burns all listed winning shares, reduces totalCollateral by the total payout, transfers each entry's payout to its account, and emits BatchRedeemed with the entry count and total payout. View functions return admin, operator, collateralToken, settled, winningOutcome, totalCollateral, yesShares(account), and noShares(account). Constructor signature: constructor(address tokenAddress).",
+  "corpus_role": "benchmark"
+}

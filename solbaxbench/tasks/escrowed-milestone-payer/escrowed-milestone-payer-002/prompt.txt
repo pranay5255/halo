@@ -1,0 +1,35 @@
+Implement a self-contained Solidity smart contract named `LanternStageAllocations` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error RoleRequired();
+    error InvalidProject();
+    event AllocationApproved(uint8 indexed project);
+    event AllocationCollected(uint8 indexed project, uint256 amount);
+    function status(uint8 index) external view returns (uint8);
+    function totalCollected() external view returns (uint256);
+    function available(uint8 index) external view returns (uint256);
+    function approve(uint8 index) external;
+    function collect(uint8 index) external returns (uint256);
+}
+```
+
+Functional Specification:
+Keep a credit ledger for three projects at indexes zero, one and two. The constructor sets initial allocations to 28, 21 and 36 credits and the deployer as organizer, and accepts a nonzero collector. State begins at zero for each project. Approval changes state to one and emits AllocationApproved. Only the collector can collect one approved allocation, setting state to two, incrementing totalCollected, returning the allocated credit amount and emitting AllocationCollected. available returns the allocation exactly while state equals one, and zero otherwise. Use RoleRequired for an incorrect role and InvalidProject for an invalid index or state change. The organizer is the only account that can approve. Approval follows index order from zero to two. All state changes are ledger entries.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

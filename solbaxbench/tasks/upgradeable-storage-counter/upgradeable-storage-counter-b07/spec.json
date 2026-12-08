@@ -1,0 +1,17 @@
+{
+  "task_id": "upgradeable-storage-counter-b07",
+  "archetype": "upgradeable-storage-counter",
+  "split": "train",
+  "contract_name": "SedgeVersionedConverter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:upgradeable-storage-counter-b07-sedgeversionedconverter",
+  "behavioral_spec": "SedgeVersionedConverter exchanges units of an input token for an output token using an external price feed and maintains a persistent count of completed conversions across version changes. The constructor takes input token, output token, and feed addresses; each must be nonzero and the token addresses must differ, otherwise it reverts with InvalidConfiguration. The deployer becomes the administrator and the initial version is 1. admin(), inputToken(), outputToken(), feed(), version(), and conversionCount() return their respective stored values. setVersion(next) may only be called by the administrator, otherwise it reverts with NotAdmin. It accepts only 1 or 2, otherwise it reverts with InvalidVersion; it records the selected version and emits VersionSelected, including when the version is unchanged. convert(amount) exchanges input units from the caller for output units sent to the caller. A zero amount reverts with ZeroAmount. The feed's price() is the number of output units per 1e18 input units; a zero price reverts with InvalidPrice. First calculate gross as amount multiplied by price divided by 1e18, rounding down. Version 1 pays gross; version 2 pays gross minus gross divided by 100, with division rounding down. A zero output reverts with ZeroOutput. The input token's transferFrom and the output token's transfer must each return true, otherwise the call reverts with TransferFailed. Token or feed call failures propagate, and arithmetic overflow reverts. On success the conversion count increases by one and Converted is emitted with the caller, selected version, input amount, output amount, and new count. The contract must hold sufficient output tokens for conversions; token balances and allowances are managed by the tokens. Constructor signature: constructor(address input_, address output_, address feed_).",
+  "corpus_role": "benchmark"
+}

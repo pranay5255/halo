@@ -1,0 +1,17 @@
+{
+  "task_id": "delegated-meta-transaction-forwarder-b02",
+  "archetype": "delegated-meta-transaction-forwarder",
+  "split": "heldout",
+  "contract_name": "NorthgateDispatchRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:delegated-meta-transaction-forwarder-b02-northgatedispatchrelay",
+  "behavioral_spec": "Implement a two-step delegated forwarder for ERC20 token moves authorized by signed requests. The constructor takes the ERC20 token address, exposed via token(). requestIdOf(from, to, amount, nonce, deadline) returns the unprefixed request identifier keccak256(abi.encode(block.chainid, address(this), from, to, amount, nonce, deadline)), a 32-byte value built in exactly that field order from the chain id, this contract's address, the from address, the to address, the amount, the nonce, and the deadline; that identifier is the request id reported by isStaged and isExecuted and indexed by the Staged and Executed events. The signature does not cover the identifier directly: a token holder signs the Ethereum signed-message digest of the identifier, keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", requestIdOf(from, to, amount, nonce, deadline))), and the signature argument is the 65 bytes r, s, v concatenated in that order with v as the final single byte. stage(from, to, amount, nonce, deadline, signature) records the request as staged: a deadline in the past reverts with Expired, a nonce different from nextNonce(from) reverts with WrongNonce, an already staged requestId reverts with AlreadyStaged, and a signature that is not 65 bytes, has v other than 27 or 28, has s above half of the secp256k1 curve order, or does not ecrecover to from reverts with InvalidSignature. A successful stage stores staged state and emits Staged. execute(from, to, amount, nonce, deadline) performs the recorded action only when the requestId is staged, not yet executed, the deadline is still valid, and the nonce is still current: otherwise it reverts with Expired, NotStaged, AlreadyExecuted, or WrongNonce. A successful execute marks the request executed, advances nextNonce(from) by one, calls token.transferFrom(from, to, amount), reverts with TransferFailed if that call returns false, and emits Executed. isStaged and isExecuted expose the recorded intermediate and final state. Constructor signature: constructor(IERC20 token_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,75 @@
+{
+  "archetype": "cross-chain-message-relayer",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_05db3a43da3e792c016b15d5d7940487d28fab9da8d6a6cfa0",
+  "usage": {
+    "input_tokens": 187,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1053,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1240
+  },
+  "estimated_cost_usd": "0.005452",
+  "briefs": [
+    {
+      "title": "Harbor Arrival Board",
+      "functional_spec": "A harbor board accepts authenticated arrival messages from configured source domains. Each message records a vessel name and arrival time under a unique arrival reference. An operator may mark a recorded arrival as departed. Emit events when an arrival is recorded or marked departed. Reject messages from unconfigured domains, repeated references, and departure requests for unknown or already departed arrivals.",
+      "defensive_property": "Marking one arrival as departed leaves every other arrival unchanged."
+    },
+    {
+      "title": "Orchard Crate Counter",
+      "functional_spec": "An orchard counter accepts authenticated crate-delivery messages from configured source domains. Each message names an orchard and a positive number of crates, which is added to that orchard's total. Emit an event with the orchard and its updated total. Reject unconfigured domains, zero-size deliveries, and additions that would exceed 10,000 crates for an orchard.",
+      "defensive_property": "An orchard's displayed total equals the sum of its accepted deliveries and never exceeds 10,000 crates."
+    },
+    {
+      "title": "Festival Seat Allocator",
+      "functional_spec": "A festival allocator accepts authenticated seat-allocation messages from configured source domains. Each message assigns an available numbered seat to a named guest. An operator may release an assigned seat. Emit events for assignments and releases. Seats are numbered 1 through 200; reject out-of-range seats, assignments to occupied seats, releases of vacant seats, and messages from unconfigured domains.",
+      "defensive_property": "The reported number of occupied seats always equals the number of seats currently assigned."
+    },
+    {
+      "title": "Cloudberry Recipe Shelf",
+      "functional_spec": "A recipe shelf accepts authenticated messages from configured source domains to publish or replace the text of a recipe under a named key. An operator may remove an existing recipe. Emit events identifying the key whenever a recipe is published, replaced, or removed. Reject unconfigured domains, empty keys or text, and removal of a missing recipe.",
+      "defensive_property": "Publishing, replacing, or removing one recipe does not change the text of any other recipe."
+    },
+    {
+      "title": "Moonlit Garden Watering Log",
+      "functional_spec": "A garden log accepts authenticated watering messages from configured source domains. Each message supplies a bed name, a watering date, and a positive volume. Store the latest accepted watering for each bed and emit an event with its details. Reject unconfigured domains, zero volume, and dates that are not later than the stored date for that bed.",
+      "defensive_property": "The stored date for a bed always advances when a new watering for that bed is accepted."
+    },
+    {
+      "title": "Clockwork Workshop Queue",
+      "functional_spec": "A workshop queue accepts authenticated job messages from configured source domains. Each message adds a uniquely named job to the end of a queue of at most 20 jobs. An operator may complete the job at the front. Emit events when jobs are added and completed. Reject unconfigured domains, duplicate names among queued jobs, additions to a full queue, and completion when the queue is empty.",
+      "defensive_property": "Completing a job removes only the front job and preserves the order of all remaining jobs."
+    },
+    {
+      "title": "Lantern Library Loans",
+      "functional_spec": "A library ledger accepts authenticated loan messages from configured source domains. Each message records one available book as lent to a named borrower. An operator may record the return of a lent book. Emit events for loans and returns. Reject unconfigured domains, empty book or borrower names, loans of already lent books, and returns of books that are not lent.",
+      "defensive_property": "The count of lent books increases by one for each accepted loan and decreases by one for each accepted return."
+    },
+    {
+      "title": "River Ferry Timetable",
+      "functional_spec": "A ferry timetable accepts authenticated schedule messages from configured source domains. Each message sets the departure time for a named route and service day. An operator may cancel an existing scheduled departure. Emit events when a departure is set or canceled. Reject unconfigured domains, empty route names, a zero departure time, and cancellation of a missing departure.",
+      "defensive_property": "Changing or canceling one route's departure for one day leaves all other route-day entries unchanged."
+    },
+    {
+      "title": "Starlight Badge Collection",
+      "functional_spec": "A badge collection accepts authenticated award messages from configured source domains. Each message awards a named badge to a named participant. An operator may remove an existing award. Emit events for awards and removals. Reject unconfigured domains, empty names, duplicate awards to the same participant, and removal of an award that participant does not hold.",
+      "defensive_property": "A participant's badge count equals the number of distinct badges currently awarded to that participant."
+    },
+    {
+      "title": "Pebble Market Price Board",
+      "functional_spec": "A market board accepts authenticated price messages from configured source domains. Each message sets a positive whole-number price for a named item, up to 1,000 units. An operator may retire an item, removing its current price. Emit events when a price is set or an item is retired. Reject unconfigured domains, empty item names, prices outside the allowed range, and retirement of an item without a current price.",
+      "defensive_property": "Every item with a current price has a value between 1 and 1,000 units inclusive."
+    }
+  ]
+}

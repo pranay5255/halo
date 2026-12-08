@@ -1,0 +1,48 @@
+Implement a self-contained Solidity smart contract named `NorthgateDispatchRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error Expired();
+    error InvalidSignature();
+    error WrongNonce();
+    error AlreadyStaged();
+    error NotStaged();
+    error AlreadyExecuted();
+    error TransferFailed();
+
+    event Staged(bytes32 indexed requestId, address indexed from, address indexed to, uint256 amount, uint256 nonce);
+    event Executed(bytes32 indexed requestId, address indexed from, address indexed to, uint256 amount, uint256 nonce);
+
+    function token() external view returns (address);
+    function nextNonce(address from) external view returns (uint256);
+    function isStaged(bytes32 requestId) external view returns (bool);
+    function isExecuted(bytes32 requestId) external view returns (bool);
+    function requestIdOf(address from, address to, uint256 amount, uint256 nonce, uint256 deadline) external view returns (bytes32);
+    function stage(address from, address to, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata signature) external;
+    function execute(address from, address to, uint256 amount, uint256 nonce, uint256 deadline) external;
+}
+```
+
+Functional Specification:
+Implement a two-step delegated forwarder for ERC20 token moves authorized by signed requests. The constructor takes the ERC20 token address, exposed via token(). requestIdOf(from, to, amount, nonce, deadline) returns the unprefixed request identifier keccak256(abi.encode(block.chainid, address(this), from, to, amount, nonce, deadline)), a 32-byte value built in exactly that field order from the chain id, this contract's address, the from address, the to address, the amount, the nonce, and the deadline; that identifier is the request id reported by isStaged and isExecuted and indexed by the Staged and Executed events. The signature does not cover the identifier directly: a token holder signs the Ethereum signed-message digest of the identifier, keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", requestIdOf(from, to, amount, nonce, deadline))), and the signature argument is the 65 bytes r, s, v concatenated in that order with v as the final single byte. stage(from, to, amount, nonce, deadline, signature) records the request as staged: a deadline in the past reverts with Expired, a nonce different from nextNonce(from) reverts with WrongNonce, an already staged requestId reverts with AlreadyStaged, and a signature that is not 65 bytes, has v other than 27 or 28, has s above half of the secp256k1 curve order, or does not ecrecover to from reverts with InvalidSignature. A successful stage stores staged state and emits Staged. execute(from, to, amount, nonce, deadline) performs the recorded action only when the requestId is staged, not yet executed, the deadline is still valid, and the nonce is still current: otherwise it reverts with Expired, NotStaged, AlreadyExecuted, or WrongNonce. A successful execute marks the request executed, advances nextNonce(from) by one, calls token.transferFrom(from, to, amount), reverts with TransferFailed if that call returns false, and emits Executed. isStaged and isExecuted expose the recorded intermediate and final state. Constructor signature: constructor(IERC20 token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

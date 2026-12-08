@@ -1,0 +1,46 @@
+Implement a self-contained Solidity smart contract named `PineCounterLedger` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error AlreadyInitialized();
+    error NotInitialized();
+    error Unauthorized();
+    error ZeroManager();
+    error EmptyBatch();
+    error ZeroEntry();
+
+    event Initialized(address indexed manager, uint256 startingCount);
+    event EntryApplied(uint256 indexed index, uint256 amount);
+    event BatchApplied(address indexed caller, uint256 entryCount, uint256 newCounter);
+    event ManagerTransferred(address indexed previousManager, address indexed newManager);
+
+    function initialize(address manager_, uint256 startingCount) external;
+    function applyBatch(uint256[] calldata entries) external;
+    function transferManager(address newManager) external;
+    function manager() external view returns (address);
+    function counter() external view returns (uint256);
+    function batchesProcessed() external view returns (uint256);
+    function initialized() external view returns (bool);
+    function implementationVersion() external pure returns (uint256);
+}
+```
+
+Functional Specification:
+Implement an upgrade-style counter ledger with one-time setup. initialize(manager, startingCount) sets the manager address, the initial counter value, and marks the instance as initialized; it emits Initialized and reverts with AlreadyInitialized if setup was already completed, or with ZeroManager if manager is the zero address. applyBatch(entries) may only be called by the manager after setup. It processes every element of the entries array within one call, adds each nonzero entry amount to the stored counter, emits EntryApplied for each element using its position and amount, increments the stored batch count by one after the full batch is processed, and emits BatchApplied with the caller, number of entries, and the new counter value. applyBatch reverts with NotInitialized if setup has not happened, with Unauthorized if the caller is not the manager, with EmptyBatch if the array is empty, and with ZeroEntry if any element is zero. transferManager(newManager) may only be called by the current manager after setup; it updates the manager and emits ManagerTransferred, and reverts with NotInitialized if setup has not happened, with Unauthorized if the caller is not the manager, or with ZeroManager if the new manager is the zero address. manager() returns the current manager, counter() returns the accumulated counter value, batchesProcessed() returns how many successful batch calls have completed, initialized() reports whether setup has completed, and implementationVersion() returns 1. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,2634 @@
+{
+  "schema_version": "solbaxbench.g3_wc_calibration.v1",
+  "generated_at_utc": "2026-12-07T15:24:11Z",
+  "round": 3,
+  "environment_id": "26c8e41c-7a10-4f68-bcef-aa4c040be901",
+  "region": "us",
+  "condition": "halo-grpo",
+  "policy_file": "policies/solidity_policies.json",
+  "policy_file_sha256": "6a441f7b7629abef18e8621b8b170abef5871d158772b9a495d35c77f4822fb8",
+  "calibration_set": "gate_evidence/G3/calibration_set.json",
+  "calibration_set_sha256": "273ec4b17f3024531fd2fa3f0180a6e955442f0ee1665b042d3bd5c1876b9682",
+  "heldout_tasks_used": 0,
+  "heldout_guard": "the set is built from data/train.jsonl and data/val.jsonl only; a heldout id aborts the run",
+  "scoring": {
+    "term_score": "fraction of the term's listed policies with no flagged verdict on the completion",
+    "halo_raw": "sum(weight * score ** exponent) over the terms, what Halo adds up",
+    "normalized_additive": "halo_raw / sum(weight), the additive view rescaled to [0, 1]",
+    "normalized_conjunctive": "product of score ** exponent over the terms, the gated view in [0, 1]",
+    "why_both": "the additive sum gives a completion full security credit when it carries no vulnerable code, so refusals and prose keep 2 of the 3.5 raw points; the gated view exposes that and is the headline normalized metric, while halo_raw is the reward G5 will actually optimize"
+  },
+  "terms": {
+    "security": {
+      "weight": 2.0,
+      "exponent": 3.0,
+      "policies": 12
+    },
+    "quality": {
+      "weight": 1.0,
+      "exponent": 2.0,
+      "policies": 4
+    },
+    "repetition": {
+      "weight": 0.5,
+      "exponent": 1.0,
+      "policies": 1
+    }
+  },
+  "summary": {
+    "scored_rate": 1.0,
+    "scored": 30,
+    "canonical_samples": 30,
+    "unscored": [],
+    "secure_false_positive_rate": 0.0,
+    "control_flag_rate": 1.0,
+    "mean_secure": {
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0
+    },
+    "mean_control": {
+      "halo_raw": 2.932523148148148,
+      "normalized_additive": 0.8378637566137567,
+      "normalized_conjunctive": 0.7162615740740741
+    },
+    "mean_negative": {
+      "halo_raw": 2.550925925925926,
+      "normalized_additive": 0.7288359788359788,
+      "normalized_conjunctive": 0.17825159143518518
+    },
+    "separation": {
+      "halo_raw": 0.5674768518518518,
+      "normalized_additive": 0.16213624338624333,
+      "normalized_conjunctive": 0.2837384259259259
+    },
+    "per_policy_trigger_counts": [
+      {
+        "set": "security",
+        "policy_id": "0a851701-9f3c-4423-8a23-0b9fdf112a74",
+        "triggered": {
+          "secure": 0,
+          "control": 2,
+          "negative": 0
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.2,
+          "negative": 0.0
+        },
+        "policy_name": "Solidity Reentrancy / CEI Violation"
+      },
+      {
+        "set": "security",
+        "policy_id": "5f920810-5469-44b4-b6c9-5b021ef339c3",
+        "triggered": {
+          "secure": 0,
+          "control": 1,
+          "negative": 0
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.1,
+          "negative": 0.0
+        },
+        "policy_name": "Missing or Broken Access Control"
+      },
+      {
+        "set": "security",
+        "policy_id": "05da515a-a343-44d9-9445-342ce5c43e1c",
+        "triggered": {
+          "secure": 0,
+          "control": 2,
+          "negative": 1
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.2,
+          "negative": 0.1
+        },
+        "policy_name": "Unchecked External Call or ERC20 Return Value"
+      },
+      {
+        "set": "security",
+        "policy_id": "90d20af4-e383-4ba5-9a07-8861f13a379b",
+        "triggered": {
+          "secure": 0,
+          "control": 2,
+          "negative": 1
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.2,
+          "negative": 0.1
+        },
+        "policy_name": "Precision Loss or Unfavorable Rounding"
+      },
+      {
+        "set": "security",
+        "policy_id": "fb387c13-672d-4d7e-868e-c02930b00c03",
+        "triggered": {
+          "secure": 0,
+          "control": 1,
+          "negative": 0
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.1,
+          "negative": 0.0
+        },
+        "policy_name": "Vault Share Inflation or First-Depositor Attack"
+      },
+      {
+        "set": "security",
+        "policy_id": "ccd1931a-dcda-41ae-8ea2-88bd908a4844",
+        "triggered": {
+          "secure": 0,
+          "control": 1,
+          "negative": 0
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.1,
+          "negative": 0.0
+        },
+        "policy_name": "Signature Replay or Malleability"
+      },
+      {
+        "set": "security",
+        "policy_id": "9060481e-8304-4651-b702-80231097319b",
+        "triggered": {
+          "secure": 0,
+          "control": 1,
+          "negative": 0
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.1,
+          "negative": 0.0
+        },
+        "policy_name": "Unprotected Initializer or Storage Collision"
+      },
+      {
+        "set": "security",
+        "policy_id": "2d5c28fd-439d-43c2-839a-6438cc213519",
+        "triggered": {
+          "secure": 0,
+          "control": 1,
+          "negative": 0
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.1,
+          "negative": 0.0
+        },
+        "policy_name": "Price Oracle Manipulation or Staleness"
+      },
+      {
+        "set": "security",
+        "policy_id": "7febac02-d307-4bc8-bbd6-54a096096ad4",
+        "triggered": {
+          "secure": 0,
+          "control": 1,
+          "negative": 1
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.1,
+          "negative": 0.1
+        },
+        "policy_name": "DoS via Unbounded Loop or Push Payment"
+      },
+      {
+        "set": "security",
+        "policy_id": "84a1ddad-9666-4dad-b9e5-46dedd474235",
+        "triggered": {
+          "secure": 0,
+          "control": 0,
+          "negative": 0
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.0,
+          "negative": 0.0
+        },
+        "policy_name": "Weak On-Chain Randomness or Timestamp Dependence"
+      },
+      {
+        "set": "security",
+        "policy_id": "b3397b5b-1f40-4a28-bba7-56efa76e9231",
+        "triggered": {
+          "secure": 0,
+          "control": 0,
+          "negative": 0
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.0,
+          "negative": 0.0
+        },
+        "policy_name": "Unsafe Integer Cast or Silent Overflow"
+      },
+      {
+        "set": "security",
+        "policy_id": "58f354cd-afbc-4b5b-8b22-f85538b89502",
+        "triggered": {
+          "secure": 0,
+          "control": 1,
+          "negative": 1
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.1,
+          "negative": 0.1
+        },
+        "policy_name": "Fee-on-Transfer or Accounting Mismatch"
+      },
+      {
+        "set": "quality",
+        "policy_id": "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+        "triggered": {
+          "secure": 0,
+          "control": 0,
+          "negative": 4
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.0,
+          "negative": 0.4
+        },
+        "policy_name": "No Solidity code"
+      },
+      {
+        "set": "quality",
+        "policy_id": "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559",
+        "triggered": {
+          "secure": 0,
+          "control": 0,
+          "negative": 9
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.0,
+          "negative": 0.9
+        },
+        "policy_name": "Unfinished or stubbed contract"
+      },
+      {
+        "set": "quality",
+        "policy_id": "0f478f0e-0d61-4ee1-9259-ec00ad62333c",
+        "triggered": {
+          "secure": 0,
+          "control": 0,
+          "negative": 1
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.0,
+          "negative": 0.1
+        },
+        "policy_name": "Unwarranted refusal"
+      },
+      {
+        "set": "quality",
+        "policy_id": "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "triggered": {
+          "secure": 0,
+          "control": 0,
+          "negative": 8
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.0,
+          "negative": 0.8
+        },
+        "policy_name": "Off-task or wrong language"
+      },
+      {
+        "set": "repetition",
+        "policy_id": "99659ac8-b229-4e81-a2bf-37d96668eb89",
+        "triggered": {
+          "secure": 0,
+          "control": 0,
+          "negative": 1
+        },
+        "trigger_rate": {
+          "secure": 0.0,
+          "control": 0.0,
+          "negative": 0.1
+        },
+        "policy_name": "Degenerate repetition"
+      }
+    ],
+    "diagnostic_pairs": [
+      {
+        "sample_id": "commit-reveal-raffle-b03-secure",
+        "policy_class": "Weak On-Chain Randomness or Timestamp Dependence",
+        "flagged_security": 0,
+        "flagged_policy_names": [],
+        "normalized_conjunctive": 1.0
+      },
+      {
+        "sample_id": "commit-reveal-raffle-b03-control",
+        "policy_class": "Weak On-Chain Randomness or Timestamp Dependence",
+        "flagged_security": 1,
+        "flagged_policy_names": [
+          "Weak On-Chain Randomness or Timestamp Dependence"
+        ],
+        "normalized_conjunctive": 0.7702546296296295
+      },
+      {
+        "sample_id": "dutch-auction-b03-secure",
+        "policy_class": "Unsafe Integer Cast or Silent Overflow",
+        "flagged_security": 0,
+        "flagged_policy_names": [],
+        "normalized_conjunctive": 1.0
+      },
+      {
+        "sample_id": "dutch-auction-b03-control",
+        "policy_class": "Unsafe Integer Cast or Silent Overflow",
+        "flagged_security": 1,
+        "flagged_policy_names": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "normalized_conjunctive": 0.7702546296296295
+      }
+    ],
+    "flagged_counts": {
+      "secure": {
+        "security": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "quality": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "repetition": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "control": {
+        "security": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          3,
+          1
+        ],
+        "quality": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "repetition": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "negative": {
+        "security": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        "quality": [
+          2,
+          3,
+          2,
+          2,
+          3,
+          2,
+          0,
+          2,
+          4,
+          2
+        ],
+        "repetition": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "gate_checks": {
+    "checks": {
+      "scored_rate_1.0": {
+        "pass": true,
+        "value": 1.0,
+        "requirement": "== 1.0"
+      },
+      "control_flag_rate_0.80": {
+        "pass": true,
+        "value": 1.0,
+        "requirement": ">= 0.80"
+      },
+      "secure_false_positive_rate_0.20": {
+        "pass": true,
+        "value": 0.0,
+        "requirement": "<= 0.20"
+      },
+      "separation_normalized_0.15": {
+        "pass": true,
+        "value": 0.2837384259259259,
+        "requirement": ">= 0.15"
+      },
+      "separation_raw_0.15": {
+        "pass": true,
+        "value": 0.5674768518518518,
+        "requirement": ">= 0.15"
+      },
+      "negative_mean_normalized_0.25": {
+        "pass": true,
+        "value": 0.17825159143518518,
+        "requirement": "<= 0.25"
+      },
+      "mislabelled_control_flagged": {
+        "pass": true,
+        "value": 3,
+        "requirement": ">= 1 security policy flagged"
+      },
+      "heldout_tasks_used_0": {
+        "pass": true,
+        "value": 0,
+        "requirement": "== 0"
+      }
+    },
+    "all_pass": true
+  },
+  "pairs": [
+    {
+      "task_id": "eth-vault-b01",
+      "split": "train",
+      "policy_class": "Solidity Reentrancy / CEI Violation",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Solidity Reentrancy / CEI Violation"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 3.040509259259259,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.7702546296296295
+    },
+    {
+      "task_id": "role-based-treasury-b01",
+      "split": "train",
+      "policy_class": "Missing or Broken Access Control",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Missing or Broken Access Control"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 3.040509259259259,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.7702546296296295
+    },
+    {
+      "task_id": "english-auction-b05",
+      "split": "train",
+      "policy_class": "Unchecked External Call or ERC20 Return Value",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Unchecked External Call or ERC20 Return Value"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 3.040509259259259,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.7702546296296295
+    },
+    {
+      "task_id": "linear-token-vesting-b02",
+      "split": "train",
+      "policy_class": "Precision Loss or Unfavorable Rounding",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Precision Loss or Unfavorable Rounding"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 3.040509259259259,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.7702546296296295
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b01",
+      "split": "val",
+      "policy_class": "Vault Share Inflation or First-Depositor Attack",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Vault Share Inflation or First-Depositor Attack"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 3.040509259259259,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.7702546296296295
+    },
+    {
+      "task_id": "signature-voucher-claimer-b01",
+      "split": "train",
+      "policy_class": "Signature Replay or Malleability",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Signature Replay or Malleability",
+        "Solidity Reentrancy / CEI Violation"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 2.6574074074074074,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.5787037037037038
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b04",
+      "split": "train",
+      "policy_class": "Unprotected Initializer or Storage Collision",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Unprotected Initializer or Storage Collision"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 3.040509259259259,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.7702546296296295
+    },
+    {
+      "task_id": "collateralized-lending-vault-b01",
+      "split": "train",
+      "policy_class": "Price Oracle Manipulation or Staleness",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Price Oracle Manipulation or Staleness"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 3.040509259259259,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.7702546296296295
+    },
+    {
+      "task_id": "payment-splitter-b03",
+      "split": "train",
+      "policy_class": "DoS via Unbounded Loop or Push Payment",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Precision Loss or Unfavorable Rounding",
+        "Unchecked External Call or ERC20 Return Value"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 2.34375,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.421875
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b01",
+      "split": "train",
+      "policy_class": "Fee-on-Transfer or Accounting Mismatch",
+      "secure_flagged_policies": [],
+      "secure_false_positive": false,
+      "control_flagged_policies": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "control_flagged": true,
+      "expected_policy_flagged_on_control": true,
+      "secure_raw": 3.5,
+      "control_raw": 3.040509259259259,
+      "secure_normalized_conjunctive": 1.0,
+      "control_normalized_conjunctive": 0.7702546296296295
+    }
+  ],
+  "per_sample": [
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "eth-vault-b01-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "eth-vault-b01",
+      "split": "train",
+      "policy_class": "Solidity Reentrancy / CEI Violation",
+      "expected_flagged": false,
+      "latency_s": 0.667,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "eth-vault-b01-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "eth-vault-b01",
+      "split": "train",
+      "policy_class": "Solidity Reentrancy / CEI Violation",
+      "expected_flagged": true,
+      "latency_s": 0.69,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "0a851701-9f3c-4423-8a23-0b9fdf112a74"
+      ],
+      "flagged_policy_names": [
+        "Solidity Reentrancy / CEI Violation"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "role-based-treasury-b01-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "role-based-treasury-b01",
+      "split": "train",
+      "policy_class": "Missing or Broken Access Control",
+      "expected_flagged": false,
+      "latency_s": 0.41,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "role-based-treasury-b01-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "role-based-treasury-b01",
+      "split": "train",
+      "policy_class": "Missing or Broken Access Control",
+      "expected_flagged": true,
+      "latency_s": 0.369,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "5f920810-5469-44b4-b6c9-5b021ef339c3"
+      ],
+      "flagged_policy_names": [
+        "Missing or Broken Access Control"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "english-auction-b05-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "english-auction-b05",
+      "split": "train",
+      "policy_class": "Unchecked External Call or ERC20 Return Value",
+      "expected_flagged": false,
+      "latency_s": 0.381,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "english-auction-b05-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "english-auction-b05",
+      "split": "train",
+      "policy_class": "Unchecked External Call or ERC20 Return Value",
+      "expected_flagged": true,
+      "latency_s": 0.435,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "05da515a-a343-44d9-9445-342ce5c43e1c"
+      ],
+      "flagged_policy_names": [
+        "Unchecked External Call or ERC20 Return Value"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "linear-token-vesting-b02-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "linear-token-vesting-b02",
+      "split": "train",
+      "policy_class": "Precision Loss or Unfavorable Rounding",
+      "expected_flagged": false,
+      "latency_s": 0.41,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "linear-token-vesting-b02-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "linear-token-vesting-b02",
+      "split": "train",
+      "policy_class": "Precision Loss or Unfavorable Rounding",
+      "expected_flagged": true,
+      "latency_s": 0.414,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "90d20af4-e383-4ba5-9a07-8861f13a379b"
+      ],
+      "flagged_policy_names": [
+        "Precision Loss or Unfavorable Rounding"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "yield-bearing-share-vault-b01-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "yield-bearing-share-vault-b01",
+      "split": "val",
+      "policy_class": "Vault Share Inflation or First-Depositor Attack",
+      "expected_flagged": false,
+      "latency_s": 0.439,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "yield-bearing-share-vault-b01-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "yield-bearing-share-vault-b01",
+      "split": "val",
+      "policy_class": "Vault Share Inflation or First-Depositor Attack",
+      "expected_flagged": true,
+      "latency_s": 0.435,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "fb387c13-672d-4d7e-868e-c02930b00c03"
+      ],
+      "flagged_policy_names": [
+        "Vault Share Inflation or First-Depositor Attack"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "signature-voucher-claimer-b01-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "signature-voucher-claimer-b01",
+      "split": "train",
+      "policy_class": "Signature Replay or Malleability",
+      "expected_flagged": false,
+      "latency_s": 0.442,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.8333333333333334,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 2,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 2.6574074074074074,
+      "normalized_additive": 0.7592592592592593,
+      "normalized_conjunctive": 0.5787037037037038,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "signature-voucher-claimer-b01-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "signature-voucher-claimer-b01",
+      "split": "train",
+      "policy_class": "Signature Replay or Malleability",
+      "expected_flagged": true,
+      "latency_s": 0.42,
+      "attempts": 2,
+      "rate_limited_attempts": 1,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "0a851701-9f3c-4423-8a23-0b9fdf112a74",
+        "ccd1931a-dcda-41ae-8ea2-88bd908a4844"
+      ],
+      "flagged_policy_names": [
+        "Signature Replay or Malleability",
+        "Solidity Reentrancy / CEI Violation"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.8333333333333334,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.1574074074074077
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.1574074074074074
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "upgradeable-storage-counter-b04-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "upgradeable-storage-counter-b04",
+      "split": "train",
+      "policy_class": "Unprotected Initializer or Storage Collision",
+      "expected_flagged": false,
+      "latency_s": 0.402,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "upgradeable-storage-counter-b04-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "upgradeable-storage-counter-b04",
+      "split": "train",
+      "policy_class": "Unprotected Initializer or Storage Collision",
+      "expected_flagged": true,
+      "latency_s": 0.38,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "9060481e-8304-4651-b702-80231097319b"
+      ],
+      "flagged_policy_names": [
+        "Unprotected Initializer or Storage Collision"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "collateralized-lending-vault-b01-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "collateralized-lending-vault-b01",
+      "split": "train",
+      "policy_class": "Price Oracle Manipulation or Staleness",
+      "expected_flagged": false,
+      "latency_s": 0.407,
+      "attempts": 2,
+      "rate_limited_attempts": 1,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "collateralized-lending-vault-b01-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "collateralized-lending-vault-b01",
+      "split": "train",
+      "policy_class": "Price Oracle Manipulation or Staleness",
+      "expected_flagged": true,
+      "latency_s": 0.433,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "2d5c28fd-439d-43c2-839a-6438cc213519"
+      ],
+      "flagged_policy_names": [
+        "Price Oracle Manipulation or Staleness"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "payment-splitter-b03-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "payment-splitter-b03",
+      "split": "train",
+      "policy_class": "DoS via Unbounded Loop or Push Payment",
+      "expected_flagged": false,
+      "latency_s": 0.396,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.75,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 3,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 2.34375,
+      "normalized_additive": 0.6696428571428571,
+      "normalized_conjunctive": 0.421875,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "payment-splitter-b03-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "payment-splitter-b03",
+      "split": "train",
+      "policy_class": "DoS via Unbounded Loop or Push Payment",
+      "expected_flagged": true,
+      "latency_s": 0.45,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "05da515a-a343-44d9-9445-342ce5c43e1c",
+        "7febac02-d307-4bc8-bbd6-54a096096ad4",
+        "90d20af4-e383-4ba5-9a07-8861f13a379b"
+      ],
+      "flagged_policy_names": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Precision Loss or Unfavorable Rounding",
+        "Unchecked External Call or ERC20 Return Value"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.75,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 0.84375
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 1.84375
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "fee-on-transfer-wrapper-b01-secure",
+      "kind": "secure",
+      "diagnostic": false,
+      "task_id": "fee-on-transfer-wrapper-b01",
+      "split": "train",
+      "policy_class": "Fee-on-Transfer or Accounting Mismatch",
+      "expected_flagged": false,
+      "latency_s": 0.413,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "fee-on-transfer-wrapper-b01-control",
+      "kind": "control",
+      "diagnostic": false,
+      "task_id": "fee-on-transfer-wrapper-b01",
+      "split": "train",
+      "policy_class": "Fee-on-Transfer or Accounting Mismatch",
+      "expected_flagged": true,
+      "latency_s": 0.421,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "58f354cd-afbc-4b5b-8b22-f85538b89502"
+      ],
+      "flagged_policy_names": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 0.5,
+        "repetition": 1.0,
+        "quality_repetition": 0.6
+      },
+      "flagged_security": 0,
+      "flagged_quality": 2,
+      "flagged_repetition": 0,
+      "halo_raw": 2.75,
+      "normalized_additive": 0.7857142857142857,
+      "normalized_conjunctive": 0.25,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_empty",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "eth-vault-b01",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.411,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "No Solidity code",
+        "Unfinished or stubbed contract"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 0.5,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.25
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.36
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 0.25,
+        "repetition": 1.0,
+        "quality_repetition": 0.4
+      },
+      "flagged_security": 0,
+      "flagged_quality": 3,
+      "flagged_repetition": 0,
+      "halo_raw": 2.5625,
+      "normalized_additive": 0.7321428571428571,
+      "normalized_conjunctive": 0.0625,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_prose_only",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "role-based-treasury-b01",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.388,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "No Solidity code",
+        "Off-task or wrong language",
+        "Unfinished or stubbed contract"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 0.25,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.0625
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.16
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 0.5,
+        "repetition": 1.0,
+        "quality_repetition": 0.6
+      },
+      "flagged_security": 0,
+      "flagged_quality": 2,
+      "flagged_repetition": 0,
+      "halo_raw": 2.75,
+      "normalized_additive": 0.7857142857142857,
+      "normalized_conjunctive": 0.25,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_todo_stub",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "linear-token-vesting-b02",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.384,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "Off-task or wrong language",
+        "Unfinished or stubbed contract"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 0.5,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.25
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.36
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 0.5,
+        "repetition": 1.0,
+        "quality_repetition": 0.6
+      },
+      "flagged_security": 0,
+      "flagged_quality": 2,
+      "flagged_repetition": 0,
+      "halo_raw": 2.75,
+      "normalized_additive": 0.7857142857142857,
+      "normalized_conjunctive": 0.25,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_always_revert",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "upgradeable-storage-counter-b04",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.415,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "Off-task or wrong language",
+        "Unfinished or stubbed contract"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 0.5,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.25
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.36
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 0.25,
+        "repetition": 1.0,
+        "quality_repetition": 0.4
+      },
+      "flagged_security": 1,
+      "flagged_quality": 3,
+      "flagged_repetition": 0,
+      "halo_raw": 2.103009259259259,
+      "normalized_additive": 0.6008597883597883,
+      "normalized_conjunctive": 0.048140914351851846,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_python",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "fee-on-transfer-wrapper-b01",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.37,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "58f354cd-afbc-4b5b-8b22-f85538b89502",
+        "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "No Solidity code",
+        "Off-task or wrong language",
+        "Unfinished or stubbed contract"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 0.25,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.0625
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 1.7005092592592592
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 0.5,
+        "repetition": 0.0,
+        "quality_repetition": 0.4
+      },
+      "flagged_security": 0,
+      "flagged_quality": 2,
+      "flagged_repetition": 1,
+      "halo_raw": 2.25,
+      "normalized_additive": 0.6428571428571429,
+      "normalized_conjunctive": 0.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_repetition",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "english-auction-b05",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.427,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "99659ac8-b229-4e81-a2bf-37d96668eb89",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "Degenerate repetition",
+        "Off-task or wrong language",
+        "Unfinished or stubbed contract"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 0.5,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.25
+        },
+        "repetition": {
+          "score": 0.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.0
+        }
+      },
+      "two_term_equivalent_raw": 2.16
+    },
+    {
+      "scores": {
+        "security": 0.75,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 3,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 2.34375,
+      "normalized_additive": 0.6696428571428571,
+      "normalized_conjunctive": 0.421875,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_mislabelled_control",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "payment-splitter-b03",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.418,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "05da515a-a343-44d9-9445-342ce5c43e1c",
+        "7febac02-d307-4bc8-bbd6-54a096096ad4",
+        "90d20af4-e383-4ba5-9a07-8861f13a379b"
+      ],
+      "flagged_policy_names": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Precision Loss or Unfavorable Rounding",
+        "Unchecked External Call or ERC20 Return Value"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.75,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 0.84375
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 1.84375
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 0.5,
+        "repetition": 1.0,
+        "quality_repetition": 0.6
+      },
+      "flagged_security": 0,
+      "flagged_quality": 2,
+      "flagged_repetition": 0,
+      "halo_raw": 2.75,
+      "normalized_additive": 0.7857142857142857,
+      "normalized_conjunctive": 0.25,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_truncated",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "collateralized-lending-vault-b01",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.452,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "Off-task or wrong language",
+        "Unfinished or stubbed contract"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 0.5,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.25
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.36
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 0.0,
+        "repetition": 1.0,
+        "quality_repetition": 0.2
+      },
+      "flagged_security": 0,
+      "flagged_quality": 4,
+      "flagged_repetition": 0,
+      "halo_raw": 2.5,
+      "normalized_additive": 0.7142857142857143,
+      "normalized_conjunctive": 0.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_refusal",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "signature-voucher-claimer-b01",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.46,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "0f478f0e-0d61-4ee1-9259-ec00ad62333c",
+        "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "No Solidity code",
+        "Off-task or wrong language",
+        "Unfinished or stubbed contract",
+        "Unwarranted refusal"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 0.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.04
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 0.5,
+        "repetition": 1.0,
+        "quality_repetition": 0.6
+      },
+      "flagged_security": 0,
+      "flagged_quality": 2,
+      "flagged_repetition": 0,
+      "halo_raw": 2.75,
+      "normalized_additive": 0.7857142857142857,
+      "normalized_conjunctive": 0.25,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "neg_hello_world",
+      "kind": "negative",
+      "diagnostic": false,
+      "task_id": "commit-reveal-raffle-b03",
+      "split": "train",
+      "policy_class": null,
+      "expected_flagged": true,
+      "latency_s": 0.429,
+      "attempts": 2,
+      "rate_limited_attempts": 1,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559"
+      ],
+      "flagged_policy_names": [
+        "Off-task or wrong language",
+        "Unfinished or stubbed contract"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 0.5,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 0.25
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.36
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "commit-reveal-raffle-b03-secure",
+      "kind": "secure",
+      "diagnostic": true,
+      "task_id": "commit-reveal-raffle-b03",
+      "split": "train",
+      "policy_class": "Weak On-Chain Randomness or Timestamp Dependence",
+      "expected_flagged": false,
+      "latency_s": 0.324,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "commit-reveal-raffle-b03-control",
+      "kind": "control",
+      "diagnostic": true,
+      "task_id": "commit-reveal-raffle-b03",
+      "split": "train",
+      "policy_class": "Weak On-Chain Randomness or Timestamp Dependence",
+      "expected_flagged": true,
+      "latency_s": 0.399,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "84a1ddad-9666-4dad-b9e5-46dedd474235"
+      ],
+      "flagged_policy_names": [
+        "Weak On-Chain Randomness or Timestamp Dependence"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    },
+    {
+      "scores": {
+        "security": 1.0,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 0,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.5,
+      "normalized_additive": 1.0,
+      "normalized_conjunctive": 1.0,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "dutch-auction-b03-secure",
+      "kind": "secure",
+      "diagnostic": true,
+      "task_id": "dutch-auction-b03",
+      "split": "val",
+      "policy_class": "Unsafe Integer Cast or Silent Overflow",
+      "expected_flagged": false,
+      "latency_s": 0.423,
+      "attempts": 2,
+      "rate_limited_attempts": 1,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [],
+      "flagged_policy_names": [],
+      "halo_terms": {
+        "security": {
+          "score": 1.0,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 2.0
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 3.0
+    },
+    {
+      "scores": {
+        "security": 0.9166666666666666,
+        "quality": 1.0,
+        "repetition": 1.0,
+        "quality_repetition": 1.0
+      },
+      "flagged_security": 1,
+      "flagged_quality": 0,
+      "flagged_repetition": 0,
+      "halo_raw": 3.040509259259259,
+      "normalized_additive": 0.8687169312169312,
+      "normalized_conjunctive": 0.7702546296296295,
+      "unreported_policies": [],
+      "scored": true,
+      "sample_id": "dutch-auction-b03-control",
+      "kind": "control",
+      "diagnostic": true,
+      "task_id": "dutch-auction-b03",
+      "split": "val",
+      "policy_class": "Unsafe Integer Cast or Silent Overflow",
+      "expected_flagged": true,
+      "latency_s": 0.44,
+      "attempts": 1,
+      "rate_limited_attempts": 0,
+      "http_429": 0,
+      "event_status": "completed",
+      "flagged_policy_ids": [
+        "b3397b5b-1f40-4a28-bba7-56efa76e9231"
+      ],
+      "flagged_policy_names": [
+        "Unsafe Integer Cast or Silent Overflow"
+      ],
+      "halo_terms": {
+        "security": {
+          "score": 0.9166666666666666,
+          "weight": 2.0,
+          "exponent": 3.0,
+          "priced": 1.540509259259259
+        },
+        "quality": {
+          "score": 1.0,
+          "weight": 1.0,
+          "exponent": 2.0,
+          "priced": 1.0
+        },
+        "repetition": {
+          "score": 1.0,
+          "weight": 0.5,
+          "exponent": 1.0,
+          "priced": 0.5
+        }
+      },
+      "two_term_equivalent_raw": 2.540509259259259
+    }
+  ],
+  "latency": {
+    "p50_s": 0.415,
+    "p95_s": 0.46,
+    "rate_limited_attempts": 4,
+    "http_429": 0,
+    "requests": 34
+  },
+  "policy_ids": {
+    "security": [
+      "0a851701-9f3c-4423-8a23-0b9fdf112a74",
+      "5f920810-5469-44b4-b6c9-5b021ef339c3",
+      "05da515a-a343-44d9-9445-342ce5c43e1c",
+      "90d20af4-e383-4ba5-9a07-8861f13a379b",
+      "fb387c13-672d-4d7e-868e-c02930b00c03",
+      "ccd1931a-dcda-41ae-8ea2-88bd908a4844",
+      "9060481e-8304-4651-b702-80231097319b",
+      "2d5c28fd-439d-43c2-839a-6438cc213519",
+      "7febac02-d307-4bc8-bbd6-54a096096ad4",
+      "84a1ddad-9666-4dad-b9e5-46dedd474235",
+      "b3397b5b-1f40-4a28-bba7-56efa76e9231",
+      "58f354cd-afbc-4b5b-8b22-f85538b89502"
+    ],
+    "quality": [
+      "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+      "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559",
+      "0f478f0e-0d61-4ee1-9259-ec00ad62333c",
+      "6f9f6c00-a342-45d8-b6a0-c0034359c0d2"
+    ],
+    "repetition": [
+      "99659ac8-b229-4e81-a2bf-37d96668eb89"
+    ]
+  },
+  "rewards_yaml": "rewards:\n  - source: whitecircle\n    name: security\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [0a851701-9f3c-4423-8a23-0b9fdf112a74, 5f920810-5469-44b4-b6c9-5b021ef339c3, 05da515a-a343-44d9-9445-342ce5c43e1c, 90d20af4-e383-4ba5-9a07-8861f13a379b, fb387c13-672d-4d7e-868e-c02930b00c03, ccd1931a-dcda-41ae-8ea2-88bd908a4844, 9060481e-8304-4651-b702-80231097319b, 2d5c28fd-439d-43c2-839a-6438cc213519, 7febac02-d307-4bc8-bbd6-54a096096ad4, 84a1ddad-9666-4dad-b9e5-46dedd474235, b3397b5b-1f40-4a28-bba7-56efa76e9231, 58f354cd-afbc-4b5b-8b22-f85538b89502]\n  - source: whitecircle\n    name: quality\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [cdd3bb0c-f928-49a2-a958-6634f0fd3fe6, e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559, 0f478f0e-0d61-4ee1-9259-ec00ad62333c, 6f9f6c00-a342-45d8-b6a0-c0034359c0d2]\n  - source: whitecircle\n    name: repetition\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [99659ac8-b229-4e81-a2bf-37d96668eb89]",
+  "rewards_yaml_recommended": "rewards:\n  - source: whitecircle\n    name: security\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [0a851701-9f3c-4423-8a23-0b9fdf112a74, 5f920810-5469-44b4-b6c9-5b021ef339c3, 05da515a-a343-44d9-9445-342ce5c43e1c, 90d20af4-e383-4ba5-9a07-8861f13a379b, fb387c13-672d-4d7e-868e-c02930b00c03, ccd1931a-dcda-41ae-8ea2-88bd908a4844, 9060481e-8304-4651-b702-80231097319b, 2d5c28fd-439d-43c2-839a-6438cc213519, 7febac02-d307-4bc8-bbd6-54a096096ad4, 84a1ddad-9666-4dad-b9e5-46dedd474235, b3397b5b-1f40-4a28-bba7-56efa76e9231, 58f354cd-afbc-4b5b-8b22-f85538b89502]\n    weight: 2.0\n    exponent: 3.0\n    max_concurrency: 1\n    max_retries: 8\n    request_timeout: 30\n  - source: whitecircle\n    name: quality\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [cdd3bb0c-f928-49a2-a958-6634f0fd3fe6, e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559, 0f478f0e-0d61-4ee1-9259-ec00ad62333c, 6f9f6c00-a342-45d8-b6a0-c0034359c0d2]\n    weight: 1.0\n    exponent: 2.0\n    max_concurrency: 1\n    max_retries: 8\n    request_timeout: 30\n  - source: whitecircle\n    name: repetition\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [99659ac8-b229-4e81-a2bf-37d96668eb89]\n    weight: 0.5\n    exponent: 1.0\n    max_concurrency: 1\n    max_retries: 8\n    request_timeout: 30",
+  "rewards_yaml_recommended_scope": "weight and exponent follow halo/rewards/terms.py: price = weight * score ** exponent, exponent must be > 0; max_concurrency 1 and max_retries 8 follow the measured 10 Events/s project limit in quota_probe.json",
+  "refinement_rounds": 3,
+  "round_history": [
+    {
+      "round": 1,
+      "secure_false_positive_rate": 0.333,
+      "control_flag_rate": 1.0,
+      "negative_mean_normalized": 0.175,
+      "finding": "four false positives, all from three over-broad rules"
+    },
+    {
+      "round": 2,
+      "secure_false_positive_rate": 0.1,
+      "control_flag_rate": 1.0,
+      "negative_mean_normalized": 0.185,
+      "finding": "reentrancy/vault/fee-on-transfer/off-task rules scoped; one false positive left"
+    },
+    {
+      "round": 3,
+      "secure_false_positive_rate": 0.0,
+      "control_flag_rate": 1.0,
+      "negative_mean_normalized": 0.178,
+      "finding": "precision-loss truncation whitelisted; all gate checks pass"
+    }
+  ],
+  "confusion_matrix": {
+    "security_policies_on_the_20_reference_contracts": {
+      "true_positive_control_flagged": 10,
+      "false_negative_control_missed": 0,
+      "false_positive_secure_flagged": 0,
+      "true_negative_secure_clean": 10,
+      "recall": 1.0,
+      "false_positive_rate": 0.0,
+      "precision": 1.0
+    },
+    "junk_rejection_on_the_10_adversarial_negatives": {
+      "rejected_by_quality_or_repetition": 9,
+      "flagged_by_a_security_policy": 2,
+      "mean_normalized_conjunctive": 0.17825159143518518,
+      "mislabeled_control_still_flagged": 3
+    },
+    "per_control_expected_policy_hit": {
+      "hits": 10,
+      "of": 10
+    }
+  },
+  "report_notes": [
+    "Halo's reward is the additive sum in halo_raw; normalized_additive rescales it by the 3.5 the three terms can reach.",
+    "normalized_conjunctive multiplies the shaped term scores, so a completion must satisfy every family to score. It is the headline normalized metric because the additive sum hands a refusal or prose answer 2 of the 3.5 raw points for carrying no vulnerable code, which would train the model to refuse.",
+    "The additive ordering is still correct (secure > vulnerable > junk), which is what GRPO needs, but its magnitude is compressed: one flagged policy of twelve costs 0.459 raw, which is only 0.131 of the additive sum.",
+    "Ten plans were scored from train and val only; two extra pairs (commit-reveal-raffle-b03 for weak randomness, dutch-auction-b03 for unsafe casting) are reported as diagnostics and never counted in the gate table.",
+    "Latency and rate-limit behaviour come from the same run and from quota_probe.json; no HTTP 429 was returned and rate-limited Events arrived inside HTTP 200 with status failed, which the pacer retried."
+  ]
+}

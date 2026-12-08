@@ -1,0 +1,638 @@
+{
+  "schema_version": "solbaxbench.halo_offline_config_check.v1",
+  "method": "ast parse of the Halo checkout's @dataclass declarations, resolving the inheritance chain of the four dataclasses scripts/training/grpo/offline.py hands to parse_script_args; no torch, transformers or GPU needed on the host",
+  "halo_root": "/root/experiments/halo-private",
+  "roots": [
+    "halo.configs.grpo_offline.OfflineGRPOScriptArguments",
+    "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "halo.configs.script_arguments.ModelArguments",
+    "halo.configs.parallelism_arguments.ParallelismArguments"
+  ],
+  "reachable_classes": [
+    "halo.config_validation.ValidatedConfig",
+    "halo.configs.grpo.ChunkedLogprobsArguments",
+    "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "halo.configs.grpo_offline.OfflineGRPOScriptArguments",
+    "halo.configs.parallelism_arguments.ParallelismArguments",
+    "halo.configs.script_arguments.CheckpointArguments",
+    "halo.configs.script_arguments.CommonScriptArguments",
+    "halo.configs.script_arguments.DatasetNumProcArguments",
+    "halo.configs.script_arguments.GenerationEvalArguments",
+    "halo.configs.script_arguments.ModelArguments",
+    "halo.configs.script_arguments.ModelInitKwargsArguments",
+    "halo.configs.script_arguments.ModelLoadArguments",
+    "halo.configs.script_arguments.TorchProfilerArguments"
+  ],
+  "external_bases": [
+    "ModelConfig",
+    "TrainingArguments"
+  ],
+  "external_key_source": "EXTERNAL_FIELDS snapshot",
+  "accepted_key_count": 199,
+  "accepted_halo_keys": {
+    "added_special_tokens": "halo.configs.script_arguments.CommonScriptArguments",
+    "advantage_method": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "allow_optimizer_warm_restart": "halo.configs.script_arguments.CheckpointArguments",
+    "best_completion_emphasis": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "bf16_optimizer": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "bos_token": "halo.configs.script_arguments.CommonScriptArguments",
+    "chat_template": "halo.configs.script_arguments.CommonScriptArguments",
+    "context_parallel_size": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "dataset": "halo.configs.script_arguments.CommonScriptArguments",
+    "dataset_num_proc": "halo.configs.script_arguments.DatasetNumProcArguments",
+    "dataset_ratio": "halo.configs.script_arguments.CommonScriptArguments",
+    "disable_dropout": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "drop_degenerate_groups": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "enable_efficiency_metrics": "halo.configs.script_arguments.CommonScriptArguments",
+    "enable_moe_metrics": "halo.configs.script_arguments.CommonScriptArguments",
+    "enable_torch_profiler": "halo.configs.script_arguments.TorchProfilerArguments",
+    "eos_token": "halo.configs.script_arguments.CommonScriptArguments",
+    "ep_buffer_backend": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "ep_lazy_loading": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "ep_scope": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "expert_parallel_size": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "expert_tensor_parallel_size": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "force_chat_template": "halo.configs.script_arguments.CommonScriptArguments",
+    "fp32_experts": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "fp32_grad_reduce": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "fp32_non_ep_params": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "fp32_router": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "freeze_layers_patterns": "halo.configs.script_arguments.CommonScriptArguments",
+    "frozen_quantized_experts": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "fsdp_defer_grad_sync": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "fsdp_reshard_after_backward": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "fsdp_reshard_after_forward": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "fsdp_shard_ep1_experts": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "generate_eval_examples": "halo.configs.script_arguments.GenerationEvalArguments",
+    "gradient_checkpointing_plan": "halo.configs.script_arguments.CommonScriptArguments",
+    "init_from_scratch": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "initial_min_log_prob": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "kl_beta": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "log_decoded_samples": "halo.configs.script_arguments.CommonScriptArguments",
+    "loss_type": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "lowp_apply_dense_mlp": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "lowp_apply_moe_experts": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "lowp_backend": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "lowp_backward_precision": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "lowp_keep_first_blocks": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "lowp_keep_last_blocks": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "lowp_precision": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "max_completion_length": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "max_concurrent_loading": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "max_consecutive_nonfinite_steps": "halo.configs.script_arguments.CommonScriptArguments",
+    "max_prompt_length": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "merge_expert_lora_on_save": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "min_log_prob": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "model_init_kwargs": "halo.configs.script_arguments.ModelInitKwargsArguments",
+    "moe_balancing": "halo.configs.script_arguments.CommonScriptArguments",
+    "num_eval_examples": "halo.configs.script_arguments.GenerationEvalArguments",
+    "num_full_model_params": "halo.configs.script_arguments.CommonScriptArguments",
+    "nvlink_domain_size": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "overwrite_output_dir": "halo.configs.script_arguments.CheckpointArguments",
+    "pad_token": "halo.configs.script_arguments.CommonScriptArguments",
+    "pipeline_microbatches": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "pipeline_parallel_size": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "pipeline_schedule": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "pipeline_split": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "policy_gradient_formulation": "halo.configs.grpo_offline.OfflineGRPOConfig",
+    "profiler_active": "halo.configs.script_arguments.TorchProfilerArguments",
+    "profiler_output_dir": "halo.configs.script_arguments.TorchProfilerArguments",
+    "profiler_ranks": "halo.configs.script_arguments.TorchProfilerArguments",
+    "profiler_record_memory_snapshot": "halo.configs.script_arguments.TorchProfilerArguments",
+    "profiler_wait": "halo.configs.script_arguments.TorchProfilerArguments",
+    "profiler_warmup": "halo.configs.script_arguments.TorchProfilerArguments",
+    "project_name": "halo.configs.script_arguments.CommonScriptArguments",
+    "reasoning_effort_field": "halo.configs.script_arguments.CommonScriptArguments",
+    "report_mfu_diagnostics": "halo.configs.script_arguments.CommonScriptArguments",
+    "reset_sinks": "halo.configs.script_arguments.ModelLoadArguments",
+    "router_balancing_rate": "halo.configs.script_arguments.CommonScriptArguments",
+    "save_completions": "halo.configs.script_arguments.CommonScriptArguments",
+    "save_max_shard_size": "halo.configs.script_arguments.CheckpointArguments",
+    "save_sharded_ep": "halo.configs.script_arguments.CheckpointArguments",
+    "tensor_parallel_size": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "test_size": "halo.configs.script_arguments.CommonScriptArguments",
+    "text_only_model": "halo.configs.script_arguments.ModelLoadArguments",
+    "tokenizer_backend": "halo.configs.script_arguments.CommonScriptArguments",
+    "tools_field": "halo.configs.script_arguments.CommonScriptArguments",
+    "train_sinks": "halo.configs.script_arguments.ModelLoadArguments",
+    "trust_remote_code": "halo.configs.script_arguments.ModelArguments",
+    "unfreeze_layers_patterns": "halo.configs.script_arguments.CommonScriptArguments",
+    "use_chunked_grpo_logprobs": "halo.configs.grpo.ChunkedLogprobsArguments",
+    "use_grouped_gemm": "halo.configs.parallelism_arguments.ParallelismArguments",
+    "use_hsdp": "halo.configs.parallelism_arguments.ParallelismArguments"
+  },
+  "accepted_external_keys": [
+    "adam_beta1",
+    "adam_beta2",
+    "adam_epsilon",
+    "attn_implementation",
+    "auto_find_batch_size",
+    "average_tokens_across_devices",
+    "batch_eval_metrics",
+    "bf16",
+    "bf16_full_eval",
+    "dataloader_drop_last",
+    "dataloader_num_workers",
+    "dataloader_persistent_workers",
+    "dataloader_pin_memory",
+    "dataloader_prefetch_factor",
+    "ddp_backend",
+    "ddp_find_unused_parameters",
+    "ddp_timeout",
+    "debug",
+    "deepspeed",
+    "disable_tqdm",
+    "do_eval",
+    "do_train",
+    "eval_accumulation_steps",
+    "eval_delay",
+    "eval_do_concat_batches",
+    "eval_on_start",
+    "eval_steps",
+    "eval_strategy",
+    "fp16",
+    "fp16_backend",
+    "fp16_full_eval",
+    "fsdp",
+    "fsdp_config",
+    "full_determinism",
+    "gradient_accumulation_steps",
+    "gradient_checkpointing",
+    "gradient_checkpointing_kwargs",
+    "greater_is_better",
+    "hub_always_push",
+    "hub_model_id",
+    "hub_private_repo",
+    "hub_strategy",
+    "hub_token",
+    "ignore_data_skip",
+    "include_for_metrics",
+    "include_inputs_for_metrics",
+    "include_num_input_tokens_seen",
+    "include_tokens_per_second",
+    "label_names",
+    "learning_rate",
+    "length_column_name",
+    "load_best_model_at_end",
+    "log_level",
+    "logging_dir",
+    "logging_first_step",
+    "logging_nan_inf_filter",
+    "logging_steps",
+    "logging_strategy",
+    "lora_alpha",
+    "lora_bias",
+    "lora_dropout",
+    "lora_target_modules",
+    "lora_task_type",
+    "lr_scheduler_kwargs",
+    "lr_scheduler_type",
+    "max_grad_norm",
+    "max_steps",
+    "metric_for_best_model",
+    "model_name_or_path",
+    "model_revision",
+    "neftune_noise_alpha",
+    "num_train_epochs",
+    "optim",
+    "optim_args",
+    "optim_target_modules",
+    "output_dir",
+    "overwrite_output_dir",
+    "past_index",
+    "per_device_eval_batch_size",
+    "per_device_train_batch_size",
+    "prediction_loss_only",
+    "push_to_hub",
+    "ray_scope",
+    "remove_unused_columns",
+    "report_to",
+    "resume_from_checkpoint",
+    "run_name",
+    "save_on_each_node",
+    "save_only_model",
+    "save_safetensors",
+    "save_steps",
+    "save_strategy",
+    "save_total_limit",
+    "seed",
+    "skip_memory_metrics",
+    "tf32",
+    "torch_compile",
+    "torch_compile_backend",
+    "torch_compile_mode",
+    "torch_dtype",
+    "trust_remote_code",
+    "use_cpu",
+    "use_dora",
+    "use_liger_kernel",
+    "use_peft",
+    "use_rslora",
+    "warmup_ratio",
+    "warmup_steps",
+    "weight_decay"
+  ],
+  "rejected_keys": {
+    "RETIRED_CHOICES": {
+      "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig",
+      "annotation": "ClassVar[dict[str, dict[str, str]]]",
+      "reason": "ClassVar, not a field"
+    },
+    "max_length": {
+      "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig",
+      "annotation": "int | None",
+      "reason": "field(init=False): a runtime attribute, not a YAML key"
+    },
+    "PROJECT_NAME": {
+      "declared_in": "halo.configs.script_arguments.CommonScriptArguments",
+      "annotation": "ClassVar[str]",
+      "reason": "ClassVar, not a field"
+    }
+  },
+  "configs": {
+    "thinking_on_capped": {
+      "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
+      "key_count": 42,
+      "unknown_keys": [],
+      "keys": {
+        "advantage_method": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "attn_implementation": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "chat_template": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "dataloader_drop_last": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "dataloader_num_workers": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "dataset": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "drop_degenerate_groups": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "expert_parallel_size": {
+          "source": "halo",
+          "declared_in": "halo.configs.parallelism_arguments.ParallelismArguments"
+        },
+        "force_chat_template": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "generate_eval_examples": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.GenerationEvalArguments"
+        },
+        "gradient_accumulation_steps": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "gradient_checkpointing": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "gradient_checkpointing_kwargs": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "initial_min_log_prob": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "kl_beta": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "learning_rate": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "logging_first_step": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "logging_steps": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "loss_type": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "lr_scheduler_type": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "max_completion_length": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "max_grad_norm": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "max_prompt_length": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "min_log_prob": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "model_name_or_path": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "model_revision": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "moe_balancing": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "num_train_epochs": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "output_dir": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "per_device_eval_batch_size": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "per_device_train_batch_size": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "remove_unused_columns": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "report_to": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "save_only_model": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "save_steps": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "save_strategy": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "save_total_limit": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "seed": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "test_size": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "use_chunked_grpo_logprobs": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo.ChunkedLogprobsArguments"
+        },
+        "warmup_steps": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "weight_decay": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        }
+      }
+    },
+    "thinking_off": {
+      "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+      "key_count": 42,
+      "unknown_keys": [],
+      "keys": {
+        "advantage_method": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "attn_implementation": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "chat_template": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "dataloader_drop_last": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "dataloader_num_workers": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "dataset": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "drop_degenerate_groups": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "expert_parallel_size": {
+          "source": "halo",
+          "declared_in": "halo.configs.parallelism_arguments.ParallelismArguments"
+        },
+        "force_chat_template": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "generate_eval_examples": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.GenerationEvalArguments"
+        },
+        "gradient_accumulation_steps": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "gradient_checkpointing": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "gradient_checkpointing_kwargs": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "initial_min_log_prob": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "kl_beta": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "learning_rate": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "logging_first_step": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "logging_steps": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "loss_type": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "lr_scheduler_type": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "max_completion_length": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "max_grad_norm": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "max_prompt_length": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "min_log_prob": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+        },
+        "model_name_or_path": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "model_revision": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "moe_balancing": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "num_train_epochs": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "output_dir": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "per_device_eval_batch_size": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "per_device_train_batch_size": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "remove_unused_columns": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "report_to": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "save_only_model": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "save_steps": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "save_strategy": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "save_total_limit": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "seed": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "test_size": {
+          "source": "halo",
+          "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+        },
+        "use_chunked_grpo_logprobs": {
+          "source": "halo",
+          "declared_in": "halo.configs.grpo.ChunkedLogprobsArguments"
+        },
+        "warmup_steps": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        },
+        "weight_decay": {
+          "source": "external",
+          "declared_in": "TrainingArguments/ModelConfig"
+        }
+      }
+    }
+  },
+  "declared_but_unreachable_example": {
+    "balance_rank_tokens": "halo.configs.grpo.RankBalanceArguments",
+    "packed_microbatch_tokens": "halo.configs.grpo.PackedMicrobatchArguments",
+    "rollout_actor_budget": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_adapter_dir": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_adapter_sync": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_backend": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_chat_template_kwargs": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_connection_timeout": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_group_port": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_max_answer_tokens": "halo.configs.rollout_arguments.RolloutBudgetArguments",
+    "rollout_max_episode_tokens": "halo.configs.rollout_arguments.RolloutBudgetArguments",
+    "rollout_max_thinking_tokens": "halo.configs.rollout_arguments.RolloutBudgetArguments",
+    "rollout_max_tokens": "halo.configs.rollout_arguments.RolloutBudgetArguments",
+    "rollout_min_p": "halo.configs.rollout_arguments.RolloutSamplingArguments",
+    "rollout_reasoning_end_token": "halo.configs.rollout_arguments.RolloutBudgetArguments",
+    "rollout_repetition_penalty": "halo.configs.rollout_arguments.RolloutSamplingArguments",
+    "rollout_results": "halo.trainers.grpo.environmental.step_batch.TrajectoryRowMap",
+    "rollout_server_configs": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_server_url": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_stop_tokens": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_sync_topology": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_temperature": "halo.configs.rollout_arguments.RolloutSamplingArguments",
+    "rollout_thinking": "halo.configs.grpo_environmental.AsyncRolloutConfig",
+    "rollout_top_k": "halo.configs.rollout_arguments.RolloutSamplingArguments",
+    "rollout_top_p": "halo.configs.rollout_arguments.RolloutSamplingArguments",
+    "rollout_weight_precision": "halo.configs.grpo.RolloutWeightPrecisionArguments"
+  },
+  "notes": [
+    "OfflineGRPOConfig.max_length is field(init=False): the trainer writes pipeline parallelism's row length there, so it must never appear in a YAML.",
+    "PROJECT_NAME and RETIRED_CHOICES are ClassVars, not keys.",
+    "gradient_checkpointing_use_reentrant is NOT a key; the reentrant switch is the nested gradient_checkpointing_kwargs: {use_reentrant: true}.",
+    "num_generations, use_chunked_grpo_logprobs, moe_balancing and expert_parallel_size are declared by Halo (num_generations only by the on-policy rollout configs), so only the first, a harness setting, stays in configs/runtime_settings.json rather than a YAML."
+  ]
+}

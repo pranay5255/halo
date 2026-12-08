@@ -1,0 +1,17 @@
+{
+  "task_id": "collateralized-lending-vault-b07",
+  "archetype": "collateralized-lending-vault",
+  "split": "train",
+  "contract_name": "CovenantVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Price Oracle Manipulation or Staleness"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:collateralized-lending-vault-b07-covenantvault",
+  "behavioral_spec": "Implement a milestone-gated collateralized lending vault. The constructor takes the ERC20 token used for both collateral and loans, a price feed, and the address of the milestone recorder, exposed via collateralToken(), priceFeed(), and recorder(); maxPriceAge() returns the maximum accepted age of a price quote in seconds. deposit(amount) pulls amount tokens from the caller with transferFrom and credits the caller's collateral, emitting Deposited; zero amounts revert with ZeroAmount and a failed token transfer reverts with TransferFailed. recordMilestone(milestoneId) marks a milestone as met when called by the recorder, emitting MilestoneRecorded; it reverts with Unauthorized for any other caller and MilestoneAlreadyRecorded when the milestone was already recorded; milestoneMet(milestoneId) reports whether a milestone is recorded. borrow(milestoneId, amount) releases amount loan tokens to the caller only when the milestone is recorded and the caller's collateral, valued at the feed's latest round answer, covers the new total debt at 75 percent loan-to-value; it reverts with ZeroAmount for zero, MilestoneNotMet when the milestone is not recorded, InvalidPrice when the feed answer is not positive, StalePrice when the quote is older than maxPriceAge, InsufficientCollateral when the new debt would exceed the allowed value, and TransferFailed when the token transfer returns false, emitting Borrowed on success. repay(amount) pulls amount tokens from the caller and reduces the caller's debt, emitting Repaid; it reverts with ZeroAmount for zero, ExcessiveRepayment when amount exceeds the debt, and TransferFailed on a failed transfer. collateralOf(account) and debtOf(account) return the recorded collateral and debt. maxPriceAge() returns 1 hour (3600 seconds), and borrow reverts with StalePrice when the current block timestamp minus the quote's updatedAt exceeds 3600 seconds, leaving the caller's debt unchanged, while a quote that is 30 minutes old is still accepted. Collateral is valued by multiplying the caller's collateral amount by the feed answer and dividing by 1e18, and the caller's total debt after a borrow must not exceed 75 percent of that value, so 100 units of collateral at an answer of 1e18 allow at most 75 of total debt, a borrow of 50 succeeds, and a borrow of 76 reverts with InsufficientCollateral. Constructor signature: constructor(address token_, address feed_, address recorder_).",
+  "corpus_role": "benchmark"
+}

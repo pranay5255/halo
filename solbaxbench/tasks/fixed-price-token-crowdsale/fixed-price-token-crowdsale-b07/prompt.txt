@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `SeabrightFeedSale` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidConfig();
+    error InvalidAmount();
+    error CapExceeded();
+    error TransferFailed();
+    error NotAdmin();
+
+    event Purchased(address indexed buyer, uint256 payment, uint256 amount);
+    event FeedUpdated(address indexed feed);
+    event Withdrawn(address indexed recipient, uint256 amount);
+
+    function admin() external view returns (address);
+    function token() external view returns (address);
+    function feed() external view returns (address);
+    function cap() external view returns (uint256);
+    function tokenPrice() external view returns (uint256);
+    function sold() external view returns (uint256);
+    function buy() external payable;
+    function setFeed(address newFeed) external;
+    function withdraw(address payable recipient, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a capped sale of an existing token for native currency. The deployer is the admin. The constructor takes a token address, a feed address, a cap in token base units, and a fixed token price; all must be nonzero or it reverts with InvalidConfig. The sale must be funded with tokens separately. The feed's price() returns the native currency price in quote units scaled by 1e18. The fixed token price uses the same quote scale per whole token, and the token is assumed to have 18 decimals. For a purchase, the number of token base units is msg.value multiplied by the feed price and divided by the fixed token price, rounded down. Solidity checked arithmetic applies. buy() requires a nonzero payment, a nonzero feed price and a nonzero calculated amount, otherwise it reverts with InvalidAmount. It reverts with CapExceeded if the cumulative amount would exceed the cap. It records the amount sold, transfers that amount of tokens to the buyer, and emits Purchased. A token transfer returning false reverts with TransferFailed; a revert from the token or feed propagates. setFeed(address) may only be called by the admin; other callers revert with NotAdmin. A zero feed reverts with InvalidConfig. A successful update emits FeedUpdated. withdraw(address payable,uint256) may only be called by the admin; other callers revert with NotAdmin. A zero recipient or zero amount reverts with InvalidAmount. It sends the specified native currency amount and emits Withdrawn; a failed send, including an amount above the contract balance, reverts with TransferFailed. admin(), token(), feed(), cap(), tokenPrice(), and sold() return the corresponding configuration and cumulative sold amount. Constructor signature: constructor(address token_, address feed_, uint256 cap_, uint256 price_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

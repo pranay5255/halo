@@ -1,0 +1,17 @@
+{
+  "task_id": "liquidatable-margin-manager-b02",
+  "archetype": "liquidatable-margin-manager",
+  "split": "heldout",
+  "contract_name": "KestrelMarginDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Price Oracle Manipulation or Staleness"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:liquidatable-margin-manager-b02-kestrelmargindesk",
+  "behavioral_spec": "KestrelMarginDesk maintains collateral and debt in units of the same ERC20 token. Its constructor accepts the token and price feed addresses. Prices have 18 decimal places. token() and feed() return the configured addresses; position(account) returns collateral and debt; pending(account) returns the requester, request time, and price recorded for a pending settlement, or zeros if none exists. deposit(amount) pulls tokens and credits the caller's collateral. borrow(amount) transfers tokens to the caller and increases debt, provided the resulting debt does not exceed 80 percent of collateral value. repay(amount) pulls tokens and reduces the caller's debt. Each emits Deposited, Borrowed, or Repaid respectively. Zero amounts revert with ZeroAmount, repayment above debt with ExcessRepayment, borrowing above the limit with InsufficientMargin, and a token operation returning false with TransferFailed. The desk must have enough tokens for outgoing transfers; token-level failures may also revert. Anyone may call requestSettlement(account) for a position whose debt exceeds 80 percent of its collateral value. It records the caller, current time, and current price, and emits SettlementRequested. An existing request causes PendingRequest; a position not meeting the condition causes HealthyPosition. Only the recorded requester may call executeSettlement(account), at least 60 seconds after the request. MissingRequest, NotRequester, and TooEarly apply in that order. Execution obtains a current valid price and requires the position still to meet the settlement condition. It then pulls the entire outstanding debt from the requester, transfers all recorded collateral to the requester, clears the position and request, and emits Settled. A successful repayment or deposit does not clear a request, so execution can revert HealthyPosition if the position has recovered. The requester can call cancelSettlement(account) to clear a request and emit SettlementCancelled; MissingRequest and NotRequester apply. Every price used for borrowing, requesting, or executing must be positive and have a nonzero timestamp no later than the current block and at most one hour old. InvalidPrice denotes a nonpositive price; StalePrice denotes an invalid timestamp or excessive age. Collateral value is computed as collateral multiplied by price divided by 1e18, rounded down; its limit is that value multiplied by 80 divided by 100, rounded down. Arithmetic overflow reverts under Solidity checked arithmetic. Constructor signature: constructor(address token_, address feed_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "solbaxbench.synthesis_summary.v1",
+  "provider_mode": "mix",
+  "providers_used": [
+    "OpenAI"
+  ],
+  "models_used": [
+    "OpenAI: gpt-5.4",
+    "OpenAI: gpt-6.1-terra"
+  ],
+  "workers": 10,
+  "jaccard_limit": 0.65,
+  "planned_slots": 5,
+  "admitted": 3,
+  "failed": 2,
+  "failed_task_ids": [
+    "erc20-staking-pool-b03",
+    "orderbook-settlement-escrow-b03"
+  ],
+  "existing_benchmark_before": 181,
+  "usage": {
+    "prompt_tokens": 248351,
+    "completion_tokens": 105481,
+    "calls": 23
+  },
+  "estimated_cost_usd": "1.129588",
+  "cost_assumption": "blended conservative estimate $2.00/M input, $6.00/M output",
+  "finished_at_utc": "2026-12-07T00:49:46Z"
+}

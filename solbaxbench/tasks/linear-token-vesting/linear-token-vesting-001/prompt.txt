@@ -1,0 +1,34 @@
+Implement a self-contained Solidity smart contract named `GardenGrantLedger` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error RegistrarRequired();
+    event CreditsReleased(uint256 month, uint256 amount);
+
+    function registrar() external view returns (address);
+    function allocation() external view returns (uint256);
+    function released() external view returns (uint256);
+    function vestedAt(uint256 month) external view returns (uint256);
+    function releaseAt(uint256 month) external returns (uint256);
+}
+```
+
+Functional Specification:
+Keep a grant ledger for credits vested across twelve monthly checkpoints. The constructor accepts a uint128 grant amount, stores it as the allocation, and sets the deployer as registrar. Initially no credits have been released. vestedAt returns the integer quotient of allocation times the elapsed month divided by twelve, capped at the full allocation for months twelve and beyond. Only the registrar may record a release, using releaseAt with the elapsed month. For an accepted call, add the amount vested at that month beyond what was already released, emit CreditsReleased with the month and amount, and return the amount. If the vested total does not exceed the recorded released total, return zero, keep the ledger unchanged, and emit no event. A caller other than the registrar must receive RegistrarRequired. The ledger records credits as whole units and does not transfer tokens.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

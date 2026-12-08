@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-b01",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "EmberLotAuction",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:dutch-auction-b01-emberlotauction",
+  "behavioral_spec": "Implement a Dutch auction that sells a fixed inventory of identical lots at a price that decreases linearly over time. The auction starts when the contract is deployed: currentPrice() returns startPrice at the start, decays linearly to endPrice at auctionStart() + auctionDuration(), and stays at endPrice afterwards. buy(quantity) is payable and sells quantity lots to the caller at the current unit price. It reverts with ZeroQuantity when quantity is zero, with SoldOut when fewer than quantity lots remain in inventory, with InsufficientPayment(required, provided) when msg.value is below quantity times the current unit price, and with ExceedsAccountCap(cap, attempted) when the caller's cumulative contributed amount plus msg.value would exceed the fixed per-account cap returned by accountCap(); the cap is enforced on every contribution. On success the contract records the purchase: remaining() decreases by quantity, purchasedOf(buyer) increases by quantity, contributedOf(buyer) and totalContributed() increase by msg.value, and any excess wei above the required payment is returned to the caller with a native ETH transfer; if that transfer fails the call reverts with RefundFailed. Each successful purchase emits Purchased(buyer, quantity, unitPrice, refunded). The views contributedOf, purchasedOf, totalContributed, remaining, accountCap, startPrice, endPrice, auctionStart, and auctionDuration expose the auction state. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

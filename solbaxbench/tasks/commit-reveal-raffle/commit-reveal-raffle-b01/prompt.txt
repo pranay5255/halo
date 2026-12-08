@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `BrambleCometRaffle` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    enum Phase { Commit, Reveal, Settled }
+
+    error NotOrganizer();
+    error WrongPhase();
+    error ZeroContribution();
+    error ContributionCapExceeded();
+    error NoCommitment();
+    error AlreadyRevealed();
+    error InvalidReveal();
+    error NoEligibleEntries();
+    error TransferFailed();
+
+    event Committed(address indexed participant, bytes32 commitment, uint256 amount);
+    event PhaseChanged(Phase newPhase);
+    event Revealed(address indexed participant, uint256 secret);
+    event Settled(address indexed winner, uint256 prize);
+
+    function organizer() external view returns (address);
+    function phase() external view returns (Phase);
+    function pot() external view returns (uint256);
+    function entryCap() external view returns (uint256);
+    function contributed(address account) external view returns (uint256);
+    function commitmentOf(address account) external view returns (bytes32);
+    function hasRevealed(address account) external view returns (bool);
+    function commit(bytes32 commitment) external payable;
+    function startReveal() external;
+    function reveal(uint256 secret) external;
+    function settle() external;
+}
+```
+
+Functional Specification:
+Implement a commit-reveal raffle that collects capped contributions, accepts secret reveals, and settles a single prize. The deployer is the organizer. The raffle starts in the Commit phase. commit(commitment) accepts a native ETH contribution and records the caller's commitment; it reverts with WrongPhase outside the Commit phase, with ZeroContribution when no ETH is sent, and with ContributionCapExceeded when the caller's lifetime contributions would exceed the fixed per-account entry cap returned by entryCap(); each accepted contribution grows pot() and emits Committed. startReveal() moves the raffle from Commit to Reveal and emits PhaseChanged; only the organizer may call it and any other caller reverts with NotOrganizer, and calling it in the wrong phase reverts with WrongPhase. reveal(secret) during the Reveal phase checks the caller's stored commitment; it reverts with WrongPhase outside Reveal, NoCommitment when the caller never committed, AlreadyRevealed on a second reveal, and InvalidReveal when keccak256 of the packed secret and caller address does not match the stored commitment; a valid reveal marks hasRevealed and emits Revealed. settle() moves the raffle from Reveal to Settled, selects one revealed participant using the previous block hash, sends the entire pot to that participant, and emits Settled; only the organizer may call it and any other caller reverts with NotOrganizer, it reverts with WrongPhase outside Reveal, with NoEligibleEntries when nobody revealed, and with TransferFailed when the native transfer fails. organizer(), phase(), pot(), entryCap(), contributed(account), commitmentOf(account), and hasRevealed(account) expose the current state. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,66 @@
+Implement a self-contained Solidity smart contract named `SequoiaQuorumConverter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidConfig();
+    error NotSigner();
+    error ZeroAmount();
+    error UnknownProposal();
+    error AlreadyExecuted();
+    error AlreadyApproved();
+    error InsufficientApprovals();
+    error InvalidPrice();
+    error OutputTooSmall();
+    error TokenTransferFailed();
+    event Proposed(uint256 indexed id, address indexed proposer, uint256 amount, uint256 minOutput);
+    event Approved(uint256 indexed id, address indexed signer, uint256 count);
+    event Executed(uint256 indexed id, uint256 amount, uint256 output);
+    function isSigner(address account) external view returns (bool);
+    function threshold() external view returns (uint256);
+    function inputToken() external view returns (address);
+    function outputToken() external view returns (address);
+    function feed() external view returns (address);
+    function venue() external view returns (address);
+    function proposalCount() external view returns (uint256);
+    function proposal(uint256 id) external view returns (uint256 amount, uint256 minOutput, uint256 approvals, bool executed);
+    function approved(uint256 id, address account) external view returns (bool);
+    function propose(uint256 amount, uint256 minOutput) external returns (uint256 id);
+    function approve(uint256 id) external;
+    function execute(uint256 id) external;
+}
+```
+
+Functional Specification:
+Implement a wallet that converts one token into another after a fixed quorum of distinct signers approves a proposal. The constructor takes a nonempty array of unique, nonzero signer addresses, a threshold between one and the signer count inclusive, two distinct nonzero token addresses, a nonzero feed address, and a nonzero venue address. Invalid constructor arguments revert InvalidConfig. The feed returns the number of output base units per 1e18 input base units. The venue must have approved the wallet to transfer output tokens on its behalf. Tokens are held directly by the wallet and may be sent to it without calling a wallet function.
+
+isSigner(account), threshold(), inputToken(), outputToken(), feed(), venue(), and proposalCount() return the corresponding configuration or count. proposal(id) returns the input amount, minimum output, approval count, and executed flag; approved(id, account) reports whether that account approved. Both proposal and approved revert UnknownProposal for an id outside the created range.
+
+Only a signer may call propose(amount, minOutput); otherwise it reverts NotSigner. A zero amount reverts ZeroAmount. A valid proposal receives the next consecutive id starting at zero, starts with no approvals and not executed, and emits Proposed(id, proposer, amount, minOutput). propose returns the id. Only a signer may call approve(id), otherwise it reverts NotSigner. An unknown id reverts UnknownProposal, an executed proposal reverts AlreadyExecuted, and a repeated approval by the same signer reverts AlreadyApproved. A successful approval increments the count and emits Approved(id, signer, count).
+
+Anyone may call execute(id). An unknown id reverts UnknownProposal, an already executed proposal reverts AlreadyExecuted, and a proposal below threshold reverts InsufficientApprovals. The wallet reads the current feed price; zero reverts InvalidPrice. It calculates output as amount multiplied by price divided by 1e18, rounding down; arithmetic overflow uses Solidity's standard checked arithmetic. A zero output or output below the proposal minimum reverts OutputTooSmall. The wallet marks the proposal executed, transfers the input amount to the venue, then transfers the calculated output from the venue to itself. A token operation returning false reverts TokenTransferFailed; a token or feed revert propagates. A successful execution emits Executed(id, amount, output). A failed execution leaves the proposal and token balances unchanged. Constructor signature: constructor(address[] memory members, uint256 required, address tokenIn, address tokenOut, address priceFeed, address exchange).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

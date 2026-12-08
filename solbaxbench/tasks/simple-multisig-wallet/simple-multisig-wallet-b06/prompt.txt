@@ -1,0 +1,55 @@
+Implement a self-contained Solidity smart contract named `PalisadeBatchWallet` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error BadThreshold();
+    error ZeroAddressSigner();
+    error DuplicateSigner();
+    error LengthMismatch();
+    error Expired();
+    error NonceAlreadyUsed();
+    error WrongApprovalCount();
+    error InvalidApproval();
+    error CallFailed(uint256 index);
+
+    event Funded(address indexed sender, uint256 amount);
+    event EntryExecuted(uint256 indexed index, address indexed target, uint256 value, bytes payload);
+    event BatchExecuted(uint256 indexed batchNonce, address indexed executor);
+
+    function signerCount() external view returns (uint256);
+    function threshold() external view returns (uint256);
+    function isSigner(address account) external view returns (bool);
+    function nonceConsumed(uint256 batchNonce) external view returns (bool);
+    function fund() external payable;
+    function executeBatch(
+        address[] calldata targets,
+        uint256[] calldata values,
+        bytes[] calldata payloads,
+        uint256 batchNonce,
+        uint256 deadline,
+        bytes[] calldata signatures
+    ) external;
+}
+```
+
+Functional Specification:
+Implement a native-asset batch wallet controlled by a fixed signer set and a fixed approval threshold. The constructor takes an array of signer addresses and a threshold. Construction reverts with BadThreshold when the threshold is zero or greater than the signer count, with ZeroAddressSigner when any signer is the zero address, and with DuplicateSigner when a signer appears more than once. signerCount() returns the number of configured signers. threshold() returns the fixed approval threshold. isSigner(account) returns whether account is part of the configured signer set. nonceConsumed(batchNonce) returns whether a batch nonce has already been used. fund() accepts native ETH and emits Funded(sender, amount).
+
+executeBatch(targets, values, payloads, batchNonce, deadline, signatures) executes several calls from the wallet in one transaction after collecting exactly threshold valid approvals from distinct configured signers. The three batch arrays must have equal length or the call reverts with LengthMismatch. A deadline earlier than the current block timestamp reverts with Expired. A batch nonce that was already used reverts with NonceAlreadyUsed. signatures must contain exactly threshold entries or the call reverts with WrongApprovalCount. Each signature must be 65 bytes long, use v equal to 27 or 28, use an s value not above the lower half-order limit for secp256k1, and recover one of the configured signers over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), batchNonce, deadline, targets, values, payloadHashes)) where payloadHashes is the array formed by keccak256 of each payload element. Any signature that fails those rules, any duplicate recovered signer, or any recovered account outside the signer set reverts with InvalidApproval. On success the batch nonce is consumed exactly once, so submitting the same batchNonce again later reverts with NonceAlreadyUsed and a batch can move value at most once. Then the contract calls each target with the matching value and payload. If any call fails, the whole transaction reverts with CallFailed(index), so no partial batch completion remains, earlier targets are left untouched, the nonce stays unconsumed, and the wallet balance is unchanged. A successful batch emits EntryExecuted(index, target, value, payload) for each entry and then BatchExecuted(batchNonce, executor). Constructor signature: constructor(address[] memory signers_, uint256 threshold_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

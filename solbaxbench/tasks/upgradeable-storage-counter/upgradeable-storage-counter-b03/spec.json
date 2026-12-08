@@ -1,0 +1,17 @@
+{
+  "task_id": "upgradeable-storage-counter-b03",
+  "archetype": "upgradeable-storage-counter",
+  "split": "train",
+  "contract_name": "MicaTierCounter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:upgradeable-storage-counter-b03-micatiercounter",
+  "behavioral_spec": "Implement a native ETH counter service with versioned fee plans. The deployer is the admin. The contract stores a persistent global counter, the currently active version number, the current tier limits and per unit prices, each account's cumulative purchased volume, and the collected ETH balance.\n\ninstallVersion(version, tierOneLimit, tierTwoLimit, tierOnePrice, tierTwoPrice, tierThreePrice) updates the active fee plan and emits VersionInstalled. Only the admin may call it or the call reverts with NotAdmin. The new version number must be strictly greater than the current version, otherwise the call reverts with InvalidVersion. tierOneLimit must be greater than zero and tierTwoLimit must be greater than tierOneLimit, otherwise the call reverts with InvalidTierConfig. Updating the fee plan must not reset the global counter or any account volume.\n\nbump(amount) increases the persistent counter by amount units and emits CounterBumped. amount must be greater than zero or the call reverts with ZeroAmount. The call must send exactly the required native ETH fee for the caller's current cumulative volume under the active tier plan, otherwise it reverts with IncorrectFee(required, provided). The pricing is cumulative by caller volume: units that place the caller's lifetime volume up to tierOneLimit cost tierOnePrice each, units above tierOneLimit and up to tierTwoLimit cost tierTwoPrice each, and any remaining units cost tierThreePrice each. After a successful call, both the caller's cumulative volume and the global counter increase by amount.\n\nwithdrawFees(to, amount) transfers collected native ETH to to and emits FeesWithdrawn. Only the admin may call it or the call reverts with NotAdmin. amount greater than the collected ETH balance reverts with InsufficientBalance. If the native ETH transfer fails, the call reverts with TransferFailed.\n\nquoteFee(account, amount) returns the exact fee that bump(amount) would require for account under the active tier plan using that account's current cumulative volume. amount of zero returns zero from quoteFee.\n\nadmin() returns the admin address. activeVersion() returns the current version number. counter() returns the persistent global counter. collectedFees() returns the contract's current native ETH balance. volumeOf(account) returns that account's cumulative purchased volume. currentTierConfig() returns the active tier one limit, active tier two limit, tier one price, tier two price, and tier three price.\n\nEvents: VersionInstalled(version, tierOneLimit, tierTwoLimit, tierOnePrice, tierTwoPrice, tierThreePrice), CounterBumped(account, amount, newCounter, feePaid, version), and FeesWithdrawn(to, amount).\n\nCustom errors: NotAdmin for admin-only functions, ZeroAmount for zero bump amount, InvalidVersion for a non-increasing version number, InvalidTierConfig for invalid limits, IncorrectFee(required, provided) for fee mismatches, InsufficientBalance for over-withdrawal, and TransferFailed for unsuccessful native ETH delivery. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-b08",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "UmberLotSale",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:dutch-auction-b08-umberlotsale",
+  "behavioral_spec": "Implement a timed Dutch lot sale that disposes of a fixed inventory of identical lots. Each lot is quoted in token units at a unit price that decreases linearly from startPrice at the sale start to endPrice once duration seconds have elapsed, and stays at endPrice afterwards. Buyers pay in native ETH: buy(lots) reads the current exchange rate from an external price feed (wei of ETH per whole token unit, 18 decimals), converts the lot value tokenValue = currentPrice() * lots into ETH, and rounds the required payment up to the next whole wei so the sale never accepts less than the full converted value. buy reverts with ZeroLots for zero lots, InsufficientInventory when lots exceed remainingLots(), ZeroRate when the feed returns zero, and InsufficientPayment when msg.value is below the required amount; any excess ETH above the required amount is refunded to the buyer, and a failed refund reverts with RefundFailed. Each successful purchase increases lotsSold(), decreases remainingLots(), and emits LotPurchased(buyer, lots, tokenValue, paid, refunded). The constructor reverts with InvalidDuration for a zero duration, InvalidPrices when startPrice is below endPrice, and ZeroInventory for a zero lot count. currentPrice() returns the current unit price, remainingLots() the unsold lot count, lotsSold() the number of lots sold, and priceFeed() the feed address. Constructor signature: constructor(uint256 startPrice_, uint256 endPrice_, uint256 duration_, uint256 totalLots_, IPriceFeed feed_).",
+  "corpus_role": "benchmark"
+}

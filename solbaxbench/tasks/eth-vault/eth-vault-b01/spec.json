@@ -1,0 +1,17 @@
+{
+  "task_id": "eth-vault-b01",
+  "archetype": "eth-vault",
+  "split": "train",
+  "contract_name": "EthVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: vibe",
+  "source_lineage": "original:eth-vault-b01-native-eth-vault",
+  "behavioral_spec": "Implement a native ETH vault that credits each account with the ETH it deposits. deposit() accepts the ETH sent with the call, credits the sender, and emits Deposited; it reverts with ZeroAmount when no ETH is sent. withdraw(amount) sends amount wei of native ETH back to the caller and emits Withdrawn; it reverts with ZeroAmount for a zero amount, with InsufficientBalance when the caller's credited balance is below amount, and with TransferFailed when the native transfer does not succeed. balanceOf(account) returns the credited balance of account and totalDeposited() returns the total native ETH held by the vault. The vault holds real native ETH and has no receive() fallback, so ETH can only enter through deposit(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

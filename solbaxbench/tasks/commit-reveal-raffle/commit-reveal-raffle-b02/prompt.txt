@@ -1,0 +1,66 @@
+Implement a self-contained Solidity smart contract named `ZephyrCrateRaffle` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotStarted();
+    error AlreadyStarted();
+    error ZeroCommitment();
+    error WrongTicketPrice();
+    error CommitPhaseClosed();
+    error DuplicateCommitment();
+    error RevealTooEarly();
+    error RevealPhaseClosed();
+    error NoCommitment();
+    error AlreadyRevealed();
+    error BadReveal();
+    error RevealPhaseOpen();
+    error AlreadyRequested();
+    error NotRequested();
+    error AlreadyExecuted();
+    error NoRevealedEntries();
+    error PrizeTransferFailed();
+
+    event RaffleStarted(uint256 ticketPrice, uint256 commitDeadline, uint256 revealDeadline);
+    event Committed(address indexed entrant, bytes32 commitment);
+    event Revealed(address indexed entrant, bytes32 secret);
+    event SettlementRequested(address indexed requester, uint256 requestedAt);
+    event PrizePaid(address indexed winner, uint256 amount);
+    event PrizeUnclaimed(address indexed winner, uint256 amount);
+    event SettlementExecuted(address indexed winner, uint256 amount, uint256 revealedCount);
+
+    function startRaffle(uint256 ticketPrice, uint256 commitDuration, uint256 revealDuration) external;
+    function commit(bytes32 commitment) external payable;
+    function reveal(bytes32 secret) external;
+    function requestSettlement() external;
+    function executeSettlement() external;
+    function started() external view returns (bool);
+    function ticketPrice() external view returns (uint256);
+    function commitDeadline() external view returns (uint256);
+    function revealDeadline() external view returns (uint256);
+    function entrantCount() external view returns (uint256);
+    function commitmentOf(address entrant) external view returns (bytes32);
+    function isRevealed(address entrant) external view returns (bool);
+    function settlementRequested() external view returns (bool);
+    function executed() external view returns (bool);
+}
+```
+
+Functional Specification:
+Implement a commit-reveal raffle that collects paid entries as commitments, accepts reveals of the underlying secrets, records a settlement request, and then executes the settlement. startRaffle(ticketPrice, commitDuration, revealDuration) opens a raffle once; it stores the ticket price and the commit and reveal deadlines and emits RaffleStarted. commit(commitment) is payable during the commit window, requires msg.value to equal ticketPrice, rejects a zero commitment or a second commitment from the same sender, records the sender in the entrant list and the commitment, and emits Committed. reveal(secret) is allowed only after the commit deadline and no later than the reveal deadline; it requires an existing unrevealed commitment, verifies that keccak256(abi.encodePacked(secret, msg.sender)) equals the stored commitment, records the secret and revealed flag, and emits Revealed. requestSettlement() is allowed only after the reveal deadline and only once; it records the requester and current time and emits SettlementRequested. executeSettlement() is allowed only after a settlement request and only once; it iterates over all recorded entrants, counts revealed entries, requires at least one, deterministically selects one revealed entrant using the sum of revealed secrets modulo the revealed count, sends the entire contract balance to that winner with a low-level native transfer, emits PrizePaid when the transfer succeeds or PrizeUnclaimed when it does not, and finally emits SettlementExecuted. View functions expose the raffle configuration, entrant count, per-entrant commitment and reveal state, and settlement flags. Revert cases use the declared custom errors: NotStarted, AlreadyStarted, ZeroCommitment, WrongTicketPrice, CommitPhaseClosed, DuplicateCommitment, RevealTooEarly, RevealPhaseClosed, NoCommitment, AlreadyRevealed, BadReveal, RevealPhaseOpen, AlreadyRequested, NotRequested, AlreadyExecuted, NoRevealedEntries, and PrizeTransferFailed. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

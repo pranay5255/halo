@@ -1,0 +1,51 @@
+Implement a self-contained Solidity smart contract named `GaleHarborBidStair` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroBid();
+    error BidTooLow(uint256 required);
+    error CapExceeded(uint256 cap);
+    error NoBids();
+    error AlreadySettled();
+    error NotSettled();
+    error NotSeller();
+    error NotWinner();
+    error NothingToRefund();
+    error TransferFailed();
+
+    event BidPlaced(address indexed bidder, uint256 amount, uint256 totalContributed);
+    event Settled(address indexed winner, uint256 winningBid);
+    event RefundClaimed(address indexed bidder, uint256 amount);
+
+    function bid() external payable;
+    function settle() external;
+    function claimRefund() external;
+    function seller() external view returns (address);
+    function capPerAccount() external view returns (uint256);
+    function minIncrement() external view returns (uint256);
+    function highestBid() external view returns (uint256);
+    function highestBidder() external view returns (address);
+    function contributedOf(address account) external view returns (uint256);
+    function isSettled() external view returns (bool);
+}
+```
+
+Functional Specification:
+Implement an English-style ascending-bid auction that collects native ETH bids and later settles the winning bid to the seller. The constructor takes the seller address and fixes a per-account contribution ceiling of 3 ether and a minimum bid step of 1 ether. bid() is payable: it reverts with ZeroBid when no ETH is sent, with CapExceeded(3 ether) when the sender's cumulative contributed amount plus msg.value would exceed the 3 ether ceiling, and with BidTooLow(required) when msg.value is below highestBid + minIncrement, where required equals highestBid + minIncrement; otherwise it credits the sender's cumulative contribution, updates the highest bid and highest bidder when msg.value is the new highest, and emits BidPlaced(bidder, amount, totalContributed). settle() may be called only by the seller and reverts with NotSeller for every other caller regardless of auction state, reverts with NoBids when no bid exists and with AlreadySettled when called again; it marks the auction settled, records the winner and winning bid, clears the winner's contribution record, emits Settled(winner, winningBid), and transfers the winning bid amount of native ETH to the seller, reverting with TransferFailed if that transfer fails. claimRefund() may be called only after settlement and reverts with NotSettled while the auction is unsettled, even for a caller who has contributed; after settlement it reverts with NotWinner for the winner and with NothingToRefund when the caller has no remaining contribution; otherwise it clears the caller's contribution record, emits RefundClaimed(bidder, amount), and sends that amount of native ETH to the caller, reverting with TransferFailed if the transfer fails. View functions expose seller, capPerAccount, minIncrement, highestBid, highestBidder, contributedOf(account), and isSettled. Constructor signature: constructor(address seller_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

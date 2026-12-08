@@ -1,0 +1,17 @@
+{
+  "task_id": "yield-bearing-share-vault-b05",
+  "archetype": "yield-bearing-share-vault",
+  "split": "val",
+  "contract_name": "WillowbrookYieldDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:yield-bearing-share-vault-b05-willowbrookyielddesk",
+  "behavioral_spec": "Implement a native-asset share pool. The constructor assigns the deployer as admin and takes a nonzero initial operator, reverting with ZeroAddress otherwise. admin(), operator(), totalShares(), sharesOf(account), and totalAssets() return the corresponding values; totalAssets is the contract's native-asset balance. Only the admin may call setOperator(next); it rejects the zero address and emits OperatorChanged with the old and new operator. Only the operator may call contribute() with a positive native-asset amount, and only while shares exist; it emits YieldAdded. Any account may call stake() with a positive native-asset amount. When no shares exist it receives one share per asset unit; otherwise it receives floor(amount times total shares divided by the asset balance immediately before the call). A stake that would issue zero shares reverts with ZeroShares. It emits Staked. take(assets) lets a shareholder request a positive number of asset units, burning ceiling(assets times total shares divided by the current asset balance), then sends the requested amount to the caller and emits Taken. It rejects requests exceeding the pool assets or the caller's shares with InsufficientBalance, and reports a failed native transfer with TransferFailed. Zero-valued stake, contribution, or take calls revert with ZeroAmount. A contribution without shares reverts with EmptyPool. Calls restricted to a role revert with Unauthorized when made by another account. Nested stake, contribute, or take calls revert with Busy. Arithmetic uses Solidity checked integer operations, so values that exceed its range revert. The pool has no payable fallback or receive function; native assets can also arrive through mechanisms that bypass ordinary calls, and such balances are included in totalAssets and share pricing. Constructor signature: constructor(address initialOperator).",
+  "corpus_role": "benchmark"
+}

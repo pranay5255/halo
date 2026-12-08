@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `FjordQuoteEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidAddress();
+    error AlreadyExists();
+    error ZeroAmount();
+    error NotFound();
+    error Unauthorized();
+    error InvalidState();
+    error InvalidQuote();
+    error TransferFailed();
+
+    event Created(uint256 indexed id, address indexed payer, address indexed beneficiary, uint256 deposit, uint256 units);
+    event Accepted(uint256 indexed id, uint256 amount);
+    event Paid(uint256 indexed id, address indexed beneficiary, uint256 amount);
+    event Refunded(uint256 indexed id, address indexed payer, uint256 amount);
+
+    function create(uint256 id, address beneficiary, uint256 units) external payable;
+    function accept(uint256 id) external;
+    function claim(uint256 id) external;
+    function refund(uint256 id) external;
+    function milestone(uint256 id) external view returns (address payer, address beneficiary, uint256 deposit, uint256 units, uint256 amount, bool accepted, bool paid, bool refunded);
+}
+```
+
+Functional Specification:
+FjordQuoteEscrow holds native ETH for independently funded milestones. The constructor takes a nonzero price feed address, otherwise it reverts with InvalidAddress. The feed's price() returns wei per whole quote-asset unit, scaled so that one whole quote-asset unit is 1e18 units. create(id, beneficiary, units) is payable and creates a milestone funded by msg.value, with the caller as payer. The id must be unused, the beneficiary must be nonzero, and both units and the deposit must be nonzero; otherwise it reverts with AlreadyExists, InvalidAddress, or ZeroAmount respectively. It emits Created. accept(id) may only be called by the payer of an existing, not-yet-accepted milestone. It reads the current feed price and computes floor(units * price / 1e18) wei. A zero result or a result above the deposit reverts with InvalidQuote. Arithmetic overflow and feed failures propagate. Acceptance stores the computed amount permanently and emits Accepted. claim(id) may only be called by the beneficiary after acceptance and before payment. It marks the milestone paid, sends the stored amount of ETH to the beneficiary, and emits Paid. A failed ETH transfer reverts with TransferFailed. refund(id) may only be called by the payer after payment. It sends the remaining deposit to the payer and emits Refunded. A zero remainder or a previously collected remainder reverts with ZeroAmount, and a failed transfer reverts with TransferFailed. For accept, claim, and refund, an unknown id reverts with NotFound, an incorrect caller with Unauthorized, and an inappropriate milestone state with InvalidState, in that order. milestone(id) returns the payer, beneficiary, deposit, units, accepted amount, acceptance flag, payment flag, and refund-collected flag; unknown ids return zero values. The contract has no receive or fallback function. Constructor signature: constructor(address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

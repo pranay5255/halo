@@ -1,0 +1,51 @@
+Implement a self-contained Solidity smart contract named `ThicketBinaryVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotResolver();
+    error InvalidOutcome();
+    error ZeroAmount();
+    error CapExceeded();
+    error AlreadySettled();
+    error NotSettled();
+    error NothingToRedeem();
+    error TransferFailed();
+
+    event Contributed(address indexed account, uint8 outcome, uint256 amount);
+    event CapUpdated(uint256 newCap);
+    event Settled(uint8 winningOutcome);
+    event Redeemed(address indexed account, uint256 amount);
+
+    function resolver() external view returns (address);
+    function cap() external view returns (uint256);
+    function totalPool() external view returns (uint256);
+    function outcomePool(uint8 outcome) external view returns (uint256);
+    function contributed(address account, uint8 outcome) external view returns (uint256);
+    function isSettled() external view returns (bool);
+    function winningOutcome() external view returns (uint8);
+    function setCap(uint256 newCap) external;
+    function contribute(uint8 outcome) external payable;
+    function settle(uint8 winningOutcome) external;
+    function redeem() external;
+}
+```
+
+Functional Specification:
+Implement a native ETH vault for a two-outcome market. The deployer is the resolver. The resolver may set a per-account contribution cap with setCap(newCap), which emits CapUpdated; any other caller reverts with NotResolver. Anyone may contribute native ETH to outcome 0 or outcome 1 with contribute(outcome), which emits Contributed(account, outcome, amount); outcome above 1 reverts with InvalidOutcome, zero value reverts with ZeroAmount, and any contribution that would make the sender's cumulative contributed total exceed the current cap reverts with CapExceeded. The resolver may settle the market once with settle(winningOutcome), which emits Settled(winningOutcome); any other caller reverts with NotResolver, outcome above 1 reverts with InvalidOutcome, and a second settlement reverts with AlreadySettled. After settlement, a participant who contributed to the winning outcome may call redeem() to receive a proportional share of the whole pool, emitting Redeemed(account, amount); before settlement redeem reverts with NotSettled, and with no winning contribution it reverts with NothingToRedeem; a failed native transfer reverts with TransferFailed. View functions return resolver(), cap(), totalPool(), outcomePool(outcome), contributed(account, outcome), isSettled(), and winningOutcome(). Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

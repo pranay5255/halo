@@ -1,0 +1,17 @@
+{
+  "task_id": "payment-splitter-001",
+  "archetype": "payment-splitter",
+  "split": "train",
+  "contract_name": "WeightedCreditAllocation",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:payment-splitter",
+  "behavioral_spec": "Keep a ledger of credits allocated to two accounts. Configure positive uint32 weights in the constructor, using InvalidWeights if either is zero. recordDeposit accepts a uint128 amount. Divide each amount independently by the combined weight, crediting each account its own weight times the amount divided by the combined weight with integer division. Accumulate any residual whole credits in remainder. Update totalDeposited and emit CreditsAllocated with the left, right, and residual amounts for the current deposit. A zero deposit leaves all counters unchanged and emits no event. The ledger records units without transferring assets.",
+  "corpus_role": "smoke"
+}

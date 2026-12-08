@@ -1,0 +1,38 @@
+Implement a self-contained Solidity smart contract named `MountainRadioCredits` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error RegistrarRequired();
+    error InvalidCheckpoint();
+    error InvalidClaim();
+    event CreditsClaimed(uint256 checkpoint, uint256 amount);
+    function checkpoint() external view returns (uint256);
+    function allocation() external view returns (uint256);
+    function claimed() external view returns (uint256);
+    function claimable() external view returns (uint256);
+    function advance(uint256 next) external;
+    function claim(uint128 amount) external;
+    function setPaused(bool value) external;
+    function paused() external view returns (bool);
+}
+```
+
+Functional Specification:
+Keep a fictional credit allocation across 6 ordered checkpoints. The constructor accepts a uint128 allocation and sets the deployer as registrar. The registrar can report a nondecreasing checkpoint from zero through 6; an invalid report uses InvalidCheckpoint. Earned credits equal the allocation times the current checkpoint divided by the number of checkpoints with integer division. claimable returns earned credits minus previously recorded claims. claim accepts any amount up to the currently available balance. The registrar records claims through claim. Reject zero or an unavailable amount with InvalidClaim, and use RegistrarRequired for an incorrect role. A recorded claim increments claimed and emits CreditsClaimed with the current checkpoint and amount. The registrar can pause and resume claims using setPaused. Checkpoint reports continue while paused. The ledger records units without transferring assets.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

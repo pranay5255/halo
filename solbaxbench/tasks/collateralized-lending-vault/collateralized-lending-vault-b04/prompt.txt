@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `HourglassLoanVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error AmountTooLarge();
+    error InsufficientCollateral();
+    error NoPendingLoan();
+    error TimelockNotExpired();
+    error Overpayment();
+    error TransferFailed();
+
+    event CollateralDeposited(address indexed account, uint256 amount);
+    event LoanRequested(address indexed borrower, uint256 amount, uint64 executableAt);
+    event LoanExecuted(address indexed borrower, uint256 amount);
+    event LoanRepaid(address indexed borrower, uint256 amount);
+    event CollateralWithdrawn(address indexed account, uint256 amount);
+
+    function depositCollateral() external payable;
+    function requestLoan(uint256 amount) external;
+    function executeLoan() external;
+    function repayLoan() external payable;
+    function withdrawCollateral(uint256 amount) external;
+    function collateralOf(address account) external view returns (uint256);
+    function debtOf(address account) external view returns (uint256);
+    function pendingLoan(address account) external view returns (uint256 amount, uint64 executableAt);
+    function totalCollateral() external view returns (uint256);
+    function totalDebt() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a collateralized lending vault that holds native ETH as collateral and issues ETH loans after a timelock delay. depositCollateral() accepts ETH sent with the call, credits the sender's collateral balance, increases totalCollateral, and emits CollateralDeposited; it reverts with ZeroAmount when no ETH is sent. requestLoan(amount) queues a loan for the caller with an execution time of block.timestamp plus a fixed delay, stores the pending amount and a uint64 execution timestamp, and emits LoanRequested; it reverts with ZeroAmount for a zero amount and with AmountTooLarge when amount exceeds the maximum value representable by uint64. executeLoan() lets the caller take the queued loan only after the timelock has expired: it reverts with NoPendingLoan when nothing is queued, with TimelockNotExpired before the execution time, with InsufficientCollateral when the caller's collateral is below twice the resulting debt, and with TransferFailed if the ETH transfer fails; on success it sends the queued amount to the caller, increases debtOf and totalDebt, clears the pending request, and emits LoanExecuted. repayLoan() accepts ETH, reverts with ZeroAmount for zero and Overpayment when the payment exceeds the caller's debt, reduces debtOf and totalDebt by the payment, and emits LoanRepaid. withdrawCollateral(amount) sends amount of collateral back to the caller, reverts with ZeroAmount for zero and InsufficientCollateral when the amount exceeds the caller's collateral or would leave collateral below twice the caller's debt, updates balances and totalCollateral, sends the ETH, and emits CollateralWithdrawn. collateralOf(account), debtOf(account), pendingLoan(account), totalCollateral(), and totalDebt() expose the corresponding state; pendingLoan returns the queued amount and its uint64 execution timestamp. The fixed delay is 1 day (86400 seconds), so requestLoan records an execution timestamp equal to the current block timestamp plus 1 day narrowed to uint64 and pendingLoan reports that value. executeLoan succeeds once the block timestamp has advanced past the stored execution timestamp, for example 1 day and 1 second after the request, and reverts with TimelockNotExpired before then. requestLoan reverts with AmountTooLarge when amount is greater than 18446744073709551615, the largest uint64 value, while an amount exactly equal to 18446744073709551615 is accepted and queued unchanged, and a second requestLoan from the same caller replaces the queued amount and execution timestamp. The collateral requirement is a ratio of 2 to 1, so executeLoan and withdrawCollateral revert with InsufficientCollateral unless the caller's collateral is at least twice the caller's debt after the operation, as when 10 ether of collateral with 2 ether of debt cannot withdraw 7 ether. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

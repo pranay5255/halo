@@ -1,0 +1,17 @@
+{
+  "task_id": "delegated-meta-transaction-forwarder-b01",
+  "archetype": "delegated-meta-transaction-forwarder",
+  "split": "heldout",
+  "contract_name": "CedarIntentForwarder",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:delegated-meta-transaction-forwarder-b01-cedarintentforwarder",
+  "behavioral_spec": "Implement a two-step forwarder for signed calls without native value. A signer authorizes a target, a designated executor, a calldata hash, and its current sequential nonce. Anyone may submit the signed request; it is recorded under the signer and nonce before the designated executor later supplies the calldata and executes it. The target receives an ordinary call from the forwarder, not from the signer. nonce(signer) returns the next request nonce, initially zero. pending(signer, id) returns the recorded target, executor, and calldata hash, or zero values when no request exists. digest(signer, target, executor, dataHash, id) returns keccak256 of abi.encode(address(this), block.chainid, signer, target, executor, dataHash, id). The signed message is the Ethereum signed-message hash of that digest. submit(signer, target, executor, dataHash, id, v, r, s) first rejects zero signer, target, or executor with InvalidAddress, then rejects an id different from the current nonce with InvalidNonce. It rejects signatures with v other than 27 or 28, zero s, s above the secp256k1 half order, or recovery not equal to signer with InvalidSignature. On success it records the request, increments the nonce, and emits Requested. execute(signer, id, data) rejects a missing request with MissingRequest, a caller other than its designated executor with NotExecutor, and calldata whose keccak256 differs from the recorded hash with DataMismatch, in that order. It removes the request and calls the recorded target with the supplied calldata and zero value. If the call fails, it reverts with CallFailed and the request remains recorded. On success it emits Executed and returns the target's raw return data. A target may be an address without code; normal EVM call success rules apply. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

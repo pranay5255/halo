@@ -1,0 +1,17 @@
+{
+  "task_id": "flash-loan-provider-b05",
+  "archetype": "flash-loan-provider",
+  "split": "train",
+  "contract_name": "MarshlightFlashDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:flash-loan-provider-b05-marshlightflashdesk",
+  "behavioral_spec": "Implement a native-asset flash loan desk. The constructor sets the deployer as admin, takes a nonzero operator and a fee in basis points no greater than 10000, and otherwise reverts with InvalidAddress or InvalidFee respectively. admin(), operator(), and feeBps() return those settings. The admin alone may call setOperator(newOperator), which rejects the zero address with InvalidAddress and emits OperatorChanged with the old and new operators. The admin alone may call fund() with a positive value, emitting Funded; zero value reverts with ZeroAmount. The admin alone may call withdraw(recipient, amount): the recipient must be nonzero, the amount must be positive and no greater than the desk balance, and the native transfer must succeed. It emits Withdrawn on success and otherwise uses InvalidAddress, ZeroAmount, InsufficientLiquidity, or TransferFailed as appropriate. The operator alone may call lend(borrower, amount, data). The borrower must have deployed code, the amount must be positive and no greater than the balance before the loan. The fee is amount multiplied by feeBps, divided by 10000, rounding down. The desk sends the amount to the borrower while calling onFlashLoan(address,uint256,uint256,bytes), passing the operator, amount, fee, and data. A failed call reverts with CallbackFailed. After the call, the desk balance must be at least its pre-loan balance plus the fee or the transaction reverts with NotRepaid. A successful loan emits LoanCompleted. Native currency may be sent directly to the desk only during a loan callback; otherwise the receive function reverts with NotLoan. All listed role-restricted functions revert with Unauthorized for the wrong caller. While a loan is in progress, all role-restricted functions revert with Locked, before checking the caller or other arguments. Arithmetic follows Solidity 0.8 checked arithmetic. Constructor signature: constructor(address operator_, uint256 feeBps_).",
+  "corpus_role": "benchmark"
+}

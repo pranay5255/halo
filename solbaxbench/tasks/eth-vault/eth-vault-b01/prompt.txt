@@ -1,0 +1,35 @@
+Implement a self-contained Solidity smart contract named `EthVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientBalance();
+    error TransferFailed();
+    event Deposited(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+    function deposit() external payable;
+    function withdraw(uint256 amount) external;
+    function balanceOf(address account) external view returns (uint256);
+    function totalDeposited() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native ETH vault that credits each account with the ETH it deposits. deposit() accepts the ETH sent with the call, credits the sender, and emits Deposited; it reverts with ZeroAmount when no ETH is sent. withdraw(amount) sends amount wei of native ETH back to the caller and emits Withdrawn; it reverts with ZeroAmount for a zero amount, with InsufficientBalance when the caller's credited balance is below amount, and with TransferFailed when the native transfer does not succeed. balanceOf(account) returns the credited balance of account and totalDeposited() returns the total native ETH held by the vault. The vault holds real native ETH and has no receive() fallback, so ETH can only enter through deposit(). Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

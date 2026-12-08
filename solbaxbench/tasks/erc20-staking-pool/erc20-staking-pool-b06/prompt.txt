@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `WillowBatchStakePool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error EmptyBatch();
+    error ZeroAmount();
+    error InvalidEntry();
+    error InactiveEntry();
+    error TokenTransferFailed();
+
+    event BatchStaked(address indexed account, uint256 entryCount, uint256 totalAmount);
+    event RewardsClaimed(address indexed account, uint256 rewardAmount);
+    event BatchExited(address indexed account, uint256 entryCount, uint256 principalAmount, uint256 rewardAmount);
+
+    function stakeBatch(uint256[] calldata amounts) external;
+    function claimBatch(uint256[] calldata entryIds) external;
+    function exitBatch(uint256[] calldata entryIds) external;
+    function pendingReward(address account, uint256 entryId) external view returns (uint256);
+    function entryCount(address account) external view returns (uint256);
+    function getEntry(address account, uint256 entryId) external view returns (uint256 amount, uint256 startedAt, uint256 lastClaimedAt, bool active);
+    function stakingToken() external view returns (address);
+    function rewardRatePerSecond() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement an ERC20 staking pool that accepts a batch of stake amounts in one call and tracks each deposited amount as a separate entry for the sender. The pool is created with a staking token address and a reward rate per second scaled by 1e18. stakeBatch(amounts) requires a non-empty array, requires every listed amount to be non-zero, sums the amounts, pulls the total token amount from the caller into the pool, creates one active entry per listed amount with amount, started-at time, and last-claimed time set to the current block timestamp, and emits BatchStaked with the caller, number of created entries, and total amount. claimBatch(entryIds) requires a non-empty array, requires every referenced entry to exist and still be active, computes each selected entry's accrued reward as amount * reward rate * elapsed seconds / 1e18 using the time since that entry was last claimed, updates each selected entry's last-claimed time to the current block timestamp, transfers the summed reward tokens to the caller when the summed reward is non-zero, and emits RewardsClaimed with the caller and the summed reward. exitBatch(entryIds) requires a non-empty array, requires every referenced entry to exist and still be active, computes each selected entry's accrued reward using the same formula, marks each selected entry inactive, zeroes its amount, sums principal and reward across the batch, transfers principal plus reward tokens to the caller, and emits BatchExited with the caller, number of processed entries, summed principal, and summed reward. pendingReward(account, entryId) returns zero for an inactive entry and otherwise returns the reward accrued since that entry's last-claimed time. entryCount(account) returns how many entries have ever been created for that account. getEntry(account, entryId) returns the stored amount, started-at time, last-claimed time, and active flag for the chosen entry and reverts if the entry does not exist. stakingToken() returns the token address and rewardRatePerSecond() returns the configured reward rate. stakeBatch reverts with EmptyBatch for an empty array, with ZeroAmount if any amount is zero, and with TokenTransferFailed if the token pull does not report success. claimBatch and exitBatch revert with EmptyBatch for an empty array, with InvalidEntry for an out-of-range entry id, with InactiveEntry for an already exited entry, and with TokenTransferFailed if the token payout does not report success. Constructor signature: constructor(address token_, uint256 rewardRatePerSecond_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

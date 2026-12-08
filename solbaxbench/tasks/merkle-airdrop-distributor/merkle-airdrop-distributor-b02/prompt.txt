@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `MyrtleProofDistributor` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidSetup();
+    error InvalidAmount();
+    error AlreadyRequested();
+    error InvalidProof();
+    error AllocationExceeded();
+    error NotPending();
+    error TransferFailed();
+
+    event Requested(uint256 indexed index, address indexed account, uint256 amount);
+    event Executed(uint256 indexed index, address indexed account, uint256 amount);
+
+    function request(uint256 index, uint256 amount, bytes32[] calldata proof) external;
+    function execute(uint256 index) external;
+    function requestInfo(uint256 index) external view returns (address account, uint128 amount, bool requested, bool executed);
+    function requestedTotal() external view returns (uint256);
+    function token() external view returns (address);
+    function root() external view returns (bytes32);
+    function allocationLimit() external view returns (uint256);
+}
+```
+
+Functional Specification:
+MyrtleProofDistributor distributes a fixed allocation of an ERC20 token using a Merkle root. The constructor takes a nonzero token address, a nonzero root, and a nonzero allocation limit; otherwise it reverts with InvalidSetup. The contract must be funded separately. A leaf is keccak256(abi.encode(index, account, amount)). Proof pairs are hashed in ascending bytes32 order using keccak256(abi.encodePacked(left, right)).
+
+request(index, amount, proof) verifies a leaf for the caller. It reverts with InvalidAmount if amount is zero or exceeds the maximum uint128 value, AlreadyRequested if the index was previously requested, InvalidProof if the proof does not lead to the root, and AllocationExceeded if adding the amount to the cumulative requested total would exceed the allocation limit. On success it records the caller and amount for the index, marks the index requested, increases the cumulative requested total, and emits Requested. An index can be requested only once, including after execution.
+
+execute(index) may be called by anyone. It reverts with NotPending if the index has no unexecuted request. It marks the request executed and transfers its recorded amount to its recorded account. It reverts with TransferFailed if the token returns false; a token call that reverts also causes execution to revert. A failed transfer leaves the request pending. A successful execution emits Executed.
+
+requestInfo(index) returns the recorded account, amount, requested flag, and executed flag; all are zero or false for an unused index. requestedTotal() returns the cumulative amount accepted by request, including executed requests. token(), root(), and allocationLimit() return the constructor values. Constructor signature: constructor(address token_, bytes32 root_, uint256 limit_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

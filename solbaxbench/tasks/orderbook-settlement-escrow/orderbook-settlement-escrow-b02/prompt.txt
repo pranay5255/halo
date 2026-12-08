@@ -1,0 +1,55 @@
+Implement a self-contained Solidity smart contract named `HearthFillEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidOrder();
+    error InvalidRequest();
+    error InvalidAmount();
+    error InvalidToken();
+    error InsufficientUnits();
+    error IncorrectPayment();
+    error NotBuyer();
+    error InsufficientCredit();
+    error TransferFailed();
+
+    event OrderCreated(uint256 indexed orderId, address indexed seller, address indexed token, uint256 units, uint256 price);
+    event FillRequested(uint256 indexed requestId, uint256 indexed orderId, address indexed buyer, uint256 units);
+    event FillExecuted(uint256 indexed requestId);
+    event FillCancelled(uint256 indexed requestId);
+    event CreditWithdrawn(address indexed account, uint256 amount);
+
+    function createOrder(address token, uint256 units, uint256 price) external returns (uint256);
+    function requestFill(uint256 orderId, uint256 units) external payable returns (uint256);
+    function executeFill(uint256 requestId) external;
+    function cancelFill(uint256 requestId) external;
+    function withdrawCredit(uint256 amount) external;
+    function order(uint256 id) external view returns (address seller, address token, uint256 available, uint256 price);
+    function request(uint256 id) external view returns (address buyer, uint256 orderId, uint256 units, bool pending);
+    function creditOf(address account) external view returns (uint256);
+}
+```
+
+Functional Specification:
+HearthFillEscrow holds tokens offered by sellers and native currency supplied by buyers. createOrder(token, units, price) creates an order with a positive number of token units and a positive native-currency price per unit. The token must have deployed code. The seller must approve the escrow to transfer the specified units. Order identifiers start at 1 and increase sequentially. The call emits OrderCreated. requestFill(orderId, units) reserves a positive number of currently available units and requires exactly units times the order price in native currency. It reduces the available units, records a pending request with its buyer, order and unit count, and emits FillRequested. Request identifiers start at 1 and increase sequentially. executeFill(requestId) may be called by anyone for a pending request. It marks the request no longer pending, transfers the reserved tokens to the buyer, credits the seller with the paid native currency, and emits FillExecuted. cancelFill(requestId) may only be called by the buyer of a pending request. It marks the request no longer pending, restores the reserved units to the order, credits the buyer with the paid native currency, and emits FillCancelled. withdrawCredit(amount) sends a positive amount of the caller's native-currency credit to the caller, reduces that credit, and emits CreditWithdrawn. order(id) returns seller, token, available units and price; request(id) returns buyer, order identifier, units and pending status. Unknown identifiers return zero values from these views. creditOf(account) returns the account's native-currency credit. InvalidOrder is used for a missing order; InvalidRequest for a missing or non-pending request; InvalidAmount for zero units, zero price, or zero withdrawal; InvalidToken for a token without code; InsufficientUnits for a request exceeding available units; IncorrectPayment for a request with the wrong native value; NotBuyer for cancellation by another account; InsufficientCredit for an excessive withdrawal; and TransferFailed when a token transfer returns false or a native transfer fails. Token calls that revert propagate their revert data. Token calls must return a valid boolean. Arithmetic overflow reverts under Solidity's checked arithmetic. State changes and events are reverted if a later operation in the same call fails. The escrow assumes tokens transfer exactly the requested quantity when returning true. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

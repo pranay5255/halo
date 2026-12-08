@@ -1,0 +1,22 @@
+{
+  "task_id": "fixed-price-token-crowdsale-003",
+  "archetype": "fixed-price-token-crowdsale",
+  "split": "train",
+  "contract_name": "MoonkiteWindowLedger",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:fixed-price-token-crowdsale",
+  "brief_source": {
+    "title": "Moonkite Timed Window",
+    "path": "gate_evidence/G2/briefs/fixed-price-token-crowdsale.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a reservation ledger for 180 fictional units at 7 bookkeeping credits per unit. quote returns units times the fixed unit price. reserve accepts a positive uint32 count and its exact credit quote. A successful reservation increments sold and the caller's reservation total and emits UnitsReserved. Reservations open sixty seconds after deployment and close one hundred twenty seconds after deployment. The opening time is included and the closing time is excluded. Use InvalidOrder when an order is outside the stated quantity, payment, availability, or schedule rules. Credits are recordings and the ledger does not receive assets.",
+  "corpus_role": "smoke"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "yield-bearing-share-vault-b02",
+  "archetype": "yield-bearing-share-vault",
+  "split": "val",
+  "contract_name": "WillowbrookExitFund",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:yield-bearing-share-vault-b02-willowbrookexitfund",
+  "behavioral_spec": "Implement a single-token share fund using the token address supplied to the constructor. The token must be a nonzero address and is expected to be a conventional ERC20 with exact transfers and no callbacks or transfer fees. token() returns its address, sharesOf(account) returns an account's shares, totalShares() returns outstanding shares, and pendingAssets(account) returns the account's requested asset amount, or zero if none. The fund's current assets are the token balance held by the contract, including tokens transferred directly as yield.\n\ncontribute(assets) transfers a positive amount of tokens from the caller and issues shares to the caller. When there are no outstanding shares, issuance is one share per asset, provided the fund has no existing token balance. Otherwise issuance is floor(assets * totalShares / current assets), using the balance before the transfer. A zero result is rejected. If outstanding shares exist but the asset balance is zero, contribution is rejected. The function emits Contributed(account, assets, shares).\n\nrequestAssets(assets) records a positive asset amount for the caller and emits AssetsRequested(account, assets). An account may have only one outstanding request and must hold at least one share when requesting. The request does not reserve assets or shares, and its amount need not be currently redeemable. cancelRequest() clears the caller's outstanding request and emits RequestCancelled(account, assets).\n\nexecuteRequest() uses the current asset balance and outstanding share supply, not the values at request time. It calculates the shares to burn as ceil(requested assets * totalShares / current assets), clears the request, burns those shares from the caller, transfers the requested assets to the caller, and emits RequestExecuted(account, assets, shares). It requires a request, sufficient current assets, and enough caller shares for the computed burn. A failed execution leaves the request intact. The final holder can redeem the entire balance by requesting it. Calculations use Solidity checked arithmetic; values whose intermediate products overflow revert.\n\nZeroAddress is raised for a zero token address. ZeroAmount is raised for a zero contribution or request. ExistingRequest is raised when replacing a request. NoRequest is raised when cancelling or executing without one. InsufficientShares is raised when requesting with no shares or executing without enough shares. InsufficientAssets is raised when execution requests more than the current balance. InvalidPool is raised on contribution if the supply is zero with a nonzero balance or the supply is nonzero with a zero balance. ZeroShares is raised when a contribution would issue no shares. TransferFailed is raised when either token transfer returns false. Token calls that themselves revert propagate their revert. Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

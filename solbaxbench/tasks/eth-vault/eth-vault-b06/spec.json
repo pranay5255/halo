@@ -1,0 +1,17 @@
+{
+  "task_id": "eth-vault-b06",
+  "archetype": "eth-vault",
+  "split": "train",
+  "contract_name": "DriftwoodBatchVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:eth-vault-b06-driftwoodbatchvault",
+  "behavioral_spec": "Implement a native-asset vault that credits each depositor and lets a credited account send several native payouts in one call. deposit() accepts the native value sent with the call, credits the sender by that amount, increases the tracked total, and emits Deposited. It reverts with ZeroAmount when no value is sent. distribute(address[] recipients, uint256[] amounts) processes a batch of native payouts funded from the caller's credited balance. It reverts with EmptyBatch when the batch has no entries, with LengthMismatch when the two arrays have different lengths, with ZeroEntryAmount(index) when any entry amount is zero, with InsufficientBalance when the sum of all entry amounts exceeds the caller's credited balance, and with TransferFailed(index, recipient, amount) when sending native value for an entry does not succeed. On success, it reduces the caller's credited balance and the tracked total by the summed amount, sends each listed amount of native value to the matching recipient, and emits Distribution for each entry in order. balanceOf(account) returns the credited balance for that account, and totalTracked() returns the total credited native amount still held for all accounts. The contract has no receive function, so normal funding is done through deposit(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

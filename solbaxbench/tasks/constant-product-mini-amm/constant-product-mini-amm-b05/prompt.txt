@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `VerdantOperatorPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IPoolToken {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error Unauthorized();
+    error InvalidAddress();
+    error InvalidAmount();
+    error TransferFailed();
+    error Busy();
+    event OperatorSet(address indexed operator);
+    event Provided(address indexed account, uint256 ethAmount, uint256 tokenAmount, uint256 shares);
+    event Removed(address indexed account, uint256 ethAmount, uint256 tokenAmount, uint256 shares);
+    event Swapped(address indexed operator, uint256 ethAmount, uint256 tokenAmount);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function token() external view returns (address);
+    function reserves() external view returns (uint256 ethReserve, uint256 tokenReserve);
+    function totalShares() external view returns (uint256);
+    function sharesOf(address account) external view returns (uint256);
+    function setOperator(address next) external;
+    function provide(uint256 tokenAmount) external payable;
+    function remove(uint256 shares) external;
+    function swapToToken(uint256 minOut) external payable;
+}
+```
+
+Functional Specification:
+Implement a pool of native ETH and one token. The constructor takes a nonzero token address and a nonzero initial operator; the deployer is the permanent admin. admin(), operator(), token(), reserves(), totalShares(), and sharesOf(account) expose the corresponding values. The admin alone may call setOperator(next), which requires a nonzero address and emits OperatorSet(next). Other callers receive Unauthorized; a zero address receives InvalidAddress. The pool has no receive or fallback function.
+
+Anyone may call payable provide(tokenAmount) with positive ETH and token amounts. For an empty pool, the number of shares issued equals the ETH supplied. Otherwise the supplied amounts must have exactly the same ratio as the stored reserves, and shares issued equal ETH supplied times total shares divided by the ETH reserve, rounded down. A zero result or an incorrect ratio reverts with InvalidAmount. The token is collected from the caller using transferFrom. Update reserves and shares and emit Provided(account, ethAmount, tokenAmount, shares).
+
+Anyone may call remove(shares) to redeem their own shares. The amount must be positive and no greater than their balance. ETH and token amounts are each the respective reserve times shares divided by total shares, rounded down. Both outputs must be positive. Update shares and reserves, send both assets to the caller, and emit Removed(account, ethAmount, tokenAmount, shares). Invalid amounts revert with InvalidAmount.
+
+Only the operator may call payable swapToToken(minOut). The ETH supplied must be positive and the pool must have positive reserves. The token output is tokenReserve times ETH supplied divided by the sum of the ETH reserve and ETH supplied, rounded down. The output must be positive and at least minOut. Add the ETH to the ETH reserve, subtract the output from the token reserve, send the output to the operator, and emit Swapped(operator, ethAmount, tokenAmount). Invalid amounts revert with InvalidAmount. An unauthorized caller receives Unauthorized before amount validation.
+
+A token transfer returning false or an unsuccessful ETH transfer reverts with TransferFailed. A token call that itself reverts propagates its revert. While an asset operation is in progress, another provide, remove, or swapToToken call reverts with Busy. Arithmetic uses Solidity 0.8 checked arithmetic. Constructor signature: constructor(address token_, address operator_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,45 @@
+Implement a self-contained Solidity smart contract named `TieredParcelWrapper` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error ZeroAddress();
+    error UnitsTooLow();
+    error TransferFailed();
+
+    event Wrapped(address indexed caller, address indexed recipient, uint256 requestedAmount, uint256 mintedUnits);
+    event Unwrapped(address indexed caller, address indexed recipient, uint256 burnedUnits, uint256 assetAmount);
+
+    function asset() external view returns (address);
+    function totalUnits() external view returns (uint256);
+    function unitBalance(address account) external view returns (uint256);
+    function wrapFor(address recipient, uint256 amount) external;
+    function unwrapTo(address recipient, uint256 units) external;
+}
+```
+
+Functional Specification:
+Implement a wrapper for an ERC20 asset that holds deposited tokens and issues internal units that can later be redeemed back into the asset. The constructor takes the asset address and exposes it through asset(). totalUnits() returns the number of wrapper units in circulation, and unitBalance(account) returns the units held by an account. wrapFor(recipient, amount) pulls tokens from the caller with transferFrom, credits recipient with units equal to the asset tokens the wrapper actually received, because the asset may deduct a portion in transit, increases the global unit supply by the same amount, and emits Wrapped with the caller, recipient, requested amount, and minted units. It reverts with ZeroAmount if amount is zero, ZeroAddress if recipient is the zero address, and TransferFailed if the token transfer call returns false. unwrapTo(recipient, units) burns units from the caller, sends the same number of asset tokens to recipient with transfer, decreases the global unit supply, and emits Unwrapped with the caller, recipient, burned units, and asset amount sent. It reverts with ZeroAmount if units is zero, ZeroAddress if recipient is the zero address, UnitsTooLow if the caller does not have enough units, and TransferFailed if the token transfer call returns false. The wrapped asset may apply a transfer deduction that varies by amount tier or cumulative volume, so the units issued for a wrap equal the asset tokens the wrapper really received rather than the requested input amount, and totalUnits() never exceeds the asset token balance the wrapper holds. Constructor signature: constructor(address asset_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

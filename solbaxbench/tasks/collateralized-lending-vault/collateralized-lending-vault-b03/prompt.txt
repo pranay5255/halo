@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `AmberLadderVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IPriceFeed {
+    function latestRoundData() external view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientCollateral();
+    error ExcessiveRepayment();
+    error StalePrice();
+    error InvalidPrice();
+    error TransferFailed();
+    event Deposited(address indexed account, uint256 amount);
+    event Borrowed(address indexed account, uint256 amount, uint256 fee);
+    event Repaid(address indexed account, uint256 amount);
+    function collateralToken() external view returns (address);
+    function priceFeed() external view returns (address);
+    function maxPriceAge() external view returns (uint256);
+    function collateralOf(address account) external view returns (uint256);
+    function debtOf(address account) external view returns (uint256);
+    function feeBpsFor(address account) external view returns (uint256);
+    function deposit(uint256 amount) external;
+    function borrow(uint256 amount) external;
+    function repay(uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a collateralized lending vault that takes an ERC20 token as collateral and lends the same token against a price feed, charging a tiered origination fee that depends on the borrower's existing loan volume. The constructor takes the token address and the price feed address, exposed via collateralToken() and priceFeed(); maxPriceAge() returns 3600 seconds (1 hour), the maximum accepted age of a price quote. Feed answers are 18-decimal fixed point: the feed reports the price of one whole collateral token scaled by 1e18, so collateral is valued as collateral * answer / 1e18 with the division truncating toward zero. deposit(amount) pulls amount collateral tokens from the caller with transferFrom and credits the caller's collateral, emitting Deposited; zero amounts revert with ZeroAmount and a failed token transfer reverts with TransferFailed. borrow(amount) lends amount tokens to the caller when the caller's collateral, valued at the feed's latest price, covers the new total debt (principal plus fee) at 80 percent loan-to-value; the fee is amount times the tier rate divided by 10000, where the tier rate is 0 bps while the caller's recorded debt is below 1000, 50 bps while it is below 10000, and 100 bps at or above 10000, exposed via feeBpsFor(account); it reverts with ZeroAmount for zero, InvalidPrice when the feed answer is not positive, StalePrice when the quote's updatedAt is older than maxPriceAge, InsufficientCollateral when the new total debt would exceed the allowed value, and TransferFailed when the token transfer returns false, emitting Borrowed with the amount and the fee on success. repay(amount) pulls amount tokens from the caller and reduces the caller's debt, emitting Repaid; it reverts with ZeroAmount for zero, ExcessiveRepayment when amount exceeds the debt, and TransferFailed on a failed transfer. collateralOf(account) and debtOf(account) return the recorded collateral and debt. Constructor signature: constructor(address token_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

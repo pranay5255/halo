@@ -1,0 +1,17 @@
+{
+  "task_id": "upgradeable-storage-counter-b01",
+  "archetype": "upgradeable-storage-counter",
+  "split": "train",
+  "contract_name": "ThornwickVersionCounter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:upgradeable-storage-counter-b01-thornwickversioncounter",
+  "behavioral_spec": "Implement a persistent counter with two versioned counting rules. The deployer is the administrator. Initially the counter is zero, the active version is 1, and no version change is pending. admin(), count(), version(), and pendingVersion() return those values; pendingVersion returns zero when no change is pending. Anyone may call increment(amount) with a nonzero amount. Version 1 adds amount to the counter; version 2 adds twice amount. Solidity arithmetic overflow reverts. A successful increment emits Incremented with the caller, supplied amount, resulting count, and active version. Only the administrator may call requestVersion(next) or executeVersion(); other callers revert with NotAdmin before any other validation. requestVersion accepts only version 1 or 2, rejects the active version with SameVersion, and rejects any request while another is pending with PendingChange. Invalid versions revert with InvalidVersion. Validation occurs in the order PendingChange, InvalidVersion, SameVersion after the caller check. A successful request records the proposed version without changing the active version or counter and emits VersionRequested. executeVersion reverts with NoPendingChange if there is no request; otherwise it activates the recorded version, clears the pending version, preserves the counter, and emits VersionExecuted with the previous and new versions. The same version can be requested again after a later change to the other version. increment with zero reverts with ZeroAmount. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

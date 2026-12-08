@@ -1,0 +1,42 @@
+Implement a self-contained Solidity smart contract named `EstuaryReceiptRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error Unauthorized();
+    error DisabledDomain();
+    error NonceUsed();
+    error BadStatus();
+    error InvalidSignature();
+    event DomainConfigured(uint256 indexed domain, address signer);
+    event Requested(bytes32 indexed id, uint256 indexed domain, uint256 nonce, bytes32 payload);
+    event Executed(bytes32 indexed id, uint256 indexed domain, bytes32 payload);
+    function owner() external view returns (address);
+    function configure(uint256 domain, address signer) external;
+    function signerOf(uint256 domain) external view returns (address);
+    function request(uint256 domain, uint256 nonce, bytes32 payload) external returns (bytes32 id);
+    function requestInfo(bytes32 id) external view returns (uint256 domain, bytes32 payload, uint8 status);
+    function execute(bytes32 id, uint8 v, bytes32 r, bytes32 s) external;
+    function lastPayload(uint256 domain) external view returns (bytes32);
+    function executionCount(uint256 domain) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a relay that records requests for messages from configured source domains and then records their execution after signer authorization. The constructor sets the deploying account as owner. owner() returns that account. configure(domain, signer) may be called only by the owner and sets the signer for a domain; a zero signer disables the domain. It emits DomainConfigured. signerOf(domain) returns the current signer. request(domain, nonce, payload) may be called by anyone for an enabled domain. It computes id as keccak256(abi.encode(domain, nonce, payload)), records the domain, nonce and payload under that id with status 1, emits Requested, and returns id. A given id can be requested only once, so a second request for the same domain, nonce and payload reverts with NonceUsed. A pair (domain, nonce) can execute at most once: execution consumes the pair and afterwards any request or execution that involves that pair reverts with NonceUsed. Distinct payloads may therefore be requested under the same pair, and the payload that first carries a valid signer authorization is the one that executes; a request made without the signer's authorization never prevents a different payload for the same pair from being requested and executed. requestInfo(id) returns the recorded domain, payload, and status; an unknown id returns zeros. execute(id, v, r, s) may be called by anyone for a request with status 1. The domain must still be enabled. The current domain signer must authorize the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), id)). The signature must use v 27 or 28, a nonzero s at most the secp256k1 half-order, and recover the current signer. On success, status becomes 2, the domain's last payload is updated, its execution count increments, and Executed is emitted. lastPayload(domain) and executionCount(domain) expose these values. Unauthorized is raised for a non-owner configuration call; DisabledDomain for a request or execution involving a disabled domain; NonceUsed for an already reserved pair; BadStatus for an unknown or already executed request; and InvalidSignature for an invalid authorization. Reverts leave all state unchanged. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

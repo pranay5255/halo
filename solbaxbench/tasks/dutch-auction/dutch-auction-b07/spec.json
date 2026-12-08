@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-b07",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "LumenFeedAuction",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:dutch-auction-b07-lumenfeedauction",
+  "behavioral_spec": "LumenFeedAuction sells a fixed maximum number of indivisible output tokens for native ETH. The constructor takes an output token, a price feed, an inventory limit and a duration in seconds; zero addresses, zero inventory or zero duration revert with InvalidConfig. The deploying account is the seller. The seller must separately fund the contract with output tokens. The feed returns the ETH price in wei for one output token at full price. The auction starts at deployment and ends exclusively at start plus duration. During the sale the multiplier decreases linearly from 10000 basis points toward 5000, using integer division for the decrease. unitPrice() reads the current feed value and returns the feed value times the multiplier divided by 10000, rounded up; after the sale it uses the floor multiplier. A zero feed value reverts with InvalidPrice. Arithmetic uses Solidity checked arithmetic. remaining() returns the unsold inventory limit and proceeds() returns accumulated sale payments not yet withdrawn. buy(quantity) is payable and requires an active sale, a nonzero quantity no greater than remaining inventory, and ETH at least equal to quantity times unitPrice(). These failures respectively use SaleClosed, InvalidQuantity, and InsufficientPayment. It reduces remaining inventory, adds the cost to proceeds, refunds excess ETH to the buyer, and transfers quantity output tokens to the buyer. A failed refund or a token transfer returning false reverts with TransferFailed; a token or feed call that itself reverts propagates its failure. A successful purchase emits Bought with buyer, quantity, cost and refund. withdrawProceeds() may only be called by the seller, otherwise it reverts with NotSeller. It transfers all accumulated proceeds to the seller and resets proceeds to zero; zero proceeds reverts with NothingToWithdraw and a failed transfer reverts with TransferFailed. A successful withdrawal emits ProceedsWithdrawn with the amount. Failed operations leave all state unchanged. The contract has no receive or fallback function. Constructor signature: constructor(address token_, address feed_, uint256 inventory_, uint256 duration_).",
+  "corpus_role": "benchmark"
+}

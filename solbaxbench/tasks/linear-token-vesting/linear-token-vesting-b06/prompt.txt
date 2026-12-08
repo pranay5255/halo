@@ -1,0 +1,77 @@
+Implement a self-contained Solidity smart contract named `RowanLinearBatchVesting` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotOwner();
+    error ZeroAddress();
+    error LengthMismatch();
+    error ZeroAmount();
+    error InvalidDuration();
+    error InvalidEntry(uint256 entryId);
+    error NothingToRelease(uint256 entryId);
+    error TransferFailed();
+
+    event EntryCreated(
+        uint256 indexed entryId,
+        address indexed beneficiary,
+        uint256 amount,
+        uint64 start,
+        uint64 duration
+    );
+    event EntryReleased(uint256 indexed entryId, address indexed beneficiary, uint256 amount);
+
+    function createEntries(
+        address[] calldata beneficiaries,
+        uint256[] calldata amounts,
+        uint64[] calldata starts,
+        uint64[] calldata durations
+    ) external;
+
+    function releaseBatch(uint256[] calldata entryIds) external;
+
+    function releasable(uint256 entryId) external view returns (uint256);
+
+    function entryData(uint256 entryId)
+        external
+        view
+        returns (address beneficiary, uint256 totalAmount, uint64 start, uint64 duration, uint256 releasedAmount);
+
+    function entryCount() external view returns (uint256);
+    function token() external view returns (address);
+    function owner() external view returns (address);
+}
+```
+
+Functional Specification:
+Implement a token vesting contract that manages many independent allocation entries for one ERC20 token. The deployer becomes the owner and chooses the token address at deployment.
+
+The owner can create many entries at once with createEntries(beneficiaries, amounts, starts, durations). All four arrays must have the same nonzero length. Every beneficiary must be nonzero, every amount must be greater than zero, and every duration must be greater than zero. For each position, the contract stores a new entry containing the beneficiary, total token amount, start time, duration, and released amount initialized to zero. The call sums all amounts and pulls that total from the owner with transferFrom. If the token transfer does not succeed, the call reverts. One EntryCreated event is emitted for each new entry with its assigned identifier and stored values.
+
+Anyone may trigger releaseBatch(entryIds) to release vested tokens for several entries in one call. Each identifier must refer to an existing entry. For each listed entry, the function computes the vested amount under a linear schedule: before start, nothing is vested; at or after start plus duration, the full total is vested; otherwise the vested amount is proportional to elapsed time over duration. The releasable amount is vested minus already released. If any listed entry currently has zero releasable amount, the call reverts for that identifier. Otherwise the contract updates the released amount for each entry, transfers the releasable tokens to that entry's beneficiary, and emits EntryReleased for each processed entry.
+
+The view function releasable(entryId) returns the amount that could be released now for one entry and reverts if the identifier is not valid. The view function entryData(entryId) returns beneficiary, total amount, start time, duration, and amount already released for a valid entry and reverts if the identifier is not valid. The view function entryCount() returns the number of created entries. The view function token() returns the ERC20 token address. The view function owner() returns the owner address.
+
+Custom errors: NotOwner for owner-only creation, ZeroAddress when the token or a beneficiary is the zero address, LengthMismatch when input arrays do not have the same nonzero length, ZeroAmount when an entry amount is zero, InvalidDuration when an entry duration is zero, InvalidEntry(entryId) when an identifier does not exist, NothingToRelease(entryId) when a listed entry has no currently releasable tokens, and TransferFailed when an ERC20 transfer or transferFrom call returns false. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

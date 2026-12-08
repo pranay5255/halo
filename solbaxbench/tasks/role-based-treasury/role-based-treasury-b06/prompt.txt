@@ -1,0 +1,51 @@
+Implement a self-contained Solidity smart contract named `CypressPayrollTreasury` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotAdmin();
+    error NotDispatcher();
+    error ZeroAddress();
+    error EmptyBatch();
+    error LengthMismatch();
+    error ZeroAmount();
+    error TokenTransferFailed();
+
+    event DispatcherUpdated(address indexed previousDispatcher, address indexed newDispatcher);
+    event Disbursement(bytes32 indexed batchId, address indexed recipient, uint256 amount);
+    event BatchDisbursed(address indexed caller, bytes32 indexed batchId, uint256 count, uint256 totalAmount);
+
+    function setDispatcher(address newDispatcher) external;
+    function batchDisburse(address[] calldata recipients, uint256[] calldata amounts, bytes32 batchId)
+        external
+        returns (uint256 totalAmount);
+    function token() external view returns (address);
+    function admin() external view returns (address);
+    function dispatcher() external view returns (address);
+    function spentTotal() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement an ERC20 treasury that releases payroll-style disbursements through distinct roles. The contract is created with a token address, an admin address, and a dispatcher address. The admin may replace the dispatcher by calling setDispatcher(newDispatcher); this emits DispatcherUpdated with the previous and new dispatcher values and reverts with NotAdmin when called by any other account or with ZeroAddress when the new dispatcher is the zero address. batchDisburse(recipients, amounts, batchId) may only be called by the dispatcher and processes several payouts in one transaction. It reverts with NotDispatcher for any other caller, EmptyBatch when the batch has no entries, LengthMismatch when the array lengths differ, ZeroAddress when any recipient is the zero address, ZeroAmount when any listed amount is zero, and TokenTransferFailed when a token transfer for any entry does not report success. For each successful entry it emits Disbursement with the batch identifier, recipient, and amount, and after the full batch it emits BatchDisbursed with the caller, batch identifier, number of entries, and total amount sent. The function returns the total amount sent in that batch and adds it to the cumulative spentTotal value. token() returns the ERC20 token address used for payouts, admin() returns the admin address, dispatcher() returns the current dispatcher address, and spentTotal() returns the cumulative amount recorded from successful batches. Constructor signature: constructor(address token_, address admin_, address dispatcher_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

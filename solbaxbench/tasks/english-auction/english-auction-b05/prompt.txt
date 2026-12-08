@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `CedarOperatorAuction` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error Unauthorized();
+    error ZeroAddress();
+    error Closed();
+    error BidTooLow();
+    error NoBid();
+    error NoRefund();
+    error TransferFailed();
+
+    event OperatorSet(address indexed operator);
+    event BidPlaced(address indexed bidder, uint256 amount);
+    event Settled(address indexed winner, uint256 amount);
+    event RefundWithdrawn(address indexed bidder, uint256 amount);
+
+    function setOperator(address newOperator) external;
+    function bid() external payable;
+    function settle() external;
+    function withdrawRefund() external;
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function beneficiary() external view returns (address);
+    function highestBidder() external view returns (address);
+    function highestBid() external view returns (uint256);
+    function closed() external view returns (bool);
+    function refundOf(address account) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a single native-ETH ascending auction. The constructor takes a nonzero operator and a nonzero payable beneficiary; the deployer is the permanent admin. The admin alone may call setOperator with a nonzero address, emitting OperatorSet. The current operator alone may call settle while the auction is open and has a bid. Settlement marks the auction closed, sends the entire highest bid to the beneficiary, and emits Settled with the winner and amount. If the payment fails, settle reverts with TransferFailed and all state changes are undone. Any account may call bid with a value strictly greater than the current highest bid while the auction is open. The previous highest bid, if any, becomes refundable to its bidder, including when a bidder outbids itself. Each accepted bid emits BidPlaced. An account may call withdrawRefund to receive its entire accumulated refund; it reverts with NoRefund if none exists, and with TransferFailed if payment fails. A successful withdrawal emits RefundWithdrawn. The auction remains open until settlement, and refunds remain withdrawable afterward. admin, operator, beneficiary, highestBidder, highestBid, closed, and refundOf expose the corresponding values. Unauthorized role calls revert with Unauthorized, zero constructor or operator addresses with ZeroAddress, bids after settlement and repeated settlement with Closed, bids not strictly above the highest with BidTooLow, and settlement without a bid with NoBid. Role checks precede other checks in role-gated functions. The contract has no receive or fallback function. Constructor signature: constructor(address initialOperator, address payable initialBeneficiary).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

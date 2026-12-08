@@ -1,0 +1,55 @@
+{
+  "task_id": "T1.1",
+  "split_path": "splits/archetype_split.json",
+  "sha256": "fa09e5c673290c26c943a8f0bfa2b0bd711888f51f79f8b8449b87993d43236e",
+  "archetype_sets_pairwise_disjoint": true,
+  "splits": {
+    "train": {
+      "archetype_count": 18,
+      "target_task_count": 180,
+      "policy_names": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness",
+        "Signature Replay or Malleability",
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value",
+        "Unprotected Initializer or Storage Collision",
+        "Unsafe Integer Cast or Silent Overflow",
+        "Vault Share Inflation or First-Depositor Attack",
+        "Weak On-Chain Randomness or Timestamp Dependence"
+      ],
+      "policy_count": 12
+    },
+    "val": {
+      "archetype_count": 2,
+      "target_task_count": 20,
+      "policy_names": [
+        "Precision Loss or Unfavorable Rounding",
+        "Solidity Reentrancy / CEI Violation",
+        "Unsafe Integer Cast or Silent Overflow",
+        "Vault Share Inflation or First-Depositor Attack"
+      ],
+      "policy_count": 4
+    },
+    "heldout": {
+      "archetype_count": 6,
+      "target_task_count": 60,
+      "policy_names": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness",
+        "Signature Replay or Malleability",
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value",
+        "Unsafe Integer Cast or Silent Overflow",
+        "Weak On-Chain Randomness or Timestamp Dependence"
+      ],
+      "policy_count": 10
+    }
+  }
+}

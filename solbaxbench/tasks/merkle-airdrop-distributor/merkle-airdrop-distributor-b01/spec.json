@@ -1,0 +1,17 @@
+{
+  "task_id": "merkle-airdrop-distributor-b01",
+  "archetype": "merkle-airdrop-distributor",
+  "split": "train",
+  "contract_name": "TideMerkleCapAirdrop",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+  "source_lineage": "original:merkle-airdrop-distributor-b01-tidemerklecapairdrop",
+  "behavioral_spec": "Implement a Merkle-commitment token distributor with a per-account cumulative cap. The deployer is the administrator. The constructor receives the ERC20 token address, the initial Merkle root, and the initial per-account cap; it rejects a zero token address with ZeroAddress and a zero root with ZeroRoot. admin(), token(), merkleRoot(), perAccountCap(), and claimed(account) return the current configuration and the cumulative amount already claimed by account. setMerkleRoot(newRoot) updates the commitment and emits MerkleRootUpdated; only the administrator may call it, any other caller reverts with NotAdmin, and a zero root reverts with ZeroRoot. setPerAccountCap(newCap) updates the cumulative cap and emits PerAccountCapUpdated; only the administrator may call it and any other caller reverts with NotAdmin. fund(amount) pulls amount tokens from the caller into the distributor and emits Funded; a zero amount reverts with ZeroAmount and a failed token transferFrom reverts with TransferFailed. claim(allocation, amount, proof) lets the caller claim amount tokens against a Merkle leaf committing to (caller, allocation). The leaf is keccak256(abi.encodePacked(caller, allocation)) and proof is verified by pairwise hashing of sorted nodes. A zero amount reverts with ZeroAmount, an invalid proof reverts with InvalidMerkleProof, a cumulative claimed total above allocation reverts with AllocationExceeded, and a cumulative claimed total above perAccountCap reverts with CapExceeded. On success the contract increases claimed(caller) by amount, transfers amount tokens to the caller, and emits Claimed. The per-account cap is checked against the cumulative claimed amount on every claim, so an account cannot receive more than the cap across multiple claims even when its committed allocation is larger. Constructor signature: constructor(address token_, bytes32 root_, uint256 cap_).",
+  "corpus_role": "benchmark"
+}

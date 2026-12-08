@@ -1,0 +1,17 @@
+{
+  "task_id": "fixed-price-token-crowdsale-b05",
+  "archetype": "fixed-price-token-crowdsale",
+  "split": "train",
+  "contract_name": "TopazOperatorTokenSale",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:fixed-price-token-crowdsale-b05-topazoperatortokensale",
+  "behavioral_spec": "Implement a fixed-price token sale with separate administrator and operator roles. The constructor takes a token address, operator address, price in wei per 1000 token base units, and a cap in token base units. The deployer is the administrator. Either zero address causes InvalidAddress; zero price or cap causes InvalidTerms. The sale initially starts closed. The token must provide transfer(address,uint256) returning a boolean, and inventory must be supplied directly to the sale.\n\nterms() returns the token, administrator, operator, price, cap, and current open status. totals() returns the cumulative token units sold and the remaining credited proceeds in wei. quote(payment) returns floor(payment * 1000 / price); it reverts with AmountTooLarge if payment * 1000 cannot fit in uint256. A zero payment is permitted for quote.\n\nsetOperator(next) is administrator-only, rejects the zero address with InvalidAddress, and emits OperatorSet. setOpen(status) is operator-only and emits OpenSet, including when the status is unchanged. Unauthorized role calls revert with Unauthorized.\n\nbuy() accepts native currency while the sale is open. It reverts with Closed if closed, ZeroAmount if payment is zero or its quoted token amount is zero, AmountTooLarge on the quote multiplication boundary, and CapExceeded if the quoted amount exceeds the remaining cap. On success it increases sold units and credited proceeds, transfers the quoted token amount to the buyer, and emits Purchased. A token transfer returning false causes TransferFailed; a token call that itself reverts propagates its revert. All payment is retained as proceeds, including any fractional remainder in the conversion.\n\nwithdraw(recipient, amount) is administrator-only. It rejects a zero recipient with InvalidAddress, a zero amount with ZeroAmount, and an amount above credited proceeds with InsufficientFunds. It reduces credited proceeds, sends the specified wei to the recipient, and emits ProceedsWithdrawn. A failed native transfer causes TransferFailed. Failed operations leave state unchanged. There is no receive or fallback function. Constructor signature: constructor(address token_, address operator_, uint256 price_, uint256 cap_).",
+  "corpus_role": "benchmark"
+}

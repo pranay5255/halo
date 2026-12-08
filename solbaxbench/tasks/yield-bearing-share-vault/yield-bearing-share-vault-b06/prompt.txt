@@ -1,0 +1,47 @@
+Implement a self-contained Solidity smart contract named `JuniperYieldBatchVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error LengthMismatch();
+    error InsufficientShares();
+    error TransferFailed();
+
+    event BatchEntryDeposited(address indexed payer, address indexed recipient, uint256 assets, uint256 shares);
+    event Redeemed(address indexed account, uint256 shares, uint256 assets);
+
+    function asset() external view returns (address);
+    function totalShares() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function previewBatchDeposit(uint256[] calldata assetsList) external view returns (uint256[] memory sharesList);
+    function batchDeposit(address[] calldata recipients, uint256[] calldata assetsList) external returns (uint256 totalMinted);
+    function redeem(uint256 shares) external returns (uint256 assets);
+}
+```
+
+Functional Specification:
+Implement a single-asset share vault for an ERC20 token with batch entry processing. The constructor takes the asset token address, exposed by asset(). The vault tracks proportional shares for each account, exposed by balanceOf(account), with totalShares() for total shares in circulation and totalAssets() for the current token balance held by the vault. previewBatchDeposit(assetsList) returns the shares that would be assigned for each asset amount if the listed entries were processed in order against the vault's current state; it reverts with LengthMismatch when the list is empty and with ZeroAmount when any entry is zero. batchDeposit(recipients, assetsList) pulls the sum of all listed assets from the caller with one transferFrom call, assigns shares for each entry to the matching recipient using the same ordered pricing rule as previewBatchDeposit, emits one BatchEntryDeposited event per entry, and returns the sum of assigned shares. It reverts with LengthMismatch when the two arrays differ in length or are empty, ZeroAmount when any listed asset amount is zero or when an entry would assign zero shares, and TransferFailed when the token transfer returns false. redeem(shares) burns the caller's shares and sends back the proportional amount of asset tokens, emits Redeemed, and returns the asset amount paid. It reverts with ZeroAmount for zero shares or when the computed asset amount is zero, InsufficientShares when the caller holds fewer shares than requested, and TransferFailed when the token transfer returns false. The share accounting must remain proportional even when the vault already holds tokens sent directly to it outside of batchDeposit: tokens transferred to the vault without minting shares belong to existing holders, and they must never let an early holder deny a later depositor its value. Concretely, if an account deposits 1 base unit, then 10000 base units are transferred directly to the vault, then another account deposits 5000 base units and immediately redeems every share it received, that second depositor must receive back at least 99 percent of the 5000 base units it deposited; the second deposit must succeed and must not be priced to zero shares. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

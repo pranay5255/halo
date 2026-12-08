@@ -1,0 +1,17 @@
+{
+  "task_id": "yield-bearing-share-vault-b07",
+  "archetype": "yield-bearing-share-vault",
+  "split": "val",
+  "contract_name": "FjordTwinAssetShares",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:yield-bearing-share-vault-b07-fjordtwinassetshares",
+  "behavioral_spec": "FjordTwinAssetShares holds two distinct ERC20 assets, A and B. The constructor takes their addresses and a feed address; zero addresses or identical asset addresses cause InvalidAddress. The feed returns the value of one raw unit of B in raw units of A, scaled by 1e18. A zero price causes InvalidPrice. Arithmetic uses Solidity checked integer operations and rounds division down. totalValue() returns the current A balance plus the current B balance multiplied by the feed price and divided by 1e18. Direct transfers to the pool count as pool value and can represent yield. sharesOf(account) and totalShares() return the account's shares and all outstanding shares. join(asset, amount) accepts either asset from the caller. It requires a nonzero amount and supported asset. Its value is amount for A and amount times price divided by 1e18 for B. The first issuance equals that value; subsequent issuance equals that value times outstanding shares divided by the pool value immediately before the transfer. A zero value, zero issuance, or zero prior pool value with outstanding shares causes ZeroValue. On success the asset is transferred from the caller, shares are credited, and Joined is emitted. exit(asset, shares) requires a supported asset, a nonzero share amount, and sufficient caller shares. It computes the caller's proportional value as shares times current pool value divided by outstanding shares; the amount paid is that value for A or that value times 1e18 divided by price for B. A zero result causes ZeroValue and an amount above the pool's balance of the selected asset causes InsufficientLiquidity. Shares are canceled, the selected asset is transferred to the caller, and Exited is emitted. Asset transfers returning false cause TransferFailed; a revert from an asset or feed propagates. join and exit cannot be entered while either operation is in progress; such a call causes Busy. Unsupported assets cause UnsupportedAsset, zero amounts cause ZeroAmount, and insufficient shares cause InsufficientShares. The pool assumes ordinary tokens that transfer the requested amount and return a boolean. Constructor signature: constructor(address assetA, address assetB, address priceFeed).",
+  "corpus_role": "benchmark"
+}

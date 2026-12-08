@@ -1,0 +1,17 @@
+{
+  "task_id": "flash-loan-provider-b01",
+  "archetype": "flash-loan-provider",
+  "split": "train",
+  "contract_name": "CoralRequestLoanPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:flash-loan-provider-b01-coralrequestloanpool",
+  "behavioral_spec": "Implement a native ETH loan pool with a request followed by execution. fund() accepts a nonzero contribution and emits Funded; zero value reverts with ZeroAmount. request(amount) records one pending amount for the caller and emits Requested. A zero amount reverts with ZeroAmount, and an existing pending request reverts with PendingRequest. pending(account) returns the recorded amount, or zero if none exists. execute() uses the caller's pending request; it reverts with NoRequest if there is none, or InsufficientLiquidity if the pool's ETH balance is below the amount. The fee is one percent of the amount rounded up to the nearest wei. Before calling the borrower, execute removes the pending request. It calls the borrower's onLoan(amount, fee) function with the loan amount as ETH. A failed call reverts with CallbackFailed. After the call, the pool balance must be at least its balance immediately before the call plus the fee, otherwise execute reverts with Shortfall. On success it emits Executed. A borrower may create a new pending request during its callback. repay() accepts ETH from any sender, including zero, and emits Repaid. Failed execution restores all changes made within that execution. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "cross-chain-message-relayer-b01",
+  "archetype": "cross-chain-message-relayer",
+  "split": "heldout",
+  "contract_name": "WayfarerMessageRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:cross-chain-message-relayer-b01-wayfarermessagerelay",
+  "behavioral_spec": "Implement a cross-chain message relay that accepts authenticated messages from configured source domains. The account that deploys the contract is the admin. The admin may grant or revoke relayer status with setRelayer, add or remove source domains with addSourceDomain and removeSourceDomain, and set the per-account contribution cap with setPerAccountCap; each of these emits the corresponding event and any caller other than the admin reverts with NotAdmin. relayMessage accepts a source domain, a contributor address, and a payload; it may be called only by an account whose relayer status is true, otherwise it reverts with NotRelayer; it requires the source domain to be configured, otherwise it reverts with DomainNotConfigured; it requires the contributor's accepted message count to be below the current per-account cap, otherwise it reverts with CapReached. Each accepted message increments the contributor's count and the total message count, then emits MessageRelayed with the source domain, contributor, relayer, message id, and payload. addSourceDomain reverts with DomainAlreadyConfigured if the domain is already configured; removeSourceDomain reverts with DomainNotConfigured if the domain is not configured; setPerAccountCap reverts with ZeroCap when the cap is zero. The view functions admin, isRelayer, isSourceDomain, perAccountCap, contributionCount, and messageCount return the current state. Constructor signature: constructor(uint256 initialCap).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "escrowed-milestone-payer-b01",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "BriarKnotStageEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:escrowed-milestone-payer-b01-briarknotstageescrow",
+  "behavioral_spec": "BriarKnotStageEscrow holds native ETH for individually identified milestones. create(id, beneficiary) creates a funded milestone owned by the caller, with the attached ETH as its amount. It reverts with InvalidBeneficiary if the beneficiary is the zero address, ZeroAmount if no ETH is attached, or AlreadyExists if the identifier is already in use, checked in that order. It emits Created. accept(id) may be called only by the milestone's payer while its status is funded; it changes the status to accepted and emits Accepted. request(id) may be called only by the beneficiary while its status is accepted; it records a release request by changing the status to requested and emits Requested. execute(id) may be called by anyone while the status is requested; it changes the status to paid, sends the full amount to the beneficiary, and emits Paid. If the native transfer fails, execute reverts with TransferFailed and the request remains recorded. For accept, request, and execute, an unknown identifier reverts with UnknownMilestone. For accept and request, the caller check follows the existence check and reverts with Unauthorized; then an incorrect status reverts with InvalidStatus. For execute, an incorrect status reverts with InvalidStatus after the existence check. milestone(id) returns payer, beneficiary, amount, and status; an unknown identifier returns zero values. Status values are 0 for unknown, 1 for funded, 2 for accepted, 3 for requested, and 4 for paid. Identifiers remain occupied after payment. The contract has no receive or fallback function. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

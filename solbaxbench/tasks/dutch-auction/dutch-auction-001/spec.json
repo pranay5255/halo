@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-001",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "DescendingTicketLedger",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:dutch-auction",
+  "behavioral_spec": "Keep a reservation ledger for a fixed number of fictional gallery tickets. The constructor accepts uint64 opening price, floor price, and duration in seconds, then uint32 capacity. Reject a zero duration or a floor above the opening price with InvalidSchedule. Start the schedule at deployment. Until the duration has elapsed, unitPrice equals the opening price minus the integer quotient of the price spread multiplied by elapsed seconds and divided by duration. Afterwards return the floor price. Any account may reserve a positive uint32 number of tickets. Reject zero tickets or a request above the remaining capacity with InvalidQuantity. Record the reserved units for that account, subtract them from remaining, add the units multiplied by the current unit price to totalQuoted, emit TicketsReserved with the account, units and quoted total, and return the quoted total. Amounts are bookkeeping credits and the contract does not receive payments.",
+  "corpus_role": "smoke"
+}

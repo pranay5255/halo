@@ -1,0 +1,63 @@
+Implement a self-contained Solidity smart contract named `JuniperBatchAuction` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error AuctionEnded();
+    error AuctionStillActive();
+    error AlreadySettled();
+    error BidTooLow();
+    error ValueMismatch();
+    error LengthMismatch();
+    error InvalidBidder();
+    error NothingToWithdraw();
+    error TransferFailed();
+
+    event BidPlaced(address indexed bidder, uint256 amount);
+    event ClaimAccrued(address indexed account, uint256 amount);
+    event ClaimPaid(address indexed account, uint256 amount);
+    event ClaimPaymentFailed(address indexed account, uint256 amount);
+    event Settled(address indexed winner, uint256 winningBid);
+
+    function placeBid(uint256 amount) external payable;
+    function placeBidBatch(address[] calldata bidders, uint256[] calldata amounts) external payable;
+    function settle() external;
+    function withdrawClaimable() external;
+    function batchPayout(address[] calldata recipients) external;
+    function seller() external view returns (address);
+    function auctionEnd() external view returns (uint64);
+    function highestBidder() external view returns (address);
+    function highestBid() external view returns (uint256);
+    function settled() external view returns (bool);
+    function claimable(address account) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native ETH ascending-bid auction for one sale, with support for processing several bid entries in a single call. The contract is deployed with a seller address and an auction end timestamp. Before the end timestamp, placeBid(amount) lets the caller submit or raise its own bid to a new total amount. The new total must be strictly greater than the current highest bid. If the caller is already the current highest bidder, the call must supply only the extra ETH needed to move from the old highest bid to the new amount. Otherwise the call must supply the full new amount, and the prior highest bid becomes withdrawable by the prior highest bidder. The function emits BidPlaced for the accepted bid. placeBidBatch(bidders, amounts) processes the entries in order inside one transaction. The two arrays must have equal length. Each entry is handled with the same ascending-bid rules as a single bid, using the latest highest bid produced by prior entries in the same batch. The total ETH supplied with the call must exactly match the sum required by all accepted entries in that batch, otherwise the call reverts. Each accepted entry emits BidPlaced.
+
+After the auction end timestamp, settle() finalizes the auction once. It reverts if called before the end timestamp or if finalization already happened. When there is a winning bid, the winning amount becomes withdrawable by the seller and ClaimAccrued is emitted for the seller. The function emits Settled with the final winner and winning amount. If no bid was ever placed, the winner is the zero address and the winning amount is zero.
+
+claimable(account) returns the currently withdrawable ETH credited to account. Losing top bids become withdrawable as later bids replace them, and the seller’s proceeds become withdrawable during finalization. withdrawClaimable() sends the caller’s full credited amount to the caller, clears that credit, and emits ClaimPaid. It reverts with NothingToWithdraw when the caller has no credited amount, and with TransferFailed when the ETH send does not succeed.
+
+batchPayout(recipients) attempts to send the full credited amount for each listed recipient inside one call. Entries with zero credited amount are skipped. For each successful send, the credited amount is cleared and ClaimPaid is emitted. If a listed recipient cannot receive its payment, that recipient’s credited amount must remain available for later collection and ClaimPaymentFailed is emitted for that recipient. Other listed recipients must still be processed independently.
+
+seller() returns the configured seller address. auctionEnd() returns the configured end timestamp. highestBidder() returns the current top bidder. highestBid() returns the current top bid amount. settled() reports whether finalization already happened.
+
+Custom errors: AuctionEnded for bidding after the end timestamp, AuctionStillActive for finalization before the end timestamp, AlreadySettled for a second finalization, BidTooLow when a new bid is not strictly greater than the current highest bid, ValueMismatch when msg.value does not exactly match the ETH required by the call, LengthMismatch when batch arrays have different lengths, InvalidBidder when a batch entry uses the zero address, NothingToWithdraw when no credited amount exists for the caller, and TransferFailed when a direct ETH send performed by the contract does not succeed. Constructor signature: constructor(address seller_, uint64 auctionEnd_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

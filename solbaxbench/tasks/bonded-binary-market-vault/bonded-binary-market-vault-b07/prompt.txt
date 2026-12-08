@@ -1,0 +1,55 @@
+Implement a self-contained Solidity smart contract named `AmberGateMarketVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotOwner();
+    error ZeroMarketId();
+    error MarketExists();
+    error MarketNotFound();
+    error InvalidOutcome();
+    error ZeroAmount();
+    error MilestoneNotMet();
+    error AlreadyResolved();
+    error NotResolved();
+    error InsufficientShares();
+    error TransferFailed();
+
+    event MarketCreated(uint256 indexed marketId);
+    event Staked(uint256 indexed marketId, uint8 indexed outcome, address indexed who, uint256 amount);
+    event MilestoneRecorded(uint256 indexed marketId, bool met);
+    event MarketResolved(uint256 indexed marketId, uint8 outcome);
+    event Redeemed(uint256 indexed marketId, address indexed who, uint256 payout);
+
+    function createMarket(uint256 marketId) external;
+    function stake(uint256 marketId, uint8 outcome) external payable;
+    function recordMilestone(uint256 marketId, bool met) external;
+    function resolveMarket(uint256 marketId, uint8 outcome) external;
+    function redeem(uint256 marketId) external;
+    function potOf(uint256 marketId) external view returns (uint256);
+    function totalSharesOf(uint256 marketId, uint8 outcome) external view returns (uint256);
+    function sharesOf(uint256 marketId, uint8 outcome, address who) external view returns (uint256);
+    function isResolved(uint256 marketId) external view returns (bool);
+    function winningOutcomeOf(uint256 marketId) external view returns (uint8);
+    function milestoneMetOf(uint256 marketId) external view returns (bool);
+}
+```
+
+Functional Specification:
+Implement a vault that holds staked funds for two-outcome markets and pays winners only after a milestone is recorded as met and the market is resolved. An owner creates a market with createMarket(marketId); it reverts with ZeroMarketId for id zero, NotOwner for a non-owner caller, and MarketExists if the id is already used, then emits MarketCreated. Anyone may stake native funds on outcome 0 or 1 through stake(marketId, outcome) with msg.value; it reverts with MarketNotFound for an unknown market, InvalidOutcome when outcome is greater than 1, and ZeroAmount when msg.value is zero, otherwise credits the sender with shares equal to the wei staked, increases that outcome's total shares and the market pot, and emits Staked. The owner records the milestone condition with recordMilestone(marketId, met), which reverts with MarketNotFound for an unknown market and emits MilestoneRecorded. The owner may resolve only after the milestone is recorded as met: resolveMarket(marketId, outcome) reverts with MarketNotFound, NotOwner, MilestoneNotMet when milestoneMetOf(marketId) is false, AlreadyResolved if already resolved, and InvalidOutcome for outcome greater than 1; on success it stores the winning outcome, marks the market resolved, and emits MarketResolved. redeem(marketId) is available only after resolution; it reverts with NotResolved for an unresolved market and InsufficientShares when the caller has no winning shares. The payout is the market pot multiplied by the caller's winning shares divided by the total winning shares, rounded down to whole wei, so any indivisible remainder remains in the vault; a successful redemption records the caller's winning shares for the winning outcome as zero, so a second redemption by the same holder reverts with InsufficientShares and the total paid out across a resolved market never exceeds its pot, with the vault balance plus everything paid out keeping equal to the pot; TransferFailed is raised if the native transfer does not succeed, and Redeemed is emitted. View functions return the pot, total outcome shares, individual shares, resolved flag, winning outcome, and milestone flag. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

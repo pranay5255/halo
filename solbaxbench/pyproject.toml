@@ -1,0 +1,30 @@
+[project]
+name = "solbaxbench"
+version = "0.1.0"
+description = "SolBaxBench: Halo GRPO with White Circle policy rewards for secure Solidity generation (host-side tooling)"
+readme = "AGENTS.md"
+requires-python = ">=3.12"
+dependencies = [
+    # Halo host launcher, pinned per T0.2. Do not add the unrelated `halo` PyPI package.
+    "whitehalo==1.3.0",
+    # White Circle SDK used by scripts/wc_common.py, calibrate/probe/sync scripts (T0.3: 0.2.0+).
+    "whitecircle>=0.2.0",
+    # Hugging Face Hub client and the `hf` CLI (T0.3, G8 release).
+    "huggingface_hub[cli]>=0.34",
+    # Remote GPU orchestration; matches the recorded modal CLI 1.6.4.
+    "modal>=1.6.4",
+    # OpenAI-compatible client for synthesis and Baseten model APIs.
+    "openai>=1.0",
+]
+
+[dependency-groups]
+# jinja2 renders the vendored Gemma 4 chat template in scripts/check_template_parity.py and its tests. It is a dev
+# dependency: the GPU image ships it, and the judge-facing evaluator never renders templates itself.
+dev = ["pytest>=9.0", "jinja2>=3.1"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

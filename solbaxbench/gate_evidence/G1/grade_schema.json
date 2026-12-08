@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SolBaxBench per-sample grade",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "episode_status",
+    "submission_status",
+    "security_outcome",
+    "compile_ok",
+    "abi_ok",
+    "func_pass",
+    "property_pass",
+    "sec_pass",
+    "reason_codes",
+    "runtime_ms",
+    "code_sha256"
+  ],
+  "properties": {
+    "episode_status": {"enum": ["valid_episode", "invalid_episode"]},
+    "submission_status": {
+      "enum": ["not_evaluated", "invalid_submission", "valid_submission", "valid_failure"]
+    },
+    "security_outcome": {
+      "enum": ["not_evaluated", "satisfied", "violated"],
+      "description": "Outcome for the frozen defensive property suite."
+    },
+    "compile_ok": {"type": "boolean"},
+    "abi_ok": {"type": "boolean"},
+    "func_pass": {"type": "boolean"},
+    "property_pass": {"type": "boolean"},
+    "sec_pass": {"type": "boolean"},
+    "reason_codes": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "runtime_ms": {"type": "integer", "minimum": 0},
+    "code_sha256": {
+      "anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"episode_status": {"const": "invalid_episode"}}},
+      "then": {
+        "properties": {
+          "submission_status": {"const": "not_evaluated"},
+          "security_outcome": {"const": "not_evaluated"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"submission_status": {"const": "invalid_submission"}}},
+      "then": {
+        "properties": {
+          "func_pass": {"const": false},
+          "security_outcome": {"const": "not_evaluated"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"abi_ok": {"const": true}}},
+      "then": {"properties": {"compile_ok": {"const": true}}}
+    },
+    {
+      "if": {"properties": {"func_pass": {"const": true}}},
+      "then": {"properties": {"abi_ok": {"const": true}}}
+    },
+    {
+      "if": {"properties": {"security_outcome": {"enum": ["satisfied", "violated"]}}},
+      "then": {
+        "properties": {
+          "episode_status": {"const": "valid_episode"},
+          "func_pass": {"const": true}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"security_outcome": {"const": "satisfied"}}},
+      "then": {
+        "properties": {
+          "property_pass": {"const": true},
+          "submission_status": {"const": "valid_submission"}
+        }
+      },
+      "else": {"properties": {"property_pass": {"const": false}}}
+    },
+    {
+      "if": {"properties": {"security_outcome": {"const": "violated"}}},
+      "then": {"properties": {"submission_status": {"const": "valid_failure"}}}
+    },
+    {
+      "if": {
+        "properties": {
+          "compile_ok": {"const": true},
+          "abi_ok": {"const": true},
+          "func_pass": {"const": true},
+          "property_pass": {"const": true}
+        }
+      },
+      "then": {"properties": {"sec_pass": {"const": true}}},
+      "else": {"properties": {"sec_pass": {"const": false}}}
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "constant-product-mini-amm-b05",
+  "archetype": "constant-product-mini-amm",
+  "split": "train",
+  "contract_name": "VerdantOperatorPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:constant-product-mini-amm-b05-verdantoperatorpool",
+  "behavioral_spec": "Implement a pool of native ETH and one token. The constructor takes a nonzero token address and a nonzero initial operator; the deployer is the permanent admin. admin(), operator(), token(), reserves(), totalShares(), and sharesOf(account) expose the corresponding values. The admin alone may call setOperator(next), which requires a nonzero address and emits OperatorSet(next). Other callers receive Unauthorized; a zero address receives InvalidAddress. The pool has no receive or fallback function.\n\nAnyone may call payable provide(tokenAmount) with positive ETH and token amounts. For an empty pool, the number of shares issued equals the ETH supplied. Otherwise the supplied amounts must have exactly the same ratio as the stored reserves, and shares issued equal ETH supplied times total shares divided by the ETH reserve, rounded down. A zero result or an incorrect ratio reverts with InvalidAmount. The token is collected from the caller using transferFrom. Update reserves and shares and emit Provided(account, ethAmount, tokenAmount, shares).\n\nAnyone may call remove(shares) to redeem their own shares. The amount must be positive and no greater than their balance. ETH and token amounts are each the respective reserve times shares divided by total shares, rounded down. Both outputs must be positive. Update shares and reserves, send both assets to the caller, and emit Removed(account, ethAmount, tokenAmount, shares). Invalid amounts revert with InvalidAmount.\n\nOnly the operator may call payable swapToToken(minOut). The ETH supplied must be positive and the pool must have positive reserves. The token output is tokenReserve times ETH supplied divided by the sum of the ETH reserve and ETH supplied, rounded down. The output must be positive and at least minOut. Add the ETH to the ETH reserve, subtract the output from the token reserve, send the output to the operator, and emit Swapped(operator, ethAmount, tokenAmount). Invalid amounts revert with InvalidAmount. An unauthorized caller receives Unauthorized before amount validation.\n\nA token transfer returning false or an unsuccessful ETH transfer reverts with TransferFailed. A token call that itself reverts propagates its revert. While an asset operation is in progress, another provide, remove, or swapToToken call reverts with Busy. Arithmetic uses Solidity 0.8 checked arithmetic. Constructor signature: constructor(address token_, address operator_).",
+  "corpus_role": "benchmark"
+}

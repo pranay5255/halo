@@ -1,0 +1,74 @@
+Implement a self-contained Solidity smart contract named `TideTierAuction` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error InvalidTime();
+    error AuctionNotStarted();
+    error AuctionEnded();
+    error AuctionStillActive();
+    error AlreadySettled();
+    error BidTooLow();
+    error NoRefund();
+    error NoProceeds();
+    error NotSeller();
+    error NotTreasury();
+    error TransferFailed();
+
+    event BidPlaced(address indexed bidder, uint256 amount, uint256 bidCount);
+    event RefundAccrued(address indexed bidder, uint256 amount);
+    event AuctionSettled(address indexed winner, uint256 winningBid, uint256 feeBps, uint256 sellerAmount, uint256 treasuryAmount);
+    event Withdrawal(address indexed recipient, uint256 amount);
+
+    function bid() external payable;
+    function settle() external;
+    function withdrawRefund() external;
+    function withdrawSellerProceeds() external;
+    function withdrawTreasuryFees() external;
+
+    function seller() external view returns (address);
+    function treasury() external view returns (address);
+    function startTime() external view returns (uint256);
+    function endTime() external view returns (uint256);
+    function reservePrice() external view returns (uint256);
+    function minIncrement() external view returns (uint256);
+    function settled() external view returns (bool);
+    function highestBidder() external view returns (address);
+    function highestBid() external view returns (uint256);
+    function bidCount() external view returns (uint256);
+    function currentFeeBps() external view returns (uint256);
+    function refundOf(address account) external view returns (uint256);
+    function sellerProceeds() external view returns (uint256);
+    function treasuryFees() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement an English-style auction for native ETH bids. The contract is created with a seller address, a treasury address, a start time, an end time, a reserve price, and a minimum increment. Bidders place strictly increasing ETH bids during the active window. Each new bid must be at least the reserve price when it is the first bid, and otherwise at least the previous highest bid plus the minimum increment. When a higher bid arrives, the previous highest bid becomes withdrawable by the previous highest bidder.
+
+The fee charged on the winning bid is tiered by bidding volume, using the total number of accepted bids in the auction: fewer than 3 accepted bids uses 500 basis points, 3 through 5 accepted bids uses 250 basis points, and 6 or more accepted bids uses 100 basis points. On settlement after the end time, if there was a winning bid, the contract computes the treasury fee from the winning bid using the active tier and the seller amount as the remainder. The auction can be settled only once. If no bid met the reserve and became highest, settlement still marks the auction finished and records a zero winner and zero value split.
+
+The contract exposes bid() payable, settle(), withdrawRefund(), withdrawSellerProceeds(), withdrawTreasuryFees(), and view functions for seller, treasury, start time, end time, reserve price, minimum increment, whether settlement happened, the current highest bidder, the current highest bid, the accepted bid count, the currently applicable fee tier based on accepted bids, each account's refund credit, the seller proceeds credit, and the treasury fees credit.
+
+withdrawRefund() pays the caller's accumulated refund credit and clears it. withdrawSellerProceeds() may only be called by the seller and pays the stored seller proceeds credit, clearing it first. withdrawTreasuryFees() may only be called by the treasury and pays the stored treasury fees credit, clearing it first. A successful withdrawal emits a withdrawal event naming the recipient and amount.
+
+Events: BidPlaced is emitted for each accepted bid with the bidder, amount, and updated accepted bid count. RefundAccrued is emitted when an outbid account receives refund credit. AuctionSettled is emitted once on settlement with the winner address, winning bid, applied fee tier, seller amount, and treasury amount. Withdrawal is emitted for each successful withdrawal.
+
+Custom errors: ZeroAddress when seller or treasury is the zero address at creation. InvalidTime when the start time is not earlier than the end time. AuctionNotStarted when a bid is placed before the start time. AuctionEnded when a bid is placed after the end time. AuctionStillActive when settlement is attempted before the end time. AlreadySettled when settlement is attempted more than once. BidTooLow when a bid does not satisfy the reserve or increment rule. NoRefund when withdrawRefund is called with no refund credit. NoProceeds when seller or treasury withdrawal is called with no stored amount. NotSeller when a non seller calls withdrawSellerProceeds. NotTreasury when a non treasury calls withdrawTreasuryFees. TransferFailed when a native ETH payment attempt does not succeed. Constructor signature: constructor(address seller_, address treasury_, uint256 startTime_, uint256 endTime_, uint256 reservePrice_, uint256 minIncrement_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

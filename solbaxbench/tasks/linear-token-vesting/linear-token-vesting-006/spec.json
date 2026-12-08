@@ -1,0 +1,22 @@
+{
+  "task_id": "linear-token-vesting-006",
+  "archetype": "linear-token-vesting",
+  "split": "train",
+  "contract_name": "OrchardRecipientSchedule",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:linear-token-vesting",
+  "brief_source": {
+    "title": "Orchard Grant with Destination Change",
+    "path": "gate_evidence/G2/briefs/linear-token-vesting.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a fictional credit allocation across 4 ordered checkpoints. The constructor accepts a uint128 allocation and sets the deployer as registrar. The registrar can report a nondecreasing checkpoint from zero through 4; an invalid report uses InvalidCheckpoint. Earned credits equal the allocation times the current checkpoint divided by the number of checkpoints with integer division. claimable returns earned credits minus previously recorded claims. claim accepts any amount up to the currently available balance. The registrar records claims through claim. Reject zero or an unavailable amount with InvalidClaim, and use RegistrarRequired for an incorrect role. A recorded claim increments claimed and emits CreditsClaimed with the current checkpoint and amount. The registrar can set the destination for subsequent credit records using setDestination with a nonzero account. Changing it leaves allocation, released credits and checkpoint unchanged. A destination may also record claims, with the same claim rules. The ledger records units without transferring assets.",
+  "corpus_role": "smoke"
+}

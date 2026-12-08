@@ -1,0 +1,41 @@
+Implement a self-contained Solidity smart contract named `VolumeStepVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientBalance();
+    error TransferFailed();
+    error FeeTransferFailed();
+
+    event Deposited(address indexed account, uint256 amount, uint256 newLifetimeVolume);
+    event Withdrawn(address indexed account, uint256 grossAmount, uint256 feeAmount, uint256 netAmount, address collector);
+
+    function deposit() external payable;
+    function withdraw(uint256 grossAmount) external;
+    function quoteNetWithdrawal(address account, uint256 grossAmount) external view returns (uint256 feeAmount, uint256 netAmount);
+    function balanceOf(address account) external view returns (uint256);
+    function lifetimeVolumeOf(address account) external view returns (uint256);
+    function totalManaged() external view returns (uint256);
+    function feeCollector() external view returns (address);
+}
+```
+
+Functional Specification:
+Implement a native-asset vault with per-account credited balances and a tiered withdrawal fee schedule based on each account's cumulative deposited volume. The constructor takes a nonzero fee collector address that receives withdrawal fees. deposit() accepts native value, credits the sender by the full amount sent, increases the sender's cumulative deposited volume by that same amount, increases the vault's tracked total by that amount, and emits Deposited with the sender, deposited amount, and updated cumulative volume; it reverts with ZeroAmount when no value is sent. withdraw(grossAmount) uses the caller's current cumulative deposited volume to determine the fee tier for that withdrawal: below 1 ether the fee is 500 basis points, from 1 ether up to but not including 5 ether the fee is 200 basis points, and 5 ether or above the fee is 50 basis points. The function computes feeAmount = grossAmount * feeBps / 10000 and netAmount = grossAmount - feeAmount, debits the caller's credited balance by grossAmount, reduces the vault's tracked total by grossAmount, sends netAmount wei to the caller, sends feeAmount wei to the fee collector when feeAmount is nonzero, and emits Withdrawn with the caller, gross amount, fee amount, net amount, and collector address. withdraw reverts with ZeroAmount when grossAmount is zero, with InsufficientBalance when the caller's credited balance is lower than grossAmount, with TransferFailed when the native payment to the caller does not succeed, and with FeeTransferFailed when the native fee payment does not succeed. quoteNetWithdrawal(account, grossAmount) returns the fee amount and net amount that would be used for that account under the current tier rules; for grossAmount zero it returns zero and zero. balanceOf(account) returns the credited balance of account. lifetimeVolumeOf(account) returns the cumulative deposited volume recorded for account. totalManaged() returns the vault's tracked total credited native amount. feeCollector() returns the configured collector address. The contract has no receive function, so ordinary direct native transfers are not part of its interface. Constructor signature: constructor(address collector_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `BeaconWithdrawalDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotOperator();
+    error ZeroAmount();
+    error PendingExists();
+    error InsufficientCredit();
+    error NoPending();
+    error TransferFailed();
+
+    event OperatorAppointed(address indexed account);
+    event Deposited(address indexed account, uint256 amount);
+    event WithdrawalRequested(address indexed account, uint256 amount);
+    event WithdrawalCancelled(address indexed account, uint256 amount);
+    event WithdrawalProcessed(address indexed account, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function available(address account) external view returns (uint256);
+    function pending(address account) external view returns (uint256);
+    function appointOperator(address account) external;
+    function deposit() external payable;
+    function requestWithdrawal(uint256 amount) external;
+    function cancelWithdrawal() external;
+    function processWithdrawal(address payable account) external;
+}
+```
+
+Functional Specification:
+Implement a native ETH deposit desk with separate admin and operator roles. The deployer is the immutable admin and the initial operator is the zero address. admin() and operator() return the respective role holders. Only the admin may call appointOperator(account); it sets the operator, including to the zero address to disable processing, and emits OperatorAppointed. Other callers revert with NotAdmin. deposit() credits the caller's available balance by the ETH supplied and emits Deposited; zero value reverts with ZeroAmount. available(account) and pending(account) return the account's available credit and pending withdrawal respectively. requestWithdrawal(amount) moves credit from the caller's available balance to a single pending withdrawal and emits WithdrawalRequested. It reverts with ZeroAmount for zero, PendingExists if the caller already has a pending withdrawal, or InsufficientCredit if the amount exceeds available credit, in that order. cancelWithdrawal() moves the caller's entire pending amount back to available credit and emits WithdrawalCancelled; it reverts with NoPending if there is none. Only the operator may call processWithdrawal(account); other callers revert with NotOperator. Processing requires a nonzero pending amount or reverts with NoPending, clears that amount, sends it to account, and emits WithdrawalProcessed. If the native transfer fails, it reverts with TransferFailed and all accounting remains unchanged. Direct native transfers without a function call are not accepted. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

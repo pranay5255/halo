@@ -1,0 +1,17 @@
+{
+  "task_id": "liquidatable-margin-manager-b01",
+  "archetype": "liquidatable-margin-manager",
+  "split": "heldout",
+  "contract_name": "QuillstoneMarginSettlement",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:liquidatable-margin-manager-b01-quillstonemarginsettlement",
+  "behavioral_spec": "QuillstoneMarginSettlement is a native-ETH margin desk. Its constructor sets the operator to the deployer and sets the initial collateral price, expressed in debt wei per ETH collateral with a scale of 1e18. Prices must be between 1 and 1e18 inclusive; otherwise BadPrice is raised. The operator may change the price with setPrice, which emits PriceSet; other callers receive NotOperator. fund adds the ETH sent to available lending liquidity and emits Funded; zero value raises ZeroAmount. open adds the ETH sent to the caller's collateral and emits CollateralAdded. It requires nonzero value, no pending request for the position, and a resulting collateral amount at most 1e30; failures raise ZeroAmount, Pending, or Limit respectively. borrow moves the requested amount from available liquidity to the caller's claim balance and adds it to their debt. It emits Borrowed. The amount must be nonzero, the position must have no pending request, the resulting debt must be at most 1e30, liquidity must suffice, and the resulting debt times 1e18 must not exceed collateral times the current price; failures raise ZeroAmount, Pending, Limit, Liquidity, or Unhealthy respectively. request accepts ETH as debt repayment for an undercollateralized position, meaning collateral times current price is strictly less than debt times 1e18. It records the caller, repayment, and a collateral amount equal to floor(repayment times 1e18 divided by the current price), and emits Requested. The position remains unchanged until execution and is locked against further borrowing, collateral addition, or requests. Repayment must be nonzero and no more than the debt, and the calculated collateral must be nonzero and no more than the position's collateral. Failures raise ZeroAmount, Pending, Healthy, or BadAmount as applicable, in that order. execute may be called by anyone for a position with a pending request. It deletes the request, reduces the position's debt and collateral by the recorded amounts, adds the repayment to liquidity, credits the recorded collateral to the requester's claim balance, and emits Executed. It uses the recorded amounts even if the price has changed. A missing request raises NoRequest. claim transfers the caller's entire claim balance as ETH and emits Claimed. A zero balance raises ZeroAmount; an unsuccessful transfer raises TransferFailed and leaves state unchanged. position returns collateral and debt; pendingRequest returns requester, repayment, and collateral amount, all zero when absent; claimable returns an account's claim balance; liquidity, price, and operator return their respective current values. Arithmetic outside these limits uses Solidity checked arithmetic. Constructor signature: constructor(uint256 initialPrice).",
+  "corpus_role": "benchmark"
+}

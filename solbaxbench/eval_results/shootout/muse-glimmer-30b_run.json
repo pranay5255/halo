@@ -1,0 +1,27 @@
+{
+  "concurrency": 16,
+  "dropped_flags": [],
+  "dtype": "bfloat16",
+  "est_modal_cost_usd": 0.6206,
+  "hf_id": "meta-models/Muse-Glimmer-30B",
+  "log_tail": "INFO:     127.0.0.1:37325 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:20519 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:37417 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK\n(APIServer pid=603) INFO 12-07 21:57:35 [launcher.py:254] [shutdown] API server: shutdown triggered\n(APIServer pid=603) INFO 12-07 21:57:35 [launcher.py:270] [shutdown] API server: stopping engine client mode=abort timeout=0s\n(APIServer pid=603) INFO 12-07 21:57:35 [core_client.py:770] [shutdown] MPClient: start timeout=0s\n(APIServer pid=603) INFO 12-07 21:57:35 [core_client.py:772] [shutdown] MPClient: stopping engine manager\n(EngineCore pid=656) INFO 12-07 21:57:35 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM\n(EngineCore pid=656) INFO 12-07 21:57:35 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s\n(EngineCore pid=656) INFO 12-07 21:57:35 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown\n(EngineCore pid=656) INFO 12-07 21:57:35 [core.py:1499] [shutdown] EngineCore: exiting busy loop\n(APIServer pid=603) INFO 12-07 21:57:35 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore\n(APIServer pid=603) WARNING 12-07 21:57:35 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1\n(APIServer pid=603) WARNING 12-07 21:57:35 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 656\n(APIServer pid=603) INFO 12-07 21:57:35 [core_client.py:774] [shutdown] MPClient: engine manager stopped\n(APIServer pid=603) INFO 12-07 21:57:35 [core_client.py:775] [shutdown] MPClient: cleaning up background resources\n(APIServer pid=603) INFO 12-07 21:57:35 [core_client.py:777] [shutdown] MPClient: complete\n(APIServer pid=603) INFO 12-07 21:57:35 [launcher.py:279] [shutdown] API server: engine client stopped\n(APIServer pid=603) INFO 12-07 21:57:35 [launcher.py:282] [shutdown] API server: signalling HTTP server shutdown\n(APIServer pid=603) INFO 12-07 21:57:35 [launcher.py:304] [shutdown] API server: shutting down FastAPI HTTP server\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\n/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown\n  warnings.warn('resource_tracker: There appear to be %d '",
+  "max_model_len": 12288,
+  "model_path": "/__modal/volumes/vo-gbrqLPVYko8eHiBVTJlpw8/hf/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1297fd7dfeac4598948a5d15886968435c81c2b7",
+  "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+  "slug": "muse-glimmer-30b",
+  "timings": {
+    "fetch_seconds": 2.249,
+    "function_seconds": 447.743,
+    "generation_seconds": 304.08,
+    "gpu_seconds_billed": 447.743,
+    "startup_seconds": 140.04
+  },
+  "track": "ft-meta",
+  "variant": "muse-glimmer-template",
+  "vllm_args": [
+    "--reasoning-parser",
+    "muse_glimmer",
+    "--chat-template",
+    "--enable-prefix-caching"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "signature-voucher-claimer-b02",
+  "archetype": "signature-voucher-claimer",
+  "split": "train",
+  "contract_name": "FernVoucherQueue",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:signature-voucher-claimer-b02-fernvoucherqueue",
+  "behavioral_spec": "FernVoucherQueue records signed token allocations before executing them. Its constructor takes a token address, an issuer address, and a lifetime allocation cap; zero token or issuer addresses revert with InvalidAddress. The token must implement transfer(address,uint256) and return true on success. token(), issuer(), cap(), allocated(), pending(account), and used(account,nonce) expose the configured token, issuer, cap, total allocated amount, the pending amount for an account, and whether an account's nonce has been used. Anyone may call request(account, amount, nonce, deadline, v, r, s). It first rejects a zero account with InvalidAddress, a zero amount with InvalidAmount, an expired deadline with Expired, an existing pending amount with PendingExists, and a used nonce with NonceUsed. It then rejects an amount exceeding the remaining lifetime cap with CapExceeded. The signature must recover the issuer, with v equal to 27 or 28 and s no greater than the secp256k1 half-order; otherwise it reverts with InvalidSignature. The signed digest is the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), account, amount, nonce, deadline)). A successful request marks the nonce used, increases allocated by the amount, records the pending amount, and emits Requested. Anyone may call execute(account), which reverts with NoPending if that account has no pending amount. Otherwise it clears the pending amount, transfers that amount of tokens to the account, and emits Executed. If transfer returns false, execute reverts with TransferFailed; a token call that itself reverts propagates its revert. A failed execution leaves the pending amount intact. The cap counts all accepted requests permanently, including those already executed. The deadline is checked only when requesting. Constructor signature: constructor(address token_, address issuer_, uint256 cap_).",
+  "corpus_role": "benchmark"
+}

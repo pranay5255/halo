@@ -1,0 +1,22 @@
+{
+  "task_id": "payment-splitter-005",
+  "archetype": "payment-splitter",
+  "split": "train",
+  "contract_name": "CloudberryCappedCredits",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:payment-splitter",
+  "brief_source": {
+    "title": "Cloudberry Pool Cap",
+    "path": "gate_evidence/G2/briefs/payment-splitter.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a deposit ledger for three recipients at indexes zero through two with weights 2, 1, 1. Any account can record a positive uint128 deposit. Allocate each recipient the deposit times their weight divided by the sum of weights using integer division. Residual credits remain undistributed. Reject a deposit that would place the cumulative deposit total above one hundred twenty. Update totalDeposited and emit DepositRecorded. The deployer records claims for recipients using claim with a positive uint128 amount up to that recipient's balance. Decrease only that balance, increase totalClaimed, and emit ClaimRecorded. Use InvalidDeposit for an invalid deposit, InvalidClaim for an invalid claim and ManagerRequired for a claim by an account other than the deployer. All amounts are ledger units.",
+  "corpus_role": "smoke"
+}

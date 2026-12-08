@@ -1,0 +1,48 @@
+Implement a self-contained Solidity smart contract named `OrioleConsensusWallet` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error BadConfiguration();
+    error NotSigner();
+    error BadRecipient();
+    error UnknownRequest();
+    error AlreadyExecuted();
+    error InvalidSignature();
+    error DuplicateApproval();
+    error InsufficientApprovals();
+    error TransferFailed();
+    event Proposed(uint256 indexed id, address indexed proposer, address indexed recipient, uint256 amount);
+    event Approved(uint256 indexed id, address indexed signer, uint256 count);
+    event Executed(uint256 indexed id, address indexed recipient, uint256 amount);
+    function signer(address account) external view returns (bool);
+    function threshold() external view returns (uint256);
+    function nextId() external view returns (uint256);
+    function fund() external payable;
+    function propose(address payable recipient, uint256 amount) external returns (uint256 id);
+    function request(uint256 id) external view returns (address recipient, uint256 amount, uint256 count, bool executed);
+    function approvalDigest(uint256 id) external view returns (bytes32);
+    function approve(uint256 id, uint8 v, bytes32 r, bytes32 s) external;
+    function approved(uint256 id, address account) external view returns (bool);
+    function execute(uint256 id) external;
+}
+```
+
+Functional Specification:
+Implement a native-coin wallet with a fixed set of distinct nonzero signers and a fixed approval threshold. The constructor takes the signer array and threshold; an empty array, a zero or duplicate signer, or a threshold outside 1 through the signer count reverts with BadConfiguration. signer(account) reports membership, threshold() returns the threshold, and nextId() returns the next request identifier, initially zero. fund() accepts native coin. A signer may call propose(recipient, amount) to record a request with the next identifier and increment nextId; a non-signer reverts with NotSigner and a zero recipient reverts with BadRecipient. This emits Proposed. Proposing does not itself add an approval. request(id) returns recipient, amount, approval count and executed status; an unknown identifier reverts with UnknownRequest. approvalDigest(id) returns the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), id, recipient, amount)); an unknown identifier reverts with UnknownRequest. Anyone may call approve(id, v, r, s) with a signature over that digest. An unknown identifier reverts with UnknownRequest; an executed request reverts with AlreadyExecuted. Values of v other than 27 or 28, s above the secp256k1 half-order, or a signature that does not recover a nonzero signer revert with InvalidSignature. A signer may approve each request only once; a repeated approval reverts with DuplicateApproval. A successful approval records the signer, increments the count and emits Approved. approved(id, account) reports whether that account approved the request and reverts with UnknownRequest for an unknown identifier. Anyone may call execute(id). An unknown identifier reverts with UnknownRequest, an executed request with AlreadyExecuted, and a request below threshold with InsufficientApprovals. Execution marks the request executed and sends its amount to its recipient; failure of the native-coin call reverts with TransferFailed and leaves the request unexecuted. Success emits Executed. Constructor signature: constructor(address[] memory accounts, uint256 minimum).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

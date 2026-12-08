@@ -1,0 +1,34 @@
+Implement a self-contained Solidity smart contract named `OrchardBasketSharePool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidAmount();
+    event DepositRecorded(address indexed recipient, uint64 amount, uint256 shares);
+    event RedemptionRecorded(address indexed owner, uint64 shares, uint256 gross, uint256 fee);
+    function assetBalance() external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function sharesOf(address member) external view returns (uint256);
+    function deposit(uint64 amount, address recipient) external returns (uint256);
+    function redeem(uint64 shares) external returns (uint256);
+}
+```
+
+Functional Specification:
+Keep a pool ledger for fictional asset credits with a capacity of 200 units. deposit accepts positive uint64 credits and a nonzero recipient. Issue one share per unit when the total share supply is zero. Otherwise issue the amount times total shares divided by total assets immediately before the deposit, rounded down to whole units. Record the credits and shares and emit DepositRecorded. A holder can redeem positive uint64 shares no greater than their balance, reducing their balance and total share supply, and computing gross credits as redeemed shares times assets divided by total shares immediately before redemption. Reduce recorded assets by gross credits. Emit RedemptionRecorded with the holder, shares, gross credits and fee and return the net credits. Use InvalidAmount for zero, above-cap, zero-issued-share, invalid recipient, insufficient share or zero-net requests. Operations are ledger records and use whole units.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

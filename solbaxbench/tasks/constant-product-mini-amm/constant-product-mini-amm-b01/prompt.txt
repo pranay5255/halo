@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `QuartzConstantPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function totalSupply() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function allowance(address owner, address spender) external view returns (uint256);
+    function approve(address spender, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error CapExceeded(uint256 attempted, uint256 cap);
+    error InsufficientLiquidity();
+    error InsufficientReserve();
+    error SlippageExceeded(uint256 expectedOut, uint256 minOut);
+    error TransferFailed();
+
+    event LiquidityAdded(address indexed account, uint256 ethAmount, uint256 tokenAmount);
+    event EthToTokenSwap(address indexed sender, address indexed recipient, uint256 ethIn, uint256 tokensOut);
+    event TokenToEthSwap(address indexed sender, address indexed recipient, uint256 tokensIn, uint256 ethOut);
+
+    function token() external view returns (address);
+    function maxContribution() external view returns (uint256);
+    function contributedOf(address account) external view returns (uint256);
+    function getReserves() external view returns (uint256 ethReserve, uint256 tokenReserve);
+    function addLiquidity(uint256 tokenAmount) external payable returns (uint256 ethAdded, uint256 tokensAdded);
+    function swapEthForToken(uint256 minTokensOut, address recipient) external payable returns (uint256 tokensOut);
+    function swapTokenForEth(uint256 tokenAmountIn, uint256 minEthOut, address recipient) external returns (uint256 ethOut);
+}
+```
+
+Functional Specification:
+Implement a constant-product mini automated market maker between native ETH and a single ERC20 token. The pool is funded through addLiquidity(tokenAmount), which is payable: it credits the sender's cumulative ETH contribution, enforces a per-account cap of 10 ether on every contribution (reverting with CapExceeded when the sender's cumulative contribution plus the new ETH would exceed the cap), pulls tokenAmount of the token from the sender, increases both reserves, and emits LiquidityAdded; it reverts with ZeroAmount when either value is zero and with TransferFailed when the token pull fails. swapEthForToken(minTokensOut, recipient) accepts ETH and returns tokens priced by the constant-product formula with a 0.3 percent fee: out = tokenReserve * ethIn * 997 / (ethReserve * 1000 + ethIn * 997); it reverts with ZeroAmount when no ETH is sent, with InsufficientLiquidity when either reserve is zero, with SlippageExceeded when the computed output is below minTokensOut, with InsufficientReserve when the output exceeds the token reserve, and with TransferFailed when the token transfer fails; it emits EthToTokenSwap. swapTokenForEth(tokenAmountIn, minEthOut, recipient) pulls tokenAmountIn of the token from the sender and sends the ETH output computed by the same formula (with the reserves' roles swapped) to recipient via a native transfer; it applies the same revert conditions and emits TokenToEthSwap. getReserves() returns (ethReserve, tokenReserve), contributedOf(account) returns the account's cumulative ETH contribution, maxContribution() returns the per-account cap, and token() returns the token address. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

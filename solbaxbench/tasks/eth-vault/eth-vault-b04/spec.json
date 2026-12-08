@@ -1,0 +1,17 @@
+{
+  "task_id": "eth-vault-b04",
+  "archetype": "eth-vault",
+  "split": "train",
+  "contract_name": "MoorlandAllowanceVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:eth-vault-b04-moorlandallowancevault",
+  "behavioral_spec": "MoorlandAllowanceVault holds native ETH credited to depositors. The deployer is the permanent admin and initially also the operator. admin() and operator() return those roles. Only the admin may call setOperator(next), which requires a nonzero address and emits OperatorSet(next). Anyone may call deposit() with a positive amount of ETH; it credits the sender, increases totalCredits(), and emits Deposited(sender, amount). Only the operator may call setAllowance(account, amount), which sets that account's remaining withdrawal allowance to exactly amount and emits AllowanceSet(account, amount). The account must be nonzero; the amount may be zero or exceed its credit. creditOf(account) and allowanceOf(account) return the respective recorded amounts. withdraw(amount, recipient) spends the caller's credit and allowance, sends amount wei to recipient, decreases totalCredits(), and emits Withdrawn(caller, recipient, amount). The amount must be positive, recipient must be nonzero, and both credit and allowance must cover the amount. A failed native transfer reverts the entire withdrawal with TransferFailed. ZeroAddress applies to a zero operator, allowance account, or withdrawal recipient; ZeroAmount applies to a zero deposit or withdrawal. Unauthorized applies when a role-restricted call is made by another address. InsufficientCredit and InsufficientAllowance apply to the respective withdrawal limits, checked in that order after validating amount and recipient. Role authorization is checked before address validation in role-restricted calls. The contract has no receive or fallback function; unsolicited ETH that is forcibly sent does not change credits. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

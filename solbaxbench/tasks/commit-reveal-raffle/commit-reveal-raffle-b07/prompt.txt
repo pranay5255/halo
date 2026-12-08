@@ -1,0 +1,62 @@
+Implement a self-contained Solidity smart contract named `ZephyrGateRaffle` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotOperator();
+    error EntryFeeMismatch();
+    error ZeroCommitment();
+    error AlreadyEntered();
+    error CapReached();
+    error NoCommitment();
+    error AlreadyRevealed();
+    error BadReveal();
+    error MilestoneNotMet();
+    error NoWinner();
+    error NotWinner();
+    error AlreadyClaimed();
+    error TransferFailed();
+
+    event OperatorUpdated(address indexed account);
+    event EntryCommitted(address indexed entrant, bytes32 commitment, uint256 index);
+    event EntryRevealed(address indexed entrant, bytes32 secret);
+    event MilestoneRecorded(bytes32 indexed milestoneId, bool met);
+    event PrizeClaimed(address indexed winner, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function entryFee() external view returns (uint256);
+    function cap() external view returns (uint256);
+    function entryCount() external view returns (uint256);
+    function prizePool() external view returns (uint256);
+    function milestoneMet() external view returns (bool);
+    function commitmentOf(address entrant) external view returns (bytes32);
+    function revealed(address entrant) external view returns (bool);
+    function winner() external view returns (address);
+    function setOperator(address account) external;
+    function contribute(bytes32 commitment) external payable;
+    function reveal(bytes32 secret) external;
+    function recordMilestone(bytes32 milestoneId, bool met) external;
+    function claimPrize() external;
+}
+```
+
+Functional Specification:
+Implement a commit-reveal raffle whose prize is gated by a recorded milestone. The deployer is the admin and initially also the operator. contribute(commitment) accepts exactly entryFee wei and reverts with EntryFeeMismatch when msg.value differs from entryFee, with ZeroCommitment when the commitment is zero, with AlreadyEntered when the caller already has a stored commitment, and with CapReached when the entry count has already reached cap; otherwise it stores the entrant commitment and emits EntryCommitted, leaving the contract holding the fee. reveal(secret) reverts with NoCommitment when msg.sender has no stored commitment, with AlreadyRevealed on a repeat reveal, and with BadReveal when keccak256(abi.encodePacked(secret, msg.sender)) does not equal the stored commitment; otherwise it marks the entrant revealed and emits EntryRevealed. setOperator(account) may be called only by the admin and otherwise reverts with NotAdmin; it emits OperatorUpdated. recordMilestone(milestoneId, met) may be called only by the current operator and otherwise reverts with NotOperator; it stores the milestone flag and emits MilestoneRecorded. winner() deterministically returns the revealed entrant with the greatest revealed secret, or address(0) when no entrant has revealed. claimPrize() reverts with MilestoneNotMet unless the milestone flag is true, reverts with NoWinner when there is no revealed winner, reverts with NotWinner when msg.sender is not the winner, reverts with AlreadyClaimed on a second claim, transfers the whole contract balance to the winner, and emits PrizeClaimed; a failed native transfer reverts with TransferFailed. The view functions admin, operator, entryFee, cap, entryCount, prizePool, milestoneMet, commitmentOf, revealed, and winner expose the corresponding state, with prizePool reporting the contract's native balance. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

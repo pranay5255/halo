@@ -1,0 +1,17 @@
+{
+  "task_id": "fee-on-transfer-wrapper-b06",
+  "archetype": "fee-on-transfer-wrapper",
+  "split": "train",
+  "contract_name": "MapleBatchWrapLedger",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:fee-on-transfer-wrapper-b06-maplebatchwrapledger",
+  "behavioral_spec": "Implement a wrapper that holds an ERC20 token and tracks wrapper units for recipients across a batch call. The constructor takes the token address, exposed through underlying(). batchDepositFor(recipients, amounts) processes the two arrays in order and pulls each listed amount from the caller into the wrapper using transferFrom, then credits wrapper units to the matching recipient based on the wrapper's real token balance increase for that entry. A WrappedEntry event is emitted for every processed entry with the caller, recipient, requested amount, and credited units. The function reverts with LengthMismatch when the array lengths differ, ZeroEntries when both arrays are empty, ZeroAmount when any entry amount is zero, and TransferFailed when a token transfer returns false. redeem(units) burns the caller's wrapper units and sends the same nominal amount of underlying tokens to the caller with transfer, emitting Redeemed with the caller, burned units, and token amount. It reverts with ZeroAmount for a zero request, InsufficientUnits when the caller lacks enough wrapper units, and TransferFailed when the token transfer returns false. balanceOf(account) returns that account's wrapper units and totalUnits() returns the total wrapper units issued. The wrapper is intended to keep issued units aligned with the underlying tokens actually received during batch deposits, including tokens that reduce transferred amounts. Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

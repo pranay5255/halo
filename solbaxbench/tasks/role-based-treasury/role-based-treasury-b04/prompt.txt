@@ -1,0 +1,48 @@
+Implement a self-contained Solidity smart contract named `MarigoldTokenDispatch` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20Dispatch {
+    function transfer(address recipient, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidToken();
+    error Unauthorized();
+    error InvalidRecipient();
+    error ZeroAmount();
+    error InsufficientAllowance();
+    error TransferFailed();
+
+    event OperatorSet(address indexed account);
+    event AllowanceSet(uint256 amount);
+    event Disbursed(address indexed recipient, uint256 amount);
+
+    function admin() external view returns (address);
+    function token() external view returns (address);
+    function operator() external view returns (address);
+    function allowance() external view returns (uint256);
+    function setOperator(address account) external;
+    function setAllowance(uint256 amount) external;
+    function disburse(address recipient, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a token disbursement desk with a fixed token and separate administrator and operator responsibilities. The constructor takes a token address, which must contain deployed code or it reverts with InvalidToken. The deployer is the administrator. Initially the operator is the zero address and the remaining allowance is zero. admin(), token(), operator(), and allowance() return the corresponding values. The administrator alone may call setOperator(account), replacing the operator; the zero address disables the role. It emits OperatorSet(account). The administrator alone may call setAllowance(amount), replacing the remaining allowance, including with zero, and emits AllowanceSet(amount). Other callers of these functions revert with Unauthorized. The current nonzero operator alone may call disburse(recipient, amount); other callers revert with Unauthorized. A zero recipient reverts with InvalidRecipient, a zero amount with ZeroAmount, and an amount above the remaining allowance with InsufficientAllowance, in that order after the role check. A disbursement reduces the allowance by amount and calls transfer(recipient, amount) on the fixed token. The token call must succeed and return exactly the ABI encoding of true; otherwise the operation reverts with TransferFailed and the allowance remains unchanged. A successful disbursement emits Disbursed(recipient, amount). Tokens can be transferred directly to the desk without a deposit function. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

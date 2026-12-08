@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `PinecrestFixedSale` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroPrice();
+    error LengthMismatch();
+    error ZeroAmount();
+    error IncorrectPayment(uint256 expected, uint256 actual);
+    error SaleCapExceeded();
+    error AmountTooLarge();
+    error TokenTransferFailed();
+    error Unauthorized();
+    error EthTransferFailed();
+
+    event Purchase(address indexed buyer, address indexed recipient, uint256 tokenAmount, uint256 cost);
+    event ProceedsWithdrawn(address indexed treasury, uint256 amount);
+
+    function buyBatch(address[] calldata recipients, uint256[] calldata tokenAmounts) external payable;
+    function withdrawProceeds() external;
+    function quoteBatch(uint256[] calldata tokenAmounts) external view returns (uint256);
+    function token() external view returns (IERC20);
+    function treasury() external view returns (address);
+    function pricePerToken() external view returns (uint256);
+    function saleCap() external view returns (uint64);
+    function soldTokens() external view returns (uint64);
+    function remainingTokens() external view returns (uint64);
+}
+```
+
+Functional Specification:
+Implement a fixed-price ERC20 token sale that distributes preloaded tokens to many recipients in one call. The constructor sets the token being sold, the treasury address entitled to collected ETH, the price per token unit in wei, and a maximum number of token units that may ever be sold through the sale. buyBatch(recipients, tokenAmounts) is payable and processes each recipient and token amount pair in order. The two arrays must have the same length. Every token amount must be nonzero. The function sums all requested token amounts, computes the exact ETH cost as total token units multiplied by the fixed price, requires msg.value to equal that cost, requires the cumulative sold amount after the batch not to exceed the sale cap, transfers each listed token amount from the sale contract to the corresponding recipient, updates the sold counter, and emits one Purchase event per entry with the buyer, recipient, token amount, and per-entry cost. If any token transfer reports false, the call reverts. withdrawProceeds() may only be called by the treasury. It sends the contract's full ETH balance to the treasury using a low-level call and emits ProceedsWithdrawn with the treasury and amount sent; if the ETH send does not succeed, the call reverts. quoteBatch(tokenAmounts) returns the exact ETH cost for the provided list of token amounts and reverts if any listed amount is zero. token() returns the token address, treasury() returns the treasury address, pricePerToken() returns the fixed wei price, saleCap() returns the maximum token units that can be sold, soldTokens() returns the number of token units already sold, and remainingTokens() returns saleCap minus soldTokens. Custom errors: ZeroAddress for a zero token or treasury address in construction, ZeroPrice for a zero token price in construction, LengthMismatch when batch array lengths differ, ZeroAmount when any token amount is zero, IncorrectPayment(expected, actual) when msg.value differs from the computed total cost, SaleCapExceeded when a batch would push cumulative sold units above the cap, AmountTooLarge when an individual token amount cannot fit the stored sold counter width, TokenTransferFailed when an ERC20 transfer reports false, Unauthorized when a non-treasury caller invokes withdrawProceeds, and EthTransferFailed when sending ETH to the treasury does not succeed. Constructor signature: constructor(IERC20 token_, address treasury_, uint256 pricePerToken_, uint64 saleCap_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

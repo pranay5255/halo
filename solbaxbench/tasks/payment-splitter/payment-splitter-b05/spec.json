@@ -1,0 +1,17 @@
+{
+  "task_id": "payment-splitter-b05",
+  "archetype": "payment-splitter",
+  "split": "train",
+  "contract_name": "WillowQuaySplitter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:payment-splitter-b05-willowquaysplitter",
+  "behavioral_spec": "Implement a native ETH splitter with a fixed pair of distinct, nonzero recipients and a fixed weight for the first recipient. The constructor takes the operator, first recipient, second recipient, and first weight in that order. The deployer is the permanent admin. The operator and both recipients must be nonzero; the recipients must differ; and the first weight must be between 1 and 9999 inclusive. Invalid constructor arguments revert with InvalidConfiguration. The denominator is 10000. admin(), operator(), firstRecipient(), secondRecipient(), firstWeight(), and creditOf(account) return the corresponding values. Only the admin may call setOperator(next); an unauthorized caller gets Unauthorized, and a zero next address gets InvalidConfiguration. A successful change emits OperatorChanged with the old and new operator, even if they are equal. Only the current operator may call allocate() with a positive ETH value. An unauthorized caller gets Unauthorized; a zero value gets ZeroAmount. The first recipient receives a credit equal to floor(value times first weight divided by 10000), calculated without intermediate overflow; the second receives the entire remainder. Credits accumulate, and Allocated reports the value and both credited amounts. Any account may call claim(), which sends all of its credit to that account. A zero credit reverts with ZeroAmount. Each claim pays the caller's credit at most once: after a successful claim the caller's credit is zero, so a further claim reverts with ZeroAmount, and a failed transfer reverts with TransferFailed and leaves the credit unchanged. The sum of all outstanding credits always equals the contract's native ETH balance. A successful claim emits Claimed. Direct ETH transfers are not accepted; allocation is the payable entry point. Constructor signature: constructor(address operator_, address first_, address second_, uint256 weight_).",
+  "corpus_role": "benchmark"
+}

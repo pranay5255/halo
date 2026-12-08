@@ -1,0 +1,44 @@
+Implement a self-contained Solidity smart contract named `HawthornCrewSplitter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidOperator();
+    error InvalidRecipients();
+    error InvalidIndex();
+    error Unauthorized();
+    error ZeroAmount();
+    error PaymentFailed();
+
+    event Deposited(address indexed sender, uint256 amount);
+    event OperatorChanged(address indexed previousOperator, address indexed newOperator);
+    event Paid(uint256 indexed index, address indexed recipient, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function recipient(uint256 index) external view returns (address);
+    function credit(uint256 index) external view returns (uint256);
+    function deposit() external payable;
+    function setOperator(address next) external;
+    function pay(uint256 index) external;
+}
+```
+
+Functional Specification:
+HawthornCrewSplitter allocates native ETH among three fixed recipients. Its constructor takes an operator and an array of three recipients. The deployer is the permanent admin. The operator must be nonzero and different from the admin; otherwise construction reverts with InvalidOperator. Recipients must be nonzero and pairwise distinct; otherwise construction reverts with InvalidRecipients. admin(), operator(), recipient(index), and credit(index) return the corresponding values. An index outside 0 through 2 reverts with InvalidIndex. Anyone may call deposit() with a positive amount; it credits each recipient with one third rounded down and credits the entire remainder to recipient 0, then emits Deposited with the sender and amount. A zero deposit reverts with ZeroAmount. The admin alone may call setOperator(next); an unauthorized caller gets Unauthorized, and a zero address or the admin address gets InvalidOperator. A successful change emits OperatorChanged with the old and new operator, including when both are the same. The current operator alone may call pay(index). An unauthorized caller gets Unauthorized; an invalid index gets InvalidIndex; and a recipient with no credit gets ZeroAmount. The full credit is cleared and sent to that recipient. If the native payment fails, the call reverts with PaymentFailed and the credit remains unchanged. A successful payment emits Paid with the index, recipient, and amount. The contract has no receive or fallback function. Constructor signature: constructor(address operator_, address[3] memory recipients_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

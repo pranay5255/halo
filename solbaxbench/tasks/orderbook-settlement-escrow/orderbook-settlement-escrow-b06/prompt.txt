@@ -1,0 +1,65 @@
+Implement a self-contained Solidity smart contract named `RowanOrderEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroUnits();
+    error ZeroPrice();
+    error IncorrectEscrow();
+    error EmptyBatch();
+    error ArrayLengthMismatch();
+    error OrderClosed();
+    error Overfill();
+    error NotMaker();
+    error TransferFailed();
+
+    event OrderOpened(
+        uint256 indexed orderId,
+        address indexed maker,
+        uint128 totalUnits,
+        uint256 unitPriceWei,
+        uint256 escrowedAmount
+    );
+    event OrderSettled(
+        uint256 indexed orderId,
+        address indexed maker,
+        address indexed seller,
+        uint128 filledUnits,
+        uint256 payout,
+        uint128 remainingUnits
+    );
+    event OrderCancelled(uint256 indexed orderId, address indexed maker, uint256 refundedAmount);
+
+    function openOrder(uint128 totalUnits, uint256 unitPriceWei) external payable returns (uint256 orderId);
+    function batchSettle(
+        uint256[] calldata orderIds,
+        uint128[] calldata fillUnits,
+        address payable[] calldata sellers
+    ) external;
+    function cancelOrder(uint256 orderId) external;
+    function getOrder(uint256 orderId)
+        external
+        view
+        returns (address maker, uint256 unitPriceWei, uint128 remainingUnits, uint256 remainingEscrow, bool isOpen);
+    function nextOrderId() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement an ETH-funded order escrow for partially filled purchase orders. openOrder(totalUnits, unitPriceWei) creates a new order for the caller and locks exactly totalUnits multiplied by unitPriceWei wei with the order; it emits OrderOpened and returns the new order id. It reverts with ZeroUnits when totalUnits is zero, ZeroPrice when unitPriceWei is zero, and IncorrectEscrow when msg.value does not equal the required escrow amount. batchSettle(orderIds, fillUnits, sellers) processes multiple fills in one call. The three arrays must have the same nonzero length or it reverts with EmptyBatch or ArrayLengthMismatch. For each entry, the order must still be open, the fill amount must be nonzero, and the fill amount must not exceed the remaining units; otherwise it reverts with OrderClosed, ZeroUnits, or Overfill. Each fill pays fillUnits[i] multiplied by the order price in wei to sellers[i], reduces the order's remaining units and remaining escrow, and emits OrderSettled with the post-settlement remaining units. If a payment cannot be delivered, the call reverts with TransferFailed. Multiple entries may target the same order within one batch as long as each entry is valid against the current remaining amount. cancelOrder(orderId) may only be called by the order maker while the order is still open. It closes the order, refunds the entire remaining escrow to the maker, and emits OrderCancelled. It reverts with NotMaker if the caller is not the maker, with OrderClosed if the order is already closed, and with TransferFailed if the refund cannot be delivered. getOrder(orderId) returns the maker address, unit price, remaining units, remaining escrow, and whether the order is open. nextOrderId() returns the id that will be assigned to the next opened order. The contract has no receive function, so ETH is expected to enter through openOrder only. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

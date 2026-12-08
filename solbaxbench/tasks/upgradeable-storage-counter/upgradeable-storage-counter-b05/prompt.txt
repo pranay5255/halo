@@ -1,0 +1,43 @@
+Implement a self-contained Solidity smart contract named `OsierVersionedCounter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotOperator();
+    error FinalVersion();
+    error ZeroAmount();
+    error CalculationFailed();
+
+    event OperatorSet(address indexed account);
+    event Upgraded(uint256 version);
+    event Advanced(address indexed operator, uint256 amount, uint256 count);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function version() external view returns (uint256);
+    function count() external view returns (uint256);
+    function setOperator(address account) external;
+    function upgrade() external;
+    function advance(uint256 amount) external;
+}
+```
+
+Functional Specification:
+Maintain a counter in persistent contract storage while selecting between two versioned counting implementations. The deployer is the fixed admin, the initial version is 1, the initial counter is zero, and there is initially no operator. admin(), operator(), version(), and count() return the corresponding current values. setOperator(account) may only be called by the admin and sets the operator, including to the zero address to disable operation; it emits OperatorSet. upgrade() may only be called by the admin, changes version 1 to version 2, preserves the counter and operator, and emits Upgraded. Calling upgrade at version 2 reverts with FinalVersion. advance(amount) may only be called by the current operator and requires a nonzero amount. Version 1 adds amount to the counter; version 2 adds twice amount. It emits Advanced with the operator, amount, and resulting count. If the selected calculation cannot be completed, including arithmetic overflow, advance reverts with CalculationFailed and leaves the counter unchanged. Unauthorized admin and operator calls revert with NotAdmin and NotOperator respectively. A zero advance reverts with ZeroAmount. Role checks occur before other validation. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

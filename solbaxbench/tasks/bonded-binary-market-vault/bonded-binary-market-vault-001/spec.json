@@ -1,0 +1,17 @@
+{
+  "task_id": "bonded-binary-market-vault-001",
+  "archetype": "bonded-binary-market-vault",
+  "split": "heldout",
+  "contract_name": "OutcomeCreditPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:bonded-binary-market-vault",
+  "behavioral_spec": "Keep a ledger of fictional credits placed into a two-outcome pool. The constructor accepts a uint128 cap and sets the deployer as registrar. Before settlement, any member may place positive credits on either outcome with enter. Reject zero credits and entries that would exceed the cap with InvalidAmount, and reject entries after settlement with AlreadySettled. Record each member's outcome position and the corresponding pool total, then emit CreditsEntered. The registrar may settle exactly once, naming the winning outcome, and emit OutcomeSet. Use RegistrarRequired when another caller attempts settlement. After settlement, claimable returns a member's share as the sum of both pool totals multiplied by that member's winning position and divided by the winning pool total using integer division. Return zero before settlement or when the member has no unclaimed winning position. claim returns the caller's claimable credits, sets the caller's winning position to zero when claimed, and emits CreditsClaimed when the return is positive. Keep the pool totals fixed after settlement. This ledger records credits without transferring assets.",
+  "corpus_role": "smoke"
+}

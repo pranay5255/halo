@@ -1,0 +1,48 @@
+Implement a self-contained Solidity smart contract named `TrellisTierSplitter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error NothingPending();
+    error NotPayee();
+    error IndexOutOfBounds();
+    error InvalidConfig();
+    error TransferFailed();
+
+    event PaymentAllocated(address indexed payer, uint256 grossAmount, uint256 feeAmount, uint256 netAmount);
+    event PaymentReleased(address indexed payee, uint256 amount);
+    event PaymentDeferred(address indexed payee, uint256 amount);
+
+    function deposit() external payable;
+    function flushPending() external;
+    function withdrawMy() external;
+    function previewFee(uint256 amount) external view returns (uint256);
+    function pendingOf(address account) external view returns (uint256);
+    function feeCollector() external view returns (address);
+    function recipientCount() external pure returns (uint256);
+    function recipientAt(uint256 index) external view returns (address);
+    function shareBpsAt(uint256 index) external view returns (uint16);
+    function totalGrossReceived() external view returns (uint256);
+    function totalFeesAccrued() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native-asset splitter for one fee collector and three fixed recipients. The contract is deployed with one fee collector address, three recipient addresses, and three recipient share values in basis points that sum to 10,000. deposit() accepts native value, computes a tiered fee from the payment based on cumulative gross value already accepted by the contract, credits the fee collector with the fee portion, credits the three recipients with the remaining value according to their shares, assigns any rounding remainder from the recipient split to the last recipient, updates lifetime accounting, and emits PaymentAllocated. The fee schedule is progressive across cumulative volume bands: 9% for the portion that falls below 5 ether of lifetime gross volume, 5% for the portion that falls from 5 ether up to 15 ether, and 2% for any portion above 15 ether. previewFee(amount) returns the fee that deposit() would charge for amount at the current lifetime gross volume. flushPending() attempts to send each payee's currently pending amount using native transfers in a loop over the fixed payee set consisting of the fee collector and the three recipients. On each successful send it clears that payee's pending amount and emits PaymentReleased. If an individual send does not succeed, that payee's pending amount remains claimable and PaymentDeferred is emitted for that payee; processing continues for the remaining payees. withdrawMy() lets the caller claim the caller's own pending amount and emits PaymentReleased when the native transfer succeeds. pendingOf(account) returns the currently claimable amount for any account. feeCollector() returns the fee collector address. recipientCount() returns 3. recipientAt(index) and shareBpsAt(index) return the configured recipient and share at index 0, 1, or 2 and revert for any other index. totalGrossReceived() returns cumulative gross value accepted by deposit(), and totalFeesAccrued() returns cumulative fees credited to the fee collector. deposit() reverts with ZeroAmount when no native value is sent. withdrawMy() reverts with NotPayee when the caller is not one of the four configured payees, with NothingPending when the caller has no pending amount, and with TransferFailed when the native transfer does not succeed. recipientAt(index) and shareBpsAt(index) revert with IndexOutOfBounds for an invalid index. Deployment reverts with InvalidConfig when any configured address is the zero address, when any two configured payee addresses are equal, or when the three recipient shares do not sum to 10,000. Constructor signature: constructor(address feeCollector_, address[3] memory recipients_, uint16[3] memory sharesBps_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

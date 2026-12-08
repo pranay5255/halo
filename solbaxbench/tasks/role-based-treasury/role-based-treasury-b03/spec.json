@@ -1,0 +1,17 @@
+{
+  "task_id": "role-based-treasury-b03",
+  "archetype": "role-based-treasury",
+  "split": "train",
+  "contract_name": "SpruceTierTreasury",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:role-based-treasury-b03-sprucetiertreasury",
+  "behavioral_spec": "Implement an ERC20 treasury with two roles and a volume-based fee schedule. The deployer is the admin. The contract stores one ERC20 token address set at deployment, one cashier address allowed to execute payouts, one fee collector address that receives payout fees, and a three-step fee schedule. deposit(amount) pulls amount tokens from the caller into the treasury using transferFrom, emits Deposited, and reverts with ZeroAmount when amount is zero or TransferFailed when the token transfer reports failure or reverts. setCashier(account) updates the cashier role, emits CashierUpdated, and only the admin may call it; any other caller reverts with NotAdmin. setFeeCollector(account) updates the fee collector address, emits FeeCollectorUpdated, and only the admin may call it; any other caller reverts with NotAdmin. The new fee collector cannot be the zero address; otherwise the call reverts with ZeroAddress. configureFeeSchedule(tierOneVolume, tierTwoVolume, baseFeeBps, tierOneFeeBps, tierTwoFeeBps) stores the tier thresholds and fee rates, emits FeeScheduleUpdated, and only the admin may call it; any other caller reverts with NotAdmin. tierTwoVolume must be greater than or equal to tierOneVolume, and each fee rate must be at most 10000 basis points; otherwise the call reverts with InvalidFeeConfig. The applicable fee rate for a payout depends on the cashier's recorded cumulative gross payout volume before that payout: baseFeeBps applies while volume is below tierOneVolume, tierOneFeeBps applies while volume is at least tierOneVolume and below tierTwoVolume, and tierTwoFeeBps applies once volume is at least tierTwoVolume. quoteDisbursement(cashierAccount, grossAmount) returns the fee amount, net recipient amount, and current fee rate for that cashier based on the stored volume and the grossAmount argument. A zero grossAmount returns zeros except for the current fee rate. disburse(recipient, grossAmount) may only be called by the cashier; any other caller reverts with NotCashier. It also reverts with ZeroAmount when grossAmount is zero. The function computes the current fee from the cashier's recorded volume, sends the fee portion to the fee collector and the net portion to recipient using ERC20 transfers, increments the cashier's recorded volume by grossAmount, and emits Disbursed with the gross amount, fee amount, and fee rate used. If either token transfer reports failure or reverts, the call reverts with TransferFailed. admin(), token(), cashier(), feeCollector(), treasuryBalance(), volumeOf(account), tierOneVolume(), tierTwoVolume(), baseFeeBps(), tierOneFeeBps(), and tierTwoFeeBps() expose the current configuration and state. Constructor signature: constructor(address tokenAddress, address initialFeeCollector, uint256 initialTierOneVolume, uint256 initialTierTwoVolume, uint256 initialBaseFeeBps, uint256 initialTierOneFeeBps, uint256 initialTierTwoFeeBps).",
+  "corpus_role": "benchmark"
+}

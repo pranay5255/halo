@@ -1,0 +1,17 @@
+{
+  "task_id": "timelock-governance-executor-b05",
+  "archetype": "timelock-governance-executor",
+  "split": "train",
+  "contract_name": "GarnetDelayExecutor",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:timelock-governance-executor-b05-garnetdelayexecutor",
+  "behavioral_spec": "GarnetDelayExecutor schedules zero-value administrative calls for later execution. The deployer is the permanent admin. The constructor takes an initial operator and a delay in seconds; a zero operator reverts with ZeroAddress and a zero delay reverts with ZeroDelay. admin(), operator(), and delay() return these settings. Only the admin may call setOperator(account), which rejects the zero address with ZeroAddress, changes the operator immediately, and emits OperatorChanged. Unauthorized admin calls revert with NotAdmin. operationId(target, data, salt) returns keccak256 of abi.encode(target, data, salt). readyAt(id) returns the scheduled timestamp, or zero if no operation is pending. Only the admin may call schedule(target, data, salt). It rejects a zero target with ZeroAddress and an already pending identifier with AlreadyScheduled, stores block.timestamp plus delay, and emits Scheduled with the identifier, target, and timestamp. Only the admin may call cancel(id); a missing identifier reverts with NotScheduled, otherwise it clears the pending entry and emits Cancelled. Only the current operator may call execute(target, data, salt); other callers revert with NotOperator. A missing entry reverts with NotScheduled and execution before its timestamp reverts with TooEarly. At or after the timestamp, execute clears the entry, calls the target with data and no value, and emits Executed on success. A failed call reverts with CallFailed, leaving the entry pending. The same identifier may be scheduled again after cancellation or successful execution. Role checks precede other validation. Constructor signature: constructor(address initialOperator, uint256 initialDelay).",
+  "corpus_role": "benchmark"
+}

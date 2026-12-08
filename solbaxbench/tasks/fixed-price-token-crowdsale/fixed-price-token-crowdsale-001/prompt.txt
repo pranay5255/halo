@@ -1,0 +1,32 @@
+Implement a self-contained Solidity smart contract named `LanternFairReservation` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidOrder();
+    event UnitsReserved(address indexed member, uint32 units, uint256 quotedCredits);
+    function sold() external view returns (uint256);
+    function reservations(address member) external view returns (uint256);
+    function quote(uint32 units) external pure returns (uint256);
+    function reserve(uint32 units, uint256 quotedCredits) external;
+}
+```
+
+Functional Specification:
+Keep a reservation ledger for 120 fictional units at 3 bookkeeping credits per unit. quote returns units times the fixed unit price. reserve accepts a positive uint32 count and its exact credit quote. A successful reservation increments sold and the caller's reservation total and emits UnitsReserved. Use InvalidOrder when an order is outside the stated quantity, payment, availability, or schedule rules. Credits are recordings and the ledger does not receive assets.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

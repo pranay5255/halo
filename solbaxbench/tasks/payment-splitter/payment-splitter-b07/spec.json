@@ -1,0 +1,17 @@
+{
+  "task_id": "payment-splitter-b07",
+  "archetype": "payment-splitter",
+  "split": "train",
+  "contract_name": "GladeConversionSplitter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:payment-splitter-b07-gladeconversionsplitter",
+  "behavioral_spec": "GladeConversionSplitter accepts an input token and distributes a quoted amount of a different output token among three fixed recipients. Its constructor takes the input token, output token, price feed, and three recipients, in that order. All addresses must be nonzero, the tokens must differ, and the recipients must be pairwise distinct; otherwise it reverts with InvalidConfiguration. The output token must be supplied to the contract separately before distribution. The feed's price() gives output base units per input base unit scaled by 1e18. distribute(amount) requires a nonzero input amount and reverts with ZeroAmount when amount is zero. It then reads the price and requires a nonzero price, reverting with InvalidPrice when the feed returns zero. It calculates output as amount multiplied by price divided by 1e18, rounding down; a zero output reverts with ZeroOutput. These checks all run before any token moves. Arithmetic overflow reverts under Solidity's checked arithmetic. The function takes the input tokens from the caller into the contract, then sends floor(output / 3) output tokens to each of the first two recipients and the remainder to the third. Zero-valued output transfers are skipped. A token operation returning false reverts with TokenTransferFailed; token or feed reverts and invalid return data propagate. On success Distributed records the caller, input amount, price, and total output. tokenIn(), tokenOut(), feed(), and recipient(index) return the configured addresses; recipient reverts with InvalidIndex for an index above 2. The contract has no function for retrieving accumulated input tokens or surplus output tokens. Constructor signature: constructor(address input_, address output_, address feed_, address first_, address second_, address third_).",
+  "corpus_role": "benchmark"
+}

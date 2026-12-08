@@ -1,0 +1,56 @@
+Implement a self-contained Solidity smart contract named `TideMerkleCapAirdrop` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function approve(address spender, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error NotAdmin();
+    error ZeroAddress();
+    error ZeroAmount();
+    error ZeroRoot();
+    error InvalidMerkleProof();
+    error AllocationExceeded();
+    error CapExceeded();
+    error TransferFailed();
+
+    event MerkleRootUpdated(bytes32 root);
+    event PerAccountCapUpdated(uint256 cap);
+    event Funded(address indexed from, uint256 amount);
+    event Claimed(address indexed account, uint256 amount);
+
+    function admin() external view returns (address);
+    function token() external view returns (address);
+    function merkleRoot() external view returns (bytes32);
+    function perAccountCap() external view returns (uint256);
+    function claimed(address account) external view returns (uint256);
+    function setMerkleRoot(bytes32 newRoot) external;
+    function setPerAccountCap(uint256 newCap) external;
+    function fund(uint256 amount) external;
+    function claim(uint256 allocation, uint256 amount, bytes32[] calldata proof) external;
+}
+```
+
+Functional Specification:
+Implement a Merkle-commitment token distributor with a per-account cumulative cap. The deployer is the administrator. The constructor receives the ERC20 token address, the initial Merkle root, and the initial per-account cap; it rejects a zero token address with ZeroAddress and a zero root with ZeroRoot. admin(), token(), merkleRoot(), perAccountCap(), and claimed(account) return the current configuration and the cumulative amount already claimed by account. setMerkleRoot(newRoot) updates the commitment and emits MerkleRootUpdated; only the administrator may call it, any other caller reverts with NotAdmin, and a zero root reverts with ZeroRoot. setPerAccountCap(newCap) updates the cumulative cap and emits PerAccountCapUpdated; only the administrator may call it and any other caller reverts with NotAdmin. fund(amount) pulls amount tokens from the caller into the distributor and emits Funded; a zero amount reverts with ZeroAmount and a failed token transferFrom reverts with TransferFailed. claim(allocation, amount, proof) lets the caller claim amount tokens against a Merkle leaf committing to (caller, allocation). The leaf is keccak256(abi.encodePacked(caller, allocation)) and proof is verified by pairwise hashing of sorted nodes. A zero amount reverts with ZeroAmount, an invalid proof reverts with InvalidMerkleProof, a cumulative claimed total above allocation reverts with AllocationExceeded, and a cumulative claimed total above perAccountCap reverts with CapExceeded. On success the contract increases claimed(caller) by amount, transfers amount tokens to the caller, and emits Claimed. The per-account cap is checked against the cumulative claimed amount on every claim, so an account cannot receive more than the cap across multiple claims even when its committed allocation is larger. Constructor signature: constructor(address token_, bytes32 root_, uint256 cap_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "erc20-staking-pool-b07",
+  "archetype": "erc20-staking-pool",
+  "split": "train",
+  "contract_name": "AsterPriceStakePool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:erc20-staking-pool-b07-asterpricestakepool",
+  "behavioral_spec": "AsterPriceStakePool holds a staking token and pays a separate reward token. Its constructor takes the staking token, reward token, and price feed addresses, in that order; each must be nonzero, and the two token addresses must differ, otherwise it reverts with InvalidConfiguration. Tokens are expected to have conventional boolean-returning transfer and transferFrom functions. The feed's price() is the number of reward-token base units per staking-token base unit, scaled by 1e18. The pool must be supplied with reward tokens separately; it does not mint them.\n\nEach account earns one unconverted reward unit per staked token base unit per elapsed second. Before changing an account's stake, the pool adds the elapsed units to its stored units and updates its timestamp. stake(amount) transfers amount of staking tokens from the caller and adds it to the caller's stake. unstake(amount) removes amount from the caller's stake and transfers it back. Both reject zero with ZeroAmount; unstake rejects an amount above the caller's stake with InsufficientStake. They emit Staked and Unstaked respectively. A failed token transfer returning false reverts with TransferFailed.\n\nclaim() first accounts for elapsed units, then reads the current feed price and converts all stored units to reward-token base units as floor(units * price / 1e18), multiplying before dividing. It reverts with InvalidPrice for a zero price, or ZeroAmount if the resulting payout is zero. On success it clears the stored units, transfers the payout to the caller, and emits Claimed with the units consumed, price and payout. A failed transfer returning false reverts with TransferFailed. A reverted claim leaves the account's accrued units unchanged. The current price applies to all units consumed in that claim, regardless of when they accrued.\n\nstakeOf(account) returns the account's current stake. pendingUnits(account) returns its stored units plus units earned since its last update, without converting them. totalStaked() returns the sum of stakes. Calls to stake, unstake, or claim while another of these calls is active revert with Busy. Arithmetic uses Solidity checked uint256 operations, so an intermediate or final overflow reverts. Calls to token and feed contracts that themselves revert propagate their failure. Constructor signature: constructor(address stakingToken_, address rewardToken_, address feed_).",
+  "corpus_role": "benchmark"
+}

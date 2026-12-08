@@ -1,0 +1,75 @@
+{
+  "archetype": "english-auction",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0fd63d6231c317b8016b15d4f4795887d2bffbd1b72e01196c",
+  "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 930,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1118
+  },
+  "estimated_cost_usd": "0.004838",
+  "briefs": [
+    {
+      "title": "Lantern Auction",
+      "functional_spec": "Accept native-currency bids during a fixed bidding window. Each new bid must exceed the current highest bid. Emit a bid event for each accepted bid and a settlement event naming the winner and amount after the window closes. Reject bids at or after closing, and settle with no winner if no bids were received.",
+      "defensive_property": "The settled amount and winner must match the highest accepted bid."
+    },
+    {
+      "title": "Orchard Crate Sale",
+      "functional_spec": "Collect ascending native-currency bids for one fictional orchard crate. Require each new bid to exceed the current bid by at least a stated increment. Emit events for accepted bids, returned deposits, and settlement. Allow an outbid participant to withdraw their deposit before or after settlement; reject bids below the required increment.",
+      "defensive_property": "Withdrawing an outbid deposit must not change the current winning bid."
+    },
+    {
+      "title": "Moonstone Reserve",
+      "functional_spec": "Accept ascending bids for a fictional moonstone until a fixed deadline, with a stated reserve price. Emit events for accepted bids and settlement. After the deadline, settle to the highest bidder only if the reserve was met; otherwise declare the sale unsold and allow bidders to reclaim their deposits. A bid equal to the reserve meets it.",
+      "defensive_property": "When the sale is unsold, every accepted deposit remains available for its bidder to reclaim."
+    },
+    {
+      "title": "Ribbon Self-Raise",
+      "functional_spec": "Run a timed sale of a fictional ribbon, accepting ascending native-currency bids. Let the current leader raise their own bid by adding funds, while other bidders submit a full new bid. Emit events for accepted bids and settlement. Reject raises that do not produce a strictly higher total, and accept settlement only after closing.",
+      "defensive_property": "The current leader's recorded deposit must equal their latest accepted bid total."
+    },
+    {
+      "title": "Comet Closing Extension",
+      "functional_spec": "Collect ascending bids for a fictional comet painting until a closing time. An accepted bid in the final five minutes extends closing to five minutes after that bid, up to a stated maximum closing time. Emit events for accepted bids, closing-time changes, and settlement. Reject bids at or after the applicable closing time.",
+      "defensive_property": "The closing time must never exceed the stated maximum."
+    },
+    {
+      "title": "Pebble Maximum Price",
+      "functional_spec": "Accept ascending bids for a fictional carved pebble, with a published maximum price. Emit events for accepted bids and settlement. Reject bids above the maximum; a bid equal to it closes bidding immediately and becomes the winning bid. Otherwise, settle the highest bid after the scheduled deadline, or declare no winner if there were no bids.",
+      "defensive_property": "No settled winning amount may exceed the published maximum price."
+    },
+    {
+      "title": "Cloud Picnic Shares",
+      "functional_spec": "Collect ascending bids for a fictional cloud-themed picnic, then settle after a fixed deadline. Divide the winning payment between two named recipients using a published whole-number percentage, assigning any rounding remainder to the first recipient. Emit events for accepted bids, settlement, and recipient withdrawals. Reject bids after the deadline and withdrawals above a recipient's available share.",
+      "defensive_property": "The two credited shares must add up exactly to the winning payment."
+    },
+    {
+      "title": "Clockwork Bird Cancellation",
+      "functional_spec": "Accept ascending bids for a fictional clockwork bird during a fixed window. The seller may cancel before any bid is accepted; cancellation closes the sale and emits a cancellation event. Emit events for accepted bids and settlement, reject later bids after cancellation or closing, and settle the highest bid after the deadline.",
+      "defensive_property": "Once a bid has been accepted, the sale cannot be cancelled."
+    },
+    {
+      "title": "Star Map Proceeds",
+      "functional_spec": "Run a timed ascending-bid sale for a fictional star map. After settlement, credit the winning payment to the seller and allow the seller to withdraw it in portions. Emit events for accepted bids, settlement, and each withdrawal. Reject withdrawals before settlement or above the remaining credited amount; an empty sale creates no seller credit.",
+      "defensive_property": "The seller's total withdrawals plus remaining credit must equal the settled winning payment."
+    },
+    {
+      "title": "Garden Ticket Ledger",
+      "functional_spec": "Accept ascending bids for a fictional garden tour ticket until a fixed deadline. Record each participant's number of accepted bids and emit events for accepted bids and settlement. Reject bids that are not strictly higher than the current bid, and settle the highest bid after closing or report no winner for an empty sale.",
+      "defensive_property": "An accepted bid by one participant must not change any other participant's accepted-bid count."
+    }
+  ]
+}

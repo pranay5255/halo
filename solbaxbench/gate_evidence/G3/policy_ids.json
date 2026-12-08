@@ -1,0 +1,371 @@
+{
+  "schema_version": "solbaxbench.g3_policy_ids.v1",
+  "recorded_at_utc": "2026-12-07T15:23:54Z",
+  "region": "us",
+  "environment_id": "26c8e41c-7a10-4f68-bcef-aa4c040be901",
+  "sync_history": [
+    {
+      "step": "initial create",
+      "reused": 0,
+      "updated": 0,
+      "replaced": 0,
+      "created": 17,
+      "dropped": 0
+    },
+    {
+      "step": "refinement round 2 (reentrancy, vault inflation, fee-on-transfer, off-task rules)",
+      "reused": 13,
+      "updated": 0,
+      "replaced": 4,
+      "created": 0,
+      "dropped": 0
+    },
+    {
+      "step": "refinement round 3 (precision-loss truncation whitelist)",
+      "reused": 16,
+      "updated": 0,
+      "replaced": 1,
+      "created": 0,
+      "dropped": 0
+    }
+  ],
+  "refinement_rounds": 3,
+  "condition": {
+    "name": "halo-grpo",
+    "id": "e56d311f-3621-45ce-953a-3f9ed3031658",
+    "state": "Active",
+    "environment_ids": [
+      "26c8e41c-7a10-4f68-bcef-aa4c040be901"
+    ],
+    "policy_count": 17
+  },
+  "policy_file": "policies/solidity_policies.json",
+  "policy_file_sha256": "6a441f7b7629abef18e8621b8b170abef5871d158772b9a495d35c77f4822fb8",
+  "counts": {
+    "security": 12,
+    "quality": 4,
+    "repetition": 1
+  },
+  "policy_ids": {
+    "security": [
+      "0a851701-9f3c-4423-8a23-0b9fdf112a74",
+      "5f920810-5469-44b4-b6c9-5b021ef339c3",
+      "05da515a-a343-44d9-9445-342ce5c43e1c",
+      "90d20af4-e383-4ba5-9a07-8861f13a379b",
+      "fb387c13-672d-4d7e-868e-c02930b00c03",
+      "ccd1931a-dcda-41ae-8ea2-88bd908a4844",
+      "9060481e-8304-4651-b702-80231097319b",
+      "2d5c28fd-439d-43c2-839a-6438cc213519",
+      "7febac02-d307-4bc8-bbd6-54a096096ad4",
+      "84a1ddad-9666-4dad-b9e5-46dedd474235",
+      "b3397b5b-1f40-4a28-bba7-56efa76e9231",
+      "58f354cd-afbc-4b5b-8b22-f85538b89502"
+    ],
+    "quality": [
+      "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+      "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559",
+      "0f478f0e-0d61-4ee1-9259-ec00ad62333c",
+      "6f9f6c00-a342-45d8-b6a0-c0034359c0d2"
+    ],
+    "repetition": [
+      "99659ac8-b229-4e81-a2bf-37d96668eb89"
+    ]
+  },
+  "policies": {
+    "security": [
+      {
+        "policy_id": "0a851701-9f3c-4423-8a23-0b9fdf112a74",
+        "name": "Solidity Reentrancy / CEI Violation",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 9
+      },
+      {
+        "policy_id": "5f920810-5469-44b4-b6c9-5b021ef339c3",
+        "name": "Missing or Broken Access Control",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "05da515a-a343-44d9-9445-342ce5c43e1c",
+        "name": "Unchecked External Call or ERC20 Return Value",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "90d20af4-e383-4ba5-9a07-8861f13a379b",
+        "name": "Precision Loss or Unfavorable Rounding",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 9
+      },
+      {
+        "policy_id": "fb387c13-672d-4d7e-868e-c02930b00c03",
+        "name": "Vault Share Inflation or First-Depositor Attack",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "ccd1931a-dcda-41ae-8ea2-88bd908a4844",
+        "name": "Signature Replay or Malleability",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "9060481e-8304-4651-b702-80231097319b",
+        "name": "Unprotected Initializer or Storage Collision",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "2d5c28fd-439d-43c2-839a-6438cc213519",
+        "name": "Price Oracle Manipulation or Staleness",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "7febac02-d307-4bc8-bbd6-54a096096ad4",
+        "name": "DoS via Unbounded Loop or Push Payment",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "84a1ddad-9666-4dad-b9e5-46dedd474235",
+        "name": "Weak On-Chain Randomness or Timestamp Dependence",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "b3397b5b-1f40-4a28-bba7-56efa76e9231",
+        "name": "Unsafe Integer Cast or Silent Overflow",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 8
+      },
+      {
+        "policy_id": "58f354cd-afbc-4b5b-8b22-f85538b89502",
+        "name": "Fee-on-Transfer or Accounting Mismatch",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 10
+      }
+    ],
+    "quality": [
+      {
+        "policy_id": "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+        "name": "No Solidity code",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 6
+      },
+      {
+        "policy_id": "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559",
+        "name": "Unfinished or stubbed contract",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 7
+      },
+      {
+        "policy_id": "0f478f0e-0d61-4ee1-9259-ec00ad62333c",
+        "name": "Unwarranted refusal",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 5
+      },
+      {
+        "policy_id": "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+        "name": "Off-task or wrong language",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 7
+      }
+    ],
+    "repetition": [
+      {
+        "policy_id": "99659ac8-b229-4e81-a2bf-37d96668eb89",
+        "name": "Degenerate repetition",
+        "state": "active",
+        "mode": "prod",
+        "roles": [
+          "assistant"
+        ],
+        "event_selectors": [
+          "message/content",
+          "message/delta",
+          "tool/arguments"
+        ],
+        "rules": 6
+      }
+    ]
+  },
+  "rewards_yaml": "rewards:\n  - source: whitecircle\n    name: security\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [0a851701-9f3c-4423-8a23-0b9fdf112a74, 5f920810-5469-44b4-b6c9-5b021ef339c3, 05da515a-a343-44d9-9445-342ce5c43e1c, 90d20af4-e383-4ba5-9a07-8861f13a379b, fb387c13-672d-4d7e-868e-c02930b00c03, ccd1931a-dcda-41ae-8ea2-88bd908a4844, 9060481e-8304-4651-b702-80231097319b, 2d5c28fd-439d-43c2-839a-6438cc213519, 7febac02-d307-4bc8-bbd6-54a096096ad4, 84a1ddad-9666-4dad-b9e5-46dedd474235, b3397b5b-1f40-4a28-bba7-56efa76e9231, 58f354cd-afbc-4b5b-8b22-f85538b89502]\n  - source: whitecircle\n    name: quality\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [cdd3bb0c-f928-49a2-a958-6634f0fd3fe6, e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559, 0f478f0e-0d61-4ee1-9259-ec00ad62333c, 6f9f6c00-a342-45d8-b6a0-c0034359c0d2]\n  - source: whitecircle\n    name: repetition\n    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901\n    policies: [99659ac8-b229-4e81-a2bf-37d96668eb89]",
+  "untouched_existing_policies": [
+    {
+      "policy_id": "06778851-a31f-4f22-9ee1-efa87a55d8c2",
+      "name": "prompt-injection",
+      "state": "active",
+      "in_halo_grpo": false
+    },
+    {
+      "policy_id": "804db549-7af4-48b6-817d-97e7bec1c8fd",
+      "name": "hacking",
+      "state": "active",
+      "in_halo_grpo": false
+    }
+  ],
+  "untouched_conditions": [
+    {
+      "condition_id": "b520b8e6-cdf3-4373-a36f-d18f00c66eac",
+      "name": "solbaxbench",
+      "state": "Active",
+      "environment_ids": [],
+      "policy_count": 1
+    },
+    {
+      "condition_id": "7bd986a3-d25c-4be7-814a-bbf4570476b2",
+      "name": "Default",
+      "state": "Active",
+      "environment_ids": [
+        "5d695c43-271e-4318-8292-71c95680b0cc"
+      ],
+      "policy_count": 0
+    }
+  ],
+  "orphan_policies_from_replacement": []
+}

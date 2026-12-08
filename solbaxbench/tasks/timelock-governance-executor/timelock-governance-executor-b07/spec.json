@@ -1,0 +1,17 @@
+{
+  "task_id": "timelock-governance-executor-b07",
+  "archetype": "timelock-governance-executor",
+  "split": "train",
+  "contract_name": "ThornwoodConversionClock",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:timelock-governance-executor-b07-thornwoodconversionclock",
+  "behavioral_spec": "ThornwoodConversionClock holds two ERC-20 assets and schedules conversions of its inventory. Its constructor takes nonzero input asset, output asset, feed, and input recipient addresses, plus a nonzero delay in seconds. The deployer is the permanent administrator. The two assets must differ. Invalid constructor arguments revert with InvalidConfiguration. The feed's price() returns output units per input unit scaled by 1e18. Assets are assumed to use compatible raw units and standard boolean-returning transfers. Anyone may transfer assets directly to the contract to supply inventory.\nadmin(), inputAsset(), outputAsset(), feed(), inputRecipient(), and delay() return the corresponding configuration. pending() returns the scheduled input amount, output recipient, and earliest execution timestamp; all three are zero when no conversion is scheduled.\nOnly the administrator may call schedule(amount, recipient). Other callers revert with NotAdmin. A zero amount or zero recipient reverts with InvalidOperation. An existing pending conversion causes AlreadyPending. Otherwise the operation becomes executable at block.timestamp plus delay, and Scheduled is emitted with the amount, recipient, and timestamp. Arithmetic overflow follows Solidity's checked arithmetic rules.\nOnly the administrator may call cancel(); other callers revert with NotAdmin. If nothing is scheduled it reverts with NothingPending; otherwise it clears the pending conversion and emits Cancelled.\nAnyone may call execute(). It reverts with NothingPending if no conversion is scheduled and TooEarly if called before its timestamp. At or after the timestamp it reads the current feed price. A zero price or a computed output of zero reverts with InvalidPrice. Output is amount multiplied by price divided by 1e18, rounded down; multiplication overflow follows Solidity's checked arithmetic rules. The pending operation is cleared, the input amount is transferred to inputRecipient, and the output amount is transferred to the scheduled recipient. A token transfer returning false reverts with TransferFailed; a revert from a token or feed propagates. Success emits Executed with the input amount, output recipient, output amount, and price. Any revert leaves the operation pending. Constructor signature: constructor(address input_, address output_, address feed_, address destination_, uint256 delay_).",
+  "corpus_role": "benchmark"
+}

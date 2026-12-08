@@ -1,0 +1,84 @@
+# SolBaxBench — Halo Offline GRPO, mode `thinking_on_capped` (default arm of the G4 24x8 A/B pilot).
+#
+# Every key below is declared by one of the four dataclasses scripts/training/grpo/offline.py hands to
+# parse_script_args (OfflineGRPOScriptArguments, OfflineGRPOConfig, ModelArguments, ParallelismArguments), verified
+# on CPU by scripts/halo_config_schema.py and tests/test_offline_grpo_config.py. The generation budget, the model
+# revision and the template pin come from configs/runtime_settings.json, which is the single source of truth for
+# generation, scoring, evaluation and this config:
+#   max_completion_length 8192 = thinking_token_budget 4096 + max_answer_tokens 4096
+#
+# Launch: torchrun --nproc_per_node=4 scripts/training/grpo/offline.py <this config>
+# Related: agent-docs/training-methods/grpo/offline.md, TASKS_SPEC.md (T5.1, TI-1).
+
+# --- Model (pinned revision; see configs/runtime_settings.json) ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+attn_implementation: sdpa  # only viable backend for Gemma 4 (global_head_dim 512)
+moe_balancing: none       # Gemma 4 has no aux-loss wiring and no bias-update export
+
+# --- Chat template (byte-identical to Halo's file; see configs/templates/) ---
+# The same file is served to vLLM (--chat-template), so the trainer's render and the rollout's prompt are the same
+# tokens. The completions carry reasoning_content, which this template renders as <|channel>thought ... <channel|>.
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+
+# --- Parallelism (EP=4: one dispatch group per H200:4 update container) ---
+expert_parallel_size: 4
+
+# --- Dataset (one prompt group per row: prompt, completions, rewards) ---
+# The launcher points this at the round's file; scripts/score_offline_grpo_solbax.py writes it.
+dataset:
+  - data/offline_grpo_round_1.jsonl
+test_size: 0.05           # the trainer always reads a 'test' split; checkpoint selection stays on data/val.jsonl
+
+# --- Sequence lengths (must equal configs/runtime_settings.json) ---
+max_prompt_length: 2560
+max_completion_length: 8192
+
+# --- Offline GRPO hyperparameters (TI-1 pins) ---
+advantage_method: z_norm
+loss_type: dapo
+kl_beta: 0.04                      # k3 KL against one reference sweep written to reference_logps.pt
+initial_min_log_prob: -0.5         # schedules down to min_log_prob
+min_log_prob: -3.0
+drop_degenerate_groups: true       # second safeguard behind the TI-3 curriculum
+use_chunked_grpo_logprobs: true    # vocab-chunked softmax: bounds the loss-forward peak on 8k completions
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 1.0
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_grad_norm: 1.0
+gradient_checkpointing: true
+# The reentrant switch is this nested dict. `gradient_checkpointing_use_reentrant` is not a declared key (EP force-
+# promotes use_reentrant, and a flat key would be refused by the parser before the run starts).
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Output ---
+output_dir: checkpoints/offline-grpo-solbaxbench-think-r1
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Generation callback: off, so the run spends no GPU tokens on example generations ---
+generate_eval_examples: false
+
+# --- Data loading ---
+dataloader_num_workers: 2
+dataloader_drop_last: true
+remove_unused_columns: false
+
+# --- Reproducibility ---
+seed: 0

@@ -1,0 +1,17 @@
+{
+  "task_id": "payment-splitter-b01",
+  "archetype": "payment-splitter",
+  "split": "train",
+  "contract_name": "LindenTriplePaymentDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:payment-splitter-b01-lindentriplepaymentdesk",
+  "behavioral_spec": "Implement a native ETH payment desk with three fixed recipients supplied at construction. Each recipient must be nonzero and distinct; otherwise construction reverts with InvalidRecipients. fund() accepts a positive payment, divides it into three equal integer shares, credits one share to each recipient, and assigns the remainder to the first recipient. It emits Funded with the sender and amount. A zero payment reverts with ZeroAmount. A recipient with a positive credit may call request() to move its entire credit into a pending payment, emitting Requested. If the caller already has a pending payment, request() reverts with AlreadyPending; otherwise, if the caller has no credit, it reverts with NoCredit. Any account may call execute(recipient) to send that recipient's pending payment. If there is no pending payment, it reverts with NoPending. Each pending payment is paid at most once: after a successful execution the recipient's pending amount is zero, so a further execute for that recipient reverts with NoPending, and if the native transfer fails, execute reverts with TransferFailed and the pending payment remains recorded. A successful execution emits Executed. New funding may create additional credit while a payment is pending. recipient(index) returns the recipient at index 0, 1, or 2 and reverts with InvalidIndex for any other index. creditOf(account) and pendingOf(account) return the corresponding amounts. There is no receive or fallback function. Constructor signature: constructor(address a, address b, address c).",
+  "corpus_role": "benchmark"
+}

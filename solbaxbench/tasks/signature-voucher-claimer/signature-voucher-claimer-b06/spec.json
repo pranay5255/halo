@@ -1,0 +1,17 @@
+{
+  "task_id": "signature-voucher-claimer-b06",
+  "archetype": "signature-voucher-claimer",
+  "split": "train",
+  "contract_name": "SycamoreVoucherBatch",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:signature-voucher-claimer-b06-sycamorevoucherbatch",
+  "behavioral_spec": "Implement a batch voucher redemption contract for ERC20 payouts. The constructor takes the token address, the signer account, and a maximum distributable amount; these are exposed through token(), issuer(), and allocationCap(). fund(amount) pulls amount tokens from the caller into the contract using transferFrom and reverts with TokenTransferFailed when the token call returns false. claimBatch(recipients, amounts, nonces, deadlines, signatures) processes several signed entries in one call and pays tokens from the contract to each listed recipient. All five arrays must have the same length or the call reverts with LengthMismatch. Each entry is validated independently in order: if the current block timestamp is greater than its deadline the call reverts with Expired; if the provided nonce does not equal the next unused nonce for that recipient the call reverts with NonceUsed; if the signature is not 65 bytes, has v other than 27 or 28, has s above half of the secp256k1 curve order, or does not recover the issuer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), recipient, amount, nonce, deadline)), the call reverts with InvalidSignature. Before performing any token transfers, the contract sums the batch amounts and reverts with AllocationExceeded if totalClaimed plus the batch sum would exceed allocationCap, or with InsufficientTokenBalance if the contract token balance is below the batch sum. On success it consumes every entry nonce, increases totalClaimed by the batch sum, transfers each amount to its recipient using transfer, reverts with TokenTransferFailed if any transfer returns false, and emits BatchEntryClaimed for every processed entry. nextNonce(account) returns the next unused nonce for that recipient. totalClaimed() returns the cumulative claimed amount. Constructor signature: constructor(address token_, address issuer_, uint256 allocationCap_).",
+  "corpus_role": "benchmark"
+}

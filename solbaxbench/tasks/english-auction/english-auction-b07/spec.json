@@ -1,0 +1,17 @@
+{
+  "task_id": "english-auction-b07",
+  "archetype": "english-auction",
+  "split": "train",
+  "contract_name": "HarborMilestoneAuction",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+  "source_lineage": "original:english-auction-b07-harbormilestoneauction",
+  "behavioral_spec": "Implement a single-lot English-style ascending-bid auction in native ETH. startAuction(startingBid, duration) opens the auction for the caller as seller, records the start price and end time, and emits AuctionStarted; it reverts with AuctionAlreadyStarted when an auction has already been opened, with InvalidStartPrice for a zero start price, and with InvalidDuration for a zero duration. bid() accepts native ETH and records the sender as the new highest bidder when the amount is at least the start price for the first bid or strictly greater than the current highest bid; it reverts with AuctionNotStarted before the auction opens, AuctionAlreadySettled after settlement, AuctionClosed at or after the end time, SellerCannotBid when the seller bids, and BidTooLow when the amount is too small. Each previous highest bid is added to pendingReturns for that bidder. settleAuction() closes the auction after the end time, records the winner and winning amount, and emits AuctionSettled; it reverts with AuctionNotStarted before opening, AuctionAlreadySettled after settlement, AuctionStillOpen before the end time, and NoBids when no valid bid was placed. recordMilestone() lets only the seller mark the post-settlement condition as met and emits MilestoneRecorded; it reverts with AuctionNotSettled before settlement, NotSeller for another caller, and MilestoneAlreadyRecorded when already set. releaseProceeds() lets only the seller release the winning bid after the milestone is met, marks the proceeds as released, sends the winning amount to the seller with a native transfer, and emits ProceedsReleased; it reverts with AuctionNotSettled, MilestoneNotRecorded, ProceedsAlreadyReleased, NotSeller, or TransferFailed as applicable. withdrawRefund() sends the caller's accumulated pendingReturns to the caller, clears that entry, and emits RefundWithdrawn; it reverts with NothingToWithdraw when the entry is zero and TransferFailed when the native transfer fails. highestBid(), highestBidder(), pendingReturns(bidder), auctionEndTime(), seller(), settled(), milestoneMet(), and proceedsReleased() expose the auction state. The contract holds native ETH from bids and has no receive() fallback, so ETH enters only through bid(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

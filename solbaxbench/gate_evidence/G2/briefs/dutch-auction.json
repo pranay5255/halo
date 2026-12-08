@@ -1,0 +1,75 @@
+{
+  "archetype": "dutch-auction",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_021390bdeed3b774016b15d5c6d1dc87d29150665968a3fc53",
+  "usage": {
+    "input_tokens": 190,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1218,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1408
+  },
+  "estimated_cost_usd": "0.00628",
+  "briefs": [
+    {
+      "title": "Orchard Crate Sale",
+      "functional_spec": "A grower offers a fixed number of apple crates. The price starts at a stated amount and falls by a fixed step each day until it reaches a floor. A buyer may purchase one or more available crates, paying at least the current total; any excess is refunded. Emit a purchase event with the buyer, quantity, and unit price, and a refund event when excess is returned. Reject zero quantities, purchases above remaining stock, and insufficient payments. At and below the floor, the price stays at the floor.",
+      "defensive_property": "After each successful purchase, remaining crates equal the starting inventory minus the total crates sold."
+    },
+    {
+      "title": "Museum Print Countdown",
+      "functional_spec": "A museum sells numbered prints at a price that decreases once per hour. Buyers may reserve one available print by paying the current price, with any excess refunded. Each successful reservation receives the lowest unassigned print number and emits a reservation event; emit a refund event for any excess. Reject reservations before opening, after closing, or when all prints are reserved. The closing time is exclusive, and the price cannot fall below its stated minimum.",
+      "defensive_property": "Every successful reservation has a distinct print number within the offered range."
+    },
+    {
+      "title": "Lantern Bundle Market",
+      "functional_spec": "A workshop offers lanterns in bundles of three. The bundle price drops by a stated amount after each successful bundle purchase, down to a floor. A buyer may buy one bundle per transaction and receives a refund of any payment above the current bundle price. Emit events for each bundle sale and any refund. Reject a purchase when fewer than three lanterns remain or payment is insufficient; leftover lanterns are not sold individually.",
+      "defensive_property": "Each successful sale reduces remaining lantern inventory by exactly three."
+    },
+    {
+      "title": "Seaside Ticket Release",
+      "functional_spec": "A seaside show sells a fixed supply of tickets at a price that decreases linearly with elapsed whole minutes, subject to a minimum. A buyer can purchase several tickets up to a stated per-buyer lifetime limit. Refund payment above the total price and emit events for purchases and refunds. Reject zero-ticket requests, requests exceeding available tickets or the buyer limit, and underpayment. Sales stop at the stated end time, which is exclusive.",
+      "defensive_property": "A buyer's recorded ticket count never exceeds the stated per-buyer limit."
+    },
+    {
+      "title": "Pottery Sale with Restocking",
+      "functional_spec": "A potter offers cups at a price that falls by fixed steps over time to a floor. The potter may add cups to inventory while the sale is open, and buyers may purchase available cups with excess payment refunded. Emit events for restocking, purchases, and refunds. Reject zero-quantity restocks and purchases, insufficient payment, and purchases above current inventory. Restocking does not restart the price schedule.",
+      "defensive_property": "Restocking changes available inventory without changing the number of cups already recorded as sold."
+    },
+    {
+      "title": "Fictional Seed Pack Sale",
+      "functional_spec": "A garden club sells a limited supply of seed packs, with the unit price decreasing each day to a stated floor. Each purchase has a stated maximum quantity, and a buyer may cancel an entire purchase before the cancellation deadline to return its packs to inventory and receive the amount originally charged. Refund excess payment at purchase and emit events for purchases, cancellations, and refunds. Reject unavailable quantities, insufficient payment, repeated cancellations, and cancellations at or after the deadline.",
+      "defensive_property": "Canceling an eligible purchase restores exactly its pack quantity to available inventory."
+    },
+    {
+      "title": "Festival Badge Allocation",
+      "functional_spec": "A festival sells badges at a price that falls by a fixed amount after each hour, with a minimum price. Each buyer may hold at most one badge. A holder may return the badge before the return deadline for the price originally charged, making it available again; excess purchase payment is refunded. Emit events for sales, returns, and refunds. Reject purchases by current holders, sales when no badges are available, underpayment, and returns at or after the deadline.",
+      "defensive_property": "At all times, available badges plus badges held by buyers equal the original badge supply."
+    },
+    {
+      "title": "Board Game Preorder Window",
+      "functional_spec": "A publisher offers a limited number of game preorders. The price decreases in scheduled steps during the preorder window and remains at its floor if the schedule reaches it. Buyers may place orders for available copies, with excess payment refunded. After the window closes, the publisher may mark each order fulfilled once. Emit events for orders, refunds, and fulfillment. Reject orders outside the window, zero quantities, insufficient payment, and fulfillment of an unknown or already fulfilled order.",
+      "defensive_property": "Fulfilling one order does not change the quantity or fulfillment status of any other order."
+    },
+    {
+      "title": "Chocolate Box Price Ladder",
+      "functional_spec": "A confectioner sells a fixed inventory of chocolate boxes. The unit price starts at a stated value and decreases by one step whenever cumulative boxes sold reaches a stated multiple, never going below the floor. A purchase uses the price in effect before that purchase for all boxes in the order, and excess payment is refunded. Emit events for sales, refunds, and changes to the price tier. Reject zero quantities, quantities above inventory, and insufficient payments.",
+      "defensive_property": "The price tier after a successful purchase corresponds to the cumulative number of boxes sold, including all thresholds crossed by that purchase."
+    },
+    {
+      "title": "Raincoat Sale Proceeds",
+      "functional_spec": "A shop sells a limited supply of raincoats at a price that decreases by fixed daily steps to a floor. Buyers may purchase available coats and receive any excess payment back. The shopkeeper may withdraw accumulated sale proceeds in whole or in part. Emit events for purchases, refunds, and withdrawals. Reject zero-quantity purchases, purchases beyond inventory, underpayment, zero withdrawals, and withdrawals above accumulated proceeds.",
+      "defensive_property": "Accumulated proceeds equal the total prices charged for successful purchases minus the total amounts withdrawn."
+    }
+  ]
+}

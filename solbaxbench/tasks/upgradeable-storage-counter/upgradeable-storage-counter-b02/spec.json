@@ -1,0 +1,17 @@
+{
+  "task_id": "upgradeable-storage-counter-b02",
+  "archetype": "upgradeable-storage-counter",
+  "split": "train",
+  "contract_name": "WillowVersionCounter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unprotected Initializer or Storage Collision"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:upgradeable-storage-counter-b02-willowversioncounter",
+  "behavioral_spec": "Implement counter logic suitable for persistent storage across versioned implementations. Initially the instance is uninitialized. The deploying account is recorded at deployment and initialize(operator, initialCount) may be called only by that deploying account, so no other account can initialize the instance even before it is initialized; it may be called once, requires a nonzero operator, sets version to 1 and records the initial count. initializeV2(newOperator) migrates version 1 to version 2, may only be called by the current operator, requires a nonzero new operator, and preserves the count and any pending request. It assigns the new operator and emits Migrated. All other state-changing functions require initialization. requestIncrease(amount) may only be called by the operator, requires a positive amount and no existing request, records the amount without changing the count, and emits IncreaseRequested. executeIncrease() may only be called by the operator and requires an existing request; it clears the request, adds the amount to the count, and emits IncreaseExecuted with the amount and resulting count. Arithmetic overflow reverts under Solidity's checked arithmetic and leaves the request intact. operator(), count(), pendingIncrease(), and version() return their stored values, including zero before initialization. initialize emits Initialized with the operator and initial count. Revert with AlreadyInitialized for a repeated initialize; NotInitialized when a function requiring initialization is called before initialization; Unauthorized for a non-operator caller after initialization; InvalidOperator for a zero operator; InvalidAmount for a zero request; RequestExists when a request is already pending; NoRequest when execution has no pending request; and WrongVersion when migration is attempted from a version other than 1. For initialize, check AlreadyInitialized before InvalidOperator. For migration, check initialization, authorization, version, then the new operator. For request and execution, check initialization and authorization before their other conditions. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

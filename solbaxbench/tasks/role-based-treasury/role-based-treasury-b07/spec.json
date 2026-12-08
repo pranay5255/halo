@@ -1,0 +1,17 @@
+{
+  "task_id": "role-based-treasury-b07",
+  "archetype": "role-based-treasury",
+  "split": "train",
+  "contract_name": "MistralConversionTreasury",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:role-based-treasury-b07-mistralconversiontreasury",
+  "behavioral_spec": "Implement a token conversion treasury with a deployer administrator and an initially unset conversion officer. The constructor takes distinct nonzero input token, output token, and price feed addresses; invalid addresses revert with InvalidAddress. Tokens follow the standard boolean-returning transfer and transferFrom methods. The treasury may receive output tokens through ordinary token transfers. admin(), officer(), inputToken(), outputToken(), and priceFeed() return the corresponding addresses. setOfficer(account) may only be called by the administrator, otherwise it reverts with NotAdmin; it sets the officer, including allowing the zero address to disable conversions, and emits OfficerSet. convert(recipient, amountIn) may only be called by the officer, otherwise it reverts with NotOfficer. A zero recipient reverts with InvalidAddress and a zero input amount reverts with ZeroAmount. The feed's price() returns output base units per input base unit scaled by 1e18. A zero price reverts with InvalidPrice. The output amount is amountIn multiplied by price and divided by 1e18, rounded down; arithmetic overflow follows Solidity's checked arithmetic and a zero result reverts with ZeroAmount. The treasury collects amountIn input tokens from the officer using transferFrom and transfers the calculated output tokens to recipient. A false return from either token operation reverts with TokenTransferFailed; a token or feed revert propagates. On success it emits Converted with the officer, recipient, input amount, and output amount, and returns the output amount. All changes made by a failed conversion are rolled back. Constructor signature: constructor(address input_, address output_, address feed_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "fixed-price-token-crowdsale-b02",
+  "archetype": "fixed-price-token-crowdsale",
+  "split": "train",
+  "contract_name": "BirchPendingTokenSale",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:fixed-price-token-crowdsale-b02-birchpendingtokensale",
+  "behavioral_spec": "Implement a fixed-price token sale with a request followed by execution. The constructor takes a token address, a positive token-unit cap, a positive price numerator, and a positive price denominator; a zero token address or zero numeric argument reverts with InvalidConfig. The deployer is the payment recipient. Token amounts are expressed in the token's smallest units. The sale must be funded with tokens separately. A request reserves capacity and records both the requested amount and its payment quote. The quote is the amount multiplied by the numerator, divided by the denominator, rounded up to the next whole wei when there is a remainder. Solidity checked arithmetic applies to the multiplication and other arithmetic. request(amount) reverts with InvalidAmount if amount is zero, Pending if the caller already has a request, and CapExceeded if the amount exceeds the remaining capacity after both sold and reserved amounts. On success it records the amount and quote, increases reserved capacity, and emits Requested. cancel() requires a caller request or reverts with NoRequest; it releases the reservation, clears the request, and emits Cancelled. execute() requires a caller request or reverts with NoRequest, and requires exactly the recorded quote as msg.value or reverts with WrongPayment. It clears the request, moves its amount from reserved to sold, transfers the tokens to the caller, forwards the payment to the deployer, and emits Executed. A token transfer returning false or a failed native payment reverts with TransferFailed; a revert from the token call propagates. All changes are rolled back if execution fails. requestOf(account) returns the recorded amount and quote, or zeros if none. totals() returns sold and reserved amounts. config() returns the token, payment recipient, cap, price numerator, and price denominator. The contract has no receive or fallback function. Constructor signature: constructor(address token_, uint256 cap_, uint256 numerator_, uint256 denominator_).",
+  "corpus_role": "benchmark"
+}

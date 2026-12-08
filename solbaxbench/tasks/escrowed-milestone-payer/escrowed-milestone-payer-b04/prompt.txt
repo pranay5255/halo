@@ -1,0 +1,48 @@
+Implement a self-contained Solidity smart contract named `FennelMilestoneEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error Unauthorized();
+    error ZeroAddress();
+    error ZeroAmount();
+    error AlreadyExists();
+    error NotFound();
+    error AlreadyAccepted();
+    error NotAccepted();
+    error AlreadyPaid();
+    error TransferFailed();
+
+    event OperatorSet(address indexed operator);
+    event Funded(uint256 indexed id, address indexed beneficiary, uint256 amount);
+    event Accepted(uint256 indexed id);
+    event Collected(uint256 indexed id, address indexed beneficiary, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function setOperator(address next) external;
+    function fund(uint256 id, address beneficiary) external payable;
+    function accept(uint256 id) external;
+    function collect(uint256 id) external;
+    function milestone(uint256 id) external view returns (address beneficiary, uint256 amount, bool accepted, bool paid);
+}
+```
+
+Functional Specification:
+FennelMilestoneEscrow holds native ETH for individually funded milestones. The deployer is the admin, and the constructor sets the initial operator; a zero operator reverts with ZeroAddress. admin() and operator() return the current roles. The admin can call setOperator with a nonzero address, emitting OperatorSet; other callers revert with Unauthorized and a zero address reverts with ZeroAddress. The admin can call fund(id, beneficiary) with a nonzero ETH value to create a milestone, emitting Funded. The beneficiary must be nonzero, and each id can be funded only once, including after payment. Unauthorized callers revert with Unauthorized, a zero beneficiary with ZeroAddress, zero value with ZeroAmount, and a previously used id with AlreadyExists, checked in that order. The operator can call accept(id) to accept an existing, not-yet-accepted milestone, emitting Accepted. Other callers revert with Unauthorized, an unknown id with NotFound, and a milestone already accepted with AlreadyAccepted, checked in that order. Only the milestone beneficiary may call collect(id) after acceptance and before payment. Unknown ids revert with NotFound, other callers with Unauthorized, unaccepted milestones with NotAccepted, and already paid milestones with AlreadyPaid, checked in that order. A successful collection sends the milestone's entire amount to its beneficiary, marks it paid, and emits Collected. If the native transfer fails, collect reverts with TransferFailed and the milestone remains unpaid. milestone(id) returns beneficiary, amount, accepted, and paid; for an unknown id all values are zero or false. The contract has no receive or fallback function. Constructor signature: constructor(address initialOperator).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

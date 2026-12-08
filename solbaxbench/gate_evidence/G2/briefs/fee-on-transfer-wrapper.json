@@ -1,0 +1,75 @@
+{
+  "archetype": "fee-on-transfer-wrapper",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0a6a259cff250f46016b15d5ad286c87d2b99ef8b1857ff5c3",
+  "usage": {
+    "input_tokens": 189,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1072,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1261
+  },
+  "estimated_cost_usd": "0.005549",
+  "briefs": [
+    {
+      "title": "Garden Token Wrapper",
+      "functional_spec": "A wrapper accepts deposits of one Garden token and issues one wrapper unit per token received. Holders may redeem any positive number of their units for the same number of Garden tokens. Emit Deposit and Redemption events identifying the holder and amount. Reject zero amounts and redemptions above the holder's balance.",
+      "defensive_property": "After each successful operation, the total wrapper units equal the sum of all holder balances and the Garden tokens held by the contract."
+    },
+    {
+      "title": "Workshop Batch Wrapper",
+      "functional_spec": "A workshop wrapper accepts deposits of one Craft token only in whole batches of 10 tokens and issues one unit per batch. A holder may redeem whole units for 10 tokens each. Emit BatchDeposited and BatchRedeemed events with the holder, batch count, and token amount. Reject zero batches, deposits not divisible by 10, and redemptions exceeding the holder's units.",
+      "defensive_property": "Every outstanding wrapper unit corresponds to exactly 10 Craft tokens held by the contract."
+    },
+    {
+      "title": "Harbor Voucher Wrapper",
+      "functional_spec": "A harbor wrapper accepts Dock tokens and issues transferable voucher units one for one. Holders may transfer positive amounts of vouchers to other accounts or redeem them for Dock tokens. Emit Deposit, Transfer, and Redemption events with the relevant accounts and amounts. Reject zero amounts, transfers to the zero account, and transfers or redemptions above the holder's balance.",
+      "defensive_property": "Transferring vouchers preserves the total number of outstanding vouchers and does not change the contract's Dock token balance."
+    },
+    {
+      "title": "Orchard Recipient Wrapper",
+      "functional_spec": "An orchard wrapper lets a depositor supply Fruit tokens and choose a recipient for the matching wrapper units. A holder may redeem units to a chosen recipient for the same number of Fruit tokens. Emit Deposit and Redemption events identifying the acting holder, recipient, and amount. Reject zero amounts, the zero account as recipient, and redemptions above the holder's balance.",
+      "defensive_property": "A deposit changes only the chosen recipient's wrapper balance, while a redemption reduces only the redeeming holder's wrapper balance."
+    },
+    {
+      "title": "Museum Capped Wrapper",
+      "functional_spec": "A museum wrapper accepts Exhibit tokens and issues matching wrapper units up to a fixed total supply cap set when the contract is created. Holders may redeem units one for one, making room for later deposits. Emit Deposit and Redemption events with the holder and amount. Reject zero amounts, deposits that would exceed the cap, and redemptions above the holder's balance.",
+      "defensive_property": "The total number of outstanding wrapper units never exceeds the stated cap."
+    },
+    {
+      "title": "Library Timed Wrapper",
+      "functional_spec": "A library wrapper accepts Page tokens until a fixed closing time and issues one unit per token. Holders may redeem their units one for one at any time, including after deposits close. Emit Deposit and Redemption events with the holder and amount. Reject zero amounts, deposits at or after closing, and redemptions above the holder's balance.",
+      "defensive_property": "Passing the closing time does not alter any holder's existing wrapper balance or ability to redeem it."
+    },
+    {
+      "title": "Meadow Partial Redemption",
+      "functional_spec": "A meadow wrapper accepts Seed tokens and issues matching units. A holder may redeem part or all of their units, specifying a positive amount and receiving the same number of Seed tokens. Emit Deposit and Redemption events with the holder, amount, and holder's resulting unit balance. Reject zero amounts and redemptions above the holder's balance.",
+      "defensive_property": "A partial redemption leaves the holder's remaining units equal to their prior balance minus the redeemed amount."
+    },
+    {
+      "title": "Festival Daily Deposit Wrapper",
+      "functional_spec": "A festival wrapper accepts Light tokens and issues matching units, with a fixed maximum number of tokens each account may deposit per calendar day. Holders may redeem units one for one without a daily redemption limit. Emit Deposit and Redemption events with the holder and amount. Reject zero amounts, deposits exceeding the holder's remaining daily allowance, and redemptions above the holder's balance.",
+      "defensive_property": "One account's deposits do not reduce another account's daily deposit allowance."
+    },
+    {
+      "title": "River Minimum Deposit Wrapper",
+      "functional_spec": "A river wrapper accepts Stream tokens in deposits at or above a fixed minimum and issues one unit per token. Holders may redeem any positive number of units for the same number of Stream tokens, even when the redemption is below the deposit minimum. Emit Deposit and Redemption events with the holder and amount. Reject deposits below the minimum and redemptions that are zero or exceed the holder's balance.",
+      "defensive_property": "The minimum deposit rule never prevents a holder from redeeming a valid positive balance below that minimum."
+    },
+    {
+      "title": "Observatory Multi-Token Wrapper",
+      "functional_spec": "An observatory wrapper supports two designated tokens, Star and Moon, with a separate one-for-one wrapper balance for each. A holder may deposit either token and redeem units of that token for the same token. Emit Deposit and Redemption events naming the token, holder, and amount. Reject unsupported tokens, zero amounts, and redemptions above the holder's balance for the selected token.",
+      "defensive_property": "Depositing or redeeming one supported token leaves all wrapper balances and contract holdings for the other token unchanged."
+    }
+  ]
+}

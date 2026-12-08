@@ -1,0 +1,74 @@
+Implement a self-contained Solidity smart contract named `JunctureTierVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientShares();
+    error TransferFailed();
+
+    event Deposited(address indexed account, uint256 assets, uint256 fee, uint256 shares);
+    event Redeemed(address indexed account, uint256 shares, uint256 grossAssets, uint256 fee, uint256 assetsOut);
+
+    function asset() external view returns (address);
+    function totalShares() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function depositFeeBps(uint256 assets) external pure returns (uint256);
+    function redeemFeeBps(uint256 grossAssets) external pure returns (uint256);
+    function previewDeposit(uint256 assets) external view returns (uint256 shares, uint256 fee);
+    function previewRedeem(uint256 shares) external view returns (uint256 assetsOut, uint256 fee);
+    function deposit(uint256 assets) external returns (uint256 shares);
+    function redeem(uint256 shares) external returns (uint256 assetsOut);
+}
+```
+
+Functional Specification:
+Implement a single-asset share vault for an ERC20 token with volume-based fees on entry and exit. The constructor takes the asset token address, exposed by asset(). Users deposit asset tokens and receive proportional shares, and later redeem shares for a proportional amount of the vault's assets. The vault must keep proportional accounting even if asset tokens are sent to the vault outside the deposit function.
+
+The fee schedule depends on the asset volume involved in the action. For deposits, the fee is determined from the deposited asset amount before minting shares: amounts below 100 units use 300 basis points, amounts from 100 up to but not including 1000 units use 100 basis points, and amounts of 1000 units or more use 25 basis points. The deposit fee stays inside the vault. Shares are minted only for the net assets after the fee.
+
+For redemptions, the vault first computes the gross asset value represented by the shares being burned. The redemption fee is then based on that gross asset value using the same tier thresholds and basis points. The fee stays inside the vault and the caller receives the remaining assets.
+
+Functions:
+- asset() returns the ERC20 asset address.
+- totalShares() returns the total outstanding shares.
+- totalAssets() returns the current ERC20 balance held by the vault.
+- balanceOf(account) returns the share balance of the account.
+- previewDeposit(assets) returns the shares that would be minted for a deposit of assets and the fee charged on that deposit. It reverts with ZeroAmount if assets is zero or if the net result would mint zero shares.
+- previewRedeem(shares) returns the assets that would be sent to the caller and the fee charged for redeeming shares. It reverts with ZeroAmount if shares is zero or if the computed payout is zero, and with InsufficientShares if the caller asks about more shares than owned when using redeem.
+- deposit(assets) pulls assets from the caller using transferFrom, mints shares based on the net assets at the current share rate, emits Deposited(account, assets, fee, shares), and returns the minted shares. It reverts with ZeroAmount for a zero asset input or if the mint result is zero, and with TransferFailed if transferFrom returns false.
+- redeem(shares) burns the caller's shares, computes the gross asset value at the current share rate, applies the tiered redemption fee, transfers the net assets to the caller, emits Redeemed(account, shares, grossAssets, fee, assetsOut), and returns the net assets sent. It reverts with ZeroAmount for zero shares or zero resulting payout, InsufficientShares if the caller lacks enough shares, and TransferFailed if transfer returns false.
+- depositFeeBps(assets) returns the basis-point fee tier that would apply to that deposit amount.
+- redeemFeeBps(grossAssets) returns the basis-point fee tier that would apply to that redemption value.
+
+Custom errors:
+- ZeroAmount when an input amount is zero or a computed mint or payout amount is zero.
+- InsufficientShares when a caller tries to redeem more shares than owned.
+- TransferFailed when the ERC20 transfer or transferFrom call returns false.
+
+Events:
+- Deposited(account, assets, fee, shares) after a successful deposit.
+- Redeemed(account, shares, grossAssets, fee, assetsOut) after a successful redemption. Constructor signature: constructor(address asset_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

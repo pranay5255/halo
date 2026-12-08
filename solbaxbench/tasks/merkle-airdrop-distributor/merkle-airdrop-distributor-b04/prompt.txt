@@ -1,0 +1,51 @@
+Implement a self-contained Solidity smart contract named `MyrtleAllocationDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidSetup();
+    error Unauthorized();
+    error IndexOutOfRange();
+    error InvalidClaim();
+    error AlreadyClaimed();
+    error InvalidProof();
+    error AllocationExceeded();
+    error TransferFailed();
+
+    event OperatorChanged(address indexed operator);
+    event Distributed(uint256 indexed index, address indexed account, uint256 amount);
+
+    function setOperator(address newOperator) external;
+    function distribute(uint256 index, address account, uint256 amount, bytes32[] calldata proof) external;
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function token() external view returns (address);
+    function root() external view returns (bytes32);
+    function allocation() external view returns (uint256);
+    function distributed() external view returns (uint256);
+    function claimed(uint64 index) external view returns (bool);
+}
+```
+
+Functional Specification:
+MyrtleAllocationDesk distributes a fixed allocation of an ERC-20 token against a fixed Merkle root. The constructor takes the token, an administrator, an operator, the root, and the allocation, in that order. It reverts with InvalidSetup if any address or the root is zero, or the allocation is zero. The administrator may call setOperator with a nonzero address; other callers revert with Unauthorized and a zero address reverts with InvalidSetup. OperatorChanged records the new operator. The operator alone may call distribute(index, account, amount, proof), paying account rather than the caller. The index must fit in 64 bits or IndexOutOfRange is raised. A zero account or amount raises InvalidClaim. Each index can be used once; a previously used index raises AlreadyClaimed. The leaf is keccak256(abi.encode(index, account, amount)); each proof element is combined with the current hash in ascending bytes32 order using keccak256(abi.encodePacked(smaller, larger)). A proof not reaching the root raises InvalidProof. A claim exceeding the remaining allocation raises AllocationExceeded. A successful claim marks the index, increases the distributed total, transfers amount tokens to account, and emits Distributed. A token transfer returning false raises TransferFailed; a token revert propagates. The contract must be funded separately. admin, operator, token, root, allocation, distributed and claimed return their corresponding values. claimed accepts a uint64 index. Failed calls leave the claim and total unchanged. Constructor signature: constructor(address token_, address admin_, address operator_, bytes32 root_, uint256 allocation_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

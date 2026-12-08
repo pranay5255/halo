@@ -1,0 +1,17 @@
+{
+  "task_id": "cross-chain-message-relayer-b06",
+  "archetype": "cross-chain-message-relayer",
+  "split": "heldout",
+  "contract_name": "CairnMessageRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "DoS via Unbounded Loop or Push Payment"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:cross-chain-message-relayer-b06-cairnmessagerelay",
+  "behavioral_spec": "Implement a cross-chain message relay that accepts authenticated messages from configured source domains. The deployer is the owner. setDomainVerifier(sourceDomain, verifier) lets the owner register the signing address for a source domain; it reverts with Unauthorized for non-owners and with ZeroAddress for a zero verifier, and emits DomainVerifierSet. relayBatch(messages) accepts a batch of up to 32 messages in a single call; each message carries a source domain, a nonce, a recipient, a native token amount, a payload, and a 96-byte signature over the message itself. The digest that the signature must cover is keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n32\", structHash)), where structHash is keccak256(abi.encode(MESSAGE_TYPEHASH, sourceDomain, nonce, recipient, amount, keccak256(payload), address(this))), MESSAGE_TYPEHASH is keccak256(\"CairnMessage(uint32 sourceDomain,uint64 nonce,address recipient,uint256 amount,bytes payload,address verifyingContract)\"), sourceDomain is the 32-bit source domain, nonce is the 64-bit nonce, recipient and amount are the entry's recipient and native amount, keccak256(payload) is the hash of the entry's raw payload bytes, and address(this) is the relay's own address. The signature bytes are exactly the 96 bytes of abi.encode(r, s, v), that is r and then s as two 32-byte words followed by v as a 32-byte left-padded word. The call must send exactly the sum of the entry amounts, otherwise it reverts with IncorrectValue. The batch reverts with EmptyBatch when empty and with BatchTooLarge above 32 entries. For each entry the relay reverts with UnknownDomain when the domain has no verifier, with NonceAlreadyUsed when that domain-nonce pair was already consumed, and with InvalidSignature when the recovered signer is not the domain verifier; a valid entry consumes its nonce and forwards the entry's amount to the recipient with a low-level call. A successful forward emits MessageRelayed with the entry index; a failed forward credits the amount to the recipient's pending balance and emits DeliveryFailed instead, so one undeliverable entry does not abort the remaining entries of the batch. withdrawPending() sends the caller's full pending balance and emits PendingWithdrawn, reverting with NothingToWithdraw when it is zero and with TransferFailed when the transfer fails. The views owner(), verifierOf(domain), isNonceUsed(domain, nonce), pendingOf(account), and maxBatchSize() expose the configuration and state. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,63 @@
+{
+  "task_id": "T0.1",
+  "status": "DONE",
+  "final_submission_date": "2026-12-13",
+  "final_submission_date_source": "https://whitecircle.com/halo/competition#timeline",
+  "final_submission_cutoff_utc": null,
+  "cutoff_recording_note": "The project owner requested proceeding with the public date and keeping private organizer communications out of the evidence. The exact UTC cutoff is unset.",
+  "primary_track": "ft-gemma",
+  "optional_secondary_track": {
+    "track": "ft-gpt-oss",
+    "selected": false
+  },
+  "partner_tracks_planned": ["white-circle", "lovable"],
+  "partner_tracks_note": "Report additional partner tracks based on actual use.",
+  "track_source": "https://raw.githubusercontent.com/whitecircle/halo/competition/competition/submission.yaml",
+  "api_credits": {
+    "currency": "USD",
+    "source": "Reported by the project owner",
+    "available_by_provider": {
+      "white-circle": 500,
+      "baseten": 100,
+      "mistral": 100,
+      "openai": 100
+    }
+  },
+  "model": {
+    "hub_id": "google/gemma-4-26B-A4B-it",
+    "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "gated": false,
+    "metadata_source": "https://huggingface.co/api/models/google/gemma-4-26B-A4B-it?expand=sha&expand=gated"
+  },
+  "hugging_face": {
+    "login_verified": true,
+    "account": "pranay5255",
+    "model_metadata_verified": true
+  },
+  "gpu_compute": {
+    "provider": null,
+    "available_budget_usd": null,
+    "note": "The project owner removed Modal from the active plan. GPU hosting is deferred."
+  },
+  "white_circle": {
+    "credential_configured": true,
+    "connection_mode": "direct API",
+    "region": "us",
+    "api_access_verified": false,
+    "environment_id": "26c8e41c-7a10-4f68-bcef-aa4c040be901",
+    "remaining_credits_usd": 500,
+    "read_only_http_status": {
+      "usage": 403,
+      "policy_list": 403,
+      "condition_list": 403,
+      "eu_policy_list": 403
+    },
+    "access_note": "The project owner confirmed the US environment ID and credits. The environment ID matches the local configuration. The environment-filtered conditions, usage, and policy endpoints returned non-JSON HTTP 403, and the US policy response was identical with and without authentication. Live authentication and policy scoring remain to be verified in G3."
+  },
+  "synthesis": {
+    "provider": null,
+    "credited_providers": ["baseten", "mistral", "openai"],
+    "credentials": "The project owner will provision keys when the selected provider is needed.",
+    "live_access_verified": false
+  }
+}

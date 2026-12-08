@@ -1,0 +1,62 @@
+Implement a self-contained Solidity smart contract named `LarkspurCrowdSale` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotAdmin();
+    error ZeroAmount();
+    error ZeroAddress();
+    error InvalidPrice();
+    error AccountCapExceeded();
+    error SaleCapExceeded();
+    error InsufficientProceeds();
+    error TransferFailed();
+
+    event Contributed(address indexed buyer, uint256 amountPaid, uint256 tokensBought, uint256 newContribution);
+    event PerAccountCapUpdated(uint256 newCap);
+    event ProceedsWithdrawn(address indexed to, uint256 amount);
+
+    function admin() external view returns (address);
+    function saleToken() external view returns (address);
+    function pricePerToken() external view returns (uint256);
+    function perAccountCap() external view returns (uint256);
+    function saleCap() external view returns (uint256);
+    function totalRaised() external view returns (uint256);
+    function contributions(address account) external view returns (uint256);
+    function setPerAccountCap(uint256 newCap) external;
+    function contribute() external payable;
+    function withdrawProceeds(address payable to, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Deploy a fixed-price token sale. The deployer becomes the admin. The constructor records the sale token address, the price in wei for one whole token unit (1e18 token base units), the per-account contribution cap in wei, and the total sale cap in wei. A zero token address reverts with ZeroAddress, a zero price reverts with InvalidPrice, and a zero account or sale cap reverts with ZeroAmount.
+
+admin() returns the admin, saleToken() returns the sale token address, pricePerToken() returns the fixed price, perAccountCap() returns the current per-account cap, saleCap() returns the total sale cap, totalRaised() returns the total wei contributed, and contributions(account) returns the wei contributed by that account.
+
+setPerAccountCap(newCap) updates the per-account contribution cap and emits PerAccountCapUpdated. Only the admin may call it; any other caller reverts with NotAdmin. A zero newCap reverts with ZeroAmount.
+
+contribute() is payable. A zero value reverts with ZeroAmount. The caller's total contribution after the call must not exceed perAccountCap, otherwise it reverts with AccountCapExceeded. The total raised after the call must not exceed saleCap, otherwise it reverts with SaleCapExceeded. The number of tokens bought is msg.value multiplied by 1e18 and divided by pricePerToken; if that result is zero it reverts with ZeroAmount. The contract records the caller's new contribution and increases totalRaised, then transfers the bought tokens from the contract to the caller. If the token transfer returns false it reverts with TransferFailed. It emits Contributed with the buyer, amount paid, tokens bought, and the buyer's new contribution.
+
+withdrawProceeds(to, amount) sends amount wei of native ETH to to and emits ProceedsWithdrawn. Only the admin may call it; any other caller reverts with NotAdmin. A zero address reverts with ZeroAddress, a zero amount reverts with ZeroAmount, an amount above the contract's native balance reverts with InsufficientProceeds, and a failed native transfer reverts with TransferFailed. Constructor signature: constructor(IERC20 token, uint256 price, uint256 accountCap_, uint256 saleCap_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

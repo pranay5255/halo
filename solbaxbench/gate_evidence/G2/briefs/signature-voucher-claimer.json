@@ -1,0 +1,75 @@
+{
+  "archetype": "signature-voucher-claimer",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_016654a40b123709016b15d5694ad887d297ccd5c779021cb5",
+  "usage": {
+    "input_tokens": 189,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 906,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1095
+  },
+  "estimated_cost_usd": "0.004719",
+  "briefs": [
+    {
+      "title": "Orchard Welcome Credits",
+      "functional_spec": "A distributor holds a fixed pool of Orchard tokens. A beneficiary may redeem a signer-approved voucher specifying their identity, amount and unique voucher number. A successful redemption transfers the amount and emits a redemption event; an invalid, previously used or over-pool voucher is rejected. Zero-value vouchers are rejected.",
+      "defensive_property": "The total tokens redeemed plus the remaining pool always equals the initial pool."
+    },
+    {
+      "title": "Museum Season Pass",
+      "functional_spec": "A museum issues signed vouchers for a seasonal token allowance to named visitors. Each visitor may redeem several distinct vouchers until their individual cap is reached. Each redemption emits the visitor, voucher number and amount; a redemption that would exceed the cap is rejected, while one exactly at the cap succeeds.",
+      "defensive_property": "A visitor's recorded redeemed amount never exceeds their seasonal cap."
+    },
+    {
+      "title": "Lantern Festival Window",
+      "functional_spec": "A festival contract accepts signed token vouchers only from the opening time through the closing time, inclusive. Each voucher names a recipient, amount and unique number. Successful redemptions emit an event; redemptions outside the window or beyond the remaining allocation are rejected.",
+      "defensive_property": "Redeeming one voucher does not change whether any other unredeemed voucher is recorded as used."
+    },
+    {
+      "title": "Library Choice of Portions",
+      "functional_spec": "A library signs vouchers that authorize named readers to claim up to a stated token amount in one or more portions. Each portion must be positive and no larger than the voucher's unused balance. Every successful portion emits an event with the amount and remaining voucher balance; further claims after full use are rejected.",
+      "defensive_property": "For each voucher, the sum of successful portions plus its unused balance equals its signed amount."
+    },
+    {
+      "title": "Garden Grant Batches",
+      "functional_spec": "A garden club accepts a batch of distinct signed vouchers for token grants, each naming a recipient and amount. A batch succeeds only if every voucher is usable and the total fits the remaining pool; it emits one redemption event per voucher and a batch completion event. Empty batches and batches containing an unusable voucher are rejected without redeeming any item.",
+      "defensive_property": "A successful batch reduces the remaining pool by exactly the sum of its voucher amounts."
+    },
+    {
+      "title": "Moonlight Market Expiry",
+      "functional_spec": "A market issues signed vouchers with an individual expiry time, recipient, amount and unique number. The named recipient may redeem a voucher at any time up to and including its expiry, subject to the pool balance. Success emits a redemption event; an expired voucher or one already redeemed is rejected.",
+      "defensive_property": "The passage of a voucher's expiry does not alter the recorded use or allocation of any other voucher."
+    },
+    {
+      "title": "Riverboat Voucher Replacement",
+      "functional_spec": "A riverboat operator may cancel an unused voucher number and issue a separately signed replacement. Cancellation and redemption each emit an event. A canceled voucher cannot be redeemed, a redeemed voucher cannot be canceled, and a replacement must independently fit within the remaining token pool.",
+      "defensive_property": "Canceling an unused voucher does not reduce the remaining token pool."
+    },
+    {
+      "title": "Cloudberry Household Shares",
+      "functional_spec": "A signed voucher assigns a fixed token allocation to a household and lists two named members with their respective shares. Each member may claim their own positive share once, in either order. Each claim emits the member and amount; repeated claims and claims by anyone else are rejected.",
+      "defensive_property": "One member's claim leaves the other member's unclaimed share unchanged."
+    },
+    {
+      "title": "Starlight Installment Rewards",
+      "functional_spec": "A signed voucher grants a named performer a fixed token allocation in equal installments, with a stated first claim time and interval. The performer may claim each installment once when its scheduled time has arrived; each claim emits its installment number and amount. Claims before their scheduled time or beyond the stated installment count are rejected.",
+      "defensive_property": "The total claimed under a voucher never exceeds its fixed allocation."
+    },
+    {
+      "title": "Pebble Workshop Delegation",
+      "functional_spec": "A workshop issues signed vouchers naming a participant, token amount and unique number. The participant may either redeem directly or designate one helper to submit the redemption on their behalf; tokens always go to the participant. Designation changes and successful redemptions emit events. Repeated redemption and submissions by undesignated people are rejected.",
+      "defensive_property": "Changing a helper does not change the voucher amount or the remaining token pool."
+    }
+  ]
+}

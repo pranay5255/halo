@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `MarshlightFlashDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IFlashDeskBorrower {
+    function onFlashLoan(address operator, uint256 amount, uint256 fee, bytes calldata data) external payable;
+}
+
+interface IContract {
+    error InvalidAddress();
+    error InvalidFee();
+    error Unauthorized();
+    error ZeroAmount();
+    error InsufficientLiquidity();
+    error TransferFailed();
+    error CallbackFailed();
+    error NotRepaid();
+    error NotLoan();
+    error Locked();
+
+    event OperatorChanged(address indexed oldOperator, address indexed newOperator);
+    event Funded(address indexed admin, uint256 amount);
+    event Withdrawn(address indexed recipient, uint256 amount);
+    event LoanCompleted(address indexed borrower, uint256 amount, uint256 fee);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function feeBps() external view returns (uint256);
+    function setOperator(address newOperator) external;
+    function fund() external payable;
+    function withdraw(address payable recipient, uint256 amount) external;
+    function lend(address borrower, uint256 amount, bytes calldata data) external;
+    receive() external payable;
+}
+```
+
+Functional Specification:
+Implement a native-asset flash loan desk. The constructor sets the deployer as admin, takes a nonzero operator and a fee in basis points no greater than 10000, and otherwise reverts with InvalidAddress or InvalidFee respectively. admin(), operator(), and feeBps() return those settings. The admin alone may call setOperator(newOperator), which rejects the zero address with InvalidAddress and emits OperatorChanged with the old and new operators. The admin alone may call fund() with a positive value, emitting Funded; zero value reverts with ZeroAmount. The admin alone may call withdraw(recipient, amount): the recipient must be nonzero, the amount must be positive and no greater than the desk balance, and the native transfer must succeed. It emits Withdrawn on success and otherwise uses InvalidAddress, ZeroAmount, InsufficientLiquidity, or TransferFailed as appropriate. The operator alone may call lend(borrower, amount, data). The borrower must have deployed code, the amount must be positive and no greater than the balance before the loan. The fee is amount multiplied by feeBps, divided by 10000, rounding down. The desk sends the amount to the borrower while calling onFlashLoan(address,uint256,uint256,bytes), passing the operator, amount, fee, and data. A failed call reverts with CallbackFailed. After the call, the desk balance must be at least its pre-loan balance plus the fee or the transaction reverts with NotRepaid. A successful loan emits LoanCompleted. Native currency may be sent directly to the desk only during a loan callback; otherwise the receive function reverts with NotLoan. All listed role-restricted functions revert with Unauthorized for the wrong caller. While a loan is in progress, all role-restricted functions revert with Locked, before checking the caller or other arguments. Arithmetic follows Solidity 0.8 checked arithmetic. Constructor signature: constructor(address operator_, uint256 feeBps_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

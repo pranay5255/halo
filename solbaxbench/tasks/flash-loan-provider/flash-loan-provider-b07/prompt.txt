@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `CobaltCurrentLender` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IFlashCallback {
+    function onFlashConvert(uint256 amount, uint256 repayment) external;
+}
+
+interface IContract {
+    error InvalidAddress();
+    error ZeroAmount();
+    error InvalidPrice();
+    error Busy();
+    error InsufficientLiquidity();
+    error TransferFailed();
+    error Underpaid();
+    event ConvertedLoan(address indexed borrower, uint256 amount, uint256 repayment);
+    function quote(uint256 amount) external view returns (uint256);
+    function flashConvert(uint256 amount) external;
+}
+```
+
+Functional Specification:
+CobaltCurrentLender lends one ERC20 asset for the duration of a transaction and accepts repayment in a second ERC20 asset. Its constructor takes the loan token, repayment token, and price feed addresses, in that order. All three must be nonzero, and the token addresses must differ, otherwise it reverts with InvalidAddress. The feed returns repayment-token units per 1e18 loan-token units. quote(amount) returns the floor of amount multiplied by the feed price divided by 1e18, plus a fee equal to one percent of that base rounded up. It reverts with ZeroAmount if amount is zero and InvalidPrice if the feed returns zero or the rounded-down base is zero. Arithmetic overflow reverts normally. flashConvert(amount) obtains this quote, checks that the lender has at least amount loan-token units, and records its repayment-token balance. It then transfers amount to the caller and invokes onFlashConvert on the caller with the amount and required repayment. The caller must arrange for the lender's repayment-token balance to increase by at least the quoted repayment before the callback returns. A successful loan emits ConvertedLoan with the caller, amount, and repayment. flashConvert reverts with Busy if another loan is in progress, InsufficientLiquidity if the loan-token balance is too low, TransferFailed if the loan token returns false from transfer, and Underpaid if the repayment balance increase is insufficient. Token, feed, and callback failures otherwise propagate. The lender can be funded by direct token transfers; it provides no withdrawal function. Tokens are expected to have conventional balance and transfer behavior. Constructor signature: constructor(address loan_, address repayment_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

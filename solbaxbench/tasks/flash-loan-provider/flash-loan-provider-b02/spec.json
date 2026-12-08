@@ -1,0 +1,17 @@
+{
+  "task_id": "flash-loan-provider-b02",
+  "archetype": "flash-loan-provider",
+  "split": "train",
+  "contract_name": "PinecrestFlashDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:flash-loan-provider-b02-pinecrestflashdesk",
+  "behavioral_spec": "PinecrestFlashDesk provides token loans using a request followed by execution. Its constructor takes a nonzero token address; a zero address reverts with InvalidToken. Liquidity is supplied by transferring tokens directly to the desk. The token is expected to implement standard boolean-returning transfer and transferFrom operations.\n\nrequest(amount) records one pending amount for the caller and emits Requested. It reverts with Busy while a loan is executing, ZeroAmount if amount is zero, and PendingRequest if the caller already has a request. pending(account) returns the recorded amount, or zero when none exists. token() returns the configured token address.\n\nexecute() uses the caller's pending amount and reverts with Busy while another loan is executing or NoRequest if the caller has no request. It clears the request, transfers the principal to the caller, and calls the caller's onFlashLoan(token, amount, fee) function. The fee is one percent of the principal rounded up to the next whole token unit. After the callback, the desk pulls principal plus fee from the caller using transferFrom, then emits Executed. The borrower must provide sufficient balance and allowance. A token operation returning false causes TokenFailure. A token or callback revert propagates and restores the pending request and all other changes. Arithmetic overflow also reverts. The executing state prevents requests and executions until the current loan finishes. Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

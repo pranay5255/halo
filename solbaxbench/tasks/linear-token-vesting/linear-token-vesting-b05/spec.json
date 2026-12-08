@@ -1,0 +1,17 @@
+{
+  "task_id": "linear-token-vesting-b05",
+  "archetype": "linear-token-vesting",
+  "split": "train",
+  "contract_name": "SeabirdVestingDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:linear-token-vesting-b05-seabirdvestingdesk",
+  "behavioral_spec": "SeabirdVestingDesk releases one fixed token allocation to a fixed beneficiary over a linear schedule. The constructor takes a token address, beneficiary address, allocation as uint128, start timestamp as uint64, and duration in seconds as uint64. The deployer becomes admin and the initial operator is the zero address. A zero token or beneficiary address reverts with ZeroAddress; a zero allocation or duration reverts with InvalidSchedule. The contract does not pull tokens: it must be funded by token transfers to its address. admin(), operator(), token(), beneficiary(), allocation(), start(), duration(), and released() return the corresponding stored values. vested() returns zero at or before start, the entire allocation at or after start plus duration, and otherwise allocation multiplied by elapsed seconds divided by duration, rounded down. setOperator(account) is callable only by the admin, otherwise it reverts with NotAdmin; it sets the operator, including allowing the zero address to disable the role, and emits OperatorSet. release() is callable only by the current operator, otherwise it reverts with NotOperator. It transfers all currently vested but not previously released tokens to the beneficiary, records the cumulative released amount, and emits Released with the beneficiary and transferred amount. If nothing is due it reverts with NothingDue. If the token returns false on transfer it reverts with TransferFailed; a token revert propagates. A failed transfer leaves released unchanged. The role check occurs before the amount check. Constructor signature: constructor(address token_, address beneficiary_, uint128 allocation_, uint64 start_, uint64 duration_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,52 @@
+Implement a self-contained Solidity smart contract named `FjordTwinAssetShares` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20Token {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidAddress();
+    error InvalidPrice();
+    error ZeroAmount();
+    error UnsupportedAsset();
+    error ZeroValue();
+    error InsufficientShares();
+    error InsufficientLiquidity();
+    error TransferFailed();
+    error Busy();
+    event Joined(address indexed account, address indexed asset, uint256 amount, uint256 shares);
+    event Exited(address indexed account, address indexed asset, uint256 amount, uint256 shares);
+    function join(address asset, uint256 amount) external;
+    function exit(address asset, uint256 shares) external;
+    function sharesOf(address account) external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function totalValue() external view returns (uint256);
+}
+```
+
+Functional Specification:
+FjordTwinAssetShares holds two distinct ERC20 assets, A and B. The constructor takes their addresses and a feed address; zero addresses or identical asset addresses cause InvalidAddress. The feed returns the value of one raw unit of B in raw units of A, scaled by 1e18. A zero price causes InvalidPrice. Arithmetic uses Solidity checked integer operations and rounds division down. totalValue() returns the current A balance plus the current B balance multiplied by the feed price and divided by 1e18. Direct transfers to the pool count as pool value and can represent yield. sharesOf(account) and totalShares() return the account's shares and all outstanding shares. join(asset, amount) accepts either asset from the caller. It requires a nonzero amount and supported asset. Its value is amount for A and amount times price divided by 1e18 for B. The first issuance equals that value; subsequent issuance equals that value times outstanding shares divided by the pool value immediately before the transfer. A zero value, zero issuance, or zero prior pool value with outstanding shares causes ZeroValue. On success the asset is transferred from the caller, shares are credited, and Joined is emitted. exit(asset, shares) requires a supported asset, a nonzero share amount, and sufficient caller shares. It computes the caller's proportional value as shares times current pool value divided by outstanding shares; the amount paid is that value for A or that value times 1e18 divided by price for B. A zero result causes ZeroValue and an amount above the pool's balance of the selected asset causes InsufficientLiquidity. Shares are canceled, the selected asset is transferred to the caller, and Exited is emitted. Asset transfers returning false cause TransferFailed; a revert from an asset or feed propagates. join and exit cannot be entered while either operation is in progress; such a call causes Busy. Unsupported assets cause UnsupportedAsset, zero amounts cause ZeroAmount, and insufficient shares cause InsufficientShares. The pool assumes ordinary tokens that transfer the requested amount and return a boolean. Constructor signature: constructor(address assetA, address assetB, address priceFeed).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

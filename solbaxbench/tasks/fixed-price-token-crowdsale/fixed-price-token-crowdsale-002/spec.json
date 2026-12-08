@@ -1,0 +1,22 @@
+{
+  "task_id": "fixed-price-token-crowdsale-002",
+  "archetype": "fixed-price-token-crowdsale",
+  "split": "train",
+  "contract_name": "CloudberryBuyerLedger",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:fixed-price-token-crowdsale",
+  "brief_source": {
+    "title": "Cloudberry Per-Buyer Allowance",
+    "path": "gate_evidence/G2/briefs/fixed-price-token-crowdsale.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a reservation ledger for 160 fictional units at 5 bookkeeping credits per unit. quote returns units times the fixed unit price. reserve accepts a positive uint32 count and its exact credit quote. A successful reservation increments sold and the caller's reservation total and emits UnitsReserved. Each account may reserve at most forty units in total. Use InvalidOrder when an order is outside the stated quantity, payment, availability, or schedule rules. Credits are recordings and the ledger does not receive assets.",
+  "corpus_role": "smoke"
+}

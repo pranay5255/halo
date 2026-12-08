@@ -1,0 +1,22 @@
+{
+  "task_id": "timelock-governance-executor-003",
+  "archetype": "timelock-governance-executor",
+  "split": "train",
+  "contract_name": "KettleInventorySchedule",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:timelock-governance-executor",
+  "brief_source": {
+    "title": "Copper Kettle Inventory Limit",
+    "path": "gate_evidence/G2/briefs/timelock-governance-executor.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep independently scheduled settings for two entries with keys zero and one and initial values of zero. The deployer is administrator. schedule accepts a uint64 value at most 5000 and assigns the key an execution time 21600 seconds after scheduling. Use InvalidSetting for a key above one or an out-of-range value, and AlreadyPending if that key already has a scheduled change. Only the administrator may schedule or apply a change. Use AdministratorRequired for other callers. Once the scheduled time is reached, applyChange stores that key's value and clears its pending record. Emit SettingScheduled when scheduled and SettingApplied when applied. Use NoPending if there is no scheduled change and NotDue before its execution time. current returns the current setting, and pending returns the next value and due time or two zeroes.",
+  "corpus_role": "smoke"
+}

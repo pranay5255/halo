@@ -1,0 +1,62 @@
+Implement a self-contained Solidity smart contract named `LumenCapStakePool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotAdmin();
+    error ZeroAmount();
+    error CapExceeded();
+    error InsufficientStake();
+    error TransferFailed();
+    error NoRewards();
+
+    event Staked(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+    event RewardClaimed(address indexed account, uint256 amount);
+    event AccountCapUpdated(address indexed account, uint256 cap);
+    event DefaultCapUpdated(uint256 cap);
+    event RewardRateUpdated(uint256 rate);
+
+    function admin() external view returns (address);
+    function stakingToken() external view returns (address);
+    function defaultCap() external view returns (uint256);
+    function rewardRate() external view returns (uint256);
+    function lastUpdate() external view returns (uint256);
+    function accRewardPerShare() external view returns (uint256);
+    function totalStaked() external view returns (uint256);
+    function staked(address account) external view returns (uint256);
+    function accountCap(address account) external view returns (uint256);
+    function pendingRewards(address account) external view returns (uint256);
+    function setAccountCap(address account, uint256 cap) external;
+    function setDefaultCap(uint256 cap) external;
+    function setRewardRate(uint256 rate) external;
+    function stake(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function claim() external;
+}
+```
+
+Functional Specification:
+Implement an ERC20 staking pool that tracks each account's stake and awards time-based rewards. The deployer becomes the admin. The constructor records the staking token, an initial default cap, an initial reward rate, and sets the reward update timestamp to the deployment time. stake(amount) transfers amount of the staking token from the caller into the pool, updates reward accounting, records the stake, and emits Staked. The caller's total stake after the call must not exceed the effective cap for that account; the effective cap is the account-specific cap when one has been set, otherwise the default cap. A zero amount reverts with ZeroAmount, a stake above the effective cap reverts with CapExceeded, and a false token transferFrom result reverts with TransferFailed. withdraw(amount) updates reward accounting, reduces the caller's stake, transfers amount back to the caller, and emits Withdrawn; a zero amount reverts with ZeroAmount, an amount above the caller's stake reverts with InsufficientStake, and a false token transfer result reverts with TransferFailed. claim() updates reward accounting, transfers all rewards accrued to the caller, resets the caller's stored rewards, and emits RewardClaimed; when no rewards are available it reverts with NoRewards, and a false token transfer result reverts with TransferFailed. Rewards accrue at rewardRate tokens per second across the total staked amount and are tracked per account. setAccountCap(account, cap) records an account-specific cap and emits AccountCapUpdated; only the admin may call it and any other caller reverts with NotAdmin. setDefaultCap(cap) updates the default cap and emits DefaultCapUpdated; only the admin may call it and any other caller reverts with NotAdmin. setRewardRate(rate) updates the reward rate and emits RewardRateUpdated; only the admin may call it and any other caller reverts with NotAdmin. admin, stakingToken, defaultCap, rewardRate, lastUpdate, accRewardPerShare, totalStaked, staked, accountCap, and pendingRewards return current state. Constructor signature: constructor(address token, uint256 initialDefaultCap, uint256 initialRewardRate).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

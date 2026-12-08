@@ -1,0 +1,17 @@
+{
+  "task_id": "cross-chain-message-relayer-b05",
+  "archetype": "cross-chain-message-relayer",
+  "split": "heldout",
+  "contract_name": "MeridianPostRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:cross-chain-message-relayer-b05-meridianpostrelay",
+  "behavioral_spec": "Implement a cross-chain message relay that accepts authenticated messages from configured source domains. The constructor takes the admin account and the initial message signer, both exposed via admin() and signer(). Only the admin may call setSourceDomain(domain, allowed) to configure which source domains are accepted (emitting SourceDomainUpdated), setSigner(newSigner) to replace the message signer (emitting SignerUpdated), and setOperator(operator, active) to grant or revoke the operator role (emitting OperatorUpdated); any non-admin caller reverts with NotAdmin. isSourceDomain(domain), isOperator(account), and nextNonce(sourceDomain) expose the current configuration and the next expected nonce per source domain. An operator calls relayMessage(sourceDomain, destinationDomain, nonce, payload, signature) to register a message: a caller without the operator role reverts with NotOperator; an unconfigured sourceDomain reverts with DomainNotConfigured; a destinationDomain different from block.chainid reverts with DestinationMismatch; a nonce different from nextNonce(sourceDomain) reverts with NonceMismatch; a signature that is not 65 bytes, has a v value other than 27 or 28, has an s value above half of the secp256k1 curve order, or does not recover the configured signer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), sourceDomain, destinationDomain, nonce, payload)) reverts with InvalidSignature. A successful relay consumes the nonce (nextNonce becomes nonce + 1) and emits MessageRelayed(sourceDomain, nonce, payload). Constructor signature: constructor(address admin_, address signer_).",
+  "corpus_role": "benchmark"
+}

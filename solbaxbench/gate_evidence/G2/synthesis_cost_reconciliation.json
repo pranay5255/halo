@@ -1,0 +1,60 @@
+{
+  "schema_version": "solbaxbench.synthesis_cost_reconciliation.v1",
+  "cost_status": "partial_lower_bound",
+  "note": "Only metered spend is recorded here. The early mistral-large-4-0 and vibe pilot batches did not meter per-row token counts, so their spend is excluded and the reconciled total is a documented lower bound rather than a complete accounting. Task briefs are reported separately from benchmark package synthesis.",
+  "currency": "USD",
+  "benchmark_synthesis_cost_usd": "18.021390",
+  "briefs_cost_usd": "0.143959",
+  "reconciled_total_usd": "18.165349",
+  "usage": {
+    "calls": 459,
+    "prompt_tokens": 3368229,
+    "completion_tokens": 1880822
+  },
+  "runs": [
+    {
+      "run": "synthesis_pass_1",
+      "log": "/tmp/opencode/synth_mix_pass1.log",
+      "source": "run log final summary line",
+      "admitted": 133,
+      "failed": 5,
+      "usage": {
+        "calls": 436,
+        "prompt_tokens": 3119878,
+        "completion_tokens": 1775341
+      },
+      "estimated_cost_usd": "16.891802"
+    },
+    {
+      "run": "synthesis_pass_2",
+      "log": "/tmp/opencode/synth_mix_pass2.log",
+      "source": "run log final summary line",
+      "admitted": 3,
+      "failed": 2,
+      "usage": {
+        "calls": 23,
+        "prompt_tokens": 248351,
+        "completion_tokens": 105481
+      },
+      "estimated_cost_usd": "1.129588"
+    },
+    {
+      "run": "task_briefs",
+      "log": "gate_evidence/G2/briefs",
+      "source": "per-batch OpenAI response usage",
+      "batches": 27,
+      "estimated_cost_usd": "0.143959"
+    }
+  ],
+  "unmetered": [
+    {
+      "provider": "Mistral",
+      "models": [
+        "mistral-large-4-0",
+        "vibe"
+      ],
+      "reason": "Pilot batches recorded package outcomes only; no per-row token counts were metered.",
+      "status": "unmetered"
+    }
+  ]
+}

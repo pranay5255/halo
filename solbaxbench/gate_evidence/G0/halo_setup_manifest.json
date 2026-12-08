@@ -1,0 +1,25 @@
+{
+  "task_id": "T0.2",
+  "status": "DONE",
+  "setup_script": {
+    "source": "https://raw.githubusercontent.com/whitecircle/halo/competition/competition/setup.sh",
+    "sha256": "68a7fe9e6e976018b035a8c0ddc468fed5410fa62cc1a8de6b726d0839a3924d"
+  },
+  "workspace": "/root/experiments/erogat-short",
+  "halo_checkout": "/root/experiments/halo-private",
+  "private_repo": "pranay5255/halo-private",
+  "private_repo_visibility_verified": true,
+  "public_fork": "pranay5255/halo",
+  "public_fork_parent_and_visibility_verified": true,
+  "upstream_repo": "whitecircle/halo",
+  "upstream_branch": "competition",
+  "work_branch": "work",
+  "base_commit": "70cd62be9e925056afac9b8fa005bb72573079f8",
+  "base_commit_is_ancestor_of_head": true,
+  "upstream_and_both_remotes_match": true,
+  "whitehalo_version": "1.3.0",
+  "app_slug": "halo-competition",
+  "app_installed": true,
+  "app_installation_repositories": ["pranay5255/halo-private", "pranay5255/halo"],
+  "app_verification": "The project owner confirmed granting the requested repository permissions. The official interactive setup then exited successfully. GitHub's repository installation API requires the app's own JWT, so app permissions were recorded from the owner's browser confirmation."
+}

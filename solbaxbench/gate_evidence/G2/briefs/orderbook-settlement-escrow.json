@@ -1,0 +1,75 @@
+{
+  "archetype": "orderbook-settlement-escrow",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0217c1876859b338016b15d5feec0087d290f52b9576b5cf5e",
+  "usage": {
+    "input_tokens": 189,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1418,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1607
+  },
+  "estimated_cost_usd": "0.007279",
+  "briefs": [
+    {
+      "title": "Gallery Credit Sales",
+      "functional_spec": "Implement a single-contract marketplace where members deposit gallery credits, sellers escrow one named print per order, and buyers purchase whole-number quantities against the seller's remaining stock. Support order creation, partial purchases, cancellation of the unsold remainder, and withdrawal of available credits and prints. Emit events for deposits, orders, purchases, cancellations, and withdrawals. Reject zero quantities, purchases above the remainder, and withdrawals above available balances; a fully filled or cancelled order cannot be purchased again.",
+      "defensive_property": "After any purchase, the order's remaining print quantity decreases by exactly the purchased quantity, and the seller's available credits increase by the listed unit price times that quantity."
+    },
+    {
+      "title": "Orchard Crate Reservations",
+      "functional_spec": "Implement a single-contract reservation desk where growers escrow apple crates and customers escrow payment tokens before placing orders for a specified quantity at a fixed unit price. Allow a grower to fulfill an order in partial whole-crate deliveries, and allow the customer to cancel the unfilled remainder and reclaim its reserved payment. Emit events for deposits, orders, deliveries, cancellations, and withdrawals. Reject deliveries above the unfilled quantity, zero-size deliveries, and withdrawals of reserved balances; completed or cancelled orders cannot receive further deliveries.",
+      "defensive_property": "At every stage, the payment still reserved for an open order equals its unfilled crate quantity multiplied by its unit price."
+    },
+    {
+      "title": "Workshop Material Swap",
+      "functional_spec": "Implement a single-contract exchange for two fictional material balances, copper chips and oak pieces. A member escrows copper chips in an order offering a fixed whole-number amount of oak pieces per chip, and another member may fill any positive whole number of remaining chips using deposited oak pieces. Support partial fills, cancellation of remaining chips, and withdrawals of available balances. Emit events for deposits, order creation, fills, cancellations, and withdrawals. Reject fills above the remainder or above the filler's available oak balance, and close an order when no chips remain.",
+      "defensive_property": "A fill changes only the two participants' available balances and the filled order's remaining quantity; other members' balances and other orders remain unchanged."
+    },
+    {
+      "title": "Festival Ticket Lots",
+      "functional_spec": "Implement a single-contract ticket desk where an organizer deposits tickets and creates an order for a lot at a fixed credit price per ticket. Members deposit credits and buy positive whole-number quantities from the lot, including partial quantities. Support cancellation of unsold tickets and withdrawal of available tickets and credits. Emit events for deposits, lot creation, purchases, cancellation, and withdrawals. Reject purchases above the unsold quantity, insufficient-credit purchases, and purchases after the lot closes.",
+      "defensive_property": "The sum of tickets sold from a lot and tickets returned when it is cancelled never exceeds the quantity originally placed in that lot."
+    },
+    {
+      "title": "Seasonal Produce Discounts",
+      "functional_spec": "Implement a single-contract produce counter where sellers escrow baskets in orders with a base credit price and a specified lower price beginning at a specified future time. Buyers with deposited credits may fill positive whole-number portions at the price in effect when each purchase occurs. Sellers may cancel the unsold remainder, and members may withdraw available balances. Emit events for deposits, order creation, purchases showing the applied price, cancellations, and withdrawals. Use the base price before the change time and the lower price at and after it; reject invalid price schedules and purchases above the remainder.",
+      "defensive_property": "Each purchase transfers exactly its purchased quantity times the price in effect for that purchase, without repricing earlier purchases."
+    },
+    {
+      "title": "Library Binding Runs",
+      "functional_spec": "Implement a single-contract order book where a library deposits page bundles and offers an order exchanging a fixed number of bundles for each completed binding unit. A binder deposits binding tokens and fills the order in positive whole units, receiving the corresponding bundles. Allow partial fills, cancellation of the remaining units, and withdrawals. Emit events for deposits, orders, fills, cancellations, and withdrawals. Reject orders without enough bundles, fills above the remaining units, and fills without enough binding tokens; return unused escrow on cancellation.",
+      "defensive_property": "For each open order, its escrowed page bundles equal its remaining binding units multiplied by the bundle requirement per unit."
+    },
+    {
+      "title": "River Ferry Passes",
+      "functional_spec": "Implement a single-contract pass counter where a ferry operator escrows ride passes in an order that expires at a chosen future time. Travelers deposit credits and purchase positive whole-number portions at a fixed price before expiry. After expiry, the operator may reclaim unsold passes; available balances may be withdrawn. Emit events for deposits, order creation, purchases, expiry reclamation, and withdrawals. Reject purchases at or after the expiry time, purchases above the remainder, and reclamation before expiry.",
+      "defensive_property": "Reclaiming an expired order returns exactly its unsold passes and does not change passes already credited to travelers."
+    },
+    {
+      "title": "Bakery Flour Commitments",
+      "functional_spec": "Implement a single-contract purchasing desk where a bakery deposits credits and places an order for flour sacks at a fixed credit price per sack, reserving the full order cost. Any supplier with deposited sacks may fulfill a positive whole-number portion, and different suppliers may fulfill the same order. Support cancellation of the unfilled portion and withdrawals of available balances. Emit events for deposits, orders, fulfillments identifying the supplier, cancellations, and withdrawals. Reject fills above the remainder or beyond the supplier's available sacks, and reject further fills after completion or cancellation.",
+      "defensive_property": "Each supplier receives credits only for the sacks that supplier fulfills, at the order's fixed price."
+    },
+    {
+      "title": "Studio Seat Allocations",
+      "functional_spec": "Implement a single-contract allocation desk where a studio escrows class seats in an order with a fixed credit price and a maximum number of seats per buyer for that order. Buyers deposit credits and make one or more partial purchases, subject to the cumulative limit. Support cancellation of unsold seats and withdrawals of available balances. Emit events for deposits, order creation, purchases, cancellations, and withdrawals. Reject zero-size purchases, purchases above the remaining seats, and purchases that would take a buyer above the order's limit.",
+      "defensive_property": "For each order, no buyer's total purchased seats can exceed the stated per-buyer limit, even across multiple purchases."
+    },
+    {
+      "title": "Lantern Supply Orders",
+      "functional_spec": "Implement a single-contract order desk where a shop escrows credits for lanterns at a fixed unit price and specifies a minimum fill size. Suppliers with deposited lanterns may fill part of the order in whole units; a fill must meet the minimum unless it takes the entire remaining quantity. Allow the shop to cancel the remainder and participants to withdraw available balances. Emit events for deposits, orders, fills, cancellations, and withdrawals. Reject zero fills, fills above the remainder, and undersized fills that do not clear the remainder.",
+      "defensive_property": "Every recorded fill is at least the stated minimum size or equals the order remainder immediately before that fill."
+    }
+  ]
+}

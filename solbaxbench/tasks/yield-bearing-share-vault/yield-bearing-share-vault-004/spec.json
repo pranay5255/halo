@@ -1,0 +1,22 @@
+{
+  "task_id": "yield-bearing-share-vault-004",
+  "archetype": "yield-bearing-share-vault",
+  "split": "val",
+  "contract_name": "CloudberryCapacityPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:yield-bearing-share-vault",
+  "brief_source": {
+    "title": "Cloudberry Capped Pool",
+    "path": "gate_evidence/G2/briefs/yield-bearing-share-vault.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a pool ledger for fictional asset credits with a capacity of 200 units. deposit accepts positive uint64 credits and a nonzero recipient. Issue one share per unit when the total share supply is zero. Otherwise issue the amount times total shares divided by total assets immediately before the deposit, rounded down to whole units. Record the credits and shares and emit DepositRecorded. A holder can redeem positive uint64 shares no greater than their balance, reducing their balance and total share supply, and computing gross credits as redeemed shares times assets divided by total shares immediately before redemption. Reduce recorded assets by gross credits. Emit RedemptionRecorded with the holder, shares, gross credits and fee and return the net credits. Use InvalidAmount for zero, above-cap, zero-issued-share, invalid recipient, insufficient share or zero-net requests. Operations are ledger records and use whole units.",
+  "corpus_role": "smoke"
+}

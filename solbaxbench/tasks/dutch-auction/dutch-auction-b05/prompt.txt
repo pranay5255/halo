@@ -1,0 +1,52 @@
+Implement a self-contained Solidity smart contract named `VioletOperatorAuction` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidConfig();
+    error Unauthorized();
+    error AlreadyLaunched();
+    error NotLaunched();
+    error InvalidQuantity();
+    error InsufficientInventory();
+    error InsufficientPayment();
+    error NothingToClaim();
+    error InvalidAmount();
+    error TransferFailed();
+    event Launched(uint256 timestamp);
+    event Purchased(address indexed buyer, uint256 quantity, uint256 cost, uint256 refund);
+    event RefundClaimed(address indexed buyer, uint256 amount);
+    event Collected(uint256 amount);
+    function launch() external;
+    function price() external view returns (uint256);
+    function buy(uint256 quantity) external payable;
+    function claimRefund() external;
+    function collect(uint256 amount) external;
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function remaining() external view returns (uint256);
+    function unitsOf(address account) external view returns (uint256);
+    function refundOf(address account) external view returns (uint256);
+    function proceeds() external view returns (uint256);
+    function launchedAt() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native ETH auction for identical units with distinct administrator and operator roles. The constructor takes operator, opening price, floor price, duration in seconds, and inventory. The deployer is administrator. Reject a zero operator, zero floor price, opening price below floor price or above 1e30 wei, zero duration or duration above 1e9 seconds, and zero inventory or inventory above 1e9 units with InvalidConfig. The administrator and operator may be the same address. The operator alone may call launch(), once, recording the current timestamp and emitting Launched(timestamp). A non-operator gets Unauthorized; a second launch gets AlreadyLaunched. price() reverts with NotLaunched before launch. Thereafter it returns opening price minus floor((opening price - floor price) * elapsed / duration), with elapsed capped at duration; the floor price remains in effect indefinitely. buy(quantity) accepts ETH after launch, including after the duration. It rejects zero quantity with InvalidQuantity, quantity exceeding remaining inventory with InsufficientInventory, and payment below quantity times current price with InsufficientPayment. It decreases inventory, adds quantity to the buyer's recorded units, adds the cost to proceeds, credits excess payment to the buyer's refundable balance, and emits Purchased(buyer, quantity, cost, refund). claimRefund() sends the caller's entire refundable balance to the caller, clears it, and emits RefundClaimed; it reverts with NothingToClaim for a zero balance and TransferFailed if the transfer fails. The administrator alone may call collect(amount) to send proceeds to the administrator, reducing proceeds and emitting Collected; non-administrators get Unauthorized, zero amount or amount above proceeds gets InvalidAmount, and an unsuccessful transfer gets TransferFailed. Failed transfers leave accounting unchanged. admin(), operator(), remaining(), unitsOf(account), refundOf(account), proceeds(), and launchedAt() expose their respective values; launchedAt is zero before launch. No direct ETH transfers are accepted. Constructor signature: constructor(address operator_, uint256 opening_, uint256 floor_, uint256 duration_, uint256 inventory_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

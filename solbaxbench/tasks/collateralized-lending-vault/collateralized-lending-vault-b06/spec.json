@@ -1,0 +1,17 @@
+{
+  "task_id": "collateralized-lending-vault-b06",
+  "archetype": "collateralized-lending-vault",
+  "split": "train",
+  "contract_name": "PecanBatchLendingVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:collateralized-lending-vault-b06-pecanbatchlendingvault",
+  "behavioral_spec": "Implement a collateralized lending vault for two ERC20 tokens: one token is posted as collateral and another token is borrowed as debt. The contract is deployed with immutable collateral and debt token addresses plus a maximum loan amount per unit of collateral, expressed as a wad-scaled ratio. openPosition(collateralAmount, debtAmount) creates a new loan position owned by the caller, transfers collateralAmount of collateral tokens from the caller into the vault, checks that debtAmount does not exceed the maximum borrowable amount for that collateral deposit, transfers debtAmount of debt tokens from the vault to the caller, stores the new position, increases the total open debt, and emits PositionOpened. It reverts with ZeroAmount if either amount is zero, with ExceedsMaxBorrow if the requested debt is above the allowed limit, and with TransferFailed if either token transfer does not succeed. batchRepay(positionIds, repayAmounts) lets the caller repay several owned positions inside one call. The two arrays must have the same nonzero length, and each repayment amount must be nonzero. If the same position id appears multiple times in the input, the function must treat those entries as one combined repayment for that position when computing the collateral to release. For each distinct position, the caller must be the recorded owner, the position must exist, and the combined repayment for that position must not exceed its current debt. The function transfers the full summed debt repayment from the caller into the vault once, then reduces each affected position. If a distinct position is fully repaid, all remaining collateral for that position is released. Otherwise, the released collateral is proportional to the combined repayment using floor division: releasedCollateral = positionCollateral * combinedRepayment / positionDebt, based on the position values before that position is updated. The function decreases total open debt by the full summed repayment, transfers the total released collateral back to the caller, and emits BatchRepaid with the summed repayment and summed collateral release. It reverts with LengthMismatch for mismatched or empty arrays, ZeroAmount for any zero repayment entry, PositionNotFound for an unknown id, NotPositionOwner if the caller does not own an affected position, RepayExceedsDebt if a combined repayment is above a position's debt, and TransferFailed if either token transfer does not succeed. positionState(positionId) returns the owner, remaining collateral, and remaining debt for that position. maxBorrowable(collateralAmount) returns collateralAmount multiplied by the configured wad ratio and divided by 1e18. collateralToken(), debtToken(), nextPositionId(), totalOpenDebt(), and maxLoanPerCollateralWad() expose the corresponding configuration or accounting values. Constructor signature: constructor(address collateralToken_, address debtToken_, uint256 maxLoanPerCollateralWad_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,44 @@
+Implement a self-contained Solidity smart contract named `LindenTriplePaymentDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidRecipients();
+    error InvalidIndex();
+    error ZeroAmount();
+    error AlreadyPending();
+    error NoCredit();
+    error NoPending();
+    error TransferFailed();
+
+    event Funded(address indexed sender, uint256 amount);
+    event Requested(address indexed recipient, uint256 amount);
+    event Executed(address indexed recipient, uint256 amount);
+
+    function fund() external payable;
+    function request() external;
+    function execute(address recipient_) external;
+    function recipient(uint256 index) external view returns (address);
+    function creditOf(address account) external view returns (uint256);
+    function pendingOf(address account) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native ETH payment desk with three fixed recipients supplied at construction. Each recipient must be nonzero and distinct; otherwise construction reverts with InvalidRecipients. fund() accepts a positive payment, divides it into three equal integer shares, credits one share to each recipient, and assigns the remainder to the first recipient. It emits Funded with the sender and amount. A zero payment reverts with ZeroAmount. A recipient with a positive credit may call request() to move its entire credit into a pending payment, emitting Requested. If the caller already has a pending payment, request() reverts with AlreadyPending; otherwise, if the caller has no credit, it reverts with NoCredit. Any account may call execute(recipient) to send that recipient's pending payment. If there is no pending payment, it reverts with NoPending. Each pending payment is paid at most once: after a successful execution the recipient's pending amount is zero, so a further execute for that recipient reverts with NoPending, and if the native transfer fails, execute reverts with TransferFailed and the pending payment remains recorded. A successful execution emits Executed. New funding may create additional credit while a payment is pending. recipient(index) returns the recipient at index 0, 1, or 2 and reverts with InvalidIndex for any other index. creditOf(account) and pendingOf(account) return the corresponding amounts. There is no receive or fallback function. Constructor signature: constructor(address a, address b, address c).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,56 @@
+Implement a self-contained Solidity smart contract named `MeadowExitStaking` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidToken();
+    error ZeroAmount();
+    error TransferFailed();
+    error PendingExit();
+    error InsufficientStake();
+    error NoExit();
+    error NotReady();
+
+    event Staked(address indexed account, uint256 amount);
+    event ExitRequested(address indexed account, uint256 amount, uint256 readyAt);
+    event ExitExecuted(address indexed account, uint256 amount);
+    event RewardClaimed(address indexed account, uint256 amount);
+
+    function stake(uint256 amount) external;
+    function requestExit(uint256 amount) external;
+    function executeExit() external;
+    function claimReward() external;
+    function stakeOf(address account) external view returns (uint256);
+    function exitOf(address account) external view returns (uint256 amount, uint256 readyAt);
+    function rewardOf(address account) external view returns (uint256);
+    function token() external view returns (address);
+}
+```
+
+Functional Specification:
+MeadowExitStaking tracks deposits of one ERC20 token and credits time-based rewards in the same token. The constructor takes the token address and reverts with InvalidToken if it has no code. Rewards must be funded by transferring tokens directly to the contract; deposits are not additional reward funding. Each account earns floor(active stake times elapsed seconds divided by 1 day) token units whenever its rewards are checkpointed. Fractional units are discarded at each checkpoint. Arithmetic uses Solidity checked arithmetic.
+
+stake(amount) checkpoints the caller's rewards, pulls amount tokens from the caller, and increases active stake. It reverts with ZeroAmount for zero and TransferFailed if the token returns false. It emits Staked. requestExit(amount) checkpoints rewards, removes amount from active stake, and records one pending exit with an execution time 1 day later. Pending amounts do not earn rewards. It reverts with ZeroAmount for zero, PendingExit if an exit already exists, and InsufficientStake if amount exceeds active stake. It emits ExitRequested. executeExit() clears the caller's pending exit and transfers its amount to the caller. It reverts with NoExit if none exists, NotReady before the recorded time, and TransferFailed if the token returns false. It emits ExitExecuted on success. A failed token transfer leaves the exit intact. claimReward() checkpoints rewards, clears the caller's accrued reward and transfers it to the caller. It reverts with ZeroAmount if the resulting reward is zero and TransferFailed if the token returns false; a failed transfer leaves the reward intact. It emits RewardClaimed on success. Token call reverts propagate. The token is expected to return a boolean and transfer exactly the requested amount.
+
+stakeOf(account) returns active stake. exitOf(account) returns the pending amount and execution time, both zero when none exists. rewardOf(account) returns stored rewards plus the amount that would accrue at the current timestamp without changing state. token() returns the configured token address. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

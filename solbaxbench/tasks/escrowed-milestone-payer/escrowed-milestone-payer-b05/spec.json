@@ -1,0 +1,17 @@
+{
+  "task_id": "escrowed-milestone-payer-b05",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "GraniteMilestonePayer",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:escrowed-milestone-payer-b05-granitemilestonepayer",
+  "behavioral_spec": "GraniteMilestonePayer holds native ETH for individually funded milestones. The deployer is the permanent admin; the operator initially is the zero address. admin() and operator() return the respective role holders. setOperator(account) is restricted to the admin, records account (including zero, which disables the role), and emits OperatorSet. Other callers revert with NotAdmin. open(id, payee) is payable and restricted to the admin. Each id can be opened only once, including after payment. A zero payee reverts with ZeroPayee, zero value reverts with ZeroAmount, and a previously opened id reverts with AlreadyOpened. It records the payee and deposited value and emits Opened. accept(id) is restricted to the current operator and marks an existing, not-yet-accepted milestone accepted, emitting Accepted. A caller other than the current operator reverts with NotOperator. A missing id reverts with UnknownMilestone and an already accepted id reverts with AlreadyAccepted. claim(id) may be called only by the recorded payee after acceptance and only once. A missing id reverts with UnknownMilestone, a different caller with NotPayee, an unaccepted milestone with NotAccepted, and a previously paid milestone with AlreadyPaid. It marks the milestone paid, sends its entire recorded amount to the payee, and emits Paid. If the native transfer fails, it reverts with TransferFailed and all changes are rolled back. milestone(id) returns payee, amount, accepted, and paid, with zero values for an unopened id. For open the role check precedes the payee, amount, and duplicate checks in that order. For accept the role check precedes the existence and acceptance checks. For claim the checks occur in the order listed above. No other direct ETH deposits are supported. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "upgradeable-storage-counter-b04",
+  "archetype": "upgradeable-storage-counter",
+  "split": "train",
+  "contract_name": "VerdigrisTimelockCounter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unprotected Initializer or Storage Collision"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+  "source_lineage": "original:upgradeable-storage-counter-b04-verdigristimelockcounter",
+  "behavioral_spec": "Maintain a persistent counter and a version number for a versioned counter deployment. initialize(owner_, initialCounter, delaySeconds) sets the owner, initial counter value, delay, version 1, and marks the contract initialized, then emits Initialized. It reverts with ZeroAddress when owner_ is the zero address, with ZeroDelay when delaySeconds is zero, and with AlreadyInitialized when initialization has already occurred. requestCounterUpdate(newCounter) is restricted to the owner and records a pending counter value with readyAt equal to block.timestamp plus delaySeconds, then emits CounterUpdateRequested. It reverts with NotOwner when the caller is not the owner and with PendingUpdateExists when a request is already pending. executeCounterUpdate() applies the pending counter value once block.timestamp is at least readyAt, increments the version, clears the pending request, and emits CounterUpdateExecuted. It reverts with NoPendingUpdate when no request exists and with DelayNotElapsed when the delay has not elapsed. cancelCounterUpdate() is restricted to the owner, clears the pending request, and emits CounterUpdateCancelled; it reverts with NotOwner when the caller is not the owner and with NoPendingUpdate when no request exists. Getter functions return counter(), pendingCounter(), pendingReadyAt(), owner(), delaySeconds(), version(), and isInitialized(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

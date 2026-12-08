@@ -1,0 +1,45 @@
+Implement a self-contained Solidity smart contract named `EmberLotAuction` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroQuantity();
+    error SoldOut();
+    error ExceedsAccountCap(uint256 cap, uint256 attempted);
+    error InsufficientPayment(uint256 required, uint256 provided);
+    error RefundFailed();
+
+    event Purchased(address indexed buyer, uint256 quantity, uint256 unitPrice, uint256 refunded);
+
+    function buy(uint256 quantity) external payable;
+    function currentPrice() external view returns (uint256);
+    function remaining() external view returns (uint256);
+    function contributedOf(address account) external view returns (uint256);
+    function purchasedOf(address account) external view returns (uint256);
+    function totalContributed() external view returns (uint256);
+    function accountCap() external view returns (uint256);
+    function startPrice() external view returns (uint256);
+    function endPrice() external view returns (uint256);
+    function auctionStart() external view returns (uint256);
+    function auctionDuration() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a Dutch auction that sells a fixed inventory of identical lots at a price that decreases linearly over time. The auction starts when the contract is deployed: currentPrice() returns startPrice at the start, decays linearly to endPrice at auctionStart() + auctionDuration(), and stays at endPrice afterwards. buy(quantity) is payable and sells quantity lots to the caller at the current unit price. It reverts with ZeroQuantity when quantity is zero, with SoldOut when fewer than quantity lots remain in inventory, with InsufficientPayment(required, provided) when msg.value is below quantity times the current unit price, and with ExceedsAccountCap(cap, attempted) when the caller's cumulative contributed amount plus msg.value would exceed the fixed per-account cap returned by accountCap(); the cap is enforced on every contribution. On success the contract records the purchase: remaining() decreases by quantity, purchasedOf(buyer) increases by quantity, contributedOf(buyer) and totalContributed() increase by msg.value, and any excess wei above the required payment is returned to the caller with a native ETH transfer; if that transfer fails the call reverts with RefundFailed. Each successful purchase emits Purchased(buyer, quantity, unitPrice, refunded). The views contributedOf, purchasedOf, totalContributed, remaining, accountCap, startPrice, endPrice, auctionStart, and auctionDuration expose the auction state. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

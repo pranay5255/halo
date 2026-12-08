@@ -1,0 +1,34 @@
+Implement a self-contained Solidity smart contract named `WeightedCreditAllocation` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidWeights();
+    event CreditsAllocated(uint256 left, uint256 right, uint256 residual);
+
+    function leftCredits() external view returns (uint256);
+    function rightCredits() external view returns (uint256);
+    function remainder() external view returns (uint256);
+    function totalDeposited() external view returns (uint256);
+    function recordDeposit(uint128 amount) external;
+}
+```
+
+Functional Specification:
+Keep a ledger of credits allocated to two accounts. Configure positive uint32 weights in the constructor, using InvalidWeights if either is zero. recordDeposit accepts a uint128 amount. Divide each amount independently by the combined weight, crediting each account its own weight times the amount divided by the combined weight with integer division. Accumulate any residual whole credits in remainder. Update totalDeposited and emit CreditsAllocated with the left, right, and residual amounts for the current deposit. A zero deposit leaves all counters unchanged and emits no event. The ledger records units without transferring assets.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,72 @@
+Implement a self-contained Solidity smart contract named `GlacierRibbonVesting` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotOwner();
+    error NotBeneficiary();
+    error ZeroAddress();
+    error ZeroDuration();
+    error NothingClaimable();
+    error TransferFailed();
+    error InvalidFeeBps();
+    error InvalidTierOrder();
+    error TierIndexOutOfBounds();
+
+    event FeeCollectorUpdated(address indexed newCollector);
+    event FeeTierUpdated(uint256 indexed index, uint256 minClaimed, uint16 feeBps);
+    event Claimed(address indexed caller, uint256 grossAmount, uint256 feeAmount, uint256 netAmount);
+
+    function owner() external view returns (address);
+    function token() external view returns (address);
+    function beneficiary() external view returns (address);
+    function feeCollector() external view returns (address);
+    function vestingStart() external view returns (uint64);
+    function vestingDuration() external view returns (uint64);
+    function allocation() external view returns (uint256);
+    function claimed() external view returns (uint256);
+    function feeTierCount() external pure returns (uint256);
+    function feeTier(uint256 index) external view returns (uint256 minClaimed, uint16 feeBps);
+    function claimableAt(uint256 timestamp) external view returns (uint256 grossAmount, uint256 feeAmount, uint256 netAmount);
+    function setFeeCollector(address newCollector) external;
+    function setFeeTier(uint256 index, uint256 minClaimed, uint16 feeBps) external;
+    function claim() external returns (uint256 grossAmount, uint256 feeAmount, uint256 netAmount);
+}
+```
+
+Functional Specification:
+Implement a token vesting contract for one beneficiary and one ERC20 token. The account that deploys the contract is the owner. The contract is initialized with the token address, beneficiary address, fee collector address, vesting start time, vesting duration, total token allocation, and three cumulative-volume fee tiers. Tokens vest linearly from the start time until start plus duration, reaching the full allocation at the end.
+
+The fee model is based on cumulative gross claimed volume. Each fee tier stores a minimum cumulative claimed amount threshold and a fee in basis points. The active fee for a claim is the fee from the highest threshold that is less than or equal to claimed plus the newly releasable gross amount. This lets the fee schedule depend on the beneficiary's total claimed volume over time. feeTierCount() returns 3. feeTier(index) returns the threshold and fee basis points for the given tier index and reverts with TierIndexOutOfBounds when index is 3 or greater.
+
+claimableAt(timestamp) returns three values for the given timestamp: the gross amount currently releasable, the fee amount computed from the active tier for that claim, and the net amount after subtracting the fee. If timestamp is before the vesting start, all returned amounts are zero. If timestamp is after the vesting end, vesting is capped at the full allocation. If nothing new has vested beyond the amount already claimed, all returned amounts are zero.
+
+claim() may only be called by the beneficiary. Any other caller reverts with NotBeneficiary. The function computes the currently releasable gross amount at the current block time, reverts with NothingClaimable when that gross amount is zero, increments the cumulative claimed amount by the gross amount, transfers the fee amount to the fee collector when nonzero, transfers the net amount to the beneficiary when nonzero, and emits Claimed with caller, gross amount, fee amount, and net amount. If either token transfer returns false, the call reverts with TransferFailed.
+
+setFeeCollector(newCollector) may only be called by the owner. Any other caller reverts with NotOwner. A zero collector address reverts with ZeroAddress. On success it updates the fee collector and emits FeeCollectorUpdated.
+
+setFeeTier(index, minClaimed, feeBps) may only be called by the owner. Any other caller reverts with NotOwner. index must be less than 3 or the call reverts with TierIndexOutOfBounds. feeBps greater than 10000 reverts with InvalidFeeBps. The new threshold ordering must remain nondecreasing across the three tiers; otherwise the call reverts with InvalidTierOrder. On success it stores the tier and emits FeeTierUpdated.
+
+owner(), token(), beneficiary(), feeCollector(), vestingStart(), vestingDuration(), allocation(), and claimed() expose the immutable configuration and current cumulative gross claimed amount. Construction requires nonzero token, beneficiary, and fee collector addresses, a nonzero duration, and fee basis points at or below 10000 for all three tiers. The three thresholds supplied at construction must be in nondecreasing order. Invalid inputs during construction revert with ZeroAddress, ZeroDuration, InvalidFeeBps, or InvalidTierOrder as applicable. Constructor signature: constructor(address token_, address beneficiary_, address feeCollector_, uint64 start_, uint64 duration_, uint256 allocation_, uint256[3] memory minClaimed_, uint16[3] memory feeBps_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

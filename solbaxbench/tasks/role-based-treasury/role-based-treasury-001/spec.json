@@ -1,0 +1,22 @@
+{
+  "task_id": "role-based-treasury-001",
+  "archetype": "role-based-treasury",
+  "split": "train",
+  "contract_name": "HarvestStipendLedger",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "local:codex",
+  "source_lineage": "original:role-based-treasury",
+  "brief_source": {
+    "title": "Orchard Harvest Stipends",
+    "path": "gate_evidence/G2/briefs/role-based-treasury.json",
+    "model": "OpenAI: gpt-6.1-terra"
+  },
+  "behavioral_spec": "Keep a payment ledger with a recorder and a payment officer, supplied in the constructor. The constructor uses RoleRequired if both roles have the same account. Any account may add positive bookkeeping credits with fund. The recorder may assign a positive entitlement to an account with record, within a per-account ceiling of 160 credits. Each account starts with zero entitlement and zero paid credits. record adds its amount to the outstanding entitlement. The payment officer may use pay to apply an amount for an account, bounded by its outstanding amount and the credit pool, then reduce that account's outstanding balance and pool credits, increase the account's paid balance, and emit CreditsPaid. A payment may be partial. Use RoleRequired for an incorrect role, InvalidRecord for a zero or excessive entitlement, and InvalidPayment for zero, excessive, or underfunded payments. fund uses InvalidPayment for zero credits. The ledger records credits without asset transfers.",
+  "corpus_role": "smoke"
+}

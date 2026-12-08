@@ -1,0 +1,40 @@
+Implement a self-contained Solidity smart contract named `RoleTreasury` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotDisburser();
+    error ZeroAmount();
+    error InsufficientFunds();
+    error TransferFailed();
+    event Funded(address indexed from, uint256 amount);
+    event DisburserUpdated(address indexed disburser);
+    event Disbursed(address indexed to, uint256 amount);
+    function admin() external view returns (address);
+    function disburser() external view returns (address);
+    function treasuryBalance() external view returns (uint256);
+    function fund() external payable;
+    function setDisburser(address account) external;
+    function disburse(address payable to, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a native ETH treasury with two roles. The account that deploys the contract is the admin. fund() accepts the ETH sent with the call and emits Funded, reverting with ZeroAmount when no ETH is sent. setDisburser(account) records the account allowed to pay out and emits DisburserUpdated; only the admin may call it and any other caller reverts with NotAdmin. disburse(to, amount) sends amount wei of native ETH to to and emits Disbursed; only the recorded disburser may call it and any other caller reverts with NotDisburser, a zero amount reverts with ZeroAmount, an amount above the treasury balance reverts with InsufficientFunds, and a failed native transfer reverts with TransferFailed. admin() and disburser() return the current role holders and treasuryBalance() returns the native ETH held by the contract. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

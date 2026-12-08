@@ -1,0 +1,75 @@
+{
+  "archetype": "upgradeable-storage-counter",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0161eb2a86d7e4db016b15d58f01d887d2a4d53d7ab050b197",
+  "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1036,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1224
+  },
+  "estimated_cost_usd": "0.005368",
+  "briefs": [
+    {
+      "title": "Museum Visitor Tally",
+      "functional_spec": "Maintain a persistent visitor count across numbered implementation versions. Authorized staff may add a positive number of visitors, subtract a positive number for corrected entries, and advance to a later version. Emit an event for each count change and version advance. Reject subtraction above the current count, zero-sized changes, and advances to the current or an earlier version.",
+      "defensive_property": "Advancing the version leaves the visitor count unchanged."
+    },
+    {
+      "title": "Orchard Harvest Ledger",
+      "functional_spec": "Track a persistent count of harvested fruit across numbered implementation versions. An orchard keeper may record a positive harvest, ship a positive quantity, and advance to a later version. Emit events showing each harvest, shipment, and version advance. Reject shipments exceeding the recorded stock, zero quantities, and non-increasing version changes.",
+      "defensive_property": "The current stock equals all recorded harvest quantities minus all recorded shipment quantities."
+    },
+    {
+      "title": "Lantern Festival Capacity",
+      "functional_spec": "Maintain a persistent count of reserved lantern spaces across numbered implementation versions, with a fixed capacity of 500. Organizers may reserve or release positive numbers of spaces and advance to a later version. Emit events for reservations, releases, and version advances. Reject reservations above capacity, releases above the reserved count, zero quantities, and non-increasing version changes.",
+      "defensive_property": "The reserved count never exceeds 500 and never falls below zero."
+    },
+    {
+      "title": "Storybook Chapter Marker",
+      "functional_spec": "Keep a persistent chapter counter across numbered implementation versions. A reader may move forward one chapter, return to chapter one, and advance to a later version. Emit an event for every move, return, and version advance. Reject a forward move beyond chapter 24, a return when already at chapter one, and a non-increasing version change.",
+      "defensive_property": "The chapter counter always remains between one and 24, inclusive."
+    },
+    {
+      "title": "Cloudberry Picking Streak",
+      "functional_spec": "Store a persistent daily picking streak across numbered implementation versions. A picker may mark one successful day, reset the streak after a missed day, and advance to a later version. Emit events for successful days, resets, and version advances. Reject more than one successful-day mark for the same day, a reset when the streak is already zero, and a non-increasing version change.",
+      "defensive_property": "Each accepted successful-day mark increases the streak by exactly one, while a reset sets it to zero."
+    },
+    {
+      "title": "Clockwork Workshop Orders",
+      "functional_spec": "Maintain a persistent count of open toy orders across numbered implementation versions. A workshop manager may open one order, complete one order, cancel one order, and advance to a later version. Emit an event identifying each action and the resulting count. Reject completion or cancellation when no orders are open, and reject non-increasing version changes.",
+      "defensive_property": "The open-order count equals orders opened minus orders completed and canceled."
+    },
+    {
+      "title": "Garden Watering Schedule",
+      "functional_spec": "Keep a persistent count of watering sessions across numbered implementation versions, alongside a configurable target. A gardener may record one session, change the positive target, and advance to a later version. Emit events for sessions, target changes, and version advances. Reject a zero target, a session when the count already equals the target, a target below the current count, and a non-increasing version change.",
+      "defensive_property": "Changing the target or advancing the version does not change the recorded session count."
+    },
+    {
+      "title": "Mooncake Batch Counter",
+      "functional_spec": "Track a persistent count of baked mooncakes across numbered implementation versions. A baker may record a positive batch of at most 50, clear the count at the start of a new production cycle, and advance to a later version. Emit events for batches, cycle resets, and version advances. Reject empty or oversized batches, a reset when the count is zero, and non-increasing version changes.",
+      "defensive_property": "Within each production cycle, the count equals the sum of accepted batch sizes."
+    },
+    {
+      "title": "Kite Club Member Check-In",
+      "functional_spec": "Maintain a persistent check-in count across numbered implementation versions, while recording whether each member is currently checked in. A member may check in or check out, and the club steward may advance to a later version. Emit events for check-ins, check-outs, and version advances. Reject a second check-in without a checkout, a checkout by a member who is not checked in, and a non-increasing version change.",
+      "defensive_property": "The count always equals the number of members currently checked in."
+    },
+    {
+      "title": "Pebble Path Milestones",
+      "functional_spec": "Maintain a persistent count of completed path sections across numbered implementation versions, plus a separate milestone count. A builder may complete one section, and each fifth completed section automatically adds one milestone. The builder may also advance to a later version. Emit an event for each section, each newly reached milestone, and each version advance. Reject completion beyond 100 sections and non-increasing version changes.",
+      "defensive_property": "The milestone count always equals the number of completed sections divided by five, rounded down."
+    }
+  ]
+}

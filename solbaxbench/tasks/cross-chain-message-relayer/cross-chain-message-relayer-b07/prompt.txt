@@ -1,0 +1,56 @@
+Implement a self-contained Solidity smart contract named `MeridianMilestoneRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotAttestor();
+    error ZeroAmount();
+    error ZeroAddress();
+    error DomainNotEnabled();
+    error DuplicateNonce();
+    error MilestoneAlreadyBound();
+    error MilestoneNotMet();
+    error InsufficientFunds();
+    error TransferFailed();
+
+    event SourceDomainUpdated(uint32 indexed domain, bool enabled);
+    event AttestorUpdated(address indexed attestor);
+    event Deposited(address indexed from, uint256 amount);
+    event MessageAccepted(uint32 indexed sourceDomain, bytes32 indexed milestoneId, address indexed recipient, uint256 amount, uint256 nonce);
+    event MilestoneRecorded(bytes32 indexed milestoneId, address indexed attestor);
+    event Released(bytes32 indexed milestoneId, address indexed recipient, uint256 amount);
+
+    function admin() external view returns (address);
+    function attestor() external view returns (address);
+    function isSourceDomainEnabled(uint32 domain) external view returns (bool);
+    function isNonceUsed(uint256 nonce) external view returns (bool);
+    function isMilestoneMet(bytes32 milestoneId) external view returns (bool);
+    function escrowBalance() external view returns (uint256);
+    function setSourceDomain(uint32 domain, bool enabled) external;
+    function setAttestor(address account) external;
+    function deposit() external payable;
+    function relayMessage(uint32 sourceDomain, bytes32 milestoneId, address recipient, uint256 amount, uint256 nonce) external;
+    function recordMilestone(bytes32 milestoneId) external;
+    function releaseMilestone(bytes32 milestoneId, address payable recipient, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a cross-chain milestone escrow relay. The deployer is the admin. deposit() accepts native ETH into the escrow and emits Deposited, reverting with ZeroAmount when no ETH is sent. setSourceDomain(domain, enabled) configures which source chain domains may deliver messages and emits SourceDomainUpdated; only the admin may call it and any other caller reverts with NotAdmin. setAttestor(account) records the account allowed to mark milestones as met and emits AttestorUpdated; only the admin may call it and any other caller reverts with NotAdmin. relayMessage(sourceDomain, milestoneId, recipient, amount, nonce) accepts a message from a configured source domain: the domain must be enabled (DomainNotEnabled), the nonce must not have been consumed before (DuplicateNonce), amount must be positive (ZeroAmount) and recipient non-zero (ZeroAddress); it marks the nonce consumed, binds the message to the milestone, and emits MessageAccepted. recordMilestone(milestoneId) marks a milestone as met and emits MilestoneRecorded; only the configured attestor may call it and any other caller reverts with NotAttestor. releaseMilestone(milestoneId, recipient, amount) pays out escrowed funds for a milestone only when that milestone has been recorded as met (MilestoneNotMet otherwise), with ZeroAmount for a zero amount and InsufficientFunds when the escrow cannot cover it; on success it clears the met flag so the milestone cannot be paid twice, transfers the native ETH to the recipient, and emits Released, reverting with TransferFailed if the native transfer fails. View functions: admin(), attestor(), isSourceDomainEnabled(domain), isNonceUsed(nonce), isMilestoneMet(milestoneId), escrowBalance(). Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

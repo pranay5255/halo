@@ -1,0 +1,52 @@
+Implement a self-contained Solidity smart contract named `PecanBatchLendingVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error LengthMismatch();
+    error PositionNotFound();
+    error NotPositionOwner();
+    error ExceedsMaxBorrow();
+    error RepayExceedsDebt();
+    error TransferFailed();
+
+    event PositionOpened(address indexed owner, uint256 indexed positionId, uint256 collateralAmount, uint256 debtAmount);
+    event BatchRepaid(address indexed owner, uint256 totalRepaid, uint256 collateralReleased);
+
+    function openPosition(uint256 collateralAmount, uint256 debtAmount) external returns (uint256 positionId);
+    function batchRepay(uint256[] calldata positionIds, uint256[] calldata repayAmounts) external;
+    function positionState(uint256 positionId) external view returns (address owner, uint256 collateralAmount, uint256 debtAmount);
+    function maxBorrowable(uint256 collateralAmount) external view returns (uint256);
+    function collateralToken() external view returns (address);
+    function debtToken() external view returns (address);
+    function nextPositionId() external view returns (uint256);
+    function totalOpenDebt() external view returns (uint256);
+    function maxLoanPerCollateralWad() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a collateralized lending vault for two ERC20 tokens: one token is posted as collateral and another token is borrowed as debt. The contract is deployed with immutable collateral and debt token addresses plus a maximum loan amount per unit of collateral, expressed as a wad-scaled ratio. openPosition(collateralAmount, debtAmount) creates a new loan position owned by the caller, transfers collateralAmount of collateral tokens from the caller into the vault, checks that debtAmount does not exceed the maximum borrowable amount for that collateral deposit, transfers debtAmount of debt tokens from the vault to the caller, stores the new position, increases the total open debt, and emits PositionOpened. It reverts with ZeroAmount if either amount is zero, with ExceedsMaxBorrow if the requested debt is above the allowed limit, and with TransferFailed if either token transfer does not succeed. batchRepay(positionIds, repayAmounts) lets the caller repay several owned positions inside one call. The two arrays must have the same nonzero length, and each repayment amount must be nonzero. If the same position id appears multiple times in the input, the function must treat those entries as one combined repayment for that position when computing the collateral to release. For each distinct position, the caller must be the recorded owner, the position must exist, and the combined repayment for that position must not exceed its current debt. The function transfers the full summed debt repayment from the caller into the vault once, then reduces each affected position. If a distinct position is fully repaid, all remaining collateral for that position is released. Otherwise, the released collateral is proportional to the combined repayment using floor division: releasedCollateral = positionCollateral * combinedRepayment / positionDebt, based on the position values before that position is updated. The function decreases total open debt by the full summed repayment, transfers the total released collateral back to the caller, and emits BatchRepaid with the summed repayment and summed collateral release. It reverts with LengthMismatch for mismatched or empty arrays, ZeroAmount for any zero repayment entry, PositionNotFound for an unknown id, NotPositionOwner if the caller does not own an affected position, RepayExceedsDebt if a combined repayment is above a position's debt, and TransferFailed if either token transfer does not succeed. positionState(positionId) returns the owner, remaining collateral, and remaining debt for that position. maxBorrowable(collateralAmount) returns collateralAmount multiplied by the configured wad ratio and divided by 1e18. collateralToken(), debtToken(), nextPositionId(), totalOpenDebt(), and maxLoanPerCollateralWad() expose the corresponding configuration or accounting values. Constructor signature: constructor(address collateralToken_, address debtToken_, uint256 maxLoanPerCollateralWad_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

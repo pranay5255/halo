@@ -1,0 +1,44 @@
+Implement a self-contained Solidity smart contract named `WillowQuaySplitter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidConfiguration();
+    error Unauthorized();
+    error ZeroAmount();
+    error TransferFailed();
+
+    event OperatorChanged(address indexed previousOperator, address indexed nextOperator);
+    event Allocated(uint256 amount, uint256 firstCredit, uint256 secondCredit);
+    event Claimed(address indexed account, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function firstRecipient() external view returns (address);
+    function secondRecipient() external view returns (address);
+    function firstWeight() external view returns (uint256);
+    function creditOf(address account) external view returns (uint256);
+    function setOperator(address next) external;
+    function allocate() external payable;
+    function claim() external;
+}
+```
+
+Functional Specification:
+Implement a native ETH splitter with a fixed pair of distinct, nonzero recipients and a fixed weight for the first recipient. The constructor takes the operator, first recipient, second recipient, and first weight in that order. The deployer is the permanent admin. The operator and both recipients must be nonzero; the recipients must differ; and the first weight must be between 1 and 9999 inclusive. Invalid constructor arguments revert with InvalidConfiguration. The denominator is 10000. admin(), operator(), firstRecipient(), secondRecipient(), firstWeight(), and creditOf(account) return the corresponding values. Only the admin may call setOperator(next); an unauthorized caller gets Unauthorized, and a zero next address gets InvalidConfiguration. A successful change emits OperatorChanged with the old and new operator, even if they are equal. Only the current operator may call allocate() with a positive ETH value. An unauthorized caller gets Unauthorized; a zero value gets ZeroAmount. The first recipient receives a credit equal to floor(value times first weight divided by 10000), calculated without intermediate overflow; the second receives the entire remainder. Credits accumulate, and Allocated reports the value and both credited amounts. Any account may call claim(), which sends all of its credit to that account. A zero credit reverts with ZeroAmount. Each claim pays the caller's credit at most once: after a successful claim the caller's credit is zero, so a further claim reverts with ZeroAmount, and a failed transfer reverts with TransferFailed and leaves the credit unchanged. The sum of all outstanding credits always equals the contract's native ETH balance. A successful claim emits Claimed. Direct ETH transfers are not accepted; allocation is the payable entry point. Constructor signature: constructor(address operator_, address first_, address second_, uint256 weight_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

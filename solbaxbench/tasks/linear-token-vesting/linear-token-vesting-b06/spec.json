@@ -1,0 +1,17 @@
+{
+  "task_id": "linear-token-vesting-b06",
+  "archetype": "linear-token-vesting",
+  "split": "train",
+  "contract_name": "RowanLinearBatchVesting",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:linear-token-vesting-b06-rowanlinearbatchvesting",
+  "behavioral_spec": "Implement a token vesting contract that manages many independent allocation entries for one ERC20 token. The deployer becomes the owner and chooses the token address at deployment.\n\nThe owner can create many entries at once with createEntries(beneficiaries, amounts, starts, durations). All four arrays must have the same nonzero length. Every beneficiary must be nonzero, every amount must be greater than zero, and every duration must be greater than zero. For each position, the contract stores a new entry containing the beneficiary, total token amount, start time, duration, and released amount initialized to zero. The call sums all amounts and pulls that total from the owner with transferFrom. If the token transfer does not succeed, the call reverts. One EntryCreated event is emitted for each new entry with its assigned identifier and stored values.\n\nAnyone may trigger releaseBatch(entryIds) to release vested tokens for several entries in one call. Each identifier must refer to an existing entry. For each listed entry, the function computes the vested amount under a linear schedule: before start, nothing is vested; at or after start plus duration, the full total is vested; otherwise the vested amount is proportional to elapsed time over duration. The releasable amount is vested minus already released. If any listed entry currently has zero releasable amount, the call reverts for that identifier. Otherwise the contract updates the released amount for each entry, transfers the releasable tokens to that entry's beneficiary, and emits EntryReleased for each processed entry.\n\nThe view function releasable(entryId) returns the amount that could be released now for one entry and reverts if the identifier is not valid. The view function entryData(entryId) returns beneficiary, total amount, start time, duration, and amount already released for a valid entry and reverts if the identifier is not valid. The view function entryCount() returns the number of created entries. The view function token() returns the ERC20 token address. The view function owner() returns the owner address.\n\nCustom errors: NotOwner for owner-only creation, ZeroAddress when the token or a beneficiary is the zero address, LengthMismatch when input arrays do not have the same nonzero length, ZeroAmount when an entry amount is zero, InvalidDuration when an entry duration is zero, InvalidEntry(entryId) when an identifier does not exist, NothingToRelease(entryId) when a listed entry has no currently releasable tokens, and TransferFailed when an ERC20 transfer or transferFrom call returns false. Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

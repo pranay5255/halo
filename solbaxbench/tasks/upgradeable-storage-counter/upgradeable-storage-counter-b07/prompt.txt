@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `SedgeVersionedConverter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IConversionToken {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IConversionFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidConfiguration();
+    error NotAdmin();
+    error InvalidVersion();
+    error ZeroAmount();
+    error InvalidPrice();
+    error ZeroOutput();
+    error TransferFailed();
+
+    event VersionSelected(uint256 version);
+    event Converted(address indexed caller, uint256 version, uint256 inputAmount, uint256 outputAmount, uint256 count);
+
+    function admin() external view returns (address);
+    function inputToken() external view returns (address);
+    function outputToken() external view returns (address);
+    function feed() external view returns (address);
+    function version() external view returns (uint256);
+    function conversionCount() external view returns (uint256);
+    function setVersion(uint256 next) external;
+    function convert(uint256 amount) external returns (uint256 outputAmount);
+}
+```
+
+Functional Specification:
+SedgeVersionedConverter exchanges units of an input token for an output token using an external price feed and maintains a persistent count of completed conversions across version changes. The constructor takes input token, output token, and feed addresses; each must be nonzero and the token addresses must differ, otherwise it reverts with InvalidConfiguration. The deployer becomes the administrator and the initial version is 1. admin(), inputToken(), outputToken(), feed(), version(), and conversionCount() return their respective stored values. setVersion(next) may only be called by the administrator, otherwise it reverts with NotAdmin. It accepts only 1 or 2, otherwise it reverts with InvalidVersion; it records the selected version and emits VersionSelected, including when the version is unchanged. convert(amount) exchanges input units from the caller for output units sent to the caller. A zero amount reverts with ZeroAmount. The feed's price() is the number of output units per 1e18 input units; a zero price reverts with InvalidPrice. First calculate gross as amount multiplied by price divided by 1e18, rounding down. Version 1 pays gross; version 2 pays gross minus gross divided by 100, with division rounding down. A zero output reverts with ZeroOutput. The input token's transferFrom and the output token's transfer must each return true, otherwise the call reverts with TransferFailed. Token or feed call failures propagate, and arithmetic overflow reverts. On success the conversion count increases by one and Converted is emitted with the caller, selected version, input amount, output amount, and new count. The contract must hold sufficient output tokens for conversions; token balances and allowances are managed by the tokens. Constructor signature: constructor(address input_, address output_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

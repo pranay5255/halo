@@ -1,0 +1,17 @@
+{
+  "task_id": "constant-product-mini-amm-b02",
+  "archetype": "constant-product-mini-amm",
+  "split": "train",
+  "contract_name": "StillwaterMiniPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:constant-product-mini-amm-b02-stillwaterminipool",
+  "behavioral_spec": "Implement a two-token constant-product mini liquidity pool with a two-step request-then-execute swap flow. addLiquidity(amountA, amountB) pulls both tokens from the caller and credits liquidity shares: the first provider receives shares equal to amountA, and each later provider receives amountA * totalShares / reserveA using integer division that rounds down; it reverts with ZeroAmount when either amount is zero, with TransferFailed when a token transfer does not succeed, and with InsufficientReserves when the computed share count is zero. removeLiquidity(shares) burns the caller's shares and returns amountA = shares * reserveA / totalShares and amountB = shares * reserveB / totalShares, both computed with rounding-down integer division; it reverts with ZeroAmount for zero shares, with InsufficientShares when the caller owns fewer shares, and with TransferFailed on a failed payout. requestSwap(tokenIn, amountIn) records a pending swap request owned by the caller and returns the new request id together with the expected output amountIn * reserveOut / (reserveIn + amountIn), rounded down, where tokenIn selects which side of the pool is sold; it reverts with ZeroAmount for a zero amount, with InvalidToken when tokenIn is neither pool token, and with InsufficientReserves when the expected output rounds to zero. executeSwap(requestId) lets the request owner complete the recorded request: it pulls amountIn of tokenIn from the owner, pays out amountOut recomputed from the current reserves with the same rounding-down formula, updates both reserves, clears the stored request, and returns amountOut; it reverts with RequestNotFound for an unknown id, with NotRequestOwner when the caller is not the recorded owner, and with TransferFailed when a token transfer fails. cancelSwap(requestId) lets the recorded owner delete a pending request, reverting with RequestNotFound or NotRequestOwner. reserves() returns the current reserve pair, totalShares() the outstanding share supply, shareBalance(account) the shares of an account, and pendingRequest(requestId) the recorded owner, tokenIn, amountIn, expectedOut, and existence flag. Events: LiquidityAdded, LiquidityRemoved, SwapRequested, SwapExecuted, SwapCancelled. Constructor signature: constructor(IERC20 tokenA_, IERC20 tokenB_).",
+  "corpus_role": "benchmark"
+}

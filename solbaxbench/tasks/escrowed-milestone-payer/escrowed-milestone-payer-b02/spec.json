@@ -1,0 +1,17 @@
+{
+  "task_id": "escrowed-milestone-payer-b02",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "WillowStageEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:escrowed-milestone-payer-b02-willowstageescrow",
+  "behavioral_spec": "WillowStageEscrow holds native ETH for numbered milestones. Its constructor records the deploying account as client and the supplied nonzero address as payee; a zero payee reverts with ZeroAddress. client() and payee() return these addresses. milestone(id) returns the deposited amount and status: 0 means absent, 1 means funded, 2 means payment requested, and 3 means paid. fund(id) is payable and may only be called by the client; other callers revert with NotClient. It requires a nonzero payment and an absent id, reverting with ZeroAmount or WrongStatus respectively, in that order. It records the amount and funded status and emits Funded. request(id) may only be called by the payee, with other callers reverting with NotPayee. The milestone must be funded or WrongStatus is raised. It records requested status and emits Requested. execute(id) may only be called by the client, with other callers reverting with NotClient. The milestone must be requested or WrongStatus is raised. It records paid status, sends the recorded amount to the payee, and emits Paid. A failed transfer reverts with TransferFailed and leaves the milestone requested. Amounts remain visible after payment, and an id cannot be funded again. Constructor signature: constructor(address payable recipient).",
+  "corpus_role": "benchmark"
+}

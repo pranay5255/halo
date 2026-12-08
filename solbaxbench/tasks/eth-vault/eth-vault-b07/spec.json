@@ -1,0 +1,17 @@
+{
+  "task_id": "eth-vault-b07",
+  "archetype": "eth-vault",
+  "split": "train",
+  "contract_name": "QuartzExchangeReserve",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:eth-vault-b07-quartzexchangereserve",
+  "behavioral_spec": "QuartzExchangeReserve accepts native ETH and records balances in quote units using an external price feed. The constructor takes a nonzero feed address, otherwise reverting with InvalidFeed. The feed's latestPrice returns quote units per ETH scaled by 1e18. priceFeed returns the configured feed address. depositQuote accepts ETH, reads the current price, and credits floor(msg.value * price / 1e18) quote units to the sender. redeemQuote debits the requested quote units and sends floor(units * 1e18 / price) wei to the sender at the current price. Both operations revert with ZeroAmount for zero input, InvalidPrice if the feed returns zero, or ZeroOutput if the calculated output is zero. redeemQuote additionally reverts with InsufficientCredit if the sender lacks the requested units, InsufficientLiquidity if the reserve lacks the calculated ETH, and TransferFailed if the payment fails. Arithmetic overflow reverts. A feed call failure propagates. Deposited records the account, ETH amount, quote units and price; Redeemed records the account, quote units, ETH amount and price. creditOf returns an account's quote units and totalCredit returns the sum of outstanding units. Prices may change between operations, so redemption depends on available ETH and is not guaranteed. The contract has no receive or fallback function. Constructor signature: constructor(address feed_).",
+  "corpus_role": "benchmark"
+}

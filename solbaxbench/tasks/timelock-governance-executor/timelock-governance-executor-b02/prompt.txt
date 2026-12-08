@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `GraniteDelayTreasury` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error Unauthorized();
+    error InvalidRecipient();
+    error ZeroAmount();
+    error InsufficientFunds();
+    error UnknownRequest();
+    error AlreadyExecuted();
+    error NotReady();
+    error TransferFailed();
+
+    event Funded(address indexed sender, uint256 amount);
+    event Requested(uint256 indexed id, address indexed recipient, uint256 amount, uint256 readyAt);
+    event Executed(uint256 indexed id, address indexed recipient, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+
+    function fund() external payable;
+    function request(address recipient, uint256 amount) external returns (uint256 id);
+    function execute(uint256 id) external;
+    function executeBatch(uint256[] calldata ids) external;
+    function withdraw(uint256 amount) external;
+    function admin() external view returns (address);
+    function available() external view returns (uint256);
+    function creditOf(address account) external view returns (uint256);
+    function requestCount() external view returns (uint256);
+    function requestInfo(uint256 id) external view returns (address recipient, uint256 amount, uint256 readyAt, bool executed);
+}
+```
+
+Functional Specification:
+Implement a native-ETH treasury whose deployer is its permanent administrator. The delay is exactly one day. fund() accepts a positive amount and adds it to available funds, emitting Funded with the sender and amount; zero value reverts with ZeroAmount. request(recipient, amount) is restricted to the administrator and records a payment operation with a sequential ID starting at 1 and a readiness time of block.timestamp plus one day. It reserves the amount immediately by reducing available funds and emits Requested with the ID, recipient, amount, and readiness time. A non-administrator reverts with Unauthorized, a zero recipient with InvalidRecipient, a zero amount with ZeroAmount, and an amount exceeding available funds with InsufficientFunds, in that order. execute(id) may be called by anyone. It reverts with UnknownRequest for an ID that was never issued, AlreadyExecuted if it has already executed, and NotReady if the readiness time has not arrived, in that order. At or after readiness, it marks the operation executed, credits its recipient with the reserved amount, and emits Executed with the ID, recipient, and amount. Execution must not depend on the recipient accepting a call. executeBatch(ids) processes the listed operation IDs in order with exactly the same per-operation rules and effects as execute(id), so one batch call settles every listed operation and emits Executed once per ID; it reverts exactly as execute(id) would when any listed ID is unissued, already executed, or not yet ready, and a recipient that rejects ETH must never make the batch fail. withdraw(amount) allows a recipient to collect its own credit and emits Withdrawn with the caller and amount. It reverts with ZeroAmount for zero, InsufficientFunds if the credit is too small, and TransferFailed if the native transfer fails; a failed transfer leaves the credit unchanged. admin(), available(), creditOf(account), and requestCount() return the corresponding values. requestInfo(id) returns recipient, amount, readiness time, and execution status; unissued IDs return zero values. The contract has no receive or fallback function. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

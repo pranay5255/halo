@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `MooringUnitVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidAddress();
+    error Unauthorized();
+    error InvalidAmount();
+    error InsufficientUnits();
+    error TransferFailed();
+    error DepositsClosed();
+    error Busy();
+    event OperatorSet(address indexed operator);
+    event DepositsSet(bool open);
+    event Deposited(address indexed account, uint256 received, uint256 units);
+    event Redeemed(address indexed account, uint256 assets, uint256 units);
+    function asset() external view returns (address);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function depositsOpen() external view returns (bool);
+    function totalUnits() external view returns (uint256);
+    function unitsOf(address account) external view returns (uint256);
+    function setOperator(address next) external;
+    function setDepositsOpen(bool open) external;
+    function deposit(uint256 amount) external;
+    function redeem(uint256 assets) external;
+}
+```
+
+Functional Specification:
+MooringUnitVault holds one ERC20 asset and tracks nontransferable units. Its constructor takes a nonzero asset address and a nonzero operator address; the deployer is the permanent admin. Deposits start enabled. The asset is expected to return a boolean from transfer and transferFrom and to debit the vault by exactly the requested amount on outgoing transfers; it may charge a fee on incoming transfers. asset(), admin(), operator(), depositsOpen(), totalUnits(), and unitsOf(account) expose the corresponding values. Only the admin may call setOperator(next), which requires a nonzero address and emits OperatorSet(next). Only the current operator may call setDepositsOpen(open), which updates the deposit setting and emits DepositsSet(open). Other callers receive Unauthorized, including a caller that held the operator role before it was reassigned and a caller that tries setOperator without being the admin. deposit(amount) reverts with DepositsClosed when deposits are switched off and with InvalidAmount when amount is zero. It transfers amount from the caller and measures the actual increase in the vault's asset balance. The first deposit issues one unit per asset received. Later deposits issue floor(received * total units / assets held before the transfer) units. A positive existing unit supply with zero assets, a zero receipt, or a result of zero units causes InvalidAmount. The caller receives the units and Deposited(account, received, units) is emitted. redeem(assets) reverts with InvalidAmount when assets is zero, when the amount exceeds the vault's asset balance, or when the total unit supply is zero, and otherwise burns ceil(assets * total units / assets held before redemption) units from the caller. It reverts with InsufficientUnits if the caller lacks those units, then transfers the requested assets to the caller and emits Redeemed(account, assets, units). The recipient may receive less than the requested amount if the token charges an outgoing fee. Direct asset transfers to the vault change the unit exchange rate; if there are no units, the next deposit still uses the one-to-one initial rate. A false token transfer result causes TransferFailed. Asset calls that themselves revert propagate their revert. Calls to deposit or redeem during either operation revert with Busy. Zero constructor addresses or a zero new operator cause InvalidAddress. Arithmetic uses Solidity checked integer operations, including multiplication before division. Constructor signature: constructor(address asset_, address operator_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

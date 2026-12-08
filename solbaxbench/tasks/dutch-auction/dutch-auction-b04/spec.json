@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-b04",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "CinderVeilLotSale",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:dutch-auction-b04-cinderveillotsale",
+  "behavioral_spec": "Implement a timed Dutch lot sale that disposes of a fixed inventory of identical lots at a price that decreases linearly from START_PRICE to END_PRICE over SALE_DURATION. A buyer calls requestPurchase() with native ETH; the call reverts with InsufficientPayment when msg.value is below currentPrice() and with SoldOut when soldLots() has reached MAX_LOTS. Each accepted request stores an order containing the buyer, amount paid, an unlock time equal to block.timestamp plus LOCK_DELAY, and status flags, then emits PurchaseRequested and returns the order id. Before the unlock time, cancelPurchase(orderId) refunds the full amount paid to the buyer and emits PurchaseCancelled; it reverts with OrderNotFound for an unknown id, with OrderAlreadyExecuted or OrderAlreadyCancelled for a finalized order, and with OrderLocked once the unlock time has passed. After the unlock time, executePurchase(orderId) finalizes the order at the lower currentPrice(), refunds the excess amount paid to the buyer by native transfer, increments soldLots(), and emits PurchaseExecuted; it reverts with OrderNotFound, OrderAlreadyExecuted, OrderAlreadyCancelled, OrderLocked before the unlock time, SoldOut when inventory is exhausted, and TransferFailed if the native refund transfer fails. currentPrice() returns END_PRICE after the sale duration has elapsed, otherwise the linearly interpolated price. getOrder(orderId) returns the stored order fields. The contract holds the native ETH paid by buyers and has no receive() fallback. START_PRICE() returns 10 ether and MAX_LOTS() returns 5, so currentPrice() equals 10 ether at the deployment timestamp and five executed orders exhaust the inventory, after which a further requestPurchase reverts with SoldOut and soldLots() equals MAX_LOTS(). Because the decrease is linear, the halfway price of 6 ether asserted at half of SALE_DURATION fixes END_PRICE() at 2 ether, and currentPrice() keeps returning END_PRICE() both at the end of the sale duration and 100 seconds later. SALE_DURATION() and LOCK_DELAY() return fixed positive values that never change, an order's stored unlock time is exactly block.timestamp plus LOCK_DELAY(), and one second after that unlock time the price is still strictly below 10 ether, so an order paid with 10 ether yields a refund greater than zero. Order ids begin at 0 and increase by one for each accepted request, with nextOrderId() reporting the next unused id. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

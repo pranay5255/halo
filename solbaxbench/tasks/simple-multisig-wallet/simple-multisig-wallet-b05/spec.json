@@ -1,0 +1,17 @@
+{
+  "task_id": "simple-multisig-wallet-b05",
+  "archetype": "simple-multisig-wallet",
+  "split": "train",
+  "contract_name": "HarborQuorumWallet",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:simple-multisig-wallet-b05-harborquorumwallet",
+  "behavioral_spec": "Implement a native ETH wallet that executes proposed transfers after a fixed number of distinct signers approve them. The deployer is the admin. The constructor accepts an array of signers and a threshold. Each signer must be nonzero and unique, and the threshold must be between one and the number of signers inclusive; otherwise construction reverts with InvalidConfiguration. The admin and signer roles may overlap. The operator is initially unset. admin(), operator(), threshold(), isSigner(account), and proposalCount() return the corresponding values. setOperator(account) is restricted to the admin and reverts with NotAdmin for another caller. It sets the operator, including allowing the zero address to disable that role, and emits OperatorSet. fund() accepts native ETH, including zero, and emits Funded. propose(to, amount) is restricted to the current operator, reverting with NotOperator otherwise. A zero recipient or zero amount reverts with InvalidProposal. It creates a proposal with the next zero-based ID, emits Proposed, and returns the ID. Proposals do not reserve funds. approve(id) is restricted to signers, reverting with NotSigner otherwise. For an authorized caller, an unknown ID reverts with UnknownProposal, an executed proposal reverts with AlreadyExecuted, and a repeated approval by the same signer reverts with AlreadyApproved. A successful approval increments the count and emits Approved. execute(id) is restricted to the current operator, reverting with NotOperator otherwise. For an authorized caller, an unknown ID reverts with UnknownProposal, an executed proposal reverts with AlreadyExecuted, and a count below the threshold reverts with InsufficientApprovals. A proposal that has been executed reports its execution status as true afterwards, so each proposal releases its native ETH at most once and any later execute or approve call for it reverts with AlreadyExecuted. If the transfer fails, the entire call reverts with TransferFailed, leaving the proposal unexecuted with its approval count and the wallet balance unchanged. Otherwise Executed is emitted. proposal(id) returns recipient, amount, approval count, and execution status, reverting with UnknownProposal for an unknown ID. hasApproved(id, account) returns whether the account approved an existing proposal and reverts with UnknownProposal for an unknown ID. Changing the operator does not alter existing proposals or approvals. Constructor signature: constructor(address[] memory initialSigners, uint256 required).",
+  "corpus_role": "benchmark"
+}

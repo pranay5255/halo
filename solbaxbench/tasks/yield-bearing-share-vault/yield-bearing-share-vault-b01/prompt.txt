@@ -1,0 +1,44 @@
+Implement a self-contained Solidity smart contract named `YieldShareVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientShares();
+    error TransferFailed();
+    event Deposited(address indexed account, uint256 assets, uint256 shares);
+    event Redeemed(address indexed account, uint256 shares, uint256 assets);
+    function asset() external view returns (address);
+    function totalShares() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function convertToShares(uint256 assets) external view returns (uint256);
+    function deposit(uint256 assets) external returns (uint256 shares);
+    function redeem(uint256 shares) external returns (uint256 assets);
+}
+```
+
+Functional Specification:
+Implement a single-asset share vault for an ERC20 token. The constructor takes the token address, exposed via asset(). deposit(assets) pulls assets tokens from the caller with transferFrom, mints shares for the caller at the current share rate, emits Deposited, and returns the minted shares; it reverts with ZeroAmount for zero assets and TransferFailed when the token transfer returns false. redeem(shares) burns the caller's shares and sends back the corresponding assets with transfer, emits Redeemed, and returns the assets paid; it reverts with ZeroAmount for zero shares, InsufficientShares when the caller's shares are below the request, and TransferFailed when the token transfer returns false. convertToShares(assets) returns the shares that would be minted for assets at the current rate. balanceOf(account) returns the shares of account, totalShares() the shares in circulation, and totalAssets() the tokens held by the vault. The share rate must stay proportional for later depositors even when tokens are sent to the vault directly outside of deposit(). The share rate is priced against totalAssets(), the vault token balance, so tokens sent to the vault directly outside deposit() raise the value of existing shares. Shares minted for a deposit and assets returned for a redemption follow the same rate with integer division that rounds down, so a sole depositor who redeems every share receives exactly the assets deposited, as 400 in and 400 out, and a full redemption by the only holder must not leave value behind. On an empty vault convertToShares(400) is greater than zero and a deposit of 1 unit mints at least one share. The tolerated value loss after a direct donation is 1 percent: when 1 unit is deposited, 10000 tokens are then sent directly to the vault, and a second account then deposits 5000 tokens, the second account must receive more than zero shares and redeeming all of those shares must return at least 4950 tokens, which is 99 percent of the 5000 deposited. balanceOf reports the account share count, totalShares the supply, and no share balance ever changes except through deposit and redeem. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

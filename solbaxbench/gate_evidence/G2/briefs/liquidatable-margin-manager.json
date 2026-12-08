@@ -1,0 +1,75 @@
+{
+  "archetype": "liquidatable-margin-manager",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_06e680dcdd09dd8e016b15d5e3ef5487d29d0c222e493b6a81",
+  "usage": {
+    "input_tokens": 190,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1030,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1220
+  },
+  "estimated_cost_usd": "0.00534",
+  "briefs": [
+    {
+      "title": "Single-Asset Margin Ledger",
+      "functional_spec": "A trader deposits fictional silver tokens, opens a position by drawing debt tokens, adds collateral, repays debt, or closes the position. Each successful change emits a position update. Zero-value changes and withdrawals exceeding available collateral are rejected; closing requires the debt to be fully repaid.",
+      "defensive_property": "After any successful operation, the position\u2019s recorded collateral and debt equal the deposits and draws minus the withdrawals and repayments recorded for it."
+    },
+    {
+      "title": "Partial Shortfall Settlement",
+      "functional_spec": "A trader maintains a collateralized position whose health is calculated from an administrator-set token price. When its collateral value falls below its debt, any account may repay part of the debt and receive collateral at the current price. Deposits, price changes, repayments, and settlements emit corresponding events. Settlement is rejected for healthy positions, zero repayment, or repayment above the outstanding debt.",
+      "defensive_property": "A partial settlement reduces the position\u2019s debt by exactly the amount repaid and never transfers more collateral than the position holds."
+    },
+    {
+      "title": "Fixed Settlement Reward",
+      "functional_spec": "A position holder deposits copper tokens and borrows credit tokens. An account settling an undercollateralized position receives collateral worth the repaid debt plus a fixed five-percent reward, limited to the collateral available. Position changes and settlements emit events. Healthy positions and zero-value settlements are rejected.",
+      "defensive_property": "A settlement payout never exceeds either the position\u2019s available collateral or the repaid amount valued in collateral plus the five-percent reward."
+    },
+    {
+      "title": "Price Update Checkpoint",
+      "functional_spec": "A designated price setter publishes a positive price for fictional quartz collateral. Traders may deposit, borrow, repay, and withdraw while meeting the required collateral ratio; undercollateralized debt may be settled at the latest published price. Price updates, position changes, and settlements emit events. A zero price and withdrawals that would violate the ratio are rejected.",
+      "defensive_property": "Every successful settlement uses the latest price published before that settlement, and later price updates do not alter completed settlement amounts."
+    },
+    {
+      "title": "Isolated Market Accounts",
+      "functional_spec": "Each trader may maintain separate amber and jade collateral positions, each with its own price and debt balance. Traders can deposit, borrow, repay, and withdraw within either market, and other accounts can settle undercollateralized positions. Events identify the trader and market. Operations with an unsupported market or an amount above the relevant balance are rejected.",
+      "defensive_property": "An operation on one market position leaves all balances in the trader\u2019s other market position unchanged."
+    },
+    {
+      "title": "Debt Repayment Queue",
+      "functional_spec": "A trader can open a position, add collateral, borrow, and make repayments that are credited immediately. Once undercollateralized, the position can be settled in installments until its debt reaches zero. Each installment emits its repayment and collateral payout. Repayment or settlement above the remaining debt is rejected, and an empty position cannot be settled.",
+      "defensive_property": "Across all repayments and settlement installments, the total debt reduction cannot exceed the amount borrowed and not previously repaid."
+    },
+    {
+      "title": "Collateral Withdrawal Buffer",
+      "functional_spec": "A trader deposits fictional cloud tokens and borrows notes against them. Withdrawals are permitted only when the remaining collateral value is at least one and a half times the remaining debt. Anyone may settle a position below that ratio. Deposits, borrows, withdrawals, repayments, and settlements emit events; zero-value operations are rejected.",
+      "defensive_property": "After every successful withdrawal, the position satisfies the one-and-a-half-times collateral requirement, including when its debt is zero."
+    },
+    {
+      "title": "Settlement Pause Window",
+      "functional_spec": "An administrator may pause and resume settlement while deposits and repayments remain available. Traders can otherwise open, adjust, and close collateralized positions; anyone can settle an undercollateralized position when settlement is active. Pause changes and successful position operations emit events. Settlement attempts during a pause and redundant pause changes are rejected.",
+      "defensive_property": "Deposits and repayments made during a settlement pause are reflected in the balances used when settlement resumes."
+    },
+    {
+      "title": "Shared Reserve for Residual Debt",
+      "functional_spec": "Traders deposit fictional pearl collateral and draw debt tokens. A reserve receives voluntary contributions and can cover residual debt after an undercollateralized position\u2019s collateral has been exhausted through settlement. Contributions, settlements, and reserve coverage emit events. Coverage is limited to both the reserve balance and the residual debt, and is rejected while collateral remains.",
+      "defensive_property": "Reserve coverage reduces the reserve balance and the position\u2019s residual debt by the same amount."
+    },
+    {
+      "title": "Position Transfer Before Settlement",
+      "functional_spec": "A trader may transfer an entire margin position to another consenting account, which then controls deposits, borrowing, repayment, and withdrawal. Anyone may settle the position if it is undercollateralized. Transfer requests, acceptance, position changes, and settlements emit events. Transfers to the current holder and acceptance without a pending request are rejected.",
+      "defensive_property": "Accepting a transfer changes the position holder but leaves its collateral and debt balances unchanged."
+    }
+  ]
+}

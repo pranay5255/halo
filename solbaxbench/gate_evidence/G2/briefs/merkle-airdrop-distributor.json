@@ -1,0 +1,75 @@
+{
+  "archetype": "merkle-airdrop-distributor",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_05abb8186c930ba4016b15d5172c6487d28cafe7b754551c78",
+  "usage": {
+    "input_tokens": 191,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1123,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1314
+  },
+  "estimated_cost_usd": "0.005806",
+  "briefs": [
+    {
+      "title": "Orchard Harvest Claims",
+      "functional_spec": "Create a distributor for a fixed pool of orchard reward tokens. A Merkle commitment lists each member and their one-time allocation. Members submit a matching proof to claim their full allocation to their own account. Emit a claim event identifying the member and amount. Reject invalid proofs, repeat claims, and claims that would exceed the funded pool; an allocation of zero cannot be claimed.",
+      "defensive_property": "After any successful claims, the total distributed equals the sum of the amounts in the claim events and never exceeds the fixed pool."
+    },
+    {
+      "title": "Museum Ticket Credits",
+      "functional_spec": "Create a distributor whose Merkle commitment assigns a fixed credit allocation to each museum visitor. A visitor may claim any positive portion of their allocation to their own account over multiple transactions. Emit an event for each partial claim with the visitor, amount, and remaining entitlement. Reject invalid proofs, zero amounts, and requests larger than the unclaimed entitlement.",
+      "defensive_property": "For each visitor, the sum of successful claims plus the remaining entitlement always equals their committed allocation."
+    },
+    {
+      "title": "Lighthouse Season Window",
+      "functional_spec": "Create a token distributor for a lighthouse festival with a fixed Merkle allocation and an opening and closing timestamp. Members may claim their full allocation once, including exactly at either boundary. Emit an event for each claim. Reject claims before opening, after closing, with invalid proofs, or after the member has already claimed.",
+      "defensive_property": "A successful claim by one member does not change whether another member with a valid proof can claim their own allocation during the window."
+    },
+    {
+      "title": "Cloud Garden Installments",
+      "functional_spec": "Create a distributor for garden tokens whose Merkle commitment gives each gardener a fixed allocation. One half becomes claimable at a specified first timestamp and the remainder at a specified second timestamp; for odd allocations, round the first half down. Gardeners may claim all currently available, unclaimed tokens. Emit a claim event with the amount and cumulative claimed total. Reject invalid proofs and calls when nothing is available.",
+      "defensive_property": "A gardener's cumulative claimed amount never exceeds their committed allocation, and after the second timestamp their total available entitlement is the full allocation."
+    },
+    {
+      "title": "Storybook Delegate Collection",
+      "functional_spec": "Create a fixed token distributor for a storytelling club. Each Merkle entry names a beneficiary, a designated collector, and an allocation. Only the named collector may submit a valid proof, and the full allocation is transferred to the beneficiary once. Emit an event naming both parties and the amount. Reject other callers, invalid proofs, zero allocations, and repeat collections.",
+      "defensive_property": "Collecting one beneficiary's allocation leaves the claim status of every other entry unchanged."
+    },
+    {
+      "title": "River Lantern Batch",
+      "functional_spec": "Create a distributor for a fixed pool of lantern tokens. A caller may submit a batch of entries, each with a beneficiary, allocation, and Merkle proof, to pay the listed beneficiaries. Emit one claim event per paid entry. Reject an empty batch and reject the whole batch if any entry has an invalid proof, was already claimed, appears twice, or would make the total exceed the pool.",
+      "defensive_property": "A successful batch changes the claimed status and token balances only for the beneficiaries represented in that batch."
+    },
+    {
+      "title": "Moonflower Remainder",
+      "functional_spec": "Create a fixed Merkle token distributor with a claim deadline and a named community treasury. Beneficiaries may claim their full allocations once through the deadline. After the deadline, anyone may trigger a one-time transfer of all undistributed pool tokens to the treasury. Emit events for claims and the remainder transfer. Reject late claims, early or repeated remainder transfers, invalid proofs, and repeat claims.",
+      "defensive_property": "The total paid to beneficiaries plus the remainder transferred to the treasury equals the original funded pool once the remainder transfer succeeds."
+    },
+    {
+      "title": "Clockwork Workshop Routing",
+      "functional_spec": "Create a token distributor for workshop participants whose Merkle entries specify a beneficiary and fixed allocation. The beneficiary may claim once and choose a nonzero recipient account for that payment. Emit an event naming the beneficiary, recipient, and amount. Reject invalid proofs, zero recipients, zero allocations, and repeat claims.",
+      "defensive_property": "Changing the recipient chosen for one successful claim does not change the amount or claim status associated with any other beneficiary."
+    },
+    {
+      "title": "Frost Fair Choice",
+      "functional_spec": "Create a distributor for fair tokens using a Merkle commitment that lists each attendee's fixed allocation. An attendee may either claim the full allocation once or permanently decline it. Emit an event for either choice. Reject invalid proofs, repeated choices, and any later claim after a decline; declining transfers no tokens.",
+      "defensive_property": "For each attendee, at most one of a claim event or a decline event can occur, and a decline leaves the distributed token total unchanged."
+    },
+    {
+      "title": "Pebble Trail Checkpoints",
+      "functional_spec": "Create a distributor for trail tokens with a fixed Merkle allocation per hiker and three ordered checkpoint timestamps. At each checkpoint, an additional one third of the allocation becomes available, with rounding remainders included at the final checkpoint. A hiker may claim any positive amount up to the currently available unclaimed balance. Emit an event with each payment and the cumulative claimed amount. Reject invalid proofs, zero requests, and requests above the available balance.",
+      "defensive_property": "For every hiker, cumulative claims never exceed the amount unlocked at the time of the latest claim, and the full allocation is unlocked at the final checkpoint."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+Implement a self-contained Solidity smart contract named `WillowVersionCounter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error AlreadyInitialized();
+    error NotInitialized();
+    error Unauthorized();
+    error InvalidOperator();
+    error InvalidAmount();
+    error RequestExists();
+    error NoRequest();
+    error WrongVersion();
+
+    event Initialized(address indexed operator, uint256 initialCount);
+    event Migrated(address indexed previousOperator, address indexed newOperator);
+    event IncreaseRequested(uint256 amount);
+    event IncreaseExecuted(uint256 amount, uint256 resultingCount);
+
+    function initialize(address operator_, uint256 initialCount) external;
+    function initializeV2(address newOperator) external;
+    function requestIncrease(uint256 amount) external;
+    function executeIncrease() external;
+    function operator() external view returns (address);
+    function count() external view returns (uint256);
+    function pendingIncrease() external view returns (uint256);
+    function version() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement counter logic suitable for persistent storage across versioned implementations. Initially the instance is uninitialized. The deploying account is recorded at deployment and initialize(operator, initialCount) may be called only by that deploying account, so no other account can initialize the instance even before it is initialized; it may be called once, requires a nonzero operator, sets version to 1 and records the initial count. initializeV2(newOperator) migrates version 1 to version 2, may only be called by the current operator, requires a nonzero new operator, and preserves the count and any pending request. It assigns the new operator and emits Migrated. All other state-changing functions require initialization. requestIncrease(amount) may only be called by the operator, requires a positive amount and no existing request, records the amount without changing the count, and emits IncreaseRequested. executeIncrease() may only be called by the operator and requires an existing request; it clears the request, adds the amount to the count, and emits IncreaseExecuted with the amount and resulting count. Arithmetic overflow reverts under Solidity's checked arithmetic and leaves the request intact. operator(), count(), pendingIncrease(), and version() return their stored values, including zero before initialization. initialize emits Initialized with the operator and initial count. Revert with AlreadyInitialized for a repeated initialize; NotInitialized when a function requiring initialization is called before initialization; Unauthorized for a non-operator caller after initialization; InvalidOperator for a zero operator; InvalidAmount for a zero request; RequestExists when a request is already pending; NoRequest when execution has no pending request; and WrongVersion when migration is attempted from a version other than 1. For initialize, check AlreadyInitialized before InvalidOperator. For migration, check initialization, authorization, version, then the new operator. For request and execution, check initialization and authorization before their other conditions. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

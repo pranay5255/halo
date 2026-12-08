@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-b03",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "SableTierAuction",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:dutch-auction-b03-sabletierauction",
+  "behavioral_spec": "Implement a Dutch auction that sells a fixed inventory of identical units at a unit price that decreases linearly from a start price to a floor price over a fixed duration, and remains at the floor price afterwards. buy(quantity) is payable, charges the current unit price for quantity units plus a tiered fee, debits inventory, credits the buyer's cumulative purchased volume, refunds any excess ETH sent, and emits Bought. The tiered fee schedule depends on the buyer's cumulative volume before the purchase: cumulative volume is divided into fixed-size tiers, the tier index selects a fee rate in basis points, and higher tiers pay a lower rate. quote(buyer, quantity) returns the unit price, base cost, fee, and total due without changing state. currentPrice() returns the time-decreasing unit price, remainingInventory() returns unsold units, cumulativeBought(buyer) returns the buyer's lifetime purchased quantity, tierOf(buyer) returns the buyer's current tier index as a small integer, and feeBpsForTier(tier) returns the fee rate for a valid tier. buy reverts with ZeroQuantity for quantity zero, with ExceedsInventory when quantity is greater than remaining inventory, with InsufficientPayment when msg.value is below the total due, and with RefundFailed if the excess refund transfer does not succeed. After the auction duration has elapsed the price stays at the floor price and sales continue while inventory remains. The unit price starts at 1 ether at the deployment timestamp and decreases linearly to a floor of 0.1 ether over 1 day (86400 seconds), so the unit price is 0.55 ether at 43200 seconds elapsed, equals 0.1 ether at 86400 seconds elapsed, and still equals 0.1 ether after a further 1000 days. Remaining inventory starts at 1000 units, every buyer starts at tier 0 with zero cumulative volume, and tierOf returns the buyer's cumulative volume divided by 100 rounded down and capped at 3, so a first purchase of 100 units leaves the buyer at tier 1 and a cumulative volume of 200 leaves the buyer at tier 2. feeBpsForTier returns 500 for tier 0, 300 for tier 1, 150 for tier 2 and 0 for tier 3, and reverts with InvalidTier for any tier index of 4 or greater. quote reports a base cost equal to the unit price multiplied by quantity, a fee equal to the base cost multiplied by the applicable rate divided by 10000 with the remainder discarded, and a total due equal to the base cost plus the fee, and buy transfers the total due into the auction and refunds msg.value minus the total due to the caller. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

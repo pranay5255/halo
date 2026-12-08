@@ -1,0 +1,17 @@
+{
+  "task_id": "collateralized-lending-vault-b04",
+  "archetype": "collateralized-lending-vault",
+  "split": "train",
+  "contract_name": "HourglassLoanVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:collateralized-lending-vault-b04-hourglassloanvault",
+  "behavioral_spec": "Implement a collateralized lending vault that holds native ETH as collateral and issues ETH loans after a timelock delay. depositCollateral() accepts ETH sent with the call, credits the sender's collateral balance, increases totalCollateral, and emits CollateralDeposited; it reverts with ZeroAmount when no ETH is sent. requestLoan(amount) queues a loan for the caller with an execution time of block.timestamp plus a fixed delay, stores the pending amount and a uint64 execution timestamp, and emits LoanRequested; it reverts with ZeroAmount for a zero amount and with AmountTooLarge when amount exceeds the maximum value representable by uint64. executeLoan() lets the caller take the queued loan only after the timelock has expired: it reverts with NoPendingLoan when nothing is queued, with TimelockNotExpired before the execution time, with InsufficientCollateral when the caller's collateral is below twice the resulting debt, and with TransferFailed if the ETH transfer fails; on success it sends the queued amount to the caller, increases debtOf and totalDebt, clears the pending request, and emits LoanExecuted. repayLoan() accepts ETH, reverts with ZeroAmount for zero and Overpayment when the payment exceeds the caller's debt, reduces debtOf and totalDebt by the payment, and emits LoanRepaid. withdrawCollateral(amount) sends amount of collateral back to the caller, reverts with ZeroAmount for zero and InsufficientCollateral when the amount exceeds the caller's collateral or would leave collateral below twice the caller's debt, updates balances and totalCollateral, sends the ETH, and emits CollateralWithdrawn. collateralOf(account), debtOf(account), pendingLoan(account), totalCollateral(), and totalDebt() expose the corresponding state; pendingLoan returns the queued amount and its uint64 execution timestamp. The fixed delay is 1 day (86400 seconds), so requestLoan records an execution timestamp equal to the current block timestamp plus 1 day narrowed to uint64 and pendingLoan reports that value. executeLoan succeeds once the block timestamp has advanced past the stored execution timestamp, for example 1 day and 1 second after the request, and reverts with TimelockNotExpired before then. requestLoan reverts with AmountTooLarge when amount is greater than 18446744073709551615, the largest uint64 value, while an amount exactly equal to 18446744073709551615 is accepted and queued unchanged, and a second requestLoan from the same caller replaces the queued amount and execution timestamp. The collateral requirement is a ratio of 2 to 1, so executeLoan and withdrawCollateral revert with InsufficientCollateral unless the caller's collateral is at least twice the caller's debt after the operation, as when 10 ether of collateral with 2 ether of debt cannot withdraw 7 ether. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

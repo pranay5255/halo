@@ -1,0 +1,83 @@
+Implement a self-contained Solidity smart contract named `MistBatchFlashDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface ITokenPriceFeed {
+    function latestRoundData()
+        external
+        view
+        returns (
+            uint80 roundId,
+            int256 answer,
+            uint256 startedAt,
+            uint256 updatedAt,
+            uint80 answeredInRound
+        );
+}
+
+interface IFlashBatchBorrower {
+    function onBatchFlashLoan(
+        address initiator,
+        address token,
+        uint256[] calldata amounts,
+        uint256[] calldata fees,
+        bytes calldata data
+    ) external returns (bytes32);
+}
+
+interface IContract {
+    error ZeroEntries();
+    error ZeroAmount();
+    error InvalidReceiver();
+    error InvalidPrice();
+    error StalePrice();
+    error TransferFailed();
+    error InvalidCallback();
+    error RepaymentShortfall();
+
+    event FlashLoanEntry(address indexed receiver, uint256 indexed entry, uint256 amount, uint256 fee);
+    event FlashBatchExecuted(address indexed initiator, address indexed receiver, uint256 totalAmount, uint256 totalFee);
+
+    function liquidityToken() external view returns (address);
+    function priceFeed() external view returns (address);
+    function feeBps() external pure returns (uint256);
+    function minFeeUsd() external pure returns (uint256);
+    function maxPriceAge() external pure returns (uint256);
+    function quoteBatch(uint256[] calldata amounts)
+        external
+        view
+        returns (uint256[] memory fees, uint256 totalAmount, uint256 totalFee);
+    function flashBatch(address receiver, uint256[] calldata amounts, bytes calldata data) external;
+}
+```
+
+Functional Specification:
+Implement a batch flash loan provider for a single ERC20 token. The constructor takes the token address and a token-to-USD price feed address. liquidityToken() returns the token address. priceFeed() returns the feed address. feeBps() returns the percentage fee in basis points applied to each requested amount. minFeeUsd() returns the minimum fee floor expressed with 8 USD decimals. maxPriceAge() returns the maximum accepted quote age in seconds.
+
+quoteBatch(amounts) prices a batch of requested loan entries using the latest token price from the feed. The feed must provide a positive answer and a recent update time. For each entry, the fee is the greater of the proportional fee amount * feeBps / 10000 and the token-denominated minimum fee converted from minFeeUsd using the current price. The function returns a fee array aligned with amounts, plus totalAmount and totalFee as sums across the batch. It reverts with ZeroEntries when the array is empty, ZeroAmount when any entry is zero, InvalidPrice when the oracle answer is not positive, and StalePrice when the quote is older than maxPriceAge.
+
+flashBatch(receiver, amounts, data) executes a same-transaction loan for the full batch. It first validates receiver is not the zero address, validates and prices the batch exactly as quoteBatch does, records the contract token balance before sending funds, transfers the summed amount to receiver, and then calls receiver.onBatchFlashLoan with the initiator, token address, original amounts array, computed fees array, and data. The receiver callback must return the required success value. After the callback, the contract checks its token balance and requires at least the original balance plus the summed fee, meaning the full principal and all fees were returned during the callback. The function emits one FlashLoanEntry event for each batch entry and one FlashBatchExecuted event for the full batch. It reverts with InvalidReceiver for the zero receiver, with the same pricing errors as quoteBatch for invalid entries or quotes, with TransferFailed when the token transfer reports false, with InvalidCallback when the callback return value is wrong, and with RepaymentShortfall when the post-callback balance is below the required amount.
+
+The provider does not keep per-user debt after the call finishes; repayment is verified only by the final token balance check during the same transaction. The fixed parameters are feeBps() returning 9, minFeeUsd() returning 500000000, which is 5 USD expressed with 8 USD decimals, and maxPriceAge() returning 30 minutes (1800 seconds). The token-denominated minimum fee is minFeeUsd multiplied by 1e18 and divided by the current token price, the proportional fee is the amount multiplied by 9 and divided by 10000, and every entry pays whichever of the two is greater, so at a token price of 2e8 a batch of 1000 ether, 4000 ether and 10000 ether pays fees of 2.5 ether, 3.6 ether and 9 ether with a total amount of 15000 ether and a total fee of 15.1 ether. quoteBatch and flashBatch revert with StalePrice once the quote age exceeds 1800 seconds, so a quote 31 minutes old fails both and leaves the provider token balance unchanged, while the same calls succeed on a fresh quote. The success value a receiver must return from onBatchFlashLoan is exactly keccak256("IFlashBatchBorrower.onBatchFlashLoan"). Constructor signature: constructor(address token_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

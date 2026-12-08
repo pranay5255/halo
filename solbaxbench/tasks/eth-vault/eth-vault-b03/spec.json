@@ -1,0 +1,17 @@
+{
+  "task_id": "eth-vault-b03",
+  "archetype": "eth-vault",
+  "split": "train",
+  "contract_name": "VolumeStepVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:eth-vault-b03-volumestepvault",
+  "behavioral_spec": "Implement a native-asset vault with per-account credited balances and a tiered withdrawal fee schedule based on each account's cumulative deposited volume. The constructor takes a nonzero fee collector address that receives withdrawal fees. deposit() accepts native value, credits the sender by the full amount sent, increases the sender's cumulative deposited volume by that same amount, increases the vault's tracked total by that amount, and emits Deposited with the sender, deposited amount, and updated cumulative volume; it reverts with ZeroAmount when no value is sent. withdraw(grossAmount) uses the caller's current cumulative deposited volume to determine the fee tier for that withdrawal: below 1 ether the fee is 500 basis points, from 1 ether up to but not including 5 ether the fee is 200 basis points, and 5 ether or above the fee is 50 basis points. The function computes feeAmount = grossAmount * feeBps / 10000 and netAmount = grossAmount - feeAmount, debits the caller's credited balance by grossAmount, reduces the vault's tracked total by grossAmount, sends netAmount wei to the caller, sends feeAmount wei to the fee collector when feeAmount is nonzero, and emits Withdrawn with the caller, gross amount, fee amount, net amount, and collector address. withdraw reverts with ZeroAmount when grossAmount is zero, with InsufficientBalance when the caller's credited balance is lower than grossAmount, with TransferFailed when the native payment to the caller does not succeed, and with FeeTransferFailed when the native fee payment does not succeed. quoteNetWithdrawal(account, grossAmount) returns the fee amount and net amount that would be used for that account under the current tier rules; for grossAmount zero it returns zero and zero. balanceOf(account) returns the credited balance of account. lifetimeVolumeOf(account) returns the cumulative deposited volume recorded for account. totalManaged() returns the vault's tracked total credited native amount. feeCollector() returns the configured collector address. The contract has no receive function, so ordinary direct native transfers are not part of its interface. Constructor signature: constructor(address collector_).",
+  "corpus_role": "benchmark"
+}

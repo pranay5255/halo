@@ -1,0 +1,17 @@
+{
+  "task_id": "role-based-treasury-b04",
+  "archetype": "role-based-treasury",
+  "split": "train",
+  "contract_name": "MarigoldTokenDispatch",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:role-based-treasury-b04-marigoldtokendispatch",
+  "behavioral_spec": "Implement a token disbursement desk with a fixed token and separate administrator and operator responsibilities. The constructor takes a token address, which must contain deployed code or it reverts with InvalidToken. The deployer is the administrator. Initially the operator is the zero address and the remaining allowance is zero. admin(), token(), operator(), and allowance() return the corresponding values. The administrator alone may call setOperator(account), replacing the operator; the zero address disables the role. It emits OperatorSet(account). The administrator alone may call setAllowance(amount), replacing the remaining allowance, including with zero, and emits AllowanceSet(amount). Other callers of these functions revert with Unauthorized. The current nonzero operator alone may call disburse(recipient, amount); other callers revert with Unauthorized. A zero recipient reverts with InvalidRecipient, a zero amount with ZeroAmount, and an amount above the remaining allowance with InsufficientAllowance, in that order after the role check. A disbursement reduces the allowance by amount and calls transfer(recipient, amount) on the fixed token. The token call must succeed and return exactly the ABI encoding of true; otherwise the operation reverts with TransferFailed and the allowance remains unchanged. A successful disbursement emits Disbursed(recipient, amount). Tokens can be transferred directly to the desk without a deposit function. Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

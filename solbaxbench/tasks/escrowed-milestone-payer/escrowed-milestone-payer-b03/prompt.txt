@@ -1,0 +1,78 @@
+Implement a self-contained Solidity smart contract named `TerraceMilestoneEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error EmptyMilestones();
+    error ZeroAmount();
+    error EscrowNotFound();
+    error NotClient();
+    error EscrowFullyReleased();
+    error InsufficientFundedBalance();
+    error MilestoneOutOfRange();
+    error TransferFailed();
+
+    event EscrowOpened(
+        uint256 indexed escrowId,
+        address indexed client,
+        address indexed payee,
+        address token,
+        uint256 totalAmount,
+        uint256 milestoneCount
+    );
+    event EscrowFunded(uint256 indexed escrowId, address indexed funder, uint256 amount, uint256 totalFunded);
+    event MilestoneApproved(
+        uint256 indexed escrowId,
+        uint256 indexed milestoneIndex,
+        uint256 grossAmount,
+        uint256 feeAmount,
+        uint256 netAmount,
+        uint256 feeBps
+    );
+
+    function openEscrow(address payee, address token, uint256[] calldata milestoneAmounts) external returns (uint256 escrowId);
+    function fundEscrow(uint256 escrowId, uint256 amount) external;
+    function approveNextMilestone(uint256 escrowId) external;
+    function escrowCount() external view returns (uint256);
+    function getEscrow(uint256 escrowId)
+        external
+        view
+        returns (
+            address client,
+            address payee,
+            address token,
+            uint256 milestoneCount,
+            uint256 nextMilestoneIndex,
+            uint256 totalAmount,
+            uint256 totalFunded,
+            uint256 totalReleased
+        );
+    function milestoneAmount(uint256 escrowId, uint256 index) external view returns (uint256);
+    function currentFeeBps(uint256 escrowId) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement an ERC20 milestone escrow where a client opens a payment plan for a payee, deposits tokens into the escrow over time, and approves milestones one by one for release. Each escrow has a tiered platform fee based on the escrow's cumulative released volume after the milestone being approved: 500 basis points when cumulative released volume is at most 1,000,000 token units, 300 basis points when cumulative released volume is greater than 1,000,000 and at most 5,000,000 token units, and 100 basis points when cumulative released volume is greater than 5,000,000 token units. openEscrow(payee, token, milestoneAmounts) creates a new escrow owned by the caller, stores every milestone amount in order, computes the total amount, emits EscrowOpened, and returns the new escrow id. It reverts with ZeroAddress if payee or token is the zero address, with EmptyMilestones if no milestones are supplied, and with ZeroAmount if any milestone amount is zero. fundEscrow(escrowId, amount) may only be called by that escrow's client, pulls amount tokens from the client into the contract using transferFrom, increases the funded total, and emits EscrowFunded. It reverts with EscrowNotFound for an unknown id, NotClient when called by any address other than the client, ZeroAmount for amount zero, and TransferFailed if the token pull does not succeed. approveNextMilestone(escrowId) may only be called by that escrow's client. It takes the next unreleased milestone amount, requires that funded total minus released total is at least that amount, determines the fee tier from released total plus that milestone amount, sends the fee to the fee recipient and the remainder to the payee, advances the milestone index, increases released total by the full milestone amount, and emits MilestoneApproved with the milestone index, gross amount, fee amount, net amount, and applied fee basis points. It reverts with EscrowNotFound for an unknown id, NotClient when called by any address other than the client, EscrowFullyReleased when all milestones are already approved, InsufficientFundedBalance when the escrow lacks enough funded balance for the next milestone, and TransferFailed if either token payout does not succeed. escrowCount() returns the number of escrows created. getEscrow(escrowId) returns the client, payee, token, milestone count, next milestone index, total planned amount, total funded amount, and total released amount for the escrow, and reverts with EscrowNotFound for an unknown id. milestoneAmount(escrowId, index) returns the stored amount for a milestone and reverts with EscrowNotFound for an unknown id or MilestoneOutOfRange when index is not below the milestone count. currentFeeBps(escrowId) returns the fee basis points that would apply to the next milestone approval for that escrow, returns 0 once all milestones are already released, and reverts with EscrowNotFound for an unknown id. Constructor signature: constructor(address feeRecipient_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "commit-reveal-raffle-b04",
+  "archetype": "commit-reveal-raffle",
+  "split": "train",
+  "contract_name": "BrambleGateRaffleSettlement",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:commit-reveal-raffle-b04-bramblegaterafflesettlement",
+  "behavioral_spec": "Implement a commit-reveal raffle with a delayed settlement step. The deployer is the owner. fund() accepts native ETH and adds it to the prize pool, emitting Funded and reverting with ZeroAmount when no ETH is sent. During the commit window, commit(commitment) records one commitment per caller and emits Committed; it reverts with CommitClosed after the commit deadline, with CommitPhaseOpen if called during reveal, and with AlreadyCommitted for a second commitment. During the reveal window, reveal(secret, salt) checks that the caller has a commitment, has not revealed yet, and that keccak256(abi.encodePacked(secret, salt)) equals the stored commitment; it emits Revealed and reverts with CommitPhaseOpen before the commit deadline, RevealClosed after the reveal deadline, NoCommitment without a commitment, AlreadyRevealed on repeat, and InvalidReveal on a hash mismatch. After the reveal deadline, requestSettlement(winner) may be called only by the owner, requires the winner to be a revealed entrant and the prize pool to be positive, stores the pending winner and the request timestamp, emits SettlementRequested with the ready time, and reverts with NotOwner for any other caller, WinnerNotRevealed for an unrevealed winner, NoPrizePool when empty, and SettlementPending if a request is already pending. executeSettlement() may be called only by the owner, requires a pending request, requires block.timestamp to be at least request time plus settlementDelay otherwise reverting TimelockNotElapsed, pays the whole prize pool to the pending winner, emits Settled, clears the pending request, reverts with SettlementNotRequested when none exists, NotOwner for any other caller, NoPrizePool when empty, and TransferFailed if the native transfer fails. View functions expose owner, deadlines, delay, prize pool, commitments, reveal flags, pending winner, and request timestamp. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

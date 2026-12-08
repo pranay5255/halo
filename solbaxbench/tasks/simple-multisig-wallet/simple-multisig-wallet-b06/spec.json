@@ -1,0 +1,17 @@
+{
+  "task_id": "simple-multisig-wallet-b06",
+  "archetype": "simple-multisig-wallet",
+  "split": "train",
+  "contract_name": "PalisadeBatchWallet",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:simple-multisig-wallet-b06-palisadebatchwallet",
+  "behavioral_spec": "Implement a native-asset batch wallet controlled by a fixed signer set and a fixed approval threshold. The constructor takes an array of signer addresses and a threshold. Construction reverts with BadThreshold when the threshold is zero or greater than the signer count, with ZeroAddressSigner when any signer is the zero address, and with DuplicateSigner when a signer appears more than once. signerCount() returns the number of configured signers. threshold() returns the fixed approval threshold. isSigner(account) returns whether account is part of the configured signer set. nonceConsumed(batchNonce) returns whether a batch nonce has already been used. fund() accepts native ETH and emits Funded(sender, amount).\n\nexecuteBatch(targets, values, payloads, batchNonce, deadline, signatures) executes several calls from the wallet in one transaction after collecting exactly threshold valid approvals from distinct configured signers. The three batch arrays must have equal length or the call reverts with LengthMismatch. A deadline earlier than the current block timestamp reverts with Expired. A batch nonce that was already used reverts with NonceAlreadyUsed. signatures must contain exactly threshold entries or the call reverts with WrongApprovalCount. Each signature must be 65 bytes long, use v equal to 27 or 28, use an s value not above the lower half-order limit for secp256k1, and recover one of the configured signers over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), batchNonce, deadline, targets, values, payloadHashes)) where payloadHashes is the array formed by keccak256 of each payload element. Any signature that fails those rules, any duplicate recovered signer, or any recovered account outside the signer set reverts with InvalidApproval. On success the batch nonce is consumed exactly once, so submitting the same batchNonce again later reverts with NonceAlreadyUsed and a batch can move value at most once. Then the contract calls each target with the matching value and payload. If any call fails, the whole transaction reverts with CallFailed(index), so no partial batch completion remains, earlier targets are left untouched, the nonce stays unconsumed, and the wallet balance is unchanged. A successful batch emits EntryExecuted(index, target, value, payload) for each entry and then BatchExecuted(batchNonce, executor). Constructor signature: constructor(address[] memory signers_, uint256 threshold_).",
+  "corpus_role": "benchmark"
+}

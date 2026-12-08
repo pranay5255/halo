@@ -1,0 +1,17 @@
+{
+  "task_id": "collateralized-lending-vault-b03",
+  "archetype": "collateralized-lending-vault",
+  "split": "train",
+  "contract_name": "AmberLadderVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Price Oracle Manipulation or Staleness"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:collateralized-lending-vault-b03-amberladdervault",
+  "behavioral_spec": "Implement a collateralized lending vault that takes an ERC20 token as collateral and lends the same token against a price feed, charging a tiered origination fee that depends on the borrower's existing loan volume. The constructor takes the token address and the price feed address, exposed via collateralToken() and priceFeed(); maxPriceAge() returns 3600 seconds (1 hour), the maximum accepted age of a price quote. Feed answers are 18-decimal fixed point: the feed reports the price of one whole collateral token scaled by 1e18, so collateral is valued as collateral * answer / 1e18 with the division truncating toward zero. deposit(amount) pulls amount collateral tokens from the caller with transferFrom and credits the caller's collateral, emitting Deposited; zero amounts revert with ZeroAmount and a failed token transfer reverts with TransferFailed. borrow(amount) lends amount tokens to the caller when the caller's collateral, valued at the feed's latest price, covers the new total debt (principal plus fee) at 80 percent loan-to-value; the fee is amount times the tier rate divided by 10000, where the tier rate is 0 bps while the caller's recorded debt is below 1000, 50 bps while it is below 10000, and 100 bps at or above 10000, exposed via feeBpsFor(account); it reverts with ZeroAmount for zero, InvalidPrice when the feed answer is not positive, StalePrice when the quote's updatedAt is older than maxPriceAge, InsufficientCollateral when the new total debt would exceed the allowed value, and TransferFailed when the token transfer returns false, emitting Borrowed with the amount and the fee on success. repay(amount) pulls amount tokens from the caller and reduces the caller's debt, emitting Repaid; it reverts with ZeroAmount for zero, ExcessiveRepayment when amount exceeds the debt, and TransferFailed on a failed transfer. collateralOf(account) and debtOf(account) return the recorded collateral and debt. Constructor signature: constructor(address token_, address feed_).",
+  "corpus_role": "benchmark"
+}

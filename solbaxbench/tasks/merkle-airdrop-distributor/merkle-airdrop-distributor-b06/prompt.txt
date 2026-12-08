@@ -1,0 +1,56 @@
+Implement a self-contained Solidity smart contract named `HemlockMerkleBatch` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error LengthMismatch();
+    error EmptyBatch();
+    error AlreadyClaimed(uint256 index);
+    error InvalidProof(uint256 index);
+    error TransferFailed();
+
+    event ClaimedBatch(address indexed caller, address indexed account, uint256 entryCount, uint256 totalAmount);
+
+    function claimMany(
+        address account,
+        uint256[] calldata indices,
+        uint256[] calldata amounts,
+        bytes32[][] calldata proofs
+    ) external;
+
+    function isClaimed(uint256 index) external view returns (bool);
+    function claimedWord(uint256 wordIndex) external view returns (uint256);
+    function merkleRoot() external view returns (bytes32);
+    function token() external view returns (IERC20);
+}
+```
+
+Functional Specification:
+Implement a token distributor that holds a fixed ERC20 allocation and releases claim amounts proven by a Merkle root. Each leaf is the hash of an entry index, a recipient account, and an amount. The constructor sets the token address and the Merkle root once.
+
+claimMany(account, indices, amounts, proofs) processes several entries in one call and sends the sum of all accepted entry amounts to account. The three arrays must have the same nonzero length or the call reverts. For each position, the contract first checks whether the entry index was already used, then verifies the supplied Merkle proof for the leaf built from that index, account, and amount. If any entry is already used the call reverts with AlreadyClaimed for that index. If any proof does not match the stored root the call reverts with InvalidProof for that index. After all entries are validated, every entry index in the batch becomes used, the contract transfers the summed token amount to account, and it emits ClaimedBatch with the caller, the account, the number of processed entries, and the summed amount. If the token transfer returns false, the call reverts with TransferFailed.
+
+isClaimed(index) returns true when the index has already been used and false otherwise. claimedWord(wordIndex) returns the raw 256-bit bitmap word for inspection. merkleRoot() returns the stored root and token() returns the ERC20 token address.
+
+LengthMismatch is used when the array lengths differ. EmptyBatch is used when no entries are provided. AlreadyClaimed(index) identifies a previously used entry index. InvalidProof(index) identifies the first entry whose proof does not match the root. TransferFailed is used when the ERC20 transfer indicates failure. Constructor signature: constructor(IERC20 token_, bytes32 merkleRoot_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

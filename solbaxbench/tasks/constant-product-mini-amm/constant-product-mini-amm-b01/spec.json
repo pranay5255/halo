@@ -1,0 +1,17 @@
+{
+  "task_id": "constant-product-mini-amm-b01",
+  "archetype": "constant-product-mini-amm",
+  "split": "train",
+  "contract_name": "QuartzConstantPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:constant-product-mini-amm-b01-quartzconstantpool",
+  "behavioral_spec": "Implement a constant-product mini automated market maker between native ETH and a single ERC20 token. The pool is funded through addLiquidity(tokenAmount), which is payable: it credits the sender's cumulative ETH contribution, enforces a per-account cap of 10 ether on every contribution (reverting with CapExceeded when the sender's cumulative contribution plus the new ETH would exceed the cap), pulls tokenAmount of the token from the sender, increases both reserves, and emits LiquidityAdded; it reverts with ZeroAmount when either value is zero and with TransferFailed when the token pull fails. swapEthForToken(minTokensOut, recipient) accepts ETH and returns tokens priced by the constant-product formula with a 0.3 percent fee: out = tokenReserve * ethIn * 997 / (ethReserve * 1000 + ethIn * 997); it reverts with ZeroAmount when no ETH is sent, with InsufficientLiquidity when either reserve is zero, with SlippageExceeded when the computed output is below minTokensOut, with InsufficientReserve when the output exceeds the token reserve, and with TransferFailed when the token transfer fails; it emits EthToTokenSwap. swapTokenForEth(tokenAmountIn, minEthOut, recipient) pulls tokenAmountIn of the token from the sender and sends the ETH output computed by the same formula (with the reserves' roles swapped) to recipient via a native transfer; it applies the same revert conditions and emits TokenToEthSwap. getReserves() returns (ethReserve, tokenReserve), contributedOf(account) returns the account's cumulative ETH contribution, maxContribution() returns the per-account cap, and token() returns the token address. Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

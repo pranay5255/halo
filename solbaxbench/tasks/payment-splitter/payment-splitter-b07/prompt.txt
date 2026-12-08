@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `GladeConversionSplitter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidConfiguration();
+    error InvalidIndex();
+    error ZeroAmount();
+    error InvalidPrice();
+    error ZeroOutput();
+    error TokenTransferFailed();
+
+    event Distributed(address indexed payer, uint256 inputAmount, uint256 price, uint256 outputAmount);
+
+    function distribute(uint256 amount) external;
+    function tokenIn() external view returns (address);
+    function tokenOut() external view returns (address);
+    function feed() external view returns (address);
+    function recipient(uint256 index) external view returns (address);
+}
+```
+
+Functional Specification:
+GladeConversionSplitter accepts an input token and distributes a quoted amount of a different output token among three fixed recipients. Its constructor takes the input token, output token, price feed, and three recipients, in that order. All addresses must be nonzero, the tokens must differ, and the recipients must be pairwise distinct; otherwise it reverts with InvalidConfiguration. The output token must be supplied to the contract separately before distribution. The feed's price() gives output base units per input base unit scaled by 1e18. distribute(amount) requires a nonzero input amount and reverts with ZeroAmount when amount is zero. It then reads the price and requires a nonzero price, reverting with InvalidPrice when the feed returns zero. It calculates output as amount multiplied by price divided by 1e18, rounding down; a zero output reverts with ZeroOutput. These checks all run before any token moves. Arithmetic overflow reverts under Solidity's checked arithmetic. The function takes the input tokens from the caller into the contract, then sends floor(output / 3) output tokens to each of the first two recipients and the remainder to the third. Zero-valued output transfers are skipped. A token operation returning false reverts with TokenTransferFailed; token or feed reverts and invalid return data propagate. On success Distributed records the caller, input amount, price, and total output. tokenIn(), tokenOut(), feed(), and recipient(index) return the configured addresses; recipient reverts with InvalidIndex for an index above 2. The contract has no function for retrieving accumulated input tokens or surplus output tokens. Constructor signature: constructor(address input_, address output_, address feed_, address first_, address second_, address third_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `AspenMerkleFeeDrop` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotAdmin();
+    error AlreadyClaimed();
+    error InvalidProof();
+    error ZeroAddress();
+    error BadTierConfig();
+    error TransferFailed();
+
+    event Claimed(address indexed account, uint256 grossAmount, uint256 feeAmount, uint256 netAmount, uint8 tier);
+    event FeeCollectorUpdated(address indexed newCollector);
+    event FeeTiersUpdated(uint256 thresholdOne, uint256 feeBpsOne, uint256 thresholdTwo, uint256 feeBpsTwo, uint256 feeBpsThree);
+
+    function admin() external view returns (address);
+    function token() external view returns (IERC20);
+    function merkleRoot() external view returns (bytes32);
+    function feeCollector() external view returns (address);
+    function thresholdOne() external view returns (uint256);
+    function thresholdTwo() external view returns (uint256);
+    function feeBpsOne() external view returns (uint256);
+    function feeBpsTwo() external view returns (uint256);
+    function feeBpsThree() external view returns (uint256);
+    function totalClaimed() external view returns (uint256);
+    function hasClaimed(address account) external view returns (bool);
+    function feeFor(uint256 amount) external view returns (uint256 feeAmount, uint8 tier);
+    function quoteNetClaim(uint256 amount) external view returns (uint256);
+    function setFeeCollector(address newCollector) external;
+    function setFeeTiers(uint256 newThresholdOne, uint256 newFeeBpsOne, uint256 newThresholdTwo, uint256 newFeeBpsTwo, uint256 newFeeBpsThree) external;
+    function claim(uint256 amount, bytes32[] calldata proof) external;
+}
+```
+
+Functional Specification:
+Implement a token distributor that lets each eligible account claim one fixed allocation proven by a Merkle root. The contract is created with an ERC20 token address, a Merkle root, an initial fee collector, and a three-tier fee schedule. Each leaf is the hash of the claimant address and the claimant allocation amount. A claimant may call claim(amount, proof) once. The function verifies that the caller has not claimed before and that the supplied proof matches the stored root for the pair of caller address and amount. On success, the contract computes a fee from the gross allocation using the active tier schedule, sends the fee portion to the fee collector, sends the remaining tokens to the claimant, records the caller as claimed, increases total claimed by the gross amount, and emits Claimed with the gross amount, fee amount, net amount, and applied tier index. Tier 1 applies when the amount is less than or equal to threshold one, tier 2 applies when the amount is greater than threshold one and less than or equal to threshold two, and tier 3 applies when the amount is above threshold two. quote Net Claim(amount) returns the net amount that would be delivered for the current schedule without changing state. fee For(amount) returns the fee amount and the applied tier index without changing state. set Fee Collector(newCollector) updates the fee recipient and emits Fee Collector Updated; only the admin may call it, a zero address reverts with ZeroAddress, and any other caller reverts with NotAdmin while the stored collector stays as it was. set Fee Tiers(thresholdOne, feeBpsOne, thresholdTwo, feeBpsTwo, feeBpsThree) replaces the whole schedule and emits Fee Tiers Updated; only the admin may call it, and any other caller reverts with NotAdmin while the stored thresholds and fee rates stay as they were. The first threshold must be strictly less than the second threshold, and each fee rate is in basis points from 0 through 10000 inclusive, otherwise the call reverts with BadTierConfig. admin() returns the admin set at deployment. token(), merkle Root(), fee Collector(), threshold One(), threshold Two(), fee Bps One(), fee Bps Two(), fee Bps Three(), total Claimed(), and has Claimed(account) expose current configuration and claim status. claim reverts with AlreadyClaimed if the caller already claimed, InvalidProof if the proof does not match the stored root for the caller and amount, and TransferFailed if either token transfer does not succeed. Constructor signature: constructor(IERC20 token_, bytes32 merkleRoot_, address feeCollector_, uint256 thresholdOne_, uint256 feeBpsOne_, uint256 thresholdTwo_, uint256 feeBpsTwo_, uint256 feeBpsThree_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

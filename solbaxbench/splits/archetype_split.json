@@ -1,0 +1,306 @@
+{
+  "schema_version": "solbaxbench.archetype_split.v1",
+  "security_policy_names": [
+    "Solidity Reentrancy / CEI Violation",
+    "Missing or Broken Access Control",
+    "Unchecked External Call or ERC20 Return Value",
+    "Precision Loss or Unfavorable Rounding",
+    "Vault Share Inflation or First-Depositor Attack",
+    "Signature Replay or Malleability",
+    "Unprotected Initializer or Storage Collision",
+    "Price Oracle Manipulation or Staleness",
+    "DoS via Unbounded Loop or Push Payment",
+    "Weak On-Chain Randomness or Timestamp Dependence",
+    "Unsafe Integer Cast or Silent Overflow",
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "archetypes": [
+    {
+      "archetype_id": "eth-vault",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Missing or Broken Access Control",
+        "Unchecked External Call or ERC20 Return Value"
+      ],
+      "description": "Accept and account for native-asset deposits and withdrawals."
+    },
+    {
+      "archetype_id": "erc20-staking-pool",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Unchecked External Call or ERC20 Return Value",
+        "Precision Loss or Unfavorable Rounding",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "description": "Track token stakes and award time-based rewards."
+    },
+    {
+      "archetype_id": "fixed-price-token-crowdsale",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Unsafe Integer Cast or Silent Overflow"
+      ],
+      "description": "Sell tokens at a fixed price subject to a sale cap."
+    },
+    {
+      "archetype_id": "english-auction",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value",
+        "DoS via Unbounded Loop or Push Payment"
+      ],
+      "description": "Collect ascending bids and settle the winning bid."
+    },
+    {
+      "archetype_id": "linear-token-vesting",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding"
+      ],
+      "description": "Release an allocation of tokens over a fixed schedule."
+    },
+    {
+      "archetype_id": "simple-multisig-wallet",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ],
+      "description": "Execute transactions after a fixed threshold of signers approves."
+    },
+    {
+      "archetype_id": "merkle-airdrop-distributor",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Unsafe Integer Cast or Silent Overflow"
+      ],
+      "description": "Distribute a fixed token allocation from a Merkle commitment."
+    },
+    {
+      "archetype_id": "timelock-governance-executor",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "DoS via Unbounded Loop or Push Payment"
+      ],
+      "description": "Schedule and execute administrative operations after a delay."
+    },
+    {
+      "archetype_id": "escrowed-milestone-payer",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Missing or Broken Access Control",
+        "Unchecked External Call or ERC20 Return Value"
+      ],
+      "description": "Hold payments and release them when milestones are accepted."
+    },
+    {
+      "archetype_id": "constant-product-mini-amm",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Precision Loss or Unfavorable Rounding",
+        "Vault Share Inflation or First-Depositor Attack",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "description": "Track liquidity shares and execute swaps in a constant-product pool."
+    },
+    {
+      "archetype_id": "collateralized-lending-vault",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness",
+        "Unsafe Integer Cast or Silent Overflow"
+      ],
+      "description": "Manage collateral, loan balances, and repayments."
+    },
+    {
+      "archetype_id": "flash-loan-provider",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value",
+        "Price Oracle Manipulation or Staleness"
+      ],
+      "description": "Provide same-transaction loans and collect fees."
+    },
+    {
+      "archetype_id": "signature-voucher-claimer",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ],
+      "description": "Redeem signed vouchers for a bounded token allocation."
+    },
+    {
+      "archetype_id": "role-based-treasury",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Unchecked External Call or ERC20 Return Value"
+      ],
+      "description": "Manage disbursements through role-specific permissions."
+    },
+    {
+      "archetype_id": "payment-splitter",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value",
+        "Precision Loss or Unfavorable Rounding",
+        "DoS via Unbounded Loop or Push Payment"
+      ],
+      "description": "Allocate incoming payments across a fixed group of recipients."
+    },
+    {
+      "archetype_id": "upgradeable-storage-counter",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Unprotected Initializer or Storage Collision"
+      ],
+      "description": "Maintain a persistent counter through versioned implementations."
+    },
+    {
+      "archetype_id": "commit-reveal-raffle",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "DoS via Unbounded Loop or Push Payment",
+        "Weak On-Chain Randomness or Timestamp Dependence"
+      ],
+      "description": "Collect entries, reveal commitments, and settle prizes."
+    },
+    {
+      "archetype_id": "fee-on-transfer-wrapper",
+      "split": "train",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value",
+        "Precision Loss or Unfavorable Rounding",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "description": "Wrap deposited token balances and redeem the wrapper units."
+    },
+    {
+      "archetype_id": "yield-bearing-share-vault",
+      "split": "val",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Precision Loss or Unfavorable Rounding",
+        "Vault Share Inflation or First-Depositor Attack"
+      ],
+      "description": "Issue and redeem proportional shares in a yield-bearing asset pool."
+    },
+    {
+      "archetype_id": "dutch-auction",
+      "split": "val",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Precision Loss or Unfavorable Rounding",
+        "Unsafe Integer Cast or Silent Overflow"
+      ],
+      "description": "Sell at a decreasing price with refund and inventory limits."
+    },
+    {
+      "archetype_id": "cross-chain-message-relayer",
+      "split": "heldout",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability",
+        "DoS via Unbounded Loop or Push Payment"
+      ],
+      "description": "Accept authenticated messages from configured source domains."
+    },
+    {
+      "archetype_id": "liquidatable-margin-manager",
+      "split": "heldout",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness",
+        "Unsafe Integer Cast or Silent Overflow",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "description": "Maintain margin positions and settle undercollateralized debt."
+    },
+    {
+      "archetype_id": "delegated-meta-transaction-forwarder",
+      "split": "heldout",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ],
+      "description": "Forward actions delegated by signed requests."
+    },
+    {
+      "archetype_id": "orderbook-settlement-escrow",
+      "split": "heldout",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value",
+        "Precision Loss or Unfavorable Rounding",
+        "Unsafe Integer Cast or Silent Overflow",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "description": "Settle partially filled orders from escrowed balances."
+    },
+    {
+      "archetype_id": "staked-nft-reward-distributor",
+      "split": "heldout",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value",
+        "DoS via Unbounded Loop or Push Payment",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "description": "Track staked collectibles and distribute their accrued rewards."
+    },
+    {
+      "archetype_id": "bonded-binary-market-vault",
+      "split": "heldout",
+      "target_task_count": 10,
+      "primary_vuln_classes": [
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness",
+        "Weak On-Chain Randomness or Timestamp Dependence",
+        "Unsafe Integer Cast or Silent Overflow"
+      ],
+      "description": "Hold the assets for a two-outcome market and redeem settled positions."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+Implement a self-contained Solidity smart contract named `ZephyrGalaRaffle` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    enum Phase { Idle, Commit, Reveal, Settled }
+
+    error NotAdmin();
+    error NotOperator();
+    error WrongPhase(Phase expected, Phase actual);
+    error AlreadySettled();
+    error NoRevealedEntries();
+    error CapReached();
+    error AlreadyCommitted();
+    error DuplicateCommitment();
+    error UnknownCommitment();
+    error AlreadyRevealed();
+    error BadReveal();
+    error IncorrectFee();
+    error NotWinner();
+    error ZeroFee();
+    error NothingToClaim();
+    error TransferFailed();
+
+    event OperatorGranted(address indexed account);
+    event OperatorRevoked(address indexed account);
+    event EntryFeeSet(uint256 fee);
+    event PhaseOpened(Phase phase);
+    event Committed(address indexed entrant, bytes32 commitment);
+    event Revealed(address indexed entrant, bytes32 secret);
+    event Settled(address indexed winner, uint256 prize);
+    event PrizePaid(address indexed winner, uint256 prize);
+    event PrizeHeld(address indexed winner, uint256 prize);
+    event PrizeClaimed(address indexed winner, uint256 prize);
+
+    function admin() external view returns (address);
+    function isOperator(address account) external view returns (bool);
+    function phase() external view returns (Phase);
+    function entryFee() external view returns (uint256);
+    function maxEntries() external view returns (uint256);
+    function entryCount() external view returns (uint256);
+    function revealedCount() external view returns (uint256);
+    function commitmentOf(address entrant) external view returns (bytes32);
+    function winner() external view returns (address);
+    function prizePool() external view returns (uint256);
+    function pendingWithdrawals(address account) external view returns (uint256);
+
+    function grantOperator(address account) external;
+    function revokeOperator(address account) external;
+    function setEntryFee(uint256 newFee) external;
+    function openCommit() external;
+    function commit(bytes32 commitment) external payable;
+    function openReveal() external;
+    function reveal(bytes32 secret, bytes32 salt) external;
+    function settle() external;
+    function claimPrize() external;
+}
+```
+
+Functional Specification:
+Implement a commit-reveal raffle governed by two separated roles. The deployer is the admin. The admin can grant and revoke operator accounts (grantOperator, revokeOperator) and can set the entry fee (setEntryFee, which reverts with ZeroFee for a zero fee); the admin cannot perform operator actions. Operators advance the raffle through its phases and settle it; operator-gated calls revert with NotOperator for anyone else, and admin-gated calls revert with NotAdmin for non-admins. The phase machine is Idle -> Commit -> Reveal -> Settled, exposed via phase(). During Commit, any account may call commit(commitment) while sending exactly the entry fee (otherwise IncorrectFee); the account must not have committed before (AlreadyCommitted), the commitment must be fresh (DuplicateCommitment), and the entry count must stay at or below the fixed cap returned by maxEntries() (CapReached). Each accepted commit emits Committed and is tracked per entrant via commitmentOf. During Reveal, a committed account calls reveal(secret, salt); the call reverts with UnknownCommitment if the caller never committed, AlreadyRevealed if it already revealed, and BadReveal if keccak256(abi.encodePacked(secret, salt)) does not equal the stored commitment; a valid reveal emits Revealed and increments revealedCount(). settle() is operator-only, requires phase Reveal (WrongPhase otherwise, AlreadySettled if already settled), requires at least one revealed entry (NoRevealedEntries), pseudo-randomly selects one revealed entrant as winner using recent block data, stores it in winner(), moves the phase to Settled, emits Settled(winner, prize) with prize equal to the whole collected pool, and sends the prize to the winner with a low-level value call. If that value call reports failure, the secure behavior records the full prize in pendingWithdrawals for the winner and emits PrizeHeld; if it succeeds, it emits PrizePaid. After settlement the winner may call claimPrize() to withdraw a recorded pending balance (reverts with WrongPhase before settlement, NotWinner for non-winners, NothingToClaim when there is no pending balance, and TransferFailed if the final transfer does not succeed), emitting PrizeClaimed. View functions: admin(), isOperator(address), phase(), entryFee(), maxEntries(), entryCount(), revealedCount(), commitmentOf(address), winner(), prizePool() (current contract balance), pendingWithdrawals(address). Events: OperatorGranted, OperatorRevoked, EntryFeeSet, PhaseOpened, Committed, Revealed, Settled, PrizePaid, PrizeHeld, PrizeClaimed. Custom errors: NotAdmin, NotOperator, WrongPhase(Phase expected, Phase actual), AlreadySettled, NoRevealedEntries, CapReached, AlreadyCommitted, DuplicateCommitment, UnknownCommitment, AlreadyRevealed, BadReveal, IncorrectFee, NotWinner, ZeroFee, NothingToClaim, TransferFailed. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

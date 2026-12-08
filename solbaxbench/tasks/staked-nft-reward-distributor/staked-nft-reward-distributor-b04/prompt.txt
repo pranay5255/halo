@@ -1,0 +1,67 @@
+Implement a self-contained Solidity smart contract named `KestrelTimelockCollectibleRewards` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IERC721 {
+    function transferFrom(address from, address to, uint256 tokenId) external;
+    function ownerOf(uint256 tokenId) external view returns (address);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error InvalidDelay();
+    error NotOwner();
+    error AlreadyStaked();
+    error NotStaker();
+    error RequestExists();
+    error NoRequest();
+    error TimelockActive();
+    error InsufficientRewards();
+    error TransferFailed();
+
+    event Staked(address indexed staker, uint256 indexed tokenId);
+    event UnstakeRequested(address indexed staker, uint256 indexed tokenId, uint256 unlockTime);
+    event UnstakeExecuted(address indexed staker, uint256 indexed tokenId, uint256 reward);
+    event RewardsFunded(address indexed funder, uint256 requested, uint256 credited);
+
+    function nft() external view returns (address);
+    function rewardToken() external view returns (address);
+    function rewardRate() external view returns (uint256);
+    function timelockDelay() external view returns (uint256);
+    function rewardPool() external view returns (uint256);
+    function totalStaked() external view returns (uint256);
+    function stakerOf(uint256 tokenId) external view returns (address);
+    function accruedRewards(uint256 tokenId) external view returns (uint256);
+    function unlockTime(uint256 tokenId) external view returns (uint256);
+    function fundRewards(uint256 amount) external;
+    function stake(uint256 tokenId) external;
+    function requestUnstake(uint256 tokenId) external;
+    function executeUnstake(uint256 tokenId) external;
+}
+```
+
+Functional Specification:
+Implement a staked collectible reward distributor. The constructor stores the collectible token, reward token, reward rate, and timelock delay, rejecting zero addresses with ZeroAddress and a zero delay with InvalidDelay. stake(tokenId) reverts with AlreadyStaked when that token is already recorded as staked by any staker, and otherwise reverts with NotOwner when the caller is not the current owner of the token. On success it moves the collectible into the distributor with transferFrom, records the caller as staker, starts reward accrual at the current timestamp, increments totalStaked, and emits Staked. requestUnstake(tokenId) requires the caller to be the recorded staker, reverting with NotStaker otherwise, and requires no prior request, reverting with RequestExists when a request is already pending; on success it accrues rewards up to the current timestamp, sets unlockTime to the current timestamp plus timelockDelay, and emits UnstakeRequested. executeUnstake(tokenId) requires the caller to be the staker, reverting with NotStaker otherwise; it requires an existing request, reverting with NoRequest when none is pending; and it requires a timestamp at or after unlockTime, reverting with TimelockActive while the current timestamp is still before unlockTime. On success it accrues rewards to the current timestamp, reduces rewardPool by the accrued reward, clears the stake and request, returns the collectible to the staker, transfers the reward when nonzero, and emits UnstakeExecuted. executeUnstake reverts with InsufficientRewards when the reward pool is below the accrued amount. fundRewards(amount) pulls reward tokens from the caller with transferFrom and increases rewardPool by the measured increase in the distributor's reward-token balance, emitting RewardsFunded with the requested amount and the credited amount; it reverts with ZeroAmount for zero and TransferFailed when the token transfer returns false. The reward token may deduct a portion on each transfer, so the credited pool amount is the measured balance increase. accruedRewards(tokenId) returns stored rewards plus rewards accrued since the last update for a staked token; unlockTime(tokenId) returns the pending unlock timestamp. stakerOf, totalStaked, rewardPool, rewardRate, timelockDelay, nft, and rewardToken expose the corresponding state. Constructor signature: constructor(address nft_, address rewardToken_, uint256 rewardRate_, uint256 timelockDelay_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

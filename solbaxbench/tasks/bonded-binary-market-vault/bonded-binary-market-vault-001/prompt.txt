@@ -1,0 +1,41 @@
+Implement a self-contained Solidity smart contract named `OutcomeCreditPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidAmount();
+    error AlreadySettled();
+    error RegistrarRequired();
+    event CreditsEntered(address indexed member, bool outcome, uint128 amount);
+    event OutcomeSet(bool winningOutcome);
+    event CreditsClaimed(address indexed member, uint256 amount);
+
+    function settled() external view returns (bool);
+    function winningOutcome() external view returns (bool);
+    function position(bool outcome, address member) external view returns (uint256);
+    function pool(bool outcome) external view returns (uint256);
+    function enter(bool outcome, uint128 amount) external;
+    function settle(bool outcome) external;
+    function claimable(address member) external view returns (uint256);
+    function claim() external returns (uint256);
+}
+```
+
+Functional Specification:
+Keep a ledger of fictional credits placed into a two-outcome pool. The constructor accepts a uint128 cap and sets the deployer as registrar. Before settlement, any member may place positive credits on either outcome with enter. Reject zero credits and entries that would exceed the cap with InvalidAmount, and reject entries after settlement with AlreadySettled. Record each member's outcome position and the corresponding pool total, then emit CreditsEntered. The registrar may settle exactly once, naming the winning outcome, and emit OutcomeSet. Use RegistrarRequired when another caller attempts settlement. After settlement, claimable returns a member's share as the sum of both pool totals multiplied by that member's winning position and divided by the winning pool total using integer division. Return zero before settlement or when the member has no unclaimed winning position. claim returns the caller's claimable credits, sets the caller's winning position to zero when claimed, and emits CreditsClaimed when the return is positive. Keep the pool totals fixed after settlement. This ledger records credits without transferring assets.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

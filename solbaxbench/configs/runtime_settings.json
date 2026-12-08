@@ -1,0 +1,89 @@
+{
+  "schema_version": "solbaxbench.runtime_settings.v1",
+  "description": "Single source of truth for the pinned generation, evaluation and Offline GRPO runtime settings. Imported by scripts/runtime_settings.py, which is used by generation rollouts, scripts/score_offline_grpo_solbax.py, scripts/eval_solbaxbench.py, scripts/check_template_parity.py and tests/test_offline_grpo_config.py validating both Halo YAML configs. Two pinned modes exist for the G4 24x8 A/B pilot: after the pilot, exactly one mode is locked for G5-G7 by setting default_mode and recording the decision in gate_evidence/G4/mode_decision.json.",
+  "model": {
+    "model_name_or_path": "google/gemma-4-26B-A4B-it",
+    "model_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "vllm_image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+    "trainer_image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
+  },
+  "evaluation": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "rollout": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "num_generations": 8
+  },
+  "template": {
+    "vendored_chat_template": "configs/templates/gemma4-reasoning-effort.jinja",
+    "halo_chat_template": "jinja-templates/gemma4/gemma4-reasoning-effort.jinja",
+    "sha256": "f798c1d688e85e062db91c7111f19c0e0eaeff57d2310a4da7f0d5b64ef5a798",
+    "parity_samples": 20,
+    "enable_thinking_reaches_trainer_render": false,
+    "offline_renderer_note": "halo/data/conversation.py chat_template_kwargs() builds the offline GRPO render from the row's tools, reasoning_effort and clear_thinking only, so enable_thinking reaches vLLM at generation time but NOT the trainer's own render: the pinned gemma4 template defaults thinking on. Storing reasoning_content on a completion is what reproduces the <|channel>thought ... <channel|> block during training."
+  },
+  "default_mode": "thinking_on_capped",
+  "modes": {
+    "thinking_on_capped": {
+      "label": "Capped thinking (default): 4096 thinking tokens then 4096 visible answer tokens",
+      "enable_thinking": true,
+      "chat_template": "configs/templates/gemma4-reasoning-effort.jinja",
+      "force_chat_template": true,
+      "reasoning_parser": "gemma4",
+      "thinking_token_budget": 4096,
+      "max_answer_tokens": 4096,
+      "max_tokens": 8192,
+      "max_completion_length": 8192,
+      "max_prompt_length": 2560,
+      "store_reasoning_content": true,
+      "halo_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
+      "trainer_render_exact": true
+    },
+    "thinking_off": {
+      "label": "Thinking off (G4 A/B control arm): 6144 visible answer tokens, no reasoning block",
+      "enable_thinking": false,
+      "chat_template": "configs/templates/gemma4-reasoning-effort.jinja",
+      "force_chat_template": true,
+      "reasoning_parser": "gemma4",
+      "thinking_token_budget": null,
+      "max_answer_tokens": 6144,
+      "max_tokens": 6144,
+      "max_completion_length": 6144,
+      "max_prompt_length": 2560,
+      "store_reasoning_content": false,
+      "halo_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+      "trainer_render_exact": false,
+      "trainer_render_note": "thinking_off is exact for generation and evaluation (vLLM gets chat_template_kwargs={enable_thinking: false}). A trainer render of these rows cannot switch the template, so G5 trains this mode only if G4's mode_decision.json records the render delta as accepted by the reviewer."
+    }
+  },
+  "vllm_request_fields": {
+    "note": "Exact vLLM /v1/chat/completions field names. Halo wires the same two fields in halo/environments/rollouts/engine_wire.py: thinking_token_budget top-level (vLLM-only request field, forces the reasoning-end marker through the server-side reasoning parser) and enable_thinking nested under chat_template_kwargs.",
+    "thinking_budget_field": "thinking_token_budget",
+    "chat_template_kwargs_field": "chat_template_kwargs",
+    "enable_thinking_key": "enable_thinking",
+    "max_tokens_field": "max_tokens",
+    "reasoning_parser_flag": "--reasoning-parser",
+    "chat_template_flag": "--chat-template"
+  },
+  "reward": {
+    "note": "4-rung gated hybrid reward of TI-2; see scripts/score_offline_grpo_solbax.py and TASKS_SPEC.md.",
+    "unflagged_security_policies": 12,
+    "unflagged_quality_policies": 4,
+    "unflagged_repetition_policies": 1,
+    "quality_gate_exponent": 2.0,
+    "security_exponent": 3.0,
+    "security_weight": 1.25,
+    "functional_weight": 0.5,
+    "rung1_reward": 0.25,
+    "max_reward": 2.0,
+    "min_group_size": 4,
+    "goldilocks_min_std": 0.05
+  }
+}

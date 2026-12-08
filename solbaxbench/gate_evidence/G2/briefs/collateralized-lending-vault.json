@@ -1,0 +1,75 @@
+{
+  "archetype": "collateralized-lending-vault",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_093a804cae02d24b016b15d54c7d7087d28f6b5c93d1d23e2e",
+  "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1019,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1207
+  },
+  "estimated_cost_usd": "0.005283",
+  "briefs": [
+    {
+      "title": "Granary Pledge",
+      "functional_spec": "A borrower may deposit grain credits as collateral, draw a loan up to half the deposited amount, repay any portion, and withdraw collateral that is not needed for the remaining balance. Emit an event for each deposit, draw, repayment, and withdrawal. Reject zero amounts, repayments above the balance, and withdrawals that would put the loan above its limit.",
+      "defensive_property": "After every accepted operation, the loan balance is no more than half the borrower's remaining collateral."
+    },
+    {
+      "title": "Studio Equipment Loans",
+      "functional_spec": "A studio may add equipment credits, open one loan, make additional draws, repay, and close the loan by repaying its full balance. Emit events for collateral additions, draws, repayments, and closure. A second loan cannot be opened while one is active, and closing requires the full outstanding balance.",
+      "defensive_property": "The reported outstanding balance equals all accepted draws minus all accepted repayments for the active loan."
+    },
+    {
+      "title": "Orchard Seasonal Credit",
+      "functional_spec": "An orchard may pledge harvest credits and borrow during a named season. It may repay at any time, but may withdraw collateral only after the season ends and the loan is fully repaid. Emit events for pledges, borrowing, repayments, and withdrawals. Reject borrowing outside the season and any withdrawal before both conditions are met.",
+      "defensive_property": "A withdrawal becomes available only when the season has ended and the orchard's loan balance is zero."
+    },
+    {
+      "title": "Workshop Installments",
+      "functional_spec": "A workshop may deposit collateral and take a loan divided into a fixed number of equal installments. It may pay the next installment or pay the entire remaining balance early, then reclaim its collateral. Emit events for loan creation, each installment, early payoff, and collateral return. Reject partial installment payments and payments after payoff.",
+      "defensive_property": "The number of unpaid installments decreases by one for each regular installment and becomes zero after early payoff."
+    },
+    {
+      "title": "Library Cart Credit",
+      "functional_spec": "Each library branch may pledge cart credits, borrow against its own pledge, repay, and release unused collateral. Emit events identifying the branch and amount for each operation. Reject draws above the branch's available credit, excess repayments, and releases that would leave its loan insufficiently covered.",
+      "defensive_property": "An accepted operation for one branch leaves every other branch's collateral and loan balance unchanged."
+    },
+    {
+      "title": "Festival Deposit Ladder",
+      "functional_spec": "A festival organizer may deposit ticket credits and borrow up to a limit determined by the deposited amount: smaller deposits allow borrowing up to one quarter, while deposits at or above a stated threshold allow up to one third. The organizer may repay and withdraw collateral while respecting the current limit. Emit events for deposits, draws, repayments, and withdrawals; reject zero amounts and operations that exceed the applicable limit.",
+      "defensive_property": "After a withdrawal, the remaining loan satisfies the limit calculated from the remaining deposit, including when the deposit crosses the threshold."
+    },
+    {
+      "title": "Garden Loan Pause",
+      "functional_spec": "A garden club may pledge credits, borrow, repay, and withdraw unused collateral. A designated club manager may pause and resume new borrowing; repayment and eligible withdrawal remain available while borrowing is paused. Emit events for balance changes and pause status changes. Reject draws while paused and redundant pause or resume requests.",
+      "defensive_property": "Changing the pause status does not alter any club member's collateral or outstanding loan balance."
+    },
+    {
+      "title": "Bakery Repayment Reserve",
+      "functional_spec": "A bakery may deposit collateral, draw a loan, and add funds to a repayment reserve. It may apply some or all of the reserve to its outstanding balance and withdraw any unused reserve. Emit events for collateral deposits, draws, reserve additions, reserve applications, and reserve withdrawals. Reject applications above either the reserve or the loan balance.",
+      "defensive_property": "Applying the reserve reduces the reserve and the loan balance by the same accepted amount."
+    },
+    {
+      "title": "Museum Shared Pledge",
+      "functional_spec": "Several patrons may contribute collateral credits to one museum loan. The museum may borrow against the combined pledge and repay the balance. Once the balance is zero, each patron may reclaim their own remaining contribution. Emit events identifying each contribution, draw, repayment, and reclaim. Reject reclaims while a balance remains and amounts above a patron's contribution.",
+      "defensive_property": "The combined pledge equals the sum of all patrons' contributions that have not yet been reclaimed."
+    },
+    {
+      "title": "Riverboat Loan Renewal",
+      "functional_spec": "A riverboat owner may pledge credits and open a fixed-term loan. Before its due date, the owner may renew it once for another fixed term if at least half of the original principal has been repaid. The owner may repay at any time and reclaim collateral after full repayment. Emit events for pledges, loan opening, repayments, renewal, and collateral return. Reject late or repeated renewals and renewals that do not meet the repayment requirement.",
+      "defensive_property": "A successful renewal extends the due date by exactly one fixed term without changing the outstanding balance."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "archetype": "bonded-binary-market-vault",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0fd6c25283b67e73016b15d621380887d28638766787b5b0f3",
+  "usage": {
+    "input_tokens": 193,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1165,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1358
+  },
+  "estimated_cost_usd": "0.006018",
+  "briefs": [
+    {
+      "title": "Rainfall Ticket Vault",
+      "functional_spec": "A vault accepts deposits for either a Rain or Dry ticket until the stated cutoff, recording deposited units per holder and outcome. The organizer then settles one outcome, and holders redeem winning units one-for-one from the vault; losing units have no payout. Emit events for deposits, settlement, and redemption. Reject deposits after the cutoff, settlement before the cutoff or a second settlement, and redemption before settlement or beyond a holder's winning balance.",
+      "defensive_property": "A successful redemption reduces the holder's winning units and the vault's assets by the same amount."
+    },
+    {
+      "title": "Festival Refund Market",
+      "functional_spec": "A vault holds fixed-price positions for either Festival Held or Festival Cancelled. Users may buy positions before sales close; after the organizer announces the result, winning holders redeem at twice the purchase price per position. Emit purchase, result, and redemption events. Reject zero-quantity purchases, purchases after closing, repeated results, and redemptions exceeding the holder's winning positions or the available assets.",
+      "defensive_property": "A purchase changes only the buyer's position balance and the vault's asset balance."
+    },
+    {
+      "title": "Moonlight Market with Transfers",
+      "functional_spec": "Before settlement, participants deposit assets to mint an equal number of Silver Moon or Amber Moon units and may transfer those units to another participant. The organizer settles one outcome, after which holders redeem winning units one-for-one. Emit deposit, transfer, settlement, and redemption events. Reject transfers beyond the sender's balance, transfers to the zero address, repeated settlement, and redemption before settlement.",
+      "defensive_property": "A transfer preserves the total number of units outstanding for its outcome."
+    },
+    {
+      "title": "Orchard Harvest Exit",
+      "functional_spec": "Participants deposit assets for either Early Harvest or Late Harvest units before a deadline. Before the deadline, a holder may return units of either outcome for the same amount of assets. After the deadline, the organizer settles the result and winning holders redeem remaining units one-for-one. Emit deposit, early exit, settlement, and redemption events. Reject zero amounts, exits beyond the holder's balance, exits after the deadline, and redemption before settlement.",
+      "defensive_property": "An early exit leaves every other holder's unit balances unchanged."
+    },
+    {
+      "title": "Museum Opening Pair",
+      "functional_spec": "Each deposited asset creates one Open and one Closed position for the depositor. Before settlement, a holder may return one position of each kind to recover one asset. The curator settles the outcome after the announced opening date, and holders redeem each winning position for one asset. Emit pair creation, pair return, settlement, and redemption events. Reject unmatched pair returns, settlement before the opening date, repeated settlement, and redemption before settlement.",
+      "defensive_property": "Returning a pair reduces both outstanding outcome totals by the same number."
+    },
+    {
+      "title": "Garden Vote Fee Pot",
+      "functional_spec": "Participants deposit assets for either Roses or Tulips before voting closes. Each deposit allocates a stated fixed percentage to a fee pot and the remainder to the chosen outcome balance. After the organizer settles the winning flower, holders redeem winning balances one-for-one, and the designated gardener may withdraw accumulated fees. Emit deposit, settlement, redemption, and fee withdrawal events. Reject deposits after closing, fee withdrawals above the pot, and redemption before settlement.",
+      "defensive_property": "A fee withdrawal does not change any participant's outcome balance."
+    },
+    {
+      "title": "Sailboat Dead Heat",
+      "functional_spec": "A vault accepts deposits for either North Boat or South Boat until the race begins. The organizer may settle either boat as winner or declare the race void. On a winner result, holders redeem winning units one-for-one; on a void result, holders redeem their deposited units for either outcome one-for-one. Emit deposit, result, and redemption events. Reject deposits after the start, repeated results, and redemption before a result.",
+      "defensive_property": "After a void result, redeeming one outcome leaves the holder's other outcome balance unchanged."
+    },
+    {
+      "title": "Bakery Opening Allowance",
+      "functional_spec": "A bakery market accepts deposits for either Morning Opening or Afternoon Opening until a stated deadline, with a fixed per-holder deposit limit across both outcomes. The organizer settles the result after the deadline, and winning holders redeem units one-for-one. Emit deposit, settlement, and redemption events. Reject deposits that would exceed the limit, deposits after the deadline, repeated settlement, and redemption before settlement.",
+      "defensive_property": "No holder's combined accepted deposits can exceed the stated per-holder limit."
+    },
+    {
+      "title": "Lantern Season Partial Claims",
+      "functional_spec": "Participants deposit for either Lanterns Lit or Lanterns Unlit before the season begins. After the organizer settles the outcome, a winning holder may redeem any positive portion of their balance and claim the remainder later, at one asset per unit. Emit deposit, settlement, and redemption events that include the relevant amount. Reject zero redemptions, claims above the remaining winning balance, and claims before settlement.",
+      "defensive_property": "The sum of a holder's successful partial redemptions never exceeds that holder's winning balance at settlement."
+    },
+    {
+      "title": "Fiction Fair Timed Settlement",
+      "functional_spec": "Participants deposit assets for either Mystery Wins or Fantasy Wins before a stated closing time. The organizer may settle the winning category during a stated decision window; if that window passes without a result, anyone may mark the market void. Winners redeem one asset per winning unit, while a void market lets holders redeem units of either outcome one-for-one. Emit deposit, settlement or void, and redemption events. Reject late deposits, settlement outside the decision window, a void declaration before the window ends, and any second result.",
+      "defensive_property": "Once a result is recorded, later legitimate calls cannot change which result was recorded."
+    }
+  ]
+}

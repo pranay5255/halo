@@ -1,0 +1,667 @@
+{
+  "measured_at_utc": "2026-12-07T15:20:48Z",
+  "region": "us",
+  "environment_id": "26c8e41c-7a10-4f68-bcef-aa4c040be901",
+  "condition": "halo-grpo",
+  "policy_sets": {
+    "security": 12,
+    "quality": 4,
+    "repetition": 1
+  },
+  "observed_rate_limit": {
+    "limit": 10,
+    "remaining": 4,
+    "reset": 1.0,
+    "window": 1.0
+  },
+  "rate_limit_source": "x-ratelimit-events-limit / -remaining / -reset / -window response headers",
+  "phase_1_latency": {
+    "requests": 10,
+    "events_per_request": 3,
+    "requests_ok": 10,
+    "attempts": 22,
+    "rate_limited_attempts": 12,
+    "http_429": 0,
+    "other_failures": 0,
+    "p50_latency_s": 0.40309206099482253,
+    "p95_latency_s": 0.6102189780212939,
+    "max_latency_s": 0.6302774530486204,
+    "mean_latency_s": 0.3927592179997274,
+    "wall_clock_s": 8.272,
+    "sustained_events_per_sec": 3.627,
+    "sustained_completions_per_sec": 1.209,
+    "observed_limit": {
+      "limit": 10,
+      "remaining": 4,
+      "reset": 1.0,
+      "window": 1.0
+    }
+  },
+  "phase_1_detail": [
+    {
+      "request": 0,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.61,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 4,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 1,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.471,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 1,
+          "latency_s": 0.436,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 1,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 2,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.465,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 1,
+          "latency_s": 0.183,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 2,
+          "latency_s": 0.293,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 7,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 3,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.472,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 1,
+          "latency_s": 0.35,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 7,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 4,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.465,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 1,
+          "latency_s": 0.371,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 4,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 5,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.486,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed",
+            "failed"
+          ]
+        },
+        {
+          "attempt": 1,
+          "latency_s": 0.185,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 2,
+          "latency_s": 0.403,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 1,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 6,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.595,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 7,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 7,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.466,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 1,
+          "latency_s": 0.251,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed",
+            "failed"
+          ]
+        },
+        {
+          "attempt": 2,
+          "latency_s": 0.198,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed",
+            "failed"
+          ]
+        },
+        {
+          "attempt": 3,
+          "latency_s": 0.351,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 7,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 8,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.63,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 1,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "request": 9,
+      "attempts": [
+        {
+          "attempt": 0,
+          "latency_s": 0.463,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 1,
+          "latency_s": 0.186,
+          "rate_limited": true,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 0,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "failed"
+          ]
+        },
+        {
+          "attempt": 2,
+          "latency_s": 0.311,
+          "rate_limited": false,
+          "rate_limit": {
+            "limit": 10,
+            "remaining": 4,
+            "reset": 1.0,
+            "window": 1.0
+          },
+          "statuses": [
+            "completed"
+          ]
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "phase_2_quota": {
+    "requests": 15,
+    "completed": 10,
+    "rate_limited": 5,
+    "other": 0,
+    "wall_clock_s": 0.67,
+    "accepted_events_per_sec": 14.928
+  },
+  "phase_2_detail": [
+    {
+      "request": 0,
+      "latency_s": 0.342,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 9,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 1,
+      "latency_s": 0.429,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 7,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 2,
+      "latency_s": 0.385,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 8,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 3,
+      "latency_s": 0.416,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 6,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 4,
+      "latency_s": 0.459,
+      "outcome": "rate_limited",
+      "statuses": [
+        "failed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 0,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 5,
+      "latency_s": 0.452,
+      "outcome": "rate_limited",
+      "statuses": [
+        "failed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 0,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 6,
+      "latency_s": 0.662,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 0,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 7,
+      "latency_s": 0.466,
+      "outcome": "rate_limited",
+      "statuses": [
+        "failed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 0,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 8,
+      "latency_s": 0.597,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 4,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 9,
+      "latency_s": 0.587,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 2,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 10,
+      "latency_s": 0.592,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 3,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 11,
+      "latency_s": 0.446,
+      "outcome": "rate_limited",
+      "statuses": [
+        "failed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 0,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 12,
+      "latency_s": 0.587,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 1,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 13,
+      "latency_s": 0.575,
+      "outcome": "completed",
+      "statuses": [
+        "completed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 5,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    },
+    {
+      "request": 14,
+      "latency_s": 0.446,
+      "outcome": "rate_limited",
+      "statuses": [
+        "failed"
+      ],
+      "rate_limit": {
+        "limit": 10,
+        "remaining": 0,
+        "reset": 1.0,
+        "window": 1.0
+      }
+    }
+  ],
+  "recommendation": {
+    "observed_events_per_second": 10.0,
+    "events_per_completion": 3,
+    "request_latency_p95_s": 0.6102189780212939,
+    "events_in_flight_at_max_concurrency_three_terms": 9,
+    "events_in_flight_at_max_concurrency_two_terms": 6,
+    "max_completions_per_sec_three_terms": 1.111,
+    "max_completions_per_sec_two_terms": 1.667,
+    "three_term_request_cost": {
+      "requests_per_completion": 3,
+      "events_per_completion": 9,
+      "share_of_one_window_budget": 0.9
+    },
+    "two_term_request_cost": {
+      "requests_per_completion": 2,
+      "events_per_completion": 6,
+      "share_of_one_window_budget": 0.6,
+      "throughput_gain": 1.5
+    },
+    "max_concurrency": {
+      "three_terms": 1,
+      "two_terms": 1,
+      "note": "per scorer: Halo multiplies this by the number of whitecircle terms and by the trainer ranks (one scorer per rank), and separate ranks do not coordinate their pacing"
+    },
+    "max_retries": 8,
+    "max_retries_note": "a rate-limited completion is resent under a fresh external_session_id; 8 retries cover the worst case of two consecutive rejected windows, and Halo caps the whole wait at request_timeout * (max_retries + 1) + 8 * max_retries seconds",
+    "request_timeout_s": 30.0,
+    "allow_unjudged": []
+  },
+  "notes": [
+    "Every Event sent counts against the window, including the prompt turns: a two-message prompt plus the answer is three Events per request.",
+    "Each whitecircle term sends its own request per completion, so three terms cost three requests and nine Events per completion against one shared one-second budget.",
+    "A rate-limited Event comes back inside HTTP 200 with status failed and a 'Rate limit exceeded' note, so an HTTP-status-only check misses it; this probe inspects the per-Event notes."
+  ]
+}

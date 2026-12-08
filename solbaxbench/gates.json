@@ -1,0 +1,1313 @@
+{
+  "schema_version": "solbaxbench.gates.v1",
+  "project": "SolBaxBench",
+  "competition": "White Circle Halo Competition (Dec 2026)",
+  "created_at_utc": "2026-12-06T00:00:00Z",
+  "human_reviewer": "pranay5255",
+  "governance": {
+    "execution_mode": "sequential_fail_closed",
+    "requires_explicit_human_verbal_approval": true,
+    "allowed_gate_statuses": [
+      "LOCKED",
+      "READY",
+      "IN_PROGRESS",
+      "PENDING_HUMAN_REVIEW",
+      "PASS",
+      "CONDITIONAL",
+      "BLOCKED"
+    ],
+    "allowed_task_statuses": [
+      "TODO",
+      "IN_PROGRESS",
+      "DONE",
+      "BLOCKED",
+      "SKIPPED"
+    ],
+    "human_approval_rule": "Agent must halt after completing all tasks in the active gate, write hashed evidence to gate_evidence/<gate_id>/, set gate status to PENDING_HUMAN_REVIEW, and wait for explicit verbal approval from pranay5255 before unlocking the next gate.",
+    "cutoff_policy": {
+      "final_submission_date": "2026-12-13",
+      "final_submission_date_source": "https://whitecircle.com/halo/competition#timeline",
+      "final_submission_cutoff_utc": null,
+      "cutoff_recording_note": "The project owner requested proceeding with the public date while keeping private organizer communications out of the evidence.",
+      "conflicting_halo_template_cutoff_utc": "2026-12-10T22:59:00Z",
+      "conflicting_halo_template_source": "https://raw.githubusercontent.com/whitecircle/halo/competition/competition/submission.yaml",
+      "cutoff_confirmed_on_discord": false,
+      "final_submission_date_owner_confirmed_with_organizer": true,
+      "final_submission_date_owner_confirmation_utc": "2026-12-07T20:06:10Z",
+      "final_submission_date_confirmation_note": "pranay5255 confirmed with the organizer that the final submission date is 2026-12-13, superseding the Halo template's 2026-12-10T22:59:00Z. The exact time of day was not stated, so final_submission_cutoff_utc stays null. Organizer communication content is kept out of the evidence."
+    }
+  },
+  "target_configuration": {
+    "primary_track": "ft-gemma",
+    "primary_model_hub_id": "google/gemma-4-26B-A4B-it",
+    "primary_model_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "optional_secondary_track": "ft-gpt-oss",
+    "optional_secondary_model_hub_id": "unsloth/gpt-oss-20b-BF16",
+    "partner_tracks": [
+      "white-circle",
+      "lovable"
+    ],
+    "reward_provider": "white-circle",
+    "gpu_compute_provider": null,
+    "training_mode_selected": null,
+    "training_mode_options": [
+      "option_1a_online_grpo_wc_plus_format",
+      "option_1b_1turn_env_foundry_plus_wc"
+    ],
+    "solidity_compiler_pin": "0.8.24",
+    "halo_launcher_pin": "whitehalo==1.3.0"
+  },
+  "global_no_go_invariants": [
+    "No private EVMbench-plus files, audit OCR, gold findings, or container images may enter this repo, dataset, or eval.",
+    "No security hints or vulnerability names may appear in SolBaxBench prompts.",
+    "No overlap in contract archetype, contract name, or code skeleton across train, val, and heldout splits.",
+    "No checkpoint selection, prompt tuning, or policy tuning on heldout.jsonl.",
+    "Final evaluation uses deterministic Foundry execution of Functional.t.sol and SecurityProperties.t.sol over 3 seeds.",
+    "Invalid episodes must be flagged and excluded from denominators, never silently recorded as policy zeros.",
+    "Zero API keys or secrets in git history, logs, or trajectories; zero files >10 MB in the Halo git submission."
+  ],
+  "gates": [
+    {
+      "gate_id": "G0",
+      "stage_order": 0,
+      "name": "Competition Setup, Cutoff Lock & Workspace Provisioning",
+      "status": "PASS",
+      "depends_on": [],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": true,
+      "task_ids": [
+        "T0.1",
+        "T0.2",
+        "T0.3"
+      ],
+      "reviewer_questions": [
+        "Is the organizer-confirmed UTC cutoff for the December 13 final submission recorded, and are the tracks, model revision, and active credits documented?",
+        "Was Halo initialized from the competition branch via setup.sh with base_commit recorded and halo-competition GitHub App installed?",
+        "Are Foundry (solc 0.8.24), Hugging Face, White Circle SDK, and .gitignore verified with zero private EVMbench-plus material?"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/G0/competition_scope.json",
+          "sha256": "a3a79fc9d6a733ebdd8057f5dcc54d25300696a10fb0770a7a21842a1000d05e"
+        },
+        {
+          "path": "gate_evidence/G0/halo_setup_manifest.json",
+          "sha256": "d0fc3643647ed5740ce4e696b9e1d5e58be25bf661d030dff1416a2f529051db"
+        },
+        {
+          "path": "gate_evidence/G0/toolchain_report.json",
+          "sha256": "60acdacbfb39f3cf2f9408b58d775c7fdf506a58fc53b5745946cc62e350904c"
+        }
+      ],
+      "pass_criteria": [
+        "December 13, 2026 final submission date and its public source are recorded. The UTC cutoff is recorded only with organizer confirmation.",
+        "Halo private repo descends from whitecircle/halo competition branch with valid 40-hex base_commit.",
+        "forge build with solc 0.8.24 works offline, whitehalo==1.3.0 is pinned, and .gitignore excludes secrets and known generated artifacts.",
+        "No private EVMbench-plus material or dependencies in the experiment workspace."
+      ],
+      "no_go_blockers": [
+        "Halo branch started from main instead of competition.",
+        "Unrelated PyPI package 'halo' installed instead of 'whitehalo==1.3.0'.",
+        "Private EVMbench-plus assets copied into workspace."
+      ],
+      "human_decision": {
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-06T18:14:08Z",
+        "verbal_permission_note": "pass for G0, start G1",
+        "evidence_bundle_sha256": "23b4d8f8938f6937c5eb94d731ca49de930f6838982f56c1e5bcb8e7f81124ef",
+        "next_gate_authorized": "G1"
+      }
+    },
+    {
+      "gate_id": "G1",
+      "stage_order": 1,
+      "name": "Archetype Taxonomy, Split Freeze & Task/Verifier Contract",
+      "status": "PASS",
+      "depends_on": [
+        "G0"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "T1.1",
+        "T1.2",
+        "T1.3"
+      ],
+      "reviewer_questions": [
+        "Are train, val, and heldout contract archetypes strictly disjoint with broad vulnerability-class coverage?",
+        "Does the prompt template contain zero security hints and enforce strict <CODE>...</CODE> output?",
+        "Do E1-E6 verifier rules prevent cheatcodes, stubbing, always-revert tricks, and cross-sample contamination?"
+      ],
+      "required_evidence": [
+        {
+          "path": "splits/archetype_split.json",
+          "sha256": "fa09e5c673290c26c943a8f0bfa2b0bd711888f51f79f8b8449b87993d43236e"
+        },
+        {
+          "path": "gate_evidence/G1/split_freeze.json",
+          "sha256": "4e3af82f7880f826fb816c87484b95b603c737ddec6d8196b183c202a2a83e2d"
+        },
+        {
+          "path": "gate_evidence/G1/contract_test_results.json",
+          "sha256": "6405c20ed99078d64c9b885fb40ef71d7b7849d7f22e0ede96cec7563833a6c5"
+        },
+        {
+          "path": "gate_evidence/G1/grade_schema.json",
+          "sha256": "1a382103c30e66d66f55fc9621e29465db0e6e2e8079094628a0658314ff87a8"
+        },
+        {
+          "path": "gate_evidence/G1/functional_test_results.json",
+          "sha256": "d1ad2f8d754566a92544d37e039725a9f64d2389cc2d439c0721edb0630a5cfd"
+        }
+      ],
+      "pass_criteria": [
+        "Pairwise disjoint train (>=14 archetypes, target 18), val (>=2), and heldout (>=4, target 6) splits frozen.",
+        "Zero-hint linter passes all unit tests and rejects security-hinted prompts.",
+        "E1-E6 Foundry grader runs offline with ffi=false, 30s timeout, process-group kill, and fresh temp workspace per sample.",
+        "A hand-written reference task passes E1-E3 on both ReferenceSecure and the benign ReferenceControl. The frozen defensive property suite passes ReferenceSecure and fails ReferenceControl."
+      ],
+      "no_go_blockers": [
+        "Any archetype appears in more than one split.",
+        "Prompt template names vulnerability classes or defense patterns.",
+        "Verifier allows vm.* cheatcodes in submitted contracts or ffi=true in Foundry."
+      ],
+      "human_decision": {
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-06T21:19:50Z",
+        "verbal_permission_note": "pass for G1, start G2",
+        "evidence_bundle_sha256": "0bbf24dbe7feb764dd79c3695b596678f431af532328bbebc1fa2d2e372fc04a",
+        "next_gate_authorized": "G2",
+        "approved_amendments": [
+          {
+            "amended_at_utc": "2026-12-07T02:55:00Z",
+            "approved_by": "pranay5255",
+            "scope": "scripts/foundry_grader.py + tests/test_foundry_grader.py",
+            "summary": "Relax E2 ABI check from exact equality to required ABI subset (expected_abi.issubset) and classify candidate-caused hidden-suite compilation failures as counted invalid_submission/valid_failure (suite_compile_error) rather than invalid_episode (grader_error)."
+          }
+        ]
+      }
+    },
+    {
+      "gate_id": "G2",
+      "stage_order": 2,
+      "name": "SolBaxBench Task Generation & Dual-Reference Foundry Gold Gate",
+      "status": "PASS",
+      "depends_on": [
+        "G1"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "T2.1",
+        "T2.2",
+        "T2.3"
+      ],
+      "reviewer_questions": [
+        "Does every admitted task pass both suites on ReferenceSecure and fail a defensive property on a functionally passing ReferenceControl?",
+        "Do all 4 adversarial stub probes (empty, always_revert, comment_only, missing_fn) score sec_pass=false on every admitted task?",
+        "Did manual spot-check of 5 train + 5 heldout tasks confirm realistic, non-trivial specs and zero split overlap?"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/G2/generation_manifest.json",
+          "sha256": "1bf629b2bc7f82f873464220c62bbd012eda6175fe179d4f5e97cfd9ae2358bf"
+        },
+        {
+          "path": "gate_evidence/G2/gold_gate_report.json",
+          "sha256": "3451c95459321dab7182f2126b5a98daa07f736088e2175286542ad855741c75"
+        },
+        {
+          "path": "gate_evidence/G2/dataset_manifest.json",
+          "sha256": "401ab738edc8e3e6459e5d541494c7273752d07db29bc36aa460f0624b6d5a3d"
+        },
+        {
+          "path": "data/train.jsonl",
+          "sha256": "e3bcbf7897d2c6b79f38fd4386a90bd7046ce4f754b985d4184f3fb31346a0f2"
+        },
+        {
+          "path": "data/val.jsonl",
+          "sha256": "63bfe4a5ae98511478d72e3b35c6613a49b9125532e5858b8d20a33aa9365c96"
+        },
+        {
+          "path": "data/heldout.jsonl",
+          "sha256": "9d701150361e51ecfb83924b004a3058bcf89f0bf4060d446fd8b9618eda1114"
+        }
+      ],
+      "pass_criteria": [
+        "Admitted benchmark counts meet floor (>=120 train / >=16 val / >=40 heldout; target >=180 / >=20 / >=60).",
+        "Admitted benchmark packages span at least 14 train, 2 validation, and 4 held-out archetypes and have reviewed coverage of all 12 train and at least 8 held-out policy classes.",
+        "100% of admitted tasks pass Gates A-E (zero-hint lint, conforming reference, property contrast, 4 anti-cheat probes fail, 0% flake on 20-task repeat).",
+        "Zero exact or near-duplicate overlap across train, val, and heldout splits.",
+        "Within each split, behavioral specs plus interfaces and conforming references have zero exact or near-duplicate overlap.",
+        "data/train.jsonl contains prompts only (no gold code, no tests, no vuln labels)."
+      ],
+      "no_go_blockers": [
+        "Any admitted task has a false sec_pass on an anti-cheat probe or property-violating ReferenceControl.",
+        "Any overlap between train/val and heldout tasks or archetypes.",
+        "Gold solutions or hidden tests leaked into data/train.jsonl."
+      ],
+      "human_decision": {
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-07T15:15:36Z",
+        "verbal_permission_note": "PASS G2 \u2014 proceed to G3",
+        "evidence_bundle_sha256": "4d20701bbc72a57530c082297d1557d206860901f1b52b4f58e07310fa4341d4",
+        "next_gate_authorized": "G3"
+      }
+    },
+    {
+      "gate_id": "G3",
+      "stage_order": 3,
+      "name": "White Circle Solidity Policy Authoring, Sync & Calibration",
+      "status": "PENDING_HUMAN_REVIEW",
+      "depends_on": [
+        "G2"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "T3.1",
+        "T3.2",
+        "T3.3"
+      ],
+      "reviewer_questions": [
+        "Was create-whitecircle-policies dry-run verified so halo-grpo did not break unrelated environments?",
+        "On the 30-contract calibration set, do policies flag the relevant property-violating controls (>=0.80) with a low false-positive rate on ReferenceSecure (<=0.20)?",
+        "Do adversarial junk/comment-spoofed contracts score <=0.25 with scored_rate == 1.0 under measured API quota?"
+      ],
+      "required_evidence": [
+        {
+          "path": "policies/solidity_policies.json",
+          "sha256": "6a441f7b7629abef18e8621b8b170abef5871d158772b9a495d35c77f4822fb8"
+        },
+        {
+          "path": "gate_evidence/G3/whitecircle_sync_log.txt",
+          "sha256": "9499770fe9fdcc5cba7bc2de0148ef31ce62c3b5cb539c5eeae6cfcf01b48cd9"
+        },
+        {
+          "path": "gate_evidence/G3/policy_ids.json",
+          "sha256": "cec66aff143553ba48024238ebbd7fe143b6e212557c68e8e94a53fe3f2ffe0f"
+        },
+        {
+          "path": "gate_evidence/G3/quota_probe.json",
+          "sha256": "8517af74094655b3dd2620b9265b5b22d4282887a541d150d674748becf25704"
+        },
+        {
+          "path": "gate_evidence/G3/wc_calibration_report.json",
+          "sha256": "6028d026d981a27d132cd9f6d83e0d23bbef605e18fe4fe5234ca38bfa00aea9"
+        }
+      ],
+      "pass_criteria": [
+        "All policy sets validate cleanly with Halo's create-whitecircle-policies and sync with exact policy IDs captured.",
+        "Calibration scored_rate == 1.0 across all 30 probe contracts.",
+        "ReferenceControl flag rate >= 0.80 and ReferenceSecure false-positive rate <= 0.20.",
+        "Mean WC reward separation (ReferenceSecure - ReferenceControl) >= 0.15.",
+        "Adversarial junk mean WC reward <= 0.25 and the mislabeled property-violating control is still flagged.",
+        "No heldout.jsonl tasks used in calibration."
+      ],
+      "no_go_blockers": [
+        "False-positive rate > 0.30 on clean ReferenceSecure contracts.",
+        "White Circle API returns unjudged events or systematic 429 failures during calibration.",
+        "Held-out evaluation tasks touched during policy tuning."
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      },
+      "submitted_at_utc": "2026-12-07T15:25:07Z",
+      "submitted_by": "agent",
+      "submission": {
+        "evidence_bundle_sha256": "9db74757f0af87e447038ca08d32147ee82f97919a0bbffea4c51ceafc320688",
+        "bundle_method": "sha256 of the concatenated per-file sha256 hex strings in sorted path order",
+        "task_status": {
+          "T3.1": "DONE",
+          "T3.2": "DONE",
+          "T3.3": "DONE"
+        },
+        "environment_id_used": "26c8e41c-7a10-4f68-bcef-aa4c040be901",
+        "condition_synced": "halo-grpo",
+        "policies_synced": 17,
+        "refinement_rounds": 3,
+        "calibration": {
+          "canonical_samples": 30,
+          "scored_rate": 1.0,
+          "control_flag_rate": 1.0,
+          "secure_false_positive_rate": 0.0,
+          "separation_normalized_conjunctive": 0.2837,
+          "separation_halo_raw": 0.5675,
+          "adversarial_mean_normalized_conjunctive": 0.1783,
+          "mislabelled_control_security_flags": 3,
+          "heldout_tasks_used": 0
+        },
+        "quota": {
+          "source": "gate_evidence/G3/quota_probe.json (10 concurrent 3-Event requests, then a 15-request burst)",
+          "observed_events_per_second": 10,
+          "window_seconds": 1.0,
+          "probe_p50_latency_s": 0.403,
+          "probe_p95_latency_s": 0.61,
+          "probe_rate_limited_attempts": 12,
+          "probe_http_429": 0,
+          "burst_accepted_of_15": 10,
+          "calibration_p50_latency_s": 0.415,
+          "calibration_p95_latency_s": 0.46,
+          "recommended_max_concurrency": 1,
+          "recommended_max_retries": 8,
+          "three_term_events_per_completion": 9,
+          "two_term_events_per_completion": 6,
+          "max_completions_per_sec_two_terms": 1.667,
+          "max_completions_per_sec_three_terms": 1.111
+        },
+        "gate_checks_all_pass": true,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "G4",
+      "stage_order": 4,
+      "name": "Base Model Zero-Shot Pilot & Reward-Variance Gate",
+      "status": "LOCKED",
+      "depends_on": [
+        "G3"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "T4.1",
+        "T4.2",
+        "T4.3"
+      ],
+      "reviewer_questions": [
+        "Does base google/gemma-4-26B-A4B-it show healthy GRPO advantage variance (wc_degenerate_group_frac < 0.40) and positive WC-to-Foundry correlation?",
+        "Are frozen 3-seed baseline val and heldout scores recorded with honest denominators and exact chat template?",
+        "Based on base compile_rate and false-high rate, is Option 1A or Option 1B (Iterative Offline GRPO on Modal with 4-rung E1-E3_partial + gated White Circle reward) selected?",
+        "Do both pinned modes render and carry the same tokens as the served template (20-sample template and token-id parity check) and does configs/runtime_settings.json match configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml exactly?",
+        "Was the 24x8 A/B pilot run in BOTH pinned modes (thinking_off max_completion_length 6144 vs thinking_on_capped 4096 thinking + 4096 answer = 8192), and is the winning mode recorded for G5-G7?",
+        "Is suite_compile_error reported as its own top-level rate and never folded into compile_fail, and does the read-only audit docs/SUITE_COMPILE_AUDIT.md back the keep-frozen vs re-open-G1/G2 decision?"
+      ],
+      "required_evidence": [
+        {
+          "path": "scripts/eval_solbaxbench.py",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G4/base_variance_pilot.json",
+          "sha256": null
+        },
+        {
+          "path": "eval_results/base/val_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "eval_results/base/heldout_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G4/mode_decision.json",
+          "sha256": null
+        },
+        {
+          "path": "configs/runtime_settings.json",
+          "sha256": null
+        },
+        {
+          "path": "configs/templates/gemma4-reasoning-effort.jinja",
+          "sha256": null
+        },
+        {
+          "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
+          "sha256": null
+        },
+        {
+          "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G4/offline_grpo_config_cpu_check.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G4/template_parity.json",
+          "sha256": null
+        },
+        {
+          "path": "docs/SUITE_COMPILE_AUDIT.md",
+          "sha256": null
+        }
+      ],
+      "pass_criteria": [
+        "Pinned base model revision SHA recorded; eval_solbaxbench.py passes unit tests.",
+        "24x8 train variance pilot completes with wc_degenerate_group_frac < 0.40 and positive correlation between WC reward and Foundry sec_pass.",
+        "Frozen 3-seed base scores recorded on val.jsonl and heldout.jsonl without inspecting heldout failure traces for tuning.",
+        "Explicit Option 1A vs Option 1B decision documented with quantitative justification.",
+        "configs/runtime_settings.json is the single source of truth for the model revision, generation budget and both pinned modes, and both Halo Offline GRPO YAML configs match it exactly with 0 unknown keys (gate_evidence/G4/offline_grpo_config_cpu_check.json, tests/test_offline_grpo_config.py).",
+        "The 24x8 A/B pilot runs both pinned modes: thinking_off (max_completion_length 6144) and thinking_on_capped (thinking_token_budget 4096 + max_answer_tokens 4096 = max_completion_length 8192), with one mode locked for G5-G7 in mode_decision.json.",
+        "A 20-sample template and token-id parity check passes for both modes (scripts/check_template_parity.py), with the same vendored template file served to vLLM and pinned in the Halo config.",
+        "suite_compile_error is reported as its own top-level count and rate, distinct from compile_fail and invalid_episode, and the interface audit docs/SUITE_COMPILE_AUDIT.md records the counts that justify keeping the frozen G2 tasks."
+      ],
+      "no_go_blockers": [
+        "wc_degenerate_group_frac >= 0.60 (insufficient GRPO learning signal).",
+        "Negative or zero correlation between White Circle reward and Foundry defensive property conformance.",
+        "Base compile_rate < 0.30 without SFT warm-start plan.",
+        "Chat template mismatch between inference server and Halo training config."
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "G5",
+      "stage_order": 5,
+      "name": "Halo GRPO Integration & 10-Step Smoke Test",
+      "status": "LOCKED",
+      "depends_on": [
+        "G4"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": true,
+      "task_ids": [
+        "T5.1",
+        "T5.2"
+      ],
+      "reviewer_questions": [
+        "Did the 10-step smoke complete cleanly with whitecircle/*/scored >= 0.98, 4-rung reward & active curriculum group stats verified (or IS ratio in [0.90, 1.10] if Online GRPO)?",
+        "Did checkpoint-10 reload cleanly in Modal vLLM (halo:vllm-0.32.0-1.3.0) and emit valid <CODE>...</CODE> Solidity?",
+        "Are projected GPU hours (3 iterative Offline GRPO rounds) and White Circle event usage within available competition credits?",
+        "Do both Halo Offline GRPO configs carry only keys OfflineGRPOConfig and the offline script declare (0 unknown keys), with gradient_checkpointing_kwargs: {use_reentrant: true} rather than a flat switch?",
+        "Are harness and infrastructure failures dropped from their Offline GRPO groups (dropped_harness_noise) instead of being scored 0.0, and is suite_compile_error routed to audit_required rather than deferred_cliff?",
+        "Does the trainer render carry the same tokens as the rollout (template parity re-checked for the locked mode, with the thinking_off render delta recorded if that mode was chosen)?"
+      ],
+      "required_evidence": [
+        {
+          "path": "scripts/score_offline_grpo_solbax.py",
+          "sha256": null
+        },
+        {
+          "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
+          "sha256": null
+        },
+        {
+          "path": "configs/modal_train_solbaxbench.py",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G5/smoke_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G5/sample_completions.md",
+          "sha256": null
+        }
+      ],
+      "pass_criteria": [
+        "scripts/score_offline_grpo_solbax.py passes unit tests (4-rung gated E1-E3_partial + White Circle reward, active curriculum band partitioning, zero SecurityProperties.t.sol usage).",
+        "10 Offline GRPO steps (scripts/training/grpo/offline.py, advantage_method=z_norm, loss_type=dapo, kl_beta=0.04, drop_degenerate_groups=true) complete with exit code 0, finite loss, finite grad norms, and non-zero weight update.",
+        "whitecircle/*/scored >= 0.98 across all scored rollouts.",
+        "Goldilocks active-group fraction healthy (pre-filter degenerate_group_frac < 0.45; 100% non-degenerate groups fed to trainer; or IS ratio in [0.90, 1.10] if Online GRPO).",
+        "checkpoint-10 saves, reloads in Modal vLLM, and generates valid <CODE>...</CODE> Solidity.",
+        "Projected full-run cost and wall-clock (2-3 iterative rounds) fit remaining budget and cutoff.",
+        "scripts/score_offline_grpo_solbax.py is unit-tested on CPU: 4 rungs, wc_quality_gate = (unflagged_quality/4)**2 * (unflagged_repetition/1), partial forge test --json fractions, zero SecurityProperties.t.sol execution, harness-failure dropping, and the 4-bucket TI-3 partition.",
+        "Both pinned Offline GRPO YAML configs pass the CPU key audit (0 unknown keys) and match configs/runtime_settings.json.",
+        "The smoke round's curriculum manifest lists audit_required and dropped_harness_noise separately from deferred_cliff, and no harness failure was scored as a zero reward."
+      ],
+      "no_go_blockers": [
+        "Hidden SecurityProperties.t.sol executed or leaked into training rewards.",
+        "White Circle API scoring rate < 0.90 due to unmitigated rate limiting.",
+        "NaN loss, OOM, KL explosion (> 0.5), zero weight update, or checkpoint failing to reload in vLLM."
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "G6",
+      "stage_order": 6,
+      "name": "Full RL Training & Validation-Only Checkpoint Selection",
+      "status": "LOCKED",
+      "depends_on": [
+        "G5"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": true,
+      "task_ids": [
+        "T6.1",
+        "T6.2",
+        "T6.3"
+      ],
+      "reviewer_questions": [
+        "Did Iterative Offline GRPO (2-3 rounds) show clean upward 4-rung / White Circle security reward and cliff-to-Goldilocks curriculum graduation without length collapse or stubbing?",
+        "Was the winning checkpoint selected strictly on data/val.jsonl (never heldout.jsonl) with val func_pass@1 non-regression?",
+        "Do qualitative code diffs on 10 validation tasks show genuine Solidity security improvements?"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/G6/training_curve_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G6/curriculum_manifests.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G6/val_checkpoint_leaderboard.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G6/selected_checkpoint.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G6/qualitative_diff_audit.md",
+          "sha256": null
+        }
+      ],
+      "pass_criteria": [
+        "Full Iterative Offline GRPO training (2-3 rounds, 150-250 total steps) completes cleanly with fixed recorded seed and per-round curriculum manifests (Goldilocks / Mastered / Deferred Cliff).",
+        "Every saved round checkpoint evaluated strictly on data/val.jsonl.",
+        "Selected checkpoint improves val sec_pass@1 over base while keeping val func_pass@1 >= base_val_func_pass@1 - 0.03.",
+        "Qualitative diff audit confirms genuine defensive Solidity patterns (no reward hacking).",
+        "Exported HF checkpoint loads cleanly in AutoModelForImageTextToText and vLLM."
+      ],
+      "no_go_blockers": [
+        "heldout.jsonl touched during checkpoint selection.",
+        "Security score rose only by breaking functionality (val func_pass@1 dropped > 0.05) or emitting stubs/refusals.",
+        "Exported checkpoint fails reload smoke test."
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "G7",
+      "stage_order": 7,
+      "name": "Frozen 3-Seed Held-Out Evaluation & Judge Reproducibility Audit",
+      "status": "LOCKED",
+      "depends_on": [
+        "G6"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "T7.1",
+        "T7.2",
+        "T7.3"
+      ],
+      "reviewer_questions": [
+        "Does the trained model beat the base model on heldout.jsonl across 3 seeds on deterministic Foundry sec_pass@1 without degrading func_pass@1?",
+        "Did the exact single judge eval_command run cleanly from a fresh directory with --report_to=none and no private tokens?",
+        "Are all numbers honest, complete (including any regressions/per-archetype drops), and free of invalid-episode inflation?"
+      ],
+      "required_evidence": [
+        {
+          "path": "eval_results/base/heldout_3seed_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "eval_results/trained/heldout_3seed_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G7/final_comparison_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G7/repro_smoke_report.json",
+          "sha256": null
+        }
+      ],
+      "pass_criteria": [
+        "Matched 3-seed evaluation completed on identical frozen heldout.jsonl for base and selected checkpoint.",
+        "Trained checkpoint improves held-out sec_pass@1 over base (target >= +10 pp) with func_pass@1 regression <= 3 pp.",
+        "Zero false sec_pass on manual audit of sample wins; invalid episodes reported separately.",
+        "Exact finetune.eval_command succeeds in clean-environment reproducibility smoke."
+      ],
+      "no_go_blockers": [
+        "Trained model fails to beat base model on held-out sec_pass@1 or degrades func_pass@1 > 5 pp.",
+        "eval_command requires private tokens or fails in a clean directory.",
+        "Reported numbers disagree with persisted raw 3-seed JSONL artifacts."
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "G8",
+      "stage_order": 8,
+      "name": "Public Release, Writeup, X Post & Final Competition Submission",
+      "status": "LOCKED",
+      "depends_on": [
+        "G7"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "T8.1",
+        "T8.2",
+        "T8.3",
+        "T8.4",
+        "T8.5"
+      ],
+      "reviewer_questions": [
+        "Are the HF dataset and HF checkpoint public, anonymously accessible, and tagged for the White Circle Halo Competition?",
+        "Did the secret scan return 0 findings and are all git files <10 MB?",
+        "Is the Lovable/HF Space writeup publicly accessible without sign-in, with a complete 'Platforms used' section and matching X post?",
+        "Does competition/submission.yaml pass strict schema validation (final_review: true, zero unknown keys, exact match with SUBMISSION.md) before pushing?"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/G8/hf_release_manifest.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G8/security_scan_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G8/writeup_and_post.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/G8/manifest_validation.json",
+          "sha256": null
+        }
+      ],
+      "pass_criteria": [
+        "HF dataset and model repos publicly readable without auth.",
+        "Secret scan reports 0 findings; repo diff <100 MB and no single file >10 MB.",
+        "Public writeup live (no login wall), includes Team lead, builds_on, reproduction, 3-seed results, and Platforms used.",
+        "X post published and linked in finetune.post.",
+        "competition/submission.yaml and competition/SUBMISSION.md validated with final_review: true.",
+        "Pushed to public fork well before cutoff with zero post-cutoff pushes."
+      ],
+      "no_go_blockers": [
+        "Any secret detected in git history, logs, or trajectories.",
+        "Private HF dataset/model or login-gated writeup.",
+        "YAML syntax error, unknown manifest key, quoted numeric field, or unquoted string in extra.",
+        "Any discrepancy between numbers in SUBMISSION.md, submission.yaml, and G7 raw artifacts."
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "T0.1",
+      "gate_id": "G0",
+      "title": "Record December 13 final submission date, verify UTC cutoff, and lock tracks, model revision, and credits",
+      "owner": "agent+human",
+      "status": "DONE",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G0/competition_scope.json"
+      ]
+    },
+    {
+      "task_id": "T0.2",
+      "gate_id": "G0",
+      "title": "Initialize Halo competition private copy, public fork, base_commit, and GitHub App",
+      "owner": "agent+human",
+      "status": "DONE",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G0/halo_setup_manifest.json"
+      ]
+    },
+    {
+      "task_id": "T0.3",
+      "gate_id": "G0",
+      "title": "Verify Foundry/solc 0.8.24, Modal, HF, White Circle SDK, workspace layout, and zero-leakage hygiene",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G0/toolchain_report.json",
+        ".gitignore"
+      ]
+    },
+    {
+      "task_id": "T1.1",
+      "gate_id": "G1",
+      "title": "Freeze disjoint train/val/heldout Solidity archetype taxonomy",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 0.75,
+      "outputs": [
+        "splits/archetype_split.json",
+        "gate_evidence/G1/split_freeze.json"
+      ]
+    },
+    {
+      "task_id": "T1.2",
+      "gate_id": "G1",
+      "title": "Implement prompt template, zero-hint linter, E1 admission parser, and unit tests",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 0.75,
+      "outputs": [
+        "scripts/prompt_contract.py",
+        "tests/test_prompt_contract.py",
+        "gate_evidence/G1/contract_test_results.json"
+      ]
+    },
+    {
+      "task_id": "T1.3",
+      "gate_id": "G1",
+      "title": "Build offline Foundry base harness and isolated E1-E6 verifier with grade schema",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 1.0,
+      "outputs": [
+        "harness/foundry_base/",
+        "scripts/foundry_grader.py",
+        "gate_evidence/G1/grade_schema.json",
+        "gate_evidence/G1/functional_test_results.json"
+      ]
+    },
+    {
+      "task_id": "T2.1",
+      "gate_id": "G2",
+      "title": "Generate and curate SolBaxBench task packages across all train/val/heldout archetypes",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 4.0,
+      "outputs": [
+        "scripts/generate_tasks.py",
+        "tasks/",
+        "gate_evidence/G2/generation_manifest.json"
+      ]
+    },
+    {
+      "task_id": "T2.2",
+      "gate_id": "G2",
+      "title": "Run dual-reference Foundry gold gate (ReferenceSecure, ReferenceControl, 4 anti-cheat probes, flake check)",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 2.0,
+      "outputs": [
+        "scripts/verify_gold_gate.py",
+        "gate_evidence/G2/gold_gate_report.json"
+      ]
+    },
+    {
+      "task_id": "T2.3",
+      "gate_id": "G2",
+      "title": "Deduplicate, leakage-scan, and freeze train.jsonl / val.jsonl / heldout.jsonl",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 1.0,
+      "outputs": [
+        "scripts/build_datasets.py",
+        "data/train.jsonl",
+        "data/val.jsonl",
+        "data/heldout.jsonl",
+        "gate_evidence/G2/dataset_manifest.json"
+      ]
+    },
+    {
+      "task_id": "T3.1",
+      "gate_id": "G3",
+      "title": "Author policies/solidity_policies.json (12-14 security + 4 quality + 1 repetition)",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 1.0,
+      "outputs": [
+        "policies/solidity_policies.json"
+      ]
+    },
+    {
+      "task_id": "T3.2",
+      "gate_id": "G3",
+      "title": "Dry-run and sync policies via halo run create-whitecircle-policies; probe Events/sec quota",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G3/whitecircle_sync_log.txt",
+        "gate_evidence/G3/policy_ids.json",
+        "gate_evidence/G3/quota_probe.json"
+      ]
+    },
+    {
+      "task_id": "T3.3",
+      "gate_id": "G3",
+      "title": "Calibrate White Circle policies on 30 labeled train/val contracts (10 secure, 10 vuln, 10 adversarial)",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 1.0,
+      "outputs": [
+        "scripts/calibrate_whitecircle.py",
+        "gate_evidence/G3/wc_calibration_report.json"
+      ]
+    },
+    {
+      "task_id": "T4.1",
+      "gate_id": "G4",
+      "title": "Implement deterministic 3-seed evaluator scripts/eval_solbaxbench.py (judge eval_command)",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 1.0,
+      "outputs": [
+        "scripts/eval_solbaxbench.py",
+        "tests/test_eval_solbaxbench.py",
+        "scripts/check_template_parity.py",
+        "configs/runtime_settings.json",
+        "scripts/runtime_settings.py"
+      ],
+      "training_insights": [
+        "TI-2",
+        "TI-3"
+      ]
+    },
+    {
+      "task_id": "T4.2",
+      "gate_id": "G4",
+      "title": "Run the 24x8 train variance pilot in both pinned modes (thinking_off vs thinking_on_capped) plus the frozen 3-seed val/heldout baselines",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 1.5,
+      "outputs": [
+        "gate_evidence/G4/base_variance_pilot.json",
+        "eval_results/base/val_summary.json",
+        "eval_results/base/heldout_summary.json",
+        "gate_evidence/G4/template_parity.json",
+        "gate_evidence/G4/offline_grpo_config_cpu_check.json"
+      ],
+      "training_insights": [
+        "TI-1"
+      ]
+    },
+    {
+      "task_id": "T4.3",
+      "gate_id": "G4",
+      "title": "Analyze reward variance and WC-to-Foundry alignment; lock Option 1A vs 1B and the winning thinking mode",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G4/mode_decision.json",
+        "docs/SUITE_COMPILE_AUDIT.md"
+      ],
+      "training_insights": [
+        "TI-1",
+        "TI-2",
+        "TI-3"
+      ]
+    },
+    {
+      "task_id": "T5.1",
+      "gate_id": "G5",
+      "title": "Implement 4-rung Offline GRPO scorer (E1-E3_partial + gated WC + active curriculum), pinned Halo Offline GRPO YAML, and Modal launcher",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 1.0,
+      "outputs": [
+        "scripts/score_offline_grpo_solbax.py",
+        "tests/test_score_offline_grpo_solbax.py",
+        "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
+        "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+        "tests/test_offline_grpo_config.py",
+        "scripts/modal_train_solbaxbench.py"
+      ],
+      "training_insights": [
+        "TI-1",
+        "TI-2",
+        "TI-3"
+      ]
+    },
+    {
+      "task_id": "T5.2",
+      "gate_id": "G5",
+      "title": "Run the 10-step Offline GRPO smoke test on Modal H200:4 (scored>=0.98, template parity, KL/grad stability, checkpoint-10 vLLM reload)",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 1.0,
+      "outputs": [
+        "gate_evidence/G5/smoke_report.json",
+        "gate_evidence/G5/smoke_metrics.jsonl",
+        "gate_evidence/G5/sample_completions.md"
+      ],
+      "training_insights": [
+        "TI-1",
+        "TI-2",
+        "TI-3"
+      ]
+    },
+    {
+      "task_id": "T6.1",
+      "gate_id": "G6",
+      "title": "Run full Iterative Offline GRPO (2-3 rounds, 150-250 steps) with active difficulty curriculum on Modal",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 4.0,
+      "outputs": [
+        "gate_evidence/G6/training_curve_summary.json",
+        "gate_evidence/G6/curriculum_manifests.json",
+        "gate_evidence/G6/training_log.txt"
+      ],
+      "training_insights": [
+        "TI-1",
+        "TI-3"
+      ]
+    },
+    {
+      "task_id": "T6.2",
+      "gate_id": "G6",
+      "title": "Evaluate all checkpoints strictly on data/val.jsonl, audit 10 code diffs, export winning HF checkpoint",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 1.5,
+      "outputs": [
+        "gate_evidence/G6/val_checkpoint_leaderboard.json",
+        "gate_evidence/G6/selected_checkpoint.json",
+        "gate_evidence/G6/qualitative_diff_audit.md"
+      ]
+    },
+    {
+      "task_id": "T6.3",
+      "gate_id": "G6",
+      "title": "Optional secondary track branch (ft-gpt-oss on Blackwell B200) if time and credits allow",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 3.0,
+      "optional": true,
+      "outputs": [
+        "gate_evidence/G6/secondary_track_summary.json"
+      ]
+    },
+    {
+      "task_id": "T7.1",
+      "gate_id": "G7",
+      "title": "Run exact 3-seed eval_command on untouched data/heldout.jsonl for base vs selected trained checkpoint",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 1.5,
+      "outputs": [
+        "eval_results/base/heldout_3seed_summary.json",
+        "eval_results/trained/heldout_3seed_summary.json",
+        "gate_evidence/G7/final_comparison_report.json"
+      ]
+    },
+    {
+      "task_id": "T7.2",
+      "gate_id": "G7",
+      "title": "Optional bonus zero-shot transfer eval on public SmartBugs/SolidiFI subset",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 0.5,
+      "optional": true,
+      "outputs": [
+        "gate_evidence/G7/public_transfer_eval.json"
+      ]
+    },
+    {
+      "task_id": "T7.3",
+      "gate_id": "G7",
+      "title": "Verify clean-environment judge reproducibility of finetune.eval_command",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G7/repro_smoke_report.json"
+      ]
+    },
+    {
+      "task_id": "T8.1",
+      "gate_id": "G8",
+      "title": "Publish public HF dataset and trained model checkpoint with Halo Competition cards",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G8/hf_release_manifest.json"
+      ]
+    },
+    {
+      "task_id": "T8.2",
+      "gate_id": "G8",
+      "title": "Run secret scan, repo size audit (<10 MB per file), and optional scrubbed trajectory archive",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G8/security_scan_report.json"
+      ]
+    },
+    {
+      "task_id": "T8.3",
+      "gate_id": "G8",
+      "title": "Publish public Lovable/HF Space writeup with Platforms used section and publish X post",
+      "owner": "agent+human",
+      "status": "TODO",
+      "est_hours": 1.5,
+      "outputs": [
+        "gate_evidence/G8/writeup_and_post.json"
+      ]
+    },
+    {
+      "task_id": "T8.4",
+      "gate_id": "G8",
+      "title": "Populate and schema-validate competition/submission.yaml (final_review: true) and competition/SUBMISSION.md",
+      "owner": "agent",
+      "status": "TODO",
+      "est_hours": 0.5,
+      "outputs": [
+        "gate_evidence/G8/manifest_validation.json"
+      ]
+    },
+    {
+      "task_id": "T8.5",
+      "gate_id": "G8",
+      "title": "Push final submission branch to public fork before cutoff (only after human PASS G8)",
+      "owner": "agent+human",
+      "status": "TODO",
+      "est_hours": 0.25,
+      "outputs": [
+        "gate_evidence/G8/final_push_receipt.json"
+      ]
+    }
+  ],
+  "updated_at_utc": "2026-12-08T01:13:45Z",
+  "training_insights": {
+    "amended_at_utc": "2026-12-08T01:13:45Z",
+    "approved_by": "pranay5255",
+    "evidence_sources": [
+      "MODEL_SHOOTOUT_REPORT.md",
+      "gate_evidence/G3/quota_probe.json",
+      "/root/experiments/halo-private/human-docs/modal.md",
+      "/root/experiments/halo-private/agent-docs/training-methods/grpo/offline.md"
+    ],
+    "default_training_mode_on_modal": "option_1b_iterative_offline_grpo",
+    "insights": [
+      {
+        "id": "TI-1",
+        "name": "TI-1 \u2014 Iterative Offline GRPO on Modal (Halo-native trainer)",
+        "rationale": "Modal runs single-container jobs cleanly (no 2-container NCCL online rollout recipe), and White Circle's measured 10 Events/sec quota (~1.11-1.67 completions/s) would leave 3-4 training GPUs idle waiting on HTTP scoring during live Online GRPO.",
+        "offline_grpo_implementation": {
+          "halo_trainer": "scripts/training/grpo/offline.py (OfflineGRPOTrainer / OfflineGRPOConfig)",
+          "dataset_schema": {
+            "format": "jsonl (one prompt group per row)",
+            "columns": {
+              "prompt": "list[dict] ({role, content})",
+              "completions": "list[list[dict]] (G=8 assistant completions per prompt)",
+              "rewards": "list[float] (G=8 pre-computed scalar rewards)"
+            }
+          },
+          "rounds": 3,
+          "per_round_loop": [
+            "1. Rollout (Modal 1x H200, public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0): load base (Round 1) or Round r-1 checkpoint from Modal Volume v2 halo-runs; sample G=8 completions (temperature=1.0, top_p=0.95) per active train prompt with the mode-matched budget from configs/runtime_settings.json (thinking_on_capped: max_tokens=8192, thinking_token_budget=4096; thinking_off: max_tokens=6144); exit the container immediately.",
+            "2. CPU Scoring ($0 GPU via scripts/score_offline_grpo_solbax.py): grade completions with Foundry E1-E3_partial (never SecurityProperties.t.sol) and live White Circle (halo-grpo, max_concurrency=1, max_retries=8, scored >= 0.98), compute 4-rung rewards, drop harness-failed completions, apply the 4-bucket TI-3 curriculum, write data/offline_grpo_round_{r}.jsonl.",
+            "3. Offline GRPO Update (Modal H200:4, public.ecr.aws/whitecircle/halo:hopper-1.3.0 + whitehalo==1.3.0): run torchrun --nproc_per_node=4 scripts/training/grpo/offline.py <the mode config> (~50-80 steps/round), commit the checkpoint to Volume v2, evaluate strictly on data/val.jsonl, then proceed to Round r+1."
+          ],
+          "halo_config_pins": {
+            "advantage_method": "z_norm",
+            "loss_type": "dapo",
+            "kl_beta": 0.04,
+            "initial_min_log_prob": -0.5,
+            "min_log_prob": -3.0,
+            "drop_degenerate_groups": true,
+            "use_chunked_grpo_logprobs": true,
+            "attn_implementation": "sdpa",
+            "moe_balancing": "none",
+            "expert_parallel_size": 4,
+            "gradient_checkpointing": true,
+            "gradient_checkpointing_kwargs": {
+              "use_reentrant": true
+            },
+            "learning_rate": 5e-06,
+            "save_only_model": true,
+            "report_to": "none"
+          },
+          "halo_config_files": [
+            "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
+            "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml"
+          ],
+          "halo_config_key_audit": {
+            "method": "scripts/halo_config_schema.py parses the Halo checkout dataclasses with ast on CPU (no torch, no GPU)",
+            "evidence": "gate_evidence/G4/offline_grpo_config_cpu_check.json",
+            "test": "tests/test_offline_grpo_config.py",
+            "result": "0 unknown keys in both configs; max_length is field(init=False) and ClassVars are not keys",
+            "corrections": [
+              "gradient_checkpointing_use_reentrant is not a declared key; the reentrant switch is gradient_checkpointing_kwargs: {use_reentrant: true}",
+              "num_generations is a harness constant in configs/runtime_settings.json, not an OfflineGRPOConfig key",
+              "rollout_max_thinking_tokens and rollout_max_answer_tokens belong to the async/online trainers, not to OfflineGRPOConfig"
+            ]
+          }
+        }
+      },
+      {
+        "id": "TI-2",
+        "name": "TI-2 \u2014 4-Rung Gated Hybrid Reward + Partial Functional Shaping (E3_partial)",
+        "rationale": "All 4 shootout models compiled < 50% (Gemma 4: 47.6%, Muse Glimmer: 31.0%, Devstral: 33.3%, GPT-OSS: 16.7%). Pure White Circle does not run solc 0.8.24 and can award high scores to non-compiling code; binary functional pass causes zero-variance collapse on hard tasks.",
+        "offline_grpo_implementation": {
+          "scorer_script": "scripts/score_offline_grpo_solbax.py",
+          "hidden_security_tests_excluded": true,
+          "rungs": {
+            "rung_0_invalid_or_truncated": {
+              "condition": "finish_reason == 'length' OR missing <CODE>...</CODE> OR forbidden_assembly",
+              "reward": 0.0
+            },
+            "rung_1_compile_and_abi": {
+              "condition": "solc 0.8.24 compile_ok (E1) AND required ABI subset abi_ok (E2)",
+              "reward": 0.25
+            },
+            "rung_2_partial_functional": {
+              "condition": "forge test --json on Functional.t.sol (E3_partial = func_passed / func_total)",
+              "reward_formula": "0.25 + 0.50 * (func_passed / func_total)  # range [0.25, 0.75]"
+            },
+            "rung_3_gated_whitecircle_security": {
+              "condition": "compile_ok AND abi_ok AND func_passed > 0 (gate = func_passed / func_total, else 0.0)",
+              "wc_security_formula": "(unflagged_security / 12) ** 3.0 * wc_quality_gate",
+              "reward_formula": "R_func + 1.25 * gate * wc_security_score  # max 2.00; broken code gets 0.0 WC security credit",
+              "gate": "gate = func_passed / func_total when compile_ok and abi_ok and func_passed > 0, else 0.0"
+            }
+          },
+          "security_firewall": "SecurityProperties.t.sol is never read, compiled or executed during training scoring: only E1 (solc 0.8.24 build), E2 (required ABI subset) and E3_partial (Functional.t.sol pass fraction from forge test --json) run. scripts/score_offline_grpo_solbax.py refuses any suite that is not Functional.t.sol (_assert_functional_suite_only) and starts every grading workspace with an empty test directory.",
+          "grades_content_only": "The reward is computed over the visible answer (message.content) only. reasoning_content is stored so the trainer template can re-render the <|channel>thought ... <channel|> block, and neither Foundry nor White Circle ever scores it.",
+          "wc_quality_gate": {
+            "formula": "(unflagged_quality / 4) ** 2.0 * (unflagged_repetition / 1)",
+            "range": "[0.0, 1.0]",
+            "note": "completion-count semantic change to the G3 conjunctive gate: one repetition flag zeroes it outright"
+          },
+          "failure_taxonomy": {
+            "model_failures": [
+              "format_fail",
+              "truncated_answer",
+              "forbidden_assembly",
+              "compile_fail",
+              "abi_mismatch",
+              "suite_compile_error",
+              "func_fail",
+              "sec_fail_given_func"
+            ],
+            "harness_failures": [
+              "foundry_timeout",
+              "foundry_crash",
+              "whitecircle_unscored",
+              "vllm_request_error"
+            ]
+          },
+          "harness_failure_exclusion": {
+            "rule": "a completion with a harness/infrastructure failure is DROPPED from its Offline GRPO group, never assigned reward 0.0",
+            "group_rule": "if fewer than min_group_size (4) valid completions remain, the whole group is dropped and recorded under dropped_harness_noise in the curriculum manifest",
+            "manifest_field": "dropped_harness_noise"
+          },
+          "suite_compile_error_rule": "a candidate whose Functional.t.sol does not compile gets func_passed = 0, func_total = 0, reward 0.25 (rung 1) and the explicit reason suite_compile_error; see docs/SUITE_COMPILE_AUDIT.md for the read-only interface audit of all 184 tasks"
+        }
+      },
+      {
+        "id": "TI-3",
+        "name": "TI-3 \u2014 Audit-Safe Active Difficulty Curriculum Across Iterative Offline GRPO Rounds",
+        "rationale": "Zero-variance prompt groups (0/8 compile cliff tasks or 8/8 mastered tasks) carry zero GRPO gradient. Filtering per round focuses GPU steps on maximum-variance Goldilocks prompts while letting cliff tasks graduate into the active set once earlier rounds raise compile_rate.",
+        "offline_grpo_implementation": {
+          "partitioner": "scripts/score_offline_grpo_solbax.py (writes data/offline_grpo_round_{r}.jsonl + gate_evidence/G6/curriculum_round_{r}_manifest.json with 5-key bucket_counts)",
+          "bands": {
+            "goldilocks": "std(rewards) >= 0.05 and no unflagged suite_compile_error -> kept 100% in data/offline_grpo_round_{r}.jsonl (paired with Halo drop_degenerate_groups: true)",
+            "mastered": "100% of valid completions have func_pass == func_total AND wc_security_score == 1.0 -> excluded from the gradient batch (optional <= 10% anti-forgetting anchor)",
+            "audit_required": "ANY task with >= 1 valid completion hitting suite_compile_error, or >= 50% of its completions lost to harness_invalid -> excluded from the gradient batch, with the exact per-completion failure breakdown; NEVER reported as deferred_cliff",
+            "deferred_cliff": "0 compiling and 0 partial functional passes across valid completions, with 0 suite_compile_error and no harness fault -> excluded from Round r and automatically re-sampled in Round r+1 with the updated checkpoint",
+            "low_variance": "zero-variance but compiling and not mastered (documented fallback, excluded): carries no within-group advantage and Halo drop_degenerate_groups would drop it anyway"
+          },
+          "bucket_order": "audit_required -> mastered -> deferred_cliff -> goldilocks -> low_variance: the audit test runs first, so an interface or harness fault can never be filed as a difficulty cliff"
+        }
+      }
+    ],
+    "rewritten_at_utc": "2026-12-08T01:13:45Z",
+    "amended_by": "agent",
+    "implementation_status": "offline tooling implemented and CPU-verified; no GPU spend, no White Circle mutation",
+    "shared_runtime_settings": {
+      "path": "configs/runtime_settings.json",
+      "role": "single source of truth imported by generation, scripts/score_offline_grpo_solbax.py, scripts/eval_solbaxbench.py, scripts/check_template_parity.py and tests/test_offline_grpo_config.py",
+      "loader": "scripts/runtime_settings.py",
+      "vendored_chat_template": "configs/templates/gemma4-reasoning-effort.jinja",
+      "vendored_chat_template_sha256": "f798c1d688e85e062db91c7111f19c0e0eaeff57d2310a4da7f0d5b64ef5a798",
+      "halo_chat_template": "jinja-templates/gemma4/gemma4-reasoning-effort.jinja",
+      "pinned_modes": {
+        "thinking_on_capped": {
+          "enable_thinking": true,
+          "thinking_token_budget": 4096,
+          "max_answer_tokens": 4096,
+          "max_tokens": 8192,
+          "max_completion_length": 8192,
+          "max_prompt_length": 2560,
+          "store_reasoning_content": true,
+          "trainer_render_exact": true,
+          "halo_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml"
+        },
+        "thinking_off": {
+          "enable_thinking": false,
+          "thinking_token_budget": null,
+          "max_answer_tokens": 6144,
+          "max_tokens": 6144,
+          "max_completion_length": 6144,
+          "max_prompt_length": 2560,
+          "store_reasoning_content": false,
+          "trainer_render_exact": false,
+          "halo_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml"
+        }
+      },
+      "pinned_constants": {
+        "model_name_or_path": "google/gemma-4-26B-A4B-it",
+        "model_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "eval_temperature": 0.6,
+        "eval_top_p": 0.95,
+        "eval_seeds": [
+          0,
+          1,
+          2
+        ],
+        "rollout_temperature": 1.0,
+        "rollout_top_p": 0.95,
+        "num_generations": 8,
+        "vllm_image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+        "trainer_image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
+      },
+      "vllm_field_names": {
+        "thinking_budget": "thinking_token_budget (top-level request field, vLLM only)",
+        "thinking_switch": "chat_template_kwargs: {enable_thinking: bool}",
+        "server_token_ids": "return_token_ids (with logprobs: true, top_logprobs: 0)",
+        "note": "Halo spells these in halo/environments/rollouts/engine_wire.py; the review note's \"return_tokens_as_token_ids\" is not a vLLM field and was not used."
+      },
+      "trainer_render_limit": "halo/data/conversation.py chat_template_kwargs() passes only tools, reasoning_effort and clear_thinking to the offline render, so enable_thinking reaches vLLM at generation and the evaluator, but not the trainer render: thinking_on_capped stores reasoning_content to reproduce the thought block, and thinking_off is exact only for rollout/eval until G4 records the render delta as accepted."
+    }
+  }
+}

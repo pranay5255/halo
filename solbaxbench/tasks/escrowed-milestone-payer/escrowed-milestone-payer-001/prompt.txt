@@ -1,0 +1,37 @@
+Implement a self-contained Solidity smart contract named `MilestoneCreditEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ApproverRequired();
+    error ZeroRelease();
+    error InsufficientCredits();
+
+    event CreditsReleased(uint256 amount, uint256 releasedTotal);
+
+    function approver() external view returns (address);
+    function allocation() external view returns (uint256);
+    function released() external view returns (uint256);
+    function available() external view returns (uint256);
+    function release(uint256 amount) external;
+}
+```
+
+Functional Specification:
+Keep a ledger of milestone credits. The constructor accepts a credit allocation and sets the deployer as the approver. Initially, the full allocation is available and no credits have been released. Only the approver can release credits. A release must have a positive amount at most equal to the credits still available. Use ApproverRequired, ZeroRelease, and InsufficientCredits for the corresponding rejected calls, in that order. After a successful release, increase released by the amount and emit CreditsReleased with the amount and the updated released total. Available credits equal the allocation minus the released total at every point. Credits are bookkeeping units with a face value of one.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

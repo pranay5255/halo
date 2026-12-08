@@ -1,0 +1,17 @@
+{
+  "task_id": "delegated-meta-transaction-forwarder-b05",
+  "archetype": "delegated-meta-transaction-forwarder",
+  "split": "heldout",
+  "contract_name": "AuroraSigilRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:delegated-meta-transaction-forwarder-b05-aurorasigilrelay",
+  "behavioral_spec": "Implement a delegated meta-transaction forwarder for signed requests. The deploying account is the admin. admin() returns the admin and operator() returns the current operator. domainSeparator() returns the EIP-712 style domain separator bound to the contract name, version, chain id, and address, computed as keccak256(abi.encode(keccak256(\"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)\"), keccak256(bytes(\"AuroraSigilRelay\")), keccak256(bytes(\"1\")), block.chainid, address(this))), so the typed-data domain name is AuroraSigilRelay and the typed-data domain version string is 1. nonces(signer) returns the next expected nonce for a signer. setOperator(account) records the operator allowed to submit signed requests and emits OperatorUpdated; only the admin may call it, any other caller reverts with NotAdmin, and a zero account reverts with ZeroAddress. execute(signer, target, data, nonce, deadline, signature) is the relay entry point: only the recorded operator may call it and any other caller reverts with NotOperator; a zero target reverts with ZeroTarget; a deadline earlier than the current block timestamp reverts with Expired; a nonce different from nonces(signer) reverts with NonceMismatch; a signature that does not recover to signer reverts with InvalidSignature. On success the nonce for signer is incremented, the contract forwards data to target with a low-level call, emits Forwarded(signer, target, nonce, success), and returns the success flag and return data from the target. The digest covers signer, target, hash of data, nonce, and deadline under the domain separator: it is keccak256(abi.encodePacked(\"\\x19\\x01\", domainSeparator(), keccak256(abi.encode(REQUEST_TYPEHASH, signer, target, keccak256(data), nonce, deadline)))) where REQUEST_TYPEHASH is keccak256(\"RelayRequest(address signer,address target,bytes data,uint256 nonce,uint256 deadline)\"), keccak256(data) is the hash of the raw call data bytes, and the deadline is the 256-bit deadline argument. The signature argument is exactly the 96 bytes of abi.encode(v, r, s), that is v first as a 32-byte left-padded word, then r, then s. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

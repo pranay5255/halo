@@ -1,0 +1,75 @@
+{
+  "archetype": "flash-loan-provider",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0b5b88404b29a18a016b15d559d5cc87d2b206a6650391038c",
+  "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1150,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1338
+  },
+  "estimated_cost_usd": "0.005938",
+  "briefs": [
+    {
+      "title": "Harbor Coin Flat-Fee Loans",
+      "functional_spec": "A single vault accepts Harbor Coin deposits and lets a borrower request a same-transaction loan. Before the transaction ends, the borrower returns the principal plus a fixed two-coin fee. Deposits, withdrawals, and completed loans emit events with the account and amount. Reject zero-value loans and loans larger than the available balance; allow withdrawals only up to the depositor's recorded balance.",
+      "defensive_property": "After a completed loan, the vault's coin balance is higher than before the loan by exactly the two-coin fee, apart from any other operations completed in that transaction."
+    },
+    {
+      "title": "Orchard Tiered Fee Desk",
+      "functional_spec": "A single desk holds Orchard tokens and offers same-transaction loans with a one-token fee for principal up to 100 tokens and a three-token fee above 100 tokens. The owner can fund the desk and withdraw available tokens. Funding, withdrawals, and completed loans emit events showing the relevant amounts. Reject zero principal and principal above the desk's available tokens.",
+      "defensive_property": "Every completed loan records the fee for the tier containing its principal, including at the 100-token boundary."
+    },
+    {
+      "title": "Lantern Share Pool",
+      "functional_spec": "A single pool accepts Lantern token deposits and issues pool shares. Shareholders may redeem shares for their proportional claim on the pool, while borrowers may take same-transaction loans and return principal plus a one-percent fee rounded down to whole tokens. Deposits, redemptions, and completed loans emit events with their amounts. Reject zero deposits, zero-share redemptions, and loans above available tokens.",
+      "defensive_property": "A completed loan increases the assets backing the existing shares by its collected fee without changing the number of shares held by any account."
+    },
+    {
+      "title": "Pebble Daily Loan Allowance",
+      "functional_spec": "A single Pebble token vault permits same-transaction loans and charges a fixed one-token fee per loan. Its owner sets a daily limit on the total principal lent; the allowance resets at the start of each new day. Limit changes and completed loans emit events, including the principal and fee. Reject zero-value loans, requests above available tokens, and requests that would exceed the current day's limit.",
+      "defensive_property": "The recorded principal lent for a day equals the sum of completed loan principals during that day and never exceeds that day's applicable limit."
+    },
+    {
+      "title": "Cloudberry Fee Credits",
+      "functional_spec": "A single Cloudberry token pool offers same-transaction loans for a fixed five-token fee. The owner may grant fee credits to borrower accounts; each credit reduces one loan's fee by one token, up to the full fee. Credit grants and completed loans emit events showing the account, principal, fee, and credits used. Reject zero principal, insufficient pool liquidity, and credit grants of zero.",
+      "defensive_property": "Using credits for one borrower's completed loan leaves every other borrower's credit balance unchanged."
+    },
+    {
+      "title": "Silverleaf Pausable Lending Window",
+      "functional_spec": "A single Silverleaf token treasury offers same-transaction loans for a fixed fee. Its owner can pause or reopen lending and can deposit or withdraw treasury tokens in either state. Pause changes, treasury movements, and completed loans emit events. Reject loan requests while paused, zero-value requests, and requests above available tokens; reopening restores the ordinary lending behavior.",
+      "defensive_property": "Changing the lending window's status does not change the treasury's token balance or accumulated fee total."
+    },
+    {
+      "title": "Mosaic Two-Token Loans",
+      "functional_spec": "A single treasury holds both Amber and Indigo tokens and offers same-transaction loans in either token, charging a fixed fee denominated in the borrowed token. The owner may fund and withdraw each token separately. Treasury movements and completed loans emit events identifying the token and amounts. Reject unsupported tokens, zero principal, and loans above the available balance of the chosen token.",
+      "defensive_property": "A completed Amber loan does not change the recorded Indigo fee total, and a completed Indigo loan does not change the recorded Amber fee total."
+    },
+    {
+      "title": "Kite Fee Splitter",
+      "functional_spec": "A single Kite token vault offers same-transaction loans for a fixed four-token fee. Each completed loan allocates three tokens to a reserve account and one token to a community account as claimable fees. Those accounts may claim their allocated amounts. Completed loans and claims emit events with the beneficiary and amount. Reject zero-value loans, loans above available tokens, and claims larger than the caller's allocation.",
+      "defensive_property": "The sum of unclaimed allocations and fees already claimed equals the total fees collected from completed loans."
+    },
+    {
+      "title": "Drift Loan Size Bands",
+      "functional_spec": "A single Drift token desk offers same-transaction loans with a fixed fee and owner-set minimum and maximum principal amounts. The owner may update the bounds, provided the minimum is positive and no greater than the maximum. Bound updates and completed loans emit events showing the applicable amounts. Accept requests at either bound when sufficient tokens are available; reject requests outside the bounds.",
+      "defensive_property": "Every completed loan's principal falls within the bounds in effect when that loan was made."
+    },
+    {
+      "title": "Mooncake Loan Receipt Book",
+      "functional_spec": "A single Mooncake token vault offers same-transaction loans with a fixed fee and assigns each completed loan a sequential receipt number. Anyone may read a receipt's borrower, principal, and fee. Completed loans emit an event containing the receipt number and those details. Reject zero-value loans, loans above available tokens, and reads of receipt numbers that have not been issued.",
+      "defensive_property": "Each completed loan creates exactly one receipt, and later loans leave the details of earlier receipts unchanged."
+    }
+  ]
+}

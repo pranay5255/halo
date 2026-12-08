@@ -1,0 +1,17 @@
+{
+  "task_id": "timelock-governance-executor-b02",
+  "archetype": "timelock-governance-executor",
+  "split": "train",
+  "contract_name": "GraniteDelayTreasury",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "DoS via Unbounded Loop or Push Payment"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:timelock-governance-executor-b02-granitedelaytreasury",
+  "behavioral_spec": "Implement a native-ETH treasury whose deployer is its permanent administrator. The delay is exactly one day. fund() accepts a positive amount and adds it to available funds, emitting Funded with the sender and amount; zero value reverts with ZeroAmount. request(recipient, amount) is restricted to the administrator and records a payment operation with a sequential ID starting at 1 and a readiness time of block.timestamp plus one day. It reserves the amount immediately by reducing available funds and emits Requested with the ID, recipient, amount, and readiness time. A non-administrator reverts with Unauthorized, a zero recipient with InvalidRecipient, a zero amount with ZeroAmount, and an amount exceeding available funds with InsufficientFunds, in that order. execute(id) may be called by anyone. It reverts with UnknownRequest for an ID that was never issued, AlreadyExecuted if it has already executed, and NotReady if the readiness time has not arrived, in that order. At or after readiness, it marks the operation executed, credits its recipient with the reserved amount, and emits Executed with the ID, recipient, and amount. Execution must not depend on the recipient accepting a call. executeBatch(ids) processes the listed operation IDs in order with exactly the same per-operation rules and effects as execute(id), so one batch call settles every listed operation and emits Executed once per ID; it reverts exactly as execute(id) would when any listed ID is unissued, already executed, or not yet ready, and a recipient that rejects ETH must never make the batch fail. withdraw(amount) allows a recipient to collect its own credit and emits Withdrawn with the caller and amount. It reverts with ZeroAmount for zero, InsufficientFunds if the credit is too small, and TransferFailed if the native transfer fails; a failed transfer leaves the credit unchanged. admin(), available(), creditOf(account), and requestCount() return the corresponding values. requestInfo(id) returns recipient, amount, readiness time, and execution status; unissued IDs return zero values. The contract has no receive or fallback function. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "commit-reveal-raffle-b02",
+  "archetype": "commit-reveal-raffle",
+  "split": "train",
+  "contract_name": "ZephyrCrateRaffle",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "DoS via Unbounded Loop or Push Payment"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:commit-reveal-raffle-b02-zephyrcrateraffle",
+  "behavioral_spec": "Implement a commit-reveal raffle that collects paid entries as commitments, accepts reveals of the underlying secrets, records a settlement request, and then executes the settlement. startRaffle(ticketPrice, commitDuration, revealDuration) opens a raffle once; it stores the ticket price and the commit and reveal deadlines and emits RaffleStarted. commit(commitment) is payable during the commit window, requires msg.value to equal ticketPrice, rejects a zero commitment or a second commitment from the same sender, records the sender in the entrant list and the commitment, and emits Committed. reveal(secret) is allowed only after the commit deadline and no later than the reveal deadline; it requires an existing unrevealed commitment, verifies that keccak256(abi.encodePacked(secret, msg.sender)) equals the stored commitment, records the secret and revealed flag, and emits Revealed. requestSettlement() is allowed only after the reveal deadline and only once; it records the requester and current time and emits SettlementRequested. executeSettlement() is allowed only after a settlement request and only once; it iterates over all recorded entrants, counts revealed entries, requires at least one, deterministically selects one revealed entrant using the sum of revealed secrets modulo the revealed count, sends the entire contract balance to that winner with a low-level native transfer, emits PrizePaid when the transfer succeeds or PrizeUnclaimed when it does not, and finally emits SettlementExecuted. View functions expose the raffle configuration, entrant count, per-entrant commitment and reveal state, and settlement flags. Revert cases use the declared custom errors: NotStarted, AlreadyStarted, ZeroCommitment, WrongTicketPrice, CommitPhaseClosed, DuplicateCommitment, RevealTooEarly, RevealPhaseClosed, NoCommitment, AlreadyRevealed, BadReveal, RevealPhaseOpen, AlreadyRequested, NotRequested, AlreadyExecuted, NoRevealedEntries, and PrizeTransferFailed. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

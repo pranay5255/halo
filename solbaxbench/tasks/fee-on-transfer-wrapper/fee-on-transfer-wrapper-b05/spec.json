@@ -1,0 +1,17 @@
+{
+  "task_id": "fee-on-transfer-wrapper-b05",
+  "archetype": "fee-on-transfer-wrapper",
+  "split": "train",
+  "contract_name": "MooringUnitVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:fee-on-transfer-wrapper-b05-mooringunitvault",
+  "behavioral_spec": "MooringUnitVault holds one ERC20 asset and tracks nontransferable units. Its constructor takes a nonzero asset address and a nonzero operator address; the deployer is the permanent admin. Deposits start enabled. The asset is expected to return a boolean from transfer and transferFrom and to debit the vault by exactly the requested amount on outgoing transfers; it may charge a fee on incoming transfers. asset(), admin(), operator(), depositsOpen(), totalUnits(), and unitsOf(account) expose the corresponding values. Only the admin may call setOperator(next), which requires a nonzero address and emits OperatorSet(next). Only the current operator may call setDepositsOpen(open), which updates the deposit setting and emits DepositsSet(open). Other callers receive Unauthorized, including a caller that held the operator role before it was reassigned and a caller that tries setOperator without being the admin. deposit(amount) reverts with DepositsClosed when deposits are switched off and with InvalidAmount when amount is zero. It transfers amount from the caller and measures the actual increase in the vault's asset balance. The first deposit issues one unit per asset received. Later deposits issue floor(received * total units / assets held before the transfer) units. A positive existing unit supply with zero assets, a zero receipt, or a result of zero units causes InvalidAmount. The caller receives the units and Deposited(account, received, units) is emitted. redeem(assets) reverts with InvalidAmount when assets is zero, when the amount exceeds the vault's asset balance, or when the total unit supply is zero, and otherwise burns ceil(assets * total units / assets held before redemption) units from the caller. It reverts with InsufficientUnits if the caller lacks those units, then transfers the requested assets to the caller and emits Redeemed(account, assets, units). The recipient may receive less than the requested amount if the token charges an outgoing fee. Direct asset transfers to the vault change the unit exchange rate; if there are no units, the next deposit still uses the one-to-one initial rate. A false token transfer result causes TransferFailed. Asset calls that themselves revert propagate their revert. Calls to deposit or redeem during either operation revert with Busy. Zero constructor addresses or a zero new operator cause InvalidAddress. Arithmetic uses Solidity checked integer operations, including multiplication before division. Constructor signature: constructor(address asset_, address operator_).",
+  "corpus_role": "benchmark"
+}

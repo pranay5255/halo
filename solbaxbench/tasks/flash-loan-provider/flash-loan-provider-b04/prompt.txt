@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `AlderFlashStation` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IFlashCallback {
+    function onFlashLoan(uint256 amount, uint256 fee) external payable;
+}
+
+interface IContract {
+    error Unauthorized();
+    error ZeroAmount();
+    error InsufficientLiquidity();
+    error LoanActive();
+    error CallbackFailed();
+    error Underpaid();
+
+    event OperatorSet(address indexed operator);
+    event FeeSet(uint256 amount);
+    event Funded(address indexed sender, uint256 amount);
+    event LoanCompleted(address indexed operator, uint256 amount, uint256 fee);
+
+    receive() external payable;
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function fee() external view returns (uint256);
+    function setOperator(address account) external;
+    function setFee(uint256 amount) external;
+    function fund() external payable;
+    function loan(uint256 amount) external;
+}
+```
+
+Functional Specification:
+AlderFlashStation provides native-currency loans that must be repaid during the same transaction. The deployer is the administrator. Initially the operator is the zero address and the fixed fee is zero. admin(), operator(), and fee() return the corresponding settings. The administrator alone may call setOperator(account), which accepts any address including zero and emits OperatorSet(account), or setFee(amount), which accepts any amount and emits FeeSet(amount). Other callers receive Unauthorized. Anyone may call fund() with nonzero value to add liquidity and emit Funded(sender, amount); zero value causes ZeroAmount. Plain native-currency transfers are also accepted, without an event, including repayment transfers. Only the current operator may call loan(amount); other callers receive Unauthorized. A zero amount causes ZeroAmount, an amount greater than the station's current balance causes InsufficientLiquidity, and a loan attempted while another loan is outstanding causes LoanActive. The station sends amount to the operator while invoking onFlashLoan(amount, fee) on it. If that call fails, loan reverts with CallbackFailed. After the callback returns, the station's balance must be at least its balance immediately before the loan plus the fee captured at the start of the loan, or loan reverts with Underpaid. A successful loan emits LoanCompleted(operator, amount, fee). All state changes and transfers are reverted if the loan fails. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `MeridianTimelockRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotRelayer();
+    error UnknownSourceDomain();
+    error MessageAlreadyRequested();
+    error MessageAlreadyExecuted();
+    error MessageNotRequested();
+    error TimelockNotElapsed();
+
+    event RelayerUpdated(address indexed relayer);
+    event SourceDomainConfigured(uint256 indexed sourceDomain, bool enabled);
+    event MessageRequested(bytes32 indexed id, uint256 indexed sourceDomain, uint256 nonce, bytes payload, uint256 unlockAt);
+    event MessageExecuted(bytes32 indexed id, uint256 indexed sourceDomain, uint256 nonce, bytes payload, address executor);
+
+    function admin() external view returns (address);
+    function relayer() external view returns (address);
+    function timelockDelay() external view returns (uint256);
+    function isSourceDomain(uint256 sourceDomain) external view returns (bool);
+    function pendingUnlockAt(bytes32 id) external view returns (uint256);
+    function isExecuted(bytes32 id) external view returns (bool);
+    function setRelayer(address account) external;
+    function setSourceDomain(uint256 sourceDomain, bool enabled) external;
+    function requestMessage(uint256 sourceDomain, uint256 nonce, bytes calldata payload) external returns (bytes32 id);
+    function executeMessage(uint256 sourceDomain, uint256 nonce, bytes calldata payload) external;
+}
+```
+
+Functional Specification:
+Implement a cross-chain message relay that accepts authenticated messages from configured source domains and delays their execution by a fixed timelock. The deployer is the admin. The admin can set the relayer account with setRelayer and enable or disable source domains with setSourceDomain; both revert with NotAdmin for any other caller and emit RelayerUpdated or SourceDomainConfigured. requestMessage(sourceDomain, nonce, payload) accepts a message only when sourceDomain is enabled, otherwise it reverts with UnknownSourceDomain. It derives a message id from the source domain, nonce, and payload, reverts with MessageAlreadyExecuted when that id was already executed, reverts with MessageAlreadyRequested when the same id is still pending, stores the unlock time as block.timestamp plus timelockDelay(), emits MessageRequested, and returns the id. executeMessage(sourceDomain, nonce, payload) may be called only by the configured relayer, otherwise it reverts with NotRelayer. It reverts with UnknownSourceDomain for a disabled domain, MessageAlreadyExecuted for an executed id, MessageNotRequested when no pending request exists for the id, and TimelockNotElapsed while block.timestamp is below the stored unlock time. Once the timelock has elapsed it marks the id executed, clears the pending entry, and emits MessageExecuted. The views admin, relayer, timelockDelay, isSourceDomain, pendingUnlockAt, and isExecuted expose the corresponding state. timelockDelay() returns 1 day (86400 seconds), so requestMessage records an unlock time equal to the current block timestamp plus 86400 seconds, and pendingUnlockAt returns 0 for an id once that id has been executed. The message id is keccak256 of abi.encode(sourceDomain, nonce, payload), with both integers encoded as uint256, so callers can compute the same id independently. executeMessage reverts with TimelockNotElapsed when the block timestamp is one second before the stored unlock time, succeeds once the block timestamp has advanced by the full 86400 seconds, and a caller that is not the configured relayer leaves the pending request and the executed flag unchanged. admin() returns the deploying account. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

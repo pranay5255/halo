@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `SeabirdVestingDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error InvalidSchedule();
+    error NotAdmin();
+    error NotOperator();
+    error NothingDue();
+    error TransferFailed();
+    event OperatorSet(address indexed operator);
+    event Released(address indexed beneficiary, uint256 amount);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function token() external view returns (address);
+    function beneficiary() external view returns (address);
+    function allocation() external view returns (uint128);
+    function start() external view returns (uint64);
+    function duration() external view returns (uint64);
+    function released() external view returns (uint256);
+    function vested() external view returns (uint256);
+    function setOperator(address account) external;
+    function release() external;
+}
+```
+
+Functional Specification:
+SeabirdVestingDesk releases one fixed token allocation to a fixed beneficiary over a linear schedule. The constructor takes a token address, beneficiary address, allocation as uint128, start timestamp as uint64, and duration in seconds as uint64. The deployer becomes admin and the initial operator is the zero address. A zero token or beneficiary address reverts with ZeroAddress; a zero allocation or duration reverts with InvalidSchedule. The contract does not pull tokens: it must be funded by token transfers to its address. admin(), operator(), token(), beneficiary(), allocation(), start(), duration(), and released() return the corresponding stored values. vested() returns zero at or before start, the entire allocation at or after start plus duration, and otherwise allocation multiplied by elapsed seconds divided by duration, rounded down. setOperator(account) is callable only by the admin, otherwise it reverts with NotAdmin; it sets the operator, including allowing the zero address to disable the role, and emits OperatorSet. release() is callable only by the current operator, otherwise it reverts with NotOperator. It transfers all currently vested but not previously released tokens to the beneficiary, records the cumulative released amount, and emits Released with the beneficiary and transferred amount. If nothing is due it reverts with NothingDue. If the token returns false on transfer it reverts with TransferFailed; a token revert propagates. A failed transfer leaves released unchanged. The role check occurs before the amount check. Constructor signature: constructor(address token_, address beneficiary_, uint128 allocation_, uint64 start_, uint64 duration_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

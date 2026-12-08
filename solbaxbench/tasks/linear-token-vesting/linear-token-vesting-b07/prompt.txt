@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `HeliotropeVestingExchange` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidConfiguration();
+    error NotAdmin();
+    error NotBeneficiary();
+    error InvalidAmount();
+    error InvalidPrice();
+    error TransferFailed();
+
+    event FeedChanged(address indexed feed);
+    event Released(address indexed beneficiary, uint256 sourceAmount, uint256 payoutAmount);
+
+    function admin() external view returns (address);
+    function feed() external view returns (address);
+    function vested() external view returns (uint256);
+    function released() external view returns (uint256);
+    function setFeed(address next) external;
+    function release(uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a linear vesting exchange that releases a fixed allocation of source token units to a liquidity recipient while paying the beneficiary in a different token. The contract must be supplied directly with enough source and payout tokens for releases. Its constructor takes the source token, payout token, beneficiary, liquidity recipient, initial price feed, allocation, start timestamp and duration, in that order. The deployer is the administrator. All addresses must be nonzero, the tokens must differ, and allocation and duration must be nonzero; otherwise revert InvalidConfiguration. The schedule starts at start and ends at start plus duration. vested() returns zero at or before start, the full allocation at or after the end, and otherwise floor(allocation * (current time - start) / duration). released() returns the number of source units already released. admin() and feed() return the administrator and current price feed. setFeed(next) may only be called by the administrator, otherwise it reverts NotAdmin; a zero address reverts InvalidConfiguration. It records the new feed and emits FeedChanged. release(amount) may only be called by the beneficiary, otherwise it reverts NotBeneficiary. A zero amount or an amount exceeding vested units less released units reverts InvalidAmount. The feed's price() returns payout units per source unit scaled by 1e18. A zero price or a conversion that rounds to zero reverts InvalidPrice. The payout is floor(amount * price / 1e18). The function adds amount to released, transfers amount of source tokens to the liquidity recipient and the calculated payout tokens to the beneficiary, and emits Released. A token transfer returning false reverts TransferFailed; a token or feed call that itself reverts propagates its failure. Arithmetic uses Solidity checked arithmetic. Constructor signature: constructor(address source_, address payout_, address beneficiary_, address liquidityRecipient_, address feed_, uint256 allocation_, uint256 start_, uint256 duration_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

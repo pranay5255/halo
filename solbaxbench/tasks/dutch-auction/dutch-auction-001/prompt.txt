@@ -1,0 +1,35 @@
+Implement a self-contained Solidity smart contract named `DescendingTicketLedger` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidSchedule();
+    error InvalidQuantity();
+    event TicketsReserved(address indexed account, uint32 units, uint256 quotedTotal);
+
+    function unitPrice() external view returns (uint256);
+    function remaining() external view returns (uint32);
+    function totalQuoted() external view returns (uint256);
+    function reserved(address account) external view returns (uint256);
+    function reserve(uint32 units) external returns (uint256);
+}
+```
+
+Functional Specification:
+Keep a reservation ledger for a fixed number of fictional gallery tickets. The constructor accepts uint64 opening price, floor price, and duration in seconds, then uint32 capacity. Reject a zero duration or a floor above the opening price with InvalidSchedule. Start the schedule at deployment. Until the duration has elapsed, unitPrice equals the opening price minus the integer quotient of the price spread multiplied by elapsed seconds and divided by duration. Afterwards return the floor price. Any account may reserve a positive uint32 number of tickets. Reject zero tickets or a request above the remaining capacity with InvalidQuantity. Record the reserved units for that account, subtract them from remaining, add the units multiplied by the current unit price to totalQuoted, emit TicketsReserved with the account, units and quoted total, and return the quoted total. Amounts are bookkeeping credits and the contract does not receive payments.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

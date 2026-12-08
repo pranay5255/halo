@@ -1,0 +1,17 @@
+{
+  "task_id": "linear-token-vesting-b02",
+  "archetype": "linear-token-vesting",
+  "split": "train",
+  "contract_name": "WillowVestingDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:linear-token-vesting-b02-willowvestingdesk",
+  "behavioral_spec": "Implement a single-beneficiary token vesting schedule. The constructor takes a token address, beneficiary address, uint128 allocation, uint64 start time, and uint64 duration. Revert with InvalidSchedule if either address is zero, the allocation is zero, or the duration is zero. The contract must be funded separately with enough standard ERC20 tokens for the allocation; it does not pull tokens. schedule() returns the token, beneficiary, allocation, start, and duration. vested() returns zero at or before start, the full allocation at or after start plus duration, and otherwise floor(allocation multiplied by elapsed seconds divided by duration). paid() returns the total successfully transferred. pending() returns the amount recorded for execution, or zero when there is none. Only the beneficiary may call request(); otherwise revert with NotBeneficiary. If a request is already pending, revert with PendingRequest. Otherwise record vested() minus paid(); revert with NothingAvailable if this is zero. Emit Requested with the beneficiary and recorded amount. Anyone may call execute() to transfer exactly the recorded amount to the beneficiary, regardless of later vesting. Revert with NoRequest if none is pending. Each recorded request may be executed at most once: a successful execution leaves pending() at zero and raises paid() by exactly the recorded amount, and the beneficiary receives exactly the recorded amount of tokens, so repeating the same execution cannot pay the beneficiary twice. If transfer returns false, revert with TransferFailed; if the token call itself reverts, propagate that revert. On success emit Executed with the beneficiary and amount. A failed execution leaves the request and paid amount unchanged. Constructor signature: constructor(address token_, address beneficiary_, uint128 allocation_, uint64 start_, uint64 duration_).",
+  "corpus_role": "benchmark"
+}

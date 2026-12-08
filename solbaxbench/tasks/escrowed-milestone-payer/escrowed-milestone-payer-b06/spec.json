@@ -1,0 +1,17 @@
+{
+  "task_id": "escrowed-milestone-payer-b06",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "CascadeMilestoneEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:escrowed-milestone-payer-b06-cascademilestoneescrow",
+  "behavioral_spec": "Implement an ERC20 milestone escrow where a payer opens a plan for one worker, deposits the full token budget up front, and later approves several milestones in one call. createPlan(token, worker, amounts) creates a new plan owned by the caller, stores the token, worker, and each milestone amount, transfers the sum of all milestone amounts from the caller into the contract, emits PlanCreated, and returns the new plan id. It reverts with ZeroAddress if token or worker is the zero address, with EmptyMilestoneSet if no milestones are supplied, with ZeroAmount if any listed milestone amount is zero, and with TransferFailed if the funding token transfer from the payer into the contract does not succeed. acceptMilestones(planId, milestoneIds) may only be called by that plan's payer. It takes a batch of milestone indexes, verifies the batch is not empty, verifies each index is within range, and verifies each listed milestone has not already been accepted. For every accepted milestone it marks the milestone as accepted, subtracts that amount from the plan escrow balance, emits MilestoneAccepted for that index, and after processing the full batch transfers the summed token amount from the contract to the worker. It then emits BatchPaid with the number of milestones in the batch and the total amount paid. It reverts with EmptyMilestoneSet for an empty batch, NotPlanPayer when called by anyone other than the payer, InvalidMilestone for an out-of-range index, MilestoneAlreadyReleased if a listed milestone was already accepted earlier, and TransferFailed if the payout token transfer to the worker does not succeed. planPayer(planId), planWorker(planId), planToken(planId), milestoneCount(planId), milestoneAmount(planId, milestoneId), milestoneReleased(planId, milestoneId), escrowedBalance(planId), and nextPlanId() are read functions returning the stored plan data. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

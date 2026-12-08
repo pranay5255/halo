@@ -1,0 +1,17 @@
+{
+  "task_id": "signature-voucher-claimer-b05",
+  "archetype": "signature-voucher-claimer",
+  "split": "train",
+  "contract_name": "ThistleVoucherDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:signature-voucher-claimer-b05-thistlevoucherdesk",
+  "behavioral_spec": "Implement a token voucher desk. The constructor takes a token address, initial signing address, and positive allocation limit; the deployer is the admin and the initial operator is zero. Zero token or signing addresses revert with InvalidAddress, and a zero limit reverts with InvalidAmount. The token must implement transfer(address,uint256) returning a boolean. admin(), operator(), signer(), token(), limit(), distributed(), and used(account, nonce) expose the corresponding values. setOperator(account) may only be called by the admin, otherwise it reverts with NotAdmin; it permits zero to disable the operator and emits OperatorSet. setSigner(account) may only be called by the current operator, otherwise it reverts with NotOperator; zero reverts with InvalidAddress, and a successful change emits SignerSet. claim(amount, nonce, deadline, v, r, s) pays tokens to the caller using a voucher signed by the current signer. The signed digest is keccak256 of the Ethereum signed message prefix for 32 bytes followed by keccak256(abi.encode(block.chainid, address(this), caller, amount, nonce, deadline)). The signature must have v equal to 27 or 28, s no greater than the secp256k1 half order, and recover the current signer; otherwise claim reverts with InvalidSignature. A zero amount reverts with InvalidAmount, a timestamp greater than deadline with Expired, a previously used caller and nonce pair with Used, and an amount exceeding the remaining allocation with LimitExceeded. These checks occur in that order before signature validation. On success the pair is marked used, distributed increases by amount, the token is transferred to the caller, and Claimed is emitted. A false token transfer result reverts with TransferFailed; a token call that itself reverts propagates its revert. State changes are rolled back if payment fails. Constructor signature: constructor(address token_, address signer_, uint256 limit_).",
+  "corpus_role": "benchmark"
+}

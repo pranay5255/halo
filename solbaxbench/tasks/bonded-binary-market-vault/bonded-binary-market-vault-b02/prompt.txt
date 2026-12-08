@@ -1,0 +1,60 @@
+Implement a self-contained Solidity smart contract named `OspreyBinaryReserve` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error Closed();
+    error BadSide();
+    error ZeroAmount();
+    error LimitExceeded();
+    error Unauthorized();
+    error NoWinners();
+    error NotSettled();
+    error PendingRequest();
+    error InsufficientUnits();
+    error NoRequest();
+    error TransferFailed();
+
+    event Bonded(address indexed account, uint8 indexed side, uint256 amount);
+    event Settled(uint8 indexed side, uint256 pot, uint256 winningUnits);
+    event Requested(address indexed account, uint256 units, uint256 payout);
+    event Executed(address indexed account, uint256 payout);
+
+    function bond(uint8 side) external payable;
+    function settle(uint8 side) external;
+    function request(uint256 units) external;
+    function execute() external;
+    function unitsOf(address account, uint8 side) external view returns (uint256);
+    function pendingOf(address account) external view returns (bool exists, uint256 payout);
+    function market() external view returns (bool settled, uint8 winningSide, uint256 pot, uint256 winningUnits);
+}
+```
+
+Functional Specification:
+OspreyBinaryReserve holds native ETH for a single two-outcome market. The deployer is the resolver. Each wei deposited creates one unit of the selected outcome. The total deposited is limited to type(uint128).max so settlement arithmetic remains bounded. There is no receive or fallback function.
+
+bond(side) accepts ETH and credits the caller with units on side 0 or 1. It emits Bonded(account, side, amount). It reverts with Closed after settlement, BadSide for any other side, ZeroAmount for zero ETH, or LimitExceeded if the new total exceeds the limit, in that order.
+
+settle(side) may only be called by the resolver, once, with side 0 or 1 and at least one unit on that side. It records the total deposited and total winning units as fixed settlement figures and emits Settled(side, pot, winningUnits). It reverts with Unauthorized, Closed, BadSide, or NoWinners, checked in that order.
+
+request(units) reserves a payout for the caller after settlement. The caller must have no outstanding request and must own at least units of the winning side. The payout is floor(units multiplied by the recorded pot divided by the recorded winning units); multiplication occurs before division. Units are removed immediately and the payout is recorded even when it is zero. It emits Requested(account, units, payout). It reverts with NotSettled, PendingRequest, ZeroAmount, or InsufficientUnits, checked in that order. Each request is rounded separately, and any remainder stays in the vault.
+
+execute() clears the caller's outstanding request and sends its recorded payout to the caller, emitting Executed(account, payout). It reverts with NoRequest if none exists or TransferFailed if the native transfer fails. A failed transfer leaves the request intact. Zero-payout requests can be executed without a transfer.
+
+unitsOf(account, side) returns the account's units for that side, including zero for an unused side. pendingOf(account) returns whether a request exists and its recorded payout. market() returns whether settlement occurred, the winning side, the total deposited, and the recorded winning-unit count; before settlement the winning side and winning-unit count are zero. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

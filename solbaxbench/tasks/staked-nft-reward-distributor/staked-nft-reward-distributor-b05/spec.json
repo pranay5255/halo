@@ -1,0 +1,17 @@
+{
+  "task_id": "staked-nft-reward-distributor-b05",
+  "archetype": "staked-nft-reward-distributor",
+  "split": "heldout",
+  "contract_name": "ThornGalleryStaking",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:staked-nft-reward-distributor-b05-thorngallerystaking",
+  "behavioral_spec": "ThornGalleryStaking holds a specified collectible collection and distributes native currency rewards associated with individual staked token IDs. The constructor takes the collection and initial operator addresses, both nonzero; the deployer is the permanent admin. A zero address causes BadAddress. admin(), operator(), collection(), budget(), stakerOf(id), and rewardOf(id) return the corresponding stored values. Unknown token IDs have a zero staker and zero reward.\n\nOnly the admin may call setOperator(next), which requires a nonzero address, changes the operator, and emits OperatorSet(next). Only the admin may call fund(), which accepts a positive amount of native currency, adds it to the unallocated budget, and emits Funded(amount). Unauthorized calls revert Unauthorized; a zero funding amount reverts ZeroAmount.\n\nstake(id) requires the ID not already be recorded as staked, records the caller as its staker, transfers the collectible from the caller to this contract using transferFrom, and emits Staked(caller, id). An already recorded ID causes AlreadyStaked. The collectible contract's transfer failures propagate. The caller must arrange any approval required by the collection.\n\nOnly the operator may call allocate(id, amount). The ID must be staked, amount must be positive, and the unallocated budget must cover it. The call decreases the budget, increases the ID's reward, and emits Allocated(id, amount). These checks occur in that order after the role check and revert with NotStaked, ZeroAmount, or InsufficientBudget respectively.\n\nclaim(id) requires a staked ID, its recorded staker as caller, and a positive reward, checked in that order. It clears the entire reward, sends that amount of native currency to the staker, and emits Claimed(caller, id, amount). The respective errors are NotStaked, Unauthorized, and ZeroAmount; an unsuccessful native transfer causes TransferFailed and leaves all state unchanged.\n\nunstake(id) requires a staked ID, its recorded staker as caller, and a zero reward, checked in that order. It clears the stake, transfers the collectible to the caller using transferFrom, and emits Unstaked(caller, id). The respective errors are NotStaked, Unauthorized, and RewardPending. Transfer failures propagate and revert the state change. Native currency enters through fund(); no general receive function is provided. Constructor signature: constructor(address collection_, address operator_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `ZephyrTimelockPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error InsufficientReserves();
+    error InsufficientShares();
+    error SlippageExceeded();
+    error NotReady();
+    error UnknownRequest();
+    error TransferFailed();
+
+    event LiquidityAdded(address indexed provider, uint256 amountA, uint256 amountB, uint256 shares);
+    event LiquidityRemoved(address indexed provider, uint256 shares, uint256 amountA, uint256 amountB);
+    event SwapRequested(uint256 indexed requestId, address indexed trader, bool aToB, uint256 amountIn, uint256 readyAt);
+    event SwapExecuted(uint256 indexed requestId, address indexed trader, bool aToB, uint256 amountIn, uint256 amountOut);
+
+    function tokenA() external view returns (address);
+    function tokenB() external view returns (address);
+    function delay() external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function reserveA() external view returns (uint256);
+    function reserveB() external view returns (uint256);
+    function pendingSwap(uint256 requestId) external view returns (address trader, bool aToB, uint256 amountIn, uint256 minOut, uint256 readyAt);
+    function addLiquidity(uint256 amountA, uint256 amountB) external returns (uint256 shares);
+    function removeLiquidity(uint256 shares) external;
+    function requestSwap(bool aToB, uint256 amountIn, uint256 minOut) external returns (uint256 requestId);
+    function executeSwap(uint256 requestId) external;
+}
+```
+
+Functional Specification:
+Implement a miniature constant-product liquidity pool over two ERC20 tokens with a timelock between swap request and execution. The constructor takes tokenA, tokenB, and a delay in seconds, exposed via tokenA(), tokenB(), and delay(); it reverts with ZeroAddress if either token is the zero address. addLiquidity(amountA, amountB) pulls both tokens from the caller with transferFrom, credits the pool only with the tokens it actually received because a token may deduct a portion in transit, mints liquidity shares from those actually received amounts, keeps reserveA() and reserveB() equal to the pool's real token balances, and emits LiquidityAdded; it reverts with ZeroAmount for a zero input, TransferFailed when a pull returns false, and InsufficientReserves when the received amount is zero or the proportional share rounds to zero. removeLiquidity(shares) burns the caller's shares and sends the proportional share of both reserves with transfer, emitting LiquidityRemoved; it reverts with ZeroAmount, InsufficientShares, InsufficientReserves, or TransferFailed as applicable. requestSwap(aToB, amountIn, minOut) pulls the input token from the caller, records as the pending input the amount the pool actually received, so paying out more than that amount supports never happens, stores the requester, direction, minimum output, and a ready time of block.timestamp plus delay, emits SwapRequested, and returns the request id; it reverts with ZeroAmount, TransferFailed, or InsufficientReserves. executeSwap(requestId) looks up the pending request, reverts with UnknownRequest when absent and NotReady before the ready time, computes the constant-product output with a 0.3 percent fee from the stored input amount and current reserves, reverts with InsufficientReserves or SlippageExceeded when the output is zero, exceeds the output reserve, or is below minOut, deletes the request, sends the output token to the requester, leaves reserves equal to the pool's real token balances, and emits SwapExecuted. balanceOf(account) returns liquidity shares, totalShares() returns all shares, reserveA() and reserveB() return the pool's tracked real reserves, and pendingSwap(requestId) returns the stored tuple. Constructor signature: constructor(address tokenA__, address tokenB__, uint256 delay__).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,45 @@
+Implement a self-contained Solidity smart contract named `SilverTideShareReserve` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error Unauthorized();
+    error ZeroAmount();
+    error EmptyPool();
+    error InsufficientShares();
+    error PaymentFailed();
+    event OperatorSet(address indexed operator);
+    event Joined(address indexed account, uint256 assets, uint256 shares);
+    event YieldAdded(address indexed operator, uint256 assets);
+    event Redeemed(address indexed account, uint256 shares, uint256 assets);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function sharesOf(address account) external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function assets() external view returns (uint256);
+    function setOperator(address next) external;
+    function join() external payable;
+    function addYield() external payable;
+    function redeem(uint256 shares) external;
+}
+```
+
+Functional Specification:
+SilverTideShareReserve is a native-asset pool with proportional, nontransferable shares. The constructor sets the deployer as admin and accepts a nonzero initial operator, reverting with ZeroAddress otherwise. admin(), operator(), sharesOf(account), and totalShares() return the corresponding values; assets() returns the contract's native balance. The admin alone may call setOperator(next), which rejects a zero address and emits OperatorSet(next). Other callers receive Unauthorized. Anyone may call join() with a positive payment. If there are no shares, the payment mints an equal number of shares; otherwise it mints floor(payment times total shares divided by the asset balance immediately before the payment). A zero payment or zero minted shares reverts with ZeroAmount. The caller receives the shares and Joined is emitted. The operator alone may call addYield() with a positive payment while shares exist; it emits YieldAdded. Unauthorized callers receive Unauthorized, zero payments receive ZeroAmount, and an empty pool receives EmptyPool. Anyone may call redeem(shares) to burn their own shares and receive floor(shares times current assets divided by total shares). Zero shares or a zero payout reverts with ZeroAmount; more shares than the caller owns reverts with InsufficientShares. A failed native payment reverts with PaymentFailed. Successful redemption emits Redeemed. Calculations use Solidity checked arithmetic and round down. Native assets forcibly sent to the contract are included in assets and subsequent pricing. There is no ordinary receive function. Constructor signature: constructor(address initialOperator).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

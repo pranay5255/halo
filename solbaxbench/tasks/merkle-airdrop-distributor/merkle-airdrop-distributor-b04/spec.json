@@ -1,0 +1,17 @@
+{
+  "task_id": "merkle-airdrop-distributor-b04",
+  "archetype": "merkle-airdrop-distributor",
+  "split": "train",
+  "contract_name": "MyrtleAllocationDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:merkle-airdrop-distributor-b04-myrtleallocationdesk",
+  "behavioral_spec": "MyrtleAllocationDesk distributes a fixed allocation of an ERC-20 token against a fixed Merkle root. The constructor takes the token, an administrator, an operator, the root, and the allocation, in that order. It reverts with InvalidSetup if any address or the root is zero, or the allocation is zero. The administrator may call setOperator with a nonzero address; other callers revert with Unauthorized and a zero address reverts with InvalidSetup. OperatorChanged records the new operator. The operator alone may call distribute(index, account, amount, proof), paying account rather than the caller. The index must fit in 64 bits or IndexOutOfRange is raised. A zero account or amount raises InvalidClaim. Each index can be used once; a previously used index raises AlreadyClaimed. The leaf is keccak256(abi.encode(index, account, amount)); each proof element is combined with the current hash in ascending bytes32 order using keccak256(abi.encodePacked(smaller, larger)). A proof not reaching the root raises InvalidProof. A claim exceeding the remaining allocation raises AllocationExceeded. A successful claim marks the index, increases the distributed total, transfers amount tokens to account, and emits Distributed. A token transfer returning false raises TransferFailed; a token revert propagates. The contract must be funded separately. admin, operator, token, root, allocation, distributed and claimed return their corresponding values. claimed accepts a uint64 index. Failed calls leave the claim and total unchanged. Constructor signature: constructor(address token_, address admin_, address operator_, bytes32 root_, uint256 allocation_).",
+  "corpus_role": "benchmark"
+}

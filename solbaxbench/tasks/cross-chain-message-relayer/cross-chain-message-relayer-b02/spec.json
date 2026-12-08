@@ -1,0 +1,17 @@
+{
+  "task_id": "cross-chain-message-relayer-b02",
+  "archetype": "cross-chain-message-relayer",
+  "split": "heldout",
+  "contract_name": "EstuaryReceiptRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:cross-chain-message-relayer-b02-estuaryreceiptrelay",
+  "behavioral_spec": "Implement a relay that records requests for messages from configured source domains and then records their execution after signer authorization. The constructor sets the deploying account as owner. owner() returns that account. configure(domain, signer) may be called only by the owner and sets the signer for a domain; a zero signer disables the domain. It emits DomainConfigured. signerOf(domain) returns the current signer. request(domain, nonce, payload) may be called by anyone for an enabled domain. It computes id as keccak256(abi.encode(domain, nonce, payload)), records the domain, nonce and payload under that id with status 1, emits Requested, and returns id. A given id can be requested only once, so a second request for the same domain, nonce and payload reverts with NonceUsed. A pair (domain, nonce) can execute at most once: execution consumes the pair and afterwards any request or execution that involves that pair reverts with NonceUsed. Distinct payloads may therefore be requested under the same pair, and the payload that first carries a valid signer authorization is the one that executes; a request made without the signer's authorization never prevents a different payload for the same pair from being requested and executed. requestInfo(id) returns the recorded domain, payload, and status; an unknown id returns zeros. execute(id, v, r, s) may be called by anyone for a request with status 1. The domain must still be enabled. The current domain signer must authorize the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), id)). The signature must use v 27 or 28, a nonzero s at most the secp256k1 half-order, and recover the current signer. On success, status becomes 2, the domain's last payload is updated, its execution count increments, and Executed is emitted. lastPayload(domain) and executionCount(domain) expose these values. Unauthorized is raised for a non-owner configuration call; DisabledDomain for a request or execution involving a disabled domain; NonceUsed for an already reserved pair; BadStatus for an unknown or already executed request; and InvalidSignature for an invalid authorization. Reverts leave all state unchanged. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

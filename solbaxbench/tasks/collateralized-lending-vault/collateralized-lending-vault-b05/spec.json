@@ -1,0 +1,17 @@
+{
+  "task_id": "collateralized-lending-vault-b05",
+  "archetype": "collateralized-lending-vault",
+  "split": "train",
+  "contract_name": "CobaltLoanVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:collateralized-lending-vault-b05-cobaltloanvault",
+  "behavioral_spec": "Implement a collateralized lending vault that holds one ERC20 token as collateral and lends out a second ERC20 loan token, valued through an external price feed. The deployer is the admin. The admin may appoint one operator, replace the price feed, and set the collateral factor; every other caller reverts with NotAdmin on those calls. The appointed operator may pause and unpause borrowing; every other caller reverts with NotOperator on that call, including while the operator role is unfilled and after it has been given to a different account. depositCollateral(amount) pulls amount of the collateral token from the caller into the vault, requires a nonzero amount, and emits CollateralDeposited. depositCollateral, withdrawCollateral, borrow and repay each revert with ZeroAmount when amount is zero. withdrawCollateral(amount) returns collateral to the caller, reverts with InsufficientCollateral when amount exceeds the collateral the caller has on deposit, and after reducing the balance reverts with UnderCollateralized when the caller debt would no longer be covered by the remaining collateral at the current price and collateral factor; it emits CollateralWithdrawn. borrow(amount) is blocked while paused with Paused, requires a nonzero amount, increases the caller debt, requires the new debt to be covered by the caller collateral at the current price and factor or reverts with UnderCollateralized, transfers loan tokens to the caller, and emits Borrowed. repay(amount) pulls loan tokens from the caller, requires a nonzero amount, reduces the caller debt to zero if the payment exceeds it, and emits Repaid. Token transfers that return false revert with TransferFailed. A zero price from the feed reverts with OracleZero. A call that reverts leaves the recorded collateral, debt, operator, collateral factor and pause state unchanged. View functions expose admin, operator, paused, collateralFactorBps, priceFeed, collateralToken, loanToken, collateralOf, and debtOf. setOperator and setPriceFeed reject the zero address with ZeroAddress, and setCollateralFactor rejects zero or values above 10000 with InvalidFactor. Constructor signature: constructor(IERC20 collateral, IERC20 loan, IPriceFeed feed, uint256 initialFactorBps).",
+  "corpus_role": "benchmark"
+}

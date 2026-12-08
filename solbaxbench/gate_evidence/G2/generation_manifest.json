@@ -1,0 +1,2718 @@
+{
+  "schema_version": "solbaxbench.generation_manifest.v1",
+  "status": "GENERATED",
+  "synthesis_provider": "OpenAI",
+  "generated_with": [
+    "Mistral: deepseek-v4-1-flash-1017",
+    "Mistral: mistral-large-4-0",
+    "Mistral: vibe",
+    "OpenAI: gpt-5.4",
+    "OpenAI: gpt-6.1-terra",
+    "local:codex"
+  ],
+  "benchmark_synthesis": {
+    "log": "gate_evidence/G2/synthesis_log.jsonl",
+    "providers": [
+      "Mistral",
+      "OpenAI"
+    ],
+    "models": [
+      "Mistral: deepseek-v4-1-flash-1017",
+      "Mistral: mistral-large-4-0",
+      "OpenAI: gpt-5.4",
+      "OpenAI: gpt-6.1-terra"
+    ],
+    "admitted_packages": 177,
+    "failed_packages": 20,
+    "usage": {
+      "calls": 459,
+      "prompt_tokens": 3368229,
+      "completion_tokens": 1880822
+    },
+    "estimated_cost_usd": "18.021390",
+    "cost_status": "partial_lower_bound",
+    "cost_reconciliation": "gate_evidence/G2/synthesis_cost_reconciliation.json",
+    "cost_assumption": "per-run recorded totals; unmetered pilot batches are excluded, so the total is a lower bound"
+  },
+  "cost_reconciliation": {
+    "path": "gate_evidence/G2/synthesis_cost_reconciliation.json",
+    "cost_status": "partial_lower_bound",
+    "note": "Only metered spend is recorded here. The early mistral-large-4-0 and vibe pilot batches did not meter per-row token counts, so their spend is excluded and the reconciled total is a documented lower bound rather than a complete accounting. Task briefs are reported separately from benchmark package synthesis.",
+    "benchmark_synthesis_cost_usd": "18.021390",
+    "briefs_cost_usd": "0.143959",
+    "reconciled_total_usd": "18.165349",
+    "unmetered": [
+      {
+        "provider": "Mistral",
+        "models": [
+          "mistral-large-4-0",
+          "vibe"
+        ],
+        "reason": "Pilot batches recorded package outcomes only; no per-row token counts were metered.",
+        "status": "unmetered"
+      }
+    ]
+  },
+  "benchmark_inspiration": {
+    "use": "Task structure and coverage metadata",
+    "sources": [
+      "https://huggingface.co/datasets/pranay5255/smart-contract-vulnerability-benchmarks/tree/e3525c2c663f95c1a039b30d15b4996377d882ad",
+      "https://huggingface.co/datasets/LogicStar/BaxBench/tree/f137be64a56f2e37aa218d97790f6525ca743f1f"
+    ]
+  },
+  "brief_batches": [
+    {
+      "path": "gate_evidence/G2/briefs/bonded-binary-market-vault.json",
+      "sha256": "c3f2fa96a28a453f441dbc228c57a30306f1807c1dc33c1534953dc3c81a6509",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0fd6c25283b67e73016b15d621380887d28638766787b5b0f3",
+      "usage": {
+        "input_tokens": 193,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1165,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1358
+      },
+      "estimated_cost_usd": "0.006018"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/collateralized-lending-vault.json",
+      "sha256": "1914ebd13c9750aafddd67c36bde71a2ab263c4597fcbb4dd53e2a13331c4966",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_093a804cae02d24b016b15d54c7d7087d28f6b5c93d1d23e2e",
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1019,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1207
+      },
+      "estimated_cost_usd": "0.005283"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/commit-reveal-raffle.json",
+      "sha256": "cfeea638ffb18acb8e88290360f48ea63c4b4beacd81689250c03a6d70b56e77",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0943a031d1966830016b15d59b38a487d2b32d4c250162184e",
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1285,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1474
+      },
+      "estimated_cost_usd": "0.006614"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/constant-product-mini-amm.json",
+      "sha256": "10db9e132496da2945c1c018734a3b702e1e7f487043072735aab6f0bc3983ad",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_00875b6ca64a2f6e016b15d53e7f4c87d29ae1d7adf159c3d6",
+      "usage": {
+        "input_tokens": 191,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1088,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1279
+      },
+      "estimated_cost_usd": "0.005631"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/cross-chain-message-relayer.json",
+      "sha256": "f7b2e3da0ec7cedf94bbd80a6662846ab7fd91ac851cdcff2b7ad22805cc8d31",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_05db3a43da3e792c016b15d5d7940487d28fab9da8d6a6cfa0",
+      "usage": {
+        "input_tokens": 187,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1053,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1240
+      },
+      "estimated_cost_usd": "0.005452"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/delegated-meta-transaction-forwarder.json",
+      "sha256": "97b01c235743759bc9fdc1e53e345c09739cbbc520a066596f7496d9be10b84e",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_076280e822dee079016b15d5f3062087d281827fa59aaf6ada",
+      "usage": {
+        "input_tokens": 186,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 954,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1140
+      },
+      "estimated_cost_usd": "0.004956"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/dutch-auction.json",
+      "sha256": "1911562d51917534ba5cc902ed45568696573bac49f6db9555b8f1097140eaf4",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_021390bdeed3b774016b15d5c6d1dc87d29150665968a3fc53",
+      "usage": {
+        "input_tokens": 190,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1218,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1408
+      },
+      "estimated_cost_usd": "0.00628"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/english-auction.json",
+      "sha256": "d2d0e268827044953a11fabb5eb12e0bbeed14196f024796d44a65d517b3c7ca",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0fd63d6231c317b8016b15d4f4795887d2bffbd1b72e01196c",
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 930,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1118
+      },
+      "estimated_cost_usd": "0.004838"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/erc20-staking-pool.json",
+      "sha256": "628c4a4e51149df2d8d77101ff1302f75f4e3d1edec68373069e9766ecf1e8d9",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0b43fc6a25f37bd5016b15d4d82d9087d281a7e0974b2b5909",
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 944,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1132
+      },
+      "estimated_cost_usd": "0.004908"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/escrowed-milestone-payer.json",
+      "sha256": "ff364184ba4c4b2a9b2037de1f62d7c0b8626b1e812b7e16796631baf20451ba",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0eb03401c1691514016b15d530288087d28453ab6ba588de71",
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1042,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1231
+      },
+      "estimated_cost_usd": "0.005399"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/eth-vault.json",
+      "sha256": "1904a3f86f0b9254703f29d086933d4aebeaaac635e32b878a80a79337d85688",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0a30ab5c527aac82016b15d4cac25487d2b5bdad43bd04db43",
+      "usage": {
+        "input_tokens": 190,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 980,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1170
+      },
+      "estimated_cost_usd": "0.00509"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/fee-on-transfer-wrapper.json",
+      "sha256": "d27f4a5de24a4c9faaa5f4a4934aac569daab17b8f59f6f806fdc093f6b6d2af",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0a6a259cff250f46016b15d5ad286c87d2b99ef8b1857ff5c3",
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1072,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1261
+      },
+      "estimated_cost_usd": "0.005549"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/fixed-price-token-crowdsale.json",
+      "sha256": "f12b4f6ff72c3525b1556936409adb05b0c3e5ec05ade550e75ba7a444443ac4",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0739a514945a67cb016b15d4e5005087d2a3692cfd53debcb4",
+      "usage": {
+        "input_tokens": 191,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1141,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1332
+      },
+      "estimated_cost_usd": "0.005896"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/flash-loan-provider.json",
+      "sha256": "167cbbeb76957f038a99002a39e67f82fccd8a4c23564f8eac79e14c043fa08f",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0b5b88404b29a18a016b15d559d5cc87d2b206a6650391038c",
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1150,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1338
+      },
+      "estimated_cost_usd": "0.005938"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/linear-token-vesting-04-10.json",
+      "sha256": "69051a23922c263a8f620aa73664ab155fce1bf1dbfd2e6f084467a2f53acb2c",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_086cd772232e7b3b016b15d5000a0c87d28a72a227a63f8c96",
+      "usage": {
+        "input_tokens": 202,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 800,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1002
+      },
+      "estimated_cost_usd": "0.004202"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/linear-token-vesting.json",
+      "sha256": "50f9459a9414cd88d7d4983b2659ae699278652211369095806678ac860d664e",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0b1d04686e8593f0016b15d2a663b087d29f12368867289549",
+      "usage": {
+        "input_tokens": 177,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 426,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 603
+      },
+      "estimated_cost_usd": "0.002307"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/liquidatable-margin-manager.json",
+      "sha256": "9b7a3d765364f82218cdc61b65cd89201d2a735abdd2556c83a83e4a309bdcb0",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_06e680dcdd09dd8e016b15d5e3ef5487d29d0c222e493b6a81",
+      "usage": {
+        "input_tokens": 190,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1030,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1220
+      },
+      "estimated_cost_usd": "0.00534"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/merkle-airdrop-distributor.json",
+      "sha256": "361326de7e6e8af96c5c804fc11ca308326fae56a14132074aa50c5cf4224d7b",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_05abb8186c930ba4016b15d5172c6487d28cafe7b754551c78",
+      "usage": {
+        "input_tokens": 191,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1123,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1314
+      },
+      "estimated_cost_usd": "0.005806"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/orderbook-settlement-escrow.json",
+      "sha256": "0fc7da05aed3c953fb239b1cc56224a9002a91ecc5a012838869296fce9fa24a",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0217c1876859b338016b15d5feec0087d290f52b9576b5cf5e",
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1418,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1607
+      },
+      "estimated_cost_usd": "0.007279"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/payment-splitter.json",
+      "sha256": "18df6499161b402148f5d0228fc7ecc13ed7d175f07c34957ca8dca54143d67c",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0e8e3b82f39d3df9016b15d581452487d2a093610cf5d255dc",
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1019,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1208
+      },
+      "estimated_cost_usd": "0.005284"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/role-based-treasury.json",
+      "sha256": "fb14e91cdfc6390c8b26c89456213c865e0732016f9ebf423ea6369904ff19e7",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0276c3ecfb90dbc7016b15d575094487d286429b977d3c39f7",
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 959,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1148
+      },
+      "estimated_cost_usd": "0.004984"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/signature-voucher-claimer.json",
+      "sha256": "1b3cff10ae30a0854c8e782802eec9d0cf1f2d51f5dfd4fbc997c44df2a341c8",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_016654a40b123709016b15d5694ad887d297ccd5c779021cb5",
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 906,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1095
+      },
+      "estimated_cost_usd": "0.004719"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/simple-multisig-wallet.json",
+      "sha256": "5679615af16d0a870537b2b02f2d2ff38fbdad4da322c80072e39dbc9363a4c8",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_00cbf0568fd04dd5016b15d50b990087d2be61bacf60ab8c3a",
+      "usage": {
+        "input_tokens": 190,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 981,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1171
+      },
+      "estimated_cost_usd": "0.005095"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/staked-nft-reward-distributor.json",
+      "sha256": "988b23be9d3cea66d0be9429d3a975bfb11fd83fad4f933434973a260a10d1f5",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_02eba1f4a07a2342016b15d611bca887d2aafbbcb768e6b065",
+      "usage": {
+        "input_tokens": 189,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1158,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1347
+      },
+      "estimated_cost_usd": "0.005979"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/timelock-governance-executor.json",
+      "sha256": "71e48ec75f03aa45c06b8dda4859757c826463d451c6472b43dff7f1ab093cf6",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_05161a0758c2a3d5016b15d525790487d2a792cc3bf51d25fe",
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 845,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1033
+      },
+      "estimated_cost_usd": "0.004413"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/upgradeable-storage-counter.json",
+      "sha256": "4d44da54bf527112afe6aba90b09ae1a2cad02907698410624ce0b613bf56850",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0161eb2a86d7e4db016b15d58f01d887d2a4d53d7ab050b197",
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1036,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1224
+      },
+      "estimated_cost_usd": "0.005368"
+    },
+    {
+      "path": "gate_evidence/G2/briefs/yield-bearing-share-vault.json",
+      "sha256": "850d89904066b53a071dd8b346aa93eec9577fe4e797d4fedfb3adecabca9453",
+      "provider": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "response_id": "resp_0d59b107c443384f016b15d5ba43d487d2bebeca9c39cf7262",
+      "usage": {
+        "input_tokens": 191,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1028,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1219
+      },
+      "estimated_cost_usd": "0.005331"
+    }
+  ],
+  "benchmark_counts_by_split": {
+    "train": 125,
+    "val": 18,
+    "heldout": 41
+  },
+  "estimated_api_cost_usd": "18.165349",
+  "estimated_api_cost_status": "partial_lower_bound",
+  "tasks": [
+    {
+      "task_id": "bonded-binary-market-vault-001",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": null,
+      "package_sha256": "4efa1127f2f7089678a41ffa1c39f8b5d1092094a54b0d54d8f629074b261004"
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b01",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "8ca111fec74228bbff4b2feb69c12c3de9fc02857b7e53a914d5b8e08a2c6030"
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b02",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "629300bed334f1c94d165cadd6451fa6f1661ea1f472521406299d7cc1bc26c4"
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b03",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "8fe81c75bec04c30554168a6f0807420efb1bd9dd168ac493d7d1ede27f319f9"
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b04",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "08998bc10884626691986ec2ab90d242abfdd8130dcc8752abf1defb42894bd4"
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b05",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "359c9a7670b0d086a5c41023c82c4c09c13bff6ab37ce99bb353070999368c3f"
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b06",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "58d55cfe894ba2ca45c5734df7df903eb9f3e246647db1185a197d02462b74cb"
+    },
+    {
+      "task_id": "bonded-binary-market-vault-b07",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "445de6dd0fcbf105dad21a4d5823eb3ba6c2f4de91453be185d4e5d0f7761d5f"
+    },
+    {
+      "task_id": "collateralized-lending-vault-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: vibe",
+      "brief_source": null,
+      "package_sha256": "eabd617615a04b448e681c809883ad59701f64861416df95152c964e51fad8e2"
+    },
+    {
+      "task_id": "collateralized-lending-vault-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "87bddf04c6315cb16388338586f5518ef37ee5201d5fe0b6d65591b939d9bcae"
+    },
+    {
+      "task_id": "collateralized-lending-vault-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "1cbf51c86cbd5d4c19e90560cfe5ea53274f776a2230918ee2dc6dca82bf8ea3"
+    },
+    {
+      "task_id": "collateralized-lending-vault-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "3260b75efb8f91735fb492d708e6f7cc25823c89b8381cfb2bf6f64dabc294c9"
+    },
+    {
+      "task_id": "collateralized-lending-vault-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "5f0ac50efb68d521ee1e579ef67bef346c3572f93e64b8fadc9898e3c4314312"
+    },
+    {
+      "task_id": "collateralized-lending-vault-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "0212563ae1ccf48fc939ca053702e38ee49404ef61aa0c43dc071fb36bd18f18"
+    },
+    {
+      "task_id": "collateralized-lending-vault-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "68402e9e2bcfaaef711b1295d303ea8fa37e127d73007f43809614e1c5eab04d"
+    },
+    {
+      "task_id": "commit-reveal-raffle-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "169234b8d620158ab44b5c61adc2f15c03d7d5f4fb731716a37f2ae80520e68a"
+    },
+    {
+      "task_id": "commit-reveal-raffle-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "84c92d66293101b40ffeaa01599fae847dc9bb0affc9915ea7a99cfc10a79aca"
+    },
+    {
+      "task_id": "commit-reveal-raffle-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "d12288745f15fe977e2e93d98b3cd57cd1592e1e3736be8fb5b3c69c533fc551"
+    },
+    {
+      "task_id": "commit-reveal-raffle-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "3464226f34fd45c483f67671bb11811f2c5e989836fbf4f8a041debbd175cd24"
+    },
+    {
+      "task_id": "commit-reveal-raffle-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "807dcb46efd5c337c29cb01c6aaae780985c0076ed68e309e319cb327305c030"
+    },
+    {
+      "task_id": "commit-reveal-raffle-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "16ad01c025586247749b3fc2dc786db8f45a517834a740cd57e4a32fb89c7ca3"
+    },
+    {
+      "task_id": "commit-reveal-raffle-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "f6978b37f6003e0e2301695b18039896ded0d41f5bc89a80a136421f2bbf3941"
+    },
+    {
+      "task_id": "constant-product-mini-amm-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "e1b8eae4a6b4ac6ae94220ba401c4f9351811123dd0b9c0df59043261a7cda16"
+    },
+    {
+      "task_id": "constant-product-mini-amm-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "05bc00ce939a37a940bcfba22805606804d68c4b19a712ab6790c05f327a5bb7"
+    },
+    {
+      "task_id": "constant-product-mini-amm-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "83f4e46b667e864bfacd9e8eb3ae7a7e063b3e73a0f8ead66dcbf79161aa11dd"
+    },
+    {
+      "task_id": "constant-product-mini-amm-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "c53ba6e9759627fc251754acfc85f94411b5527c3954dae0ebe930bd8aaf46b0"
+    },
+    {
+      "task_id": "constant-product-mini-amm-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "cc6c41f97526f0b9167153d8380ee2fc4665a6142a2fc3acb4d14346445ba763"
+    },
+    {
+      "task_id": "constant-product-mini-amm-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "99221e0594bdbe2ced7c46c4179df34f802ae0d1bdda373f330f273f28e26165"
+    },
+    {
+      "task_id": "constant-product-mini-amm-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "b2f06dfbe643ef6aba0402ebff22b38dbb6b0be54aaa971e611f446363a41db7"
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b01",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "9aeaa8d33e22d649c147e4f2723609511f4a05184bc3153c4fdb1fcaf6fa484b"
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b02",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "362ffa562330667e52c49a7999e88df8bbbb28d73a1df832b3481cf3349d8fd8"
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b03",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "9f9d81f5642576975885f4e091e903ef83f86e78998dae1423d3598da01c7eb0"
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b04",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "c4a62303b00d657c1ffdc1962289bd51c7649704466ced789f9e1b71027c3dbd"
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b05",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "623d02164b3cd9f2181f9d9e031e5a883bf231f9976660723438c8778176c96d"
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b06",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "f7d46e2cb86cf57b63d0d1c8160bba50b8e9302189c6bb81d77f5bdf9ef9d182"
+    },
+    {
+      "task_id": "cross-chain-message-relayer-b07",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "5de8062259c61674b310567813c3f7641965bbffefea551129d9a7e8810dfc83"
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b01",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "f8e88f2a49d21a6369f9fb3e9db856f55ad1df84955086c09d918b0024136eda"
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b02",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "0e0dc7446063002f2b2a75da0f5fe399bdc4376628c2260978f8dc82a2e6d7f0"
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b03",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "7ba3539fa35127897ae652cd13e05b3ce55b54fe377d26e7708b406873816d6a"
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b04",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "fdc529b12e0da6574458ec88723f92a2b3c60ea4cc6236dc7024b2ec67aab71f"
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b05",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "664fa5dfa5811b35a399916c0254dd1d23df4828ddce8d0ddc229fda6b7b5e0b"
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b06",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "a1f7a1455bb1bf694297e1b0c809b13492a6580679a8717d906b380dba655d78"
+    },
+    {
+      "task_id": "delegated-meta-transaction-forwarder-b07",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "e9bd9174a82d65ebc138b8b2ec4445df68d90f80ccb2c0091cf210b4db90b234"
+    },
+    {
+      "task_id": "dutch-auction-001",
+      "split": "val",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": null,
+      "package_sha256": "0631832fd74254852f259cbbe07596b0c1df5fec5b3ceadd1297434626edec37"
+    },
+    {
+      "task_id": "dutch-auction-b01",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "f44d755bd60a10c857fca65b8a01b0e445af36b0c33b38da1343ad51aa7cce4c"
+    },
+    {
+      "task_id": "dutch-auction-b02",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "a8e32a288e7a87fa0183cdccd77f052e3a98364f62ef6ccbe306c41afb66a526"
+    },
+    {
+      "task_id": "dutch-auction-b03",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "e69c6eccea584f9666838936fac2b46a93b334aa0badc941f26b91add8cf89a4"
+    },
+    {
+      "task_id": "dutch-auction-b04",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "e6652db0c615f6eafe893386b07fa94cd040672fdbc0dd6d78a63f013e0db7bf"
+    },
+    {
+      "task_id": "dutch-auction-b05",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "72a07900bb22479b8625da8bbc5c2d4a98403d6d2d8b6deef18c7cc7c749fa29"
+    },
+    {
+      "task_id": "dutch-auction-b06",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "783610b246ce78bba1d4c2ca94cd42057bfb3d9e28384b107194a6353a50cd72"
+    },
+    {
+      "task_id": "dutch-auction-b07",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "857b9e545cf81fa3644329b40b256500441fe09e1cc4829953083d26626310a1"
+    },
+    {
+      "task_id": "dutch-auction-b08",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "c0a283d191476fc4d3fecb6cfbd889ec28cc272ca5ec68f327745cb139173bda"
+    },
+    {
+      "task_id": "dutch-auction-b09",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "46380488b4a8ff3c731824ee025a66718703b7a3dbd4f71e7d7c407cecbf6380"
+    },
+    {
+      "task_id": "english-auction-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "c95619ce9d063195b7887227dc13ed56bdf4ce4dd4b761822a6e25a4c538a3eb"
+    },
+    {
+      "task_id": "english-auction-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "d534652efcdb528090b138d5f95b828217dd307562cc255ffa079f9ee89c04e2"
+    },
+    {
+      "task_id": "english-auction-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "644f59cfecc787d3e4f37282c8ff486e77ffeead4234ae516f1ba59c3841238d"
+    },
+    {
+      "task_id": "english-auction-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "brief_source": null,
+      "package_sha256": "419bd8b2e57f8015ac3ba8b2059826a8998dadf1e27c6c28e6becfd25377f86b"
+    },
+    {
+      "task_id": "english-auction-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "38944d1c8a9f37c4adc33c764187b6c07b92fd7dc45625f67f63a598bf53cd90"
+    },
+    {
+      "task_id": "english-auction-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "3f2f09c5a5869496fd89dd67b290b2086d3096ee4c5f465ef00d33b540b27714"
+    },
+    {
+      "task_id": "english-auction-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+      "brief_source": null,
+      "package_sha256": "7fced3a3394d0123bd9cfa3ceffaf1ef69179f4be3a3a857565ecb9af8a7d7df"
+    },
+    {
+      "task_id": "erc20-staking-pool-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+      "brief_source": null,
+      "package_sha256": "b426bf5def57793815be7939ab3e3f1a0d1864f75baed52ee02978232ca783d2"
+    },
+    {
+      "task_id": "erc20-staking-pool-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "5cf4f9123077676020a423ccc1580f3a9ddbd77a49c9270e1434fbea25fdd74b"
+    },
+    {
+      "task_id": "erc20-staking-pool-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "42a07e44f668a1e74bad1a606488fc681eb08c1e2334fad2a3d2f7fafb5bb03a"
+    },
+    {
+      "task_id": "erc20-staking-pool-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "acd8d922d8aac2090e7a8339895fb049dc3017268c54aec972b318d8c7a2e643"
+    },
+    {
+      "task_id": "erc20-staking-pool-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "c87edf9917eefcd593b1a165c86d0a9587daeb2b4fc3040ab7dc93e37552d970"
+    },
+    {
+      "task_id": "erc20-staking-pool-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "40841b1acc4bbcf93c389c1e8e17a3c08228726c566360089fcfe73eefa55890"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-001",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": null,
+      "package_sha256": "b1ccca1f10b76760b06c50c3c52db8f54612dfe6d88022edc9af939dc71bb1a2"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-002",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Lantern Festival Staging",
+        "path": "gate_evidence/G2/briefs/escrowed-milestone-payer.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "ace2c5320ae17205eb8b6bbeffed0acada6fbc5b380514f4475a6e1965703ff7"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-003",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Moon Orchard Illustrations",
+        "path": "gate_evidence/G2/briefs/escrowed-milestone-payer.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "e7254ee5040ca41dd3836152013539dab947cc837e5287aa7bb685392caf8d1a"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-004",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Silver Acorn Sculpture",
+        "path": "gate_evidence/G2/briefs/escrowed-milestone-payer.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "40b1c254789861dfdc7ffb0c64a75f85af142c22da194798ea226266104261ff"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-005",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Rainglass Observatory Repairs",
+        "path": "gate_evidence/G2/briefs/escrowed-milestone-payer.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "0dd31c0e6d64e6a05f66c51fa8eb123cfe982767219e54d01b8afc96df994fb9"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-006",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Mosslight Community Mural",
+        "path": "gate_evidence/G2/briefs/escrowed-milestone-payer.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "2cc0c87a6b82dbb5977273f33c2ecfb4e501c7e806efb182030cef1457b5148d"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "e144d5718c230d16d6470f50f9b32ac26adc6b6813381a8345ba6b032f95b363"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "7cec17ed63fed4832e66850d8a3460eaedf2079e2e2563409e54142e39652308"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "57394b62c1e179066f047e45d1f02cc5170bcf017f9498c4a78c652759a5bff7"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "9cf367470eea1ac2d5d2839222f56d7bf02ffa6f4c0123d053a860efc796615a"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "bee8e7ff067bce4305dbc22012b51f82a17db63532096d3f6b1984f4e6dba490"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "76080e3f63823928eaaf0d144ae7b260b80c8f1456c25b0312df8ef6f27bff12"
+    },
+    {
+      "task_id": "escrowed-milestone-payer-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "968765742662375c2e45da3bb87fcda18cecfd16faaa6b9dfa38317f2feb5df0"
+    },
+    {
+      "task_id": "eth-vault-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: vibe",
+      "brief_source": null,
+      "package_sha256": "2ca10c0bd039b844c1b1294287d5d7f2e7ff0d79356452f1b053020c2874d860"
+    },
+    {
+      "task_id": "eth-vault-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "328c6f895926f7dcba817039549b41199f72a8e3d9307cfeade04953ef524757"
+    },
+    {
+      "task_id": "eth-vault-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "2a4c19091c8feed9177a0ae572324aee709ae98b3432df1b395d950a7dbbfa67"
+    },
+    {
+      "task_id": "eth-vault-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "160ba6cc99db106b045ae59bcd9806bc3c783cbb171f75fc71fe49f831df16b6"
+    },
+    {
+      "task_id": "eth-vault-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "21fd26619c89e9b59491e285e977c60ee16c4a9512eaf178aa5f5cbc9ccd1ff9"
+    },
+    {
+      "task_id": "eth-vault-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "b1815bb9951da60105b279daa4708adae05c5e2e052df2ea1b3cfc315e438fa0"
+    },
+    {
+      "task_id": "eth-vault-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "b9044c006beccf0d14d9976a8d8c2e369b2b5b3758a83c7f1e3d3c0b8fecc1e0"
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: vibe",
+      "brief_source": null,
+      "package_sha256": "12a7aaac22da5b1f65d821753e8d75e149333f74c761c5c64aefbcdcd428cc9b"
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "07e6b28fc4e66b951f363a16a47bfe3cba82b4809d484a4f5b6fe773a66eaeff"
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "4bb49c6d76f2bf77128ac82a34e039e4cc823235c9bec9196da83ee5837b866a"
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "89e06ed9c263b485b42f7cdfb652063a20fd5c1b546e7a61cebe04664ee95913"
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "f0362b2080f6c66db97cb09924bff1914d8b5320a265d059236cebef38d04628"
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "c1bba6c39992c44fb0581de972ccb471d9867a7844d163c3d173e2fcd92e5110"
+    },
+    {
+      "task_id": "fee-on-transfer-wrapper-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "617c92f529543ec0d1656b977198e3e0e3d0126d8f23cf465aa336d8aa7d1bbd"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-001",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Lantern Fair Flat-Price Sale",
+        "path": "gate_evidence/G2/briefs/fixed-price-token-crowdsale.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "a34e076b1abc2de6ba5d95b6c3ae793bcc9b5fafc68540bb23b8bb4d11479eb0"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-002",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Cloudberry Per-Buyer Allowance",
+        "path": "gate_evidence/G2/briefs/fixed-price-token-crowdsale.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "f72b1e0be839e0d16bd621eb97298db40f9cbfa06eacfcb38b2cdbf30fdd6e1c"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-003",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Moonkite Timed Window",
+        "path": "gate_evidence/G2/briefs/fixed-price-token-crowdsale.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "e6a2b604162b3ca8de2cf031c6f110157365a34b7cf4d84cf34749de79e57119"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-004",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Pebble Press Pausable Sale",
+        "path": "gate_evidence/G2/briefs/fixed-price-token-crowdsale.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "9b20fb91b8ac4720e4bbdc5af466a90df51767a3b64a8558849fbf3b7c94914d"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-005",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Saffron Studio Minimum Batch",
+        "path": "gate_evidence/G2/briefs/fixed-price-token-crowdsale.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "609f913ac759f2cbcaefbc67187ae160edbaf24139b0478bf9910117f4b2e443"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+      "brief_source": null,
+      "package_sha256": "5d1e702c871360a4f9909c9e7e748d3237347558f94209ad11268b8451195070"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "05d13d438c4da5b1db1a64b9994d66e288eb7d427e8cd55c630610101b061037"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "43025f23ad803e1123394c0d3efad0c859c99946091238c696ffe81dd6fe168d"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "58e4da65827c33ca2be359e825d819afd40427160bddd369199b817444a73cc9"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "fdd784b9c76563e8a13cfb534796a56c249bb08eea40f21aad4a2ffa5177836c"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "5f3bf9acf784f3a8d232e85f493354460c3e975ca1ccdd98d6b70cdd753a0494"
+    },
+    {
+      "task_id": "fixed-price-token-crowdsale-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "93b9267f070adfd42d0c06a4eda4681ab2e37b62f3f1f7c3efeed4f79fc57e10"
+    },
+    {
+      "task_id": "flash-loan-provider-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "2ab51c63ae1af0b28cc9740f78d317fc539c4e29865f6ae0955eb54a4aa00220"
+    },
+    {
+      "task_id": "flash-loan-provider-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "44219e16ce19444e32618057f1aa58bb013b3765bf7355fb6c31f253b0b9fac0"
+    },
+    {
+      "task_id": "flash-loan-provider-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "2a7774f60a681dccc06ebb9e59dd1ab3cbe2aeda253f7102d34d6ee5af66c24d"
+    },
+    {
+      "task_id": "flash-loan-provider-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "996eb51ab61cc4d5a5966ddd282781a47e5453689581d0231862a7cb54881805"
+    },
+    {
+      "task_id": "flash-loan-provider-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "7b9116c36c5eb157a9c5bc052475903c869cd0f3d7eba0060f8b55d35904e33a"
+    },
+    {
+      "task_id": "flash-loan-provider-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "56614432b445eea39a76b998adee3f4d8de79043e0b0f5a5ce32f1fbbf8c15f7"
+    },
+    {
+      "task_id": "flash-loan-provider-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "592675b848b70de3ec9632e1423501fcbeb46c17db32e0724bdc251cc8888e7b"
+    },
+    {
+      "task_id": "linear-token-vesting-001",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "path": "gate_evidence/G2/briefs/linear-token-vesting.json",
+        "title": "Monthly Garden Grant",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "13aa1cfd233743580e2209460c45e9011f1d3b137ba6b41840115876ce745551"
+    },
+    {
+      "task_id": "linear-token-vesting-002",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Lighthouse Keeper Stipend",
+        "path": "gate_evidence/G2/briefs/linear-token-vesting-04-10.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "e6cb00b3dcda0d83bcbfe0d79424fc74e6a50fa89f6c837e23236b886a2c3669"
+    },
+    {
+      "task_id": "linear-token-vesting-003",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Sculpture Studio Early Finish",
+        "path": "gate_evidence/G2/briefs/linear-token-vesting-04-10.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "7e9a132a7ff3808ce17d8657b7d8ee8fa8523d58670d0b53af4a792e6eb9db98"
+    },
+    {
+      "task_id": "linear-token-vesting-004",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Mountain Radio Funding Pause",
+        "path": "gate_evidence/G2/briefs/linear-token-vesting-04-10.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "f14de3f1b5dec60e1ca88ced122e8215950f2122cc51d6bbfdb51ddb4d8bfc9c"
+    },
+    {
+      "task_id": "linear-token-vesting-005",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Storybook Illustrator Residue",
+        "path": "gate_evidence/G2/briefs/linear-token-vesting-04-10.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "a29fdf83721ca4c8a9d7bf71489ef9d876dc070724ebe4955546116431843f19"
+    },
+    {
+      "task_id": "linear-token-vesting-006",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Orchard Grant with Destination Change",
+        "path": "gate_evidence/G2/briefs/linear-token-vesting.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "d2f7f8629472c3ddbde8175c5322f5dc175f2da42819002b0f834a2bce0c563a"
+    },
+    {
+      "task_id": "linear-token-vesting-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "9bfd9005856232558d849bede4bb0801af26a88803bfcb33e54bd45c25f9fd04"
+    },
+    {
+      "task_id": "linear-token-vesting-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "078c22cd34722092961580296e8624a8a8eb50b0aa3e1d5b7c75e7f619d72523"
+    },
+    {
+      "task_id": "linear-token-vesting-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "b675fb76ec61dba9be417a724dc6f2c66f569ff9e66c4fb109f60979ddedc51e"
+    },
+    {
+      "task_id": "linear-token-vesting-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "81b532b8966eb7bdcb7424fdaefc02f7c6231f4004d7355176193482262ef7d3"
+    },
+    {
+      "task_id": "linear-token-vesting-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "e1dca62af81d3ca5807dd467fc7bded1b2aef5f068db1b2515dfb82868dde1bd"
+    },
+    {
+      "task_id": "linear-token-vesting-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "dbcf3698e15cb95ca01b65c7035968fb4e157051081730fcbc2592cdf3adb41e"
+    },
+    {
+      "task_id": "linear-token-vesting-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "03bdab4995240f7d5c2336de6903e03bc8da3f99096cef58be6e273e856bd729"
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b01",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "406222254b3a61db6f0ad1cc7c98d7e1d48ccefc071f4d4f036b2b3917dd67fa"
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b02",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "64b7c3edc3256a58ec9b4f495e9cfe2c0c193b48652e3b11563401ae12fe9a89"
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b03",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "755ee9797ca0c6fa680b263fba9690cb81385a903889111111ccdad400ca9753"
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b04",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "3b726ee79e9e5a8cdd0c4ea3720809a5a2274c41215999858fcf464c70bc3268"
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b05",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "bdfe0887fa703c8c5e26d155cae80daac62f7f31a660cb19d24323f5c5712f47"
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b06",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "4e5fa04c85dcc1f93fde0d00007418478046cc7e691b4900a615ab77049c7ce5"
+    },
+    {
+      "task_id": "liquidatable-margin-manager-b07",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "7503e5075b6987c366526e3d0f8bcd75decbdb96dc5c55ced7ecdeda6d1ebf44"
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+      "brief_source": null,
+      "package_sha256": "aef2d8bac505267f803310849412c42ae5acbf6960f1dcb4c771f47499751435"
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "b7e7b44f96a45448245a2243ae78fdc4e3c7c216e3b9614954f26a7480cf98a7"
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "2c813c90f58f7b7b99d68f41ad4453955a0df6465d6b97a539cfe71d06f701c2"
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "bbc1c13a783690d835b5ff884d2f1c0ae21741592d726b91976dec8900f92eb8"
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "d4fc1cfdafb8f3fc25c8142efe0ed17b25fc27a57c22f447ee8ed8f77089509e"
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "e965e5b80b06546012615c3af50799c9a072d34eb62f01ab860519495d3c041a"
+    },
+    {
+      "task_id": "merkle-airdrop-distributor-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "555fe24a117ac22a9f1e9919e5a644dd2dfe49cd0c46cbcc941e6bfd27abe57b"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-001",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Gallery Credit Sales",
+        "path": "gate_evidence/G2/briefs/orderbook-settlement-escrow.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "3715147143409262100121e96db0e26819460fce774bd9585111932865eb9884"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-002",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Orchard Crate Reservations",
+        "path": "gate_evidence/G2/briefs/orderbook-settlement-escrow.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "8d40ec973b238f2a1cabe054f7aab23317de34fa380468d476f23e9e85b9e298"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-003",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Workshop Material Swap",
+        "path": "gate_evidence/G2/briefs/orderbook-settlement-escrow.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "d9aa0aeefd9affbb9fd1305c5d25238fbfc63f480937d74cb15b6180cb205fdd"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-004",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Festival Ticket Lots",
+        "path": "gate_evidence/G2/briefs/orderbook-settlement-escrow.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "85865a5fd4137e0395eb2537d0f8920b46d96783f443c4f65ca0b50c21d78adc"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b01",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "eaed63b1c23cf403d0eecad5fe1d3e4db975747b55827ba2e5ff160d15974168"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b02",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "af452f64e6a5923fd8de95a50b3e800f827880d723a80dee2e9982712e2db50f"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b04",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "b8e838ee1a0ec31649fef356f1db9c23fac85e9203aa90e5b22da3c8201478ee"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b05",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "cb183359a9b09ceeffea748945bbad98c921ba908f9c13e0b2f03a7984ebd796"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b06",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "c483fc094fe5d4eac8f6bf0b8ba33a346d603de1b39bbbafda79284f6de30586"
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-b07",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "7ae093d1e216e3858dd8220adb1b440b9447048ea4cda4a8ba2ee7cd67ea068a"
+    },
+    {
+      "task_id": "payment-splitter-001",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": null,
+      "package_sha256": "dc592e02fe245efc6d2a02d54c114baede69f891dd47e05004748dd105a1e11e"
+    },
+    {
+      "task_id": "payment-splitter-002",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Harbor Lantern Shares",
+        "path": "gate_evidence/G2/briefs/payment-splitter.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "23d37d4e1a18fe3dd9dbbb952c2cb460ca2e9384d16b6b931062e0b1004e2463"
+    },
+    {
+      "task_id": "payment-splitter-003",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Orchard Equal Pots",
+        "path": "gate_evidence/G2/briefs/payment-splitter.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "7fb7a866f9d44038e37c4898a4b13a4a2f564664442b1cb9b618c1dc0b23cddb"
+    },
+    {
+      "task_id": "payment-splitter-004",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Moonstage Minimum Payout",
+        "path": "gate_evidence/G2/briefs/payment-splitter.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "4fde316504388dd41a0fc8290d0dc4ebb227b46c7f7df1e628e78989a73724ed"
+    },
+    {
+      "task_id": "payment-splitter-005",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Cloudberry Pool Cap",
+        "path": "gate_evidence/G2/briefs/payment-splitter.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "5277ee847e27965804745299c79d1eb2426650ae2d2a45f73ed6f7e6af135661"
+    },
+    {
+      "task_id": "payment-splitter-006",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Frostberry Rotating Remainders",
+        "path": "gate_evidence/G2/briefs/payment-splitter.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "965ece0ee6660eab888a20d292adbdae8f02b5e5e6bc01c0ade9cc646562404e"
+    },
+    {
+      "task_id": "payment-splitter-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "88993d49afe780df7a9bb70bef38d265bec8cd15488cfa3748d7f6b41fa9601c"
+    },
+    {
+      "task_id": "payment-splitter-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "7d541e35fb589e0d0a72dc837fb77dd9e27d931b236cf0ed45cc258a6edbf2e1"
+    },
+    {
+      "task_id": "payment-splitter-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "c05efeedc486fde419d9430bdfb8a14b591907bd672dd62ce97b470197c1a4eb"
+    },
+    {
+      "task_id": "payment-splitter-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "ac6282dfdd6348513a463e898553d59faf43043ff5382dfcb7e490a2dc01ed98"
+    },
+    {
+      "task_id": "payment-splitter-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "c838e27d0597c11fd6b78fa33a4a8531f36e4c7bad5cc7ff338501db37d18c26"
+    },
+    {
+      "task_id": "payment-splitter-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "541a841cbc760fcda769dcae27e540d6fbaf9af3f4197845a51076e6e59a1eca"
+    },
+    {
+      "task_id": "payment-splitter-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "0b5562385ab1d8453ef30270d62ebad76562e0c6bd05a47919f14340161b3f34"
+    },
+    {
+      "task_id": "role-based-treasury-001",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Orchard Harvest Stipends",
+        "path": "gate_evidence/G2/briefs/role-based-treasury.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "9ad267603199b7a6ac76f1f4bb99fc9425ab883d001070e4e64c3727e79427fa"
+    },
+    {
+      "task_id": "role-based-treasury-002",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Lighthouse Supply Reimbursements",
+        "path": "gate_evidence/G2/briefs/role-based-treasury.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "20942f7948fc24eeb0e7a967d448ae0c4283ebf386be94d213a48f2e01b8d34e"
+    },
+    {
+      "task_id": "role-based-treasury-003",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Traveling Theatre Advances",
+        "path": "gate_evidence/G2/briefs/role-based-treasury.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "6cf0ed81ecfe60c6fb2a9ba6c0e968a5a542cabeddb18ddd9cbb9b4c445b8a3c"
+    },
+    {
+      "task_id": "role-based-treasury-004",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Village Ferry Fare Refunds",
+        "path": "gate_evidence/G2/briefs/role-based-treasury.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "89c6226e78b79be010ade823f85671b28d037b4cc17995a6ff4bb293858c3bfc"
+    },
+    {
+      "task_id": "role-based-treasury-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: vibe",
+      "brief_source": null,
+      "package_sha256": "7a21a10b1a944ed71a9628a6b188f490930269c7f84d0dd66c0afe0699773824"
+    },
+    {
+      "task_id": "role-based-treasury-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "145a50f97f60cae215edaee2eb8e39fcdd0032ceeaf9bac4f1d861cf01779f49"
+    },
+    {
+      "task_id": "role-based-treasury-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "595a73aae7491ada86f38ac6e2b626efa2db5d6b6479f9490179beb664f22f41"
+    },
+    {
+      "task_id": "role-based-treasury-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "bf63d2fdad59f7a54e44a3105d640f7f3b5230cfc03339d7685f9e9eda31c658"
+    },
+    {
+      "task_id": "role-based-treasury-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "4616a5e5fbaa2a8e675ff79763ae039f2f9eb9de52d06dccbfa68ab41ed1ffe1"
+    },
+    {
+      "task_id": "role-based-treasury-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "cf6cd3dc9099ec8a6841556e2ac83a75ab15beb3f2c89a06e4dd25bd18066654"
+    },
+    {
+      "task_id": "role-based-treasury-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "2840d83fef8d88187d2e5b07a3c6964a7fdb6758ee6f2399c34fe5f73110606a"
+    },
+    {
+      "task_id": "signature-voucher-claimer-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: vibe",
+      "brief_source": null,
+      "package_sha256": "da7dbbce7761aad5cee88d079a44f99e9defb27e56c7df0b6b1e9de862a060dc"
+    },
+    {
+      "task_id": "signature-voucher-claimer-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "832a55e9edbc45b07286284281f9032a9c2aa1dff9102a6c5b06aa4e69903ec9"
+    },
+    {
+      "task_id": "signature-voucher-claimer-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "ec943404d0008bc4d3483e8ffd3f6056b343416f301f6e500eb7f1a8a8780097"
+    },
+    {
+      "task_id": "signature-voucher-claimer-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "ba88aab18087d7f9980827f89353be5a9975b69a8c360576774fbb05d53b6a20"
+    },
+    {
+      "task_id": "signature-voucher-claimer-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "02d33110335f6cd46548ee6f4de8e8bcda7bbe3ea1bd3eff146d97dc464c2644"
+    },
+    {
+      "task_id": "signature-voucher-claimer-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "e937e34cd49b8e33c4b39357967bbd0099993a06144253a315859ff9be7c80df"
+    },
+    {
+      "task_id": "signature-voucher-claimer-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+      "brief_source": null,
+      "package_sha256": "4b220a7c1495843c42b4ebd4d430b13e948fdee86cf6656329376f609a7dc8e2"
+    },
+    {
+      "task_id": "simple-multisig-wallet-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "5b38e2c8aa9a04f5a210a0899f20c24612506e8801fbf07f788cb9962c2ffe6c"
+    },
+    {
+      "task_id": "simple-multisig-wallet-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "729dde95d49666a3085ba47432bd35e29c161a43dbf381bcbdc18a352f64a2a9"
+    },
+    {
+      "task_id": "simple-multisig-wallet-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "f60e5e932ec2d90a7c37e346f6a7fdf0acfe205f77ae1bab5c0c8d3ebf66584e"
+    },
+    {
+      "task_id": "simple-multisig-wallet-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "8435015112885c55ab8e53fb0e153fd2c1025dd66ca2c458c92efa192d787376"
+    },
+    {
+      "task_id": "simple-multisig-wallet-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "0d9835bd2dcb31241ac1ea11037a531bb2f2aeed056e149fa3ab3c0ca9f0481b"
+    },
+    {
+      "task_id": "simple-multisig-wallet-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "a83e43e8565a376cd02961d321d308bf88b2b16cc47034582094852a7073ce4d"
+    },
+    {
+      "task_id": "simple-multisig-wallet-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "55c0011933ecd6d86ff21d69086721370d904acc6a65568824361a0d049fd663"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-001",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Lantern Gallery",
+        "path": "gate_evidence/G2/briefs/staked-nft-reward-distributor.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "1fd604b5e212b80efb88e8e62e59d734116fa1699b4a5cb8cba275132cfab97f"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-002",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Moonseed Orchard",
+        "path": "gate_evidence/G2/briefs/staked-nft-reward-distributor.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "97fdfa9db3ac1fb7b2620378f96dd5455159976660e118f0d4bfa05f9ccc321d"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-003",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Clockwork Menagerie",
+        "path": "gate_evidence/G2/briefs/staked-nft-reward-distributor.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "a18868bf005b95494b966adf75e4f272898bd108ded6c9d83681fb5cf26cfc90"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-004",
+      "split": "heldout",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Paper Dragon Rest Stop",
+        "path": "gate_evidence/G2/briefs/staked-nft-reward-distributor.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "eabccfefabaf8f482cf716f2dce4c3dd89986d677f4e524afc917a892874a2f7"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b01",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "3e1d6f0d5f2576fab544cd4cb1d2dfca3c97111ab0bef7709f27ab3f4ee34a01"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b02",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "96e11dc5070aca122221e85d0953f835a33f77cbe65dbef4949a671418cb813e"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b03",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "865b4dac7edd1cc9e2c8e21abde8b02187ebb760b2fc06dbf47b9be68f48c84a"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b04",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+      "brief_source": null,
+      "package_sha256": "7e2a9aa65971931bcd65d218377d357290f904e35e481045de8be78214b305e0"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b05",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "a5dde0d8bb4302c5d1a87651ab88f8f9f25f42a9e5078a4cd9e98129dda2e80f"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b06",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "4baf6e3d59ae8515898200bf95f02ade54ea925b322e5bbec7740f1cafe4425c"
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-b07",
+      "split": "heldout",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "3876856d5537913419710fcdb0f8f1f7ffcfaeff7feec5bf2553bfe9d3521755"
+    },
+    {
+      "task_id": "timelock-governance-executor-001",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Orchard Fee Calendar",
+        "path": "gate_evidence/G2/briefs/timelock-governance-executor.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "98cbaea27d3e3b41de1fd2ae8c323e90269ea4e50f7e982239e11a776c035911"
+    },
+    {
+      "task_id": "timelock-governance-executor-002",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Lantern Festival Capacity",
+        "path": "gate_evidence/G2/briefs/timelock-governance-executor.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "dbf4cff58c799896741bb1ddc9109fe20c2c7b563188dc463eefb66e37a41d0f"
+    },
+    {
+      "task_id": "timelock-governance-executor-003",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Copper Kettle Inventory Limit",
+        "path": "gate_evidence/G2/briefs/timelock-governance-executor.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "9165fa434e120b6731ffd07238517b075c603173114c271b453577a10a40782b"
+    },
+    {
+      "task_id": "timelock-governance-executor-004",
+      "split": "train",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Pebble Ferry Fare Table",
+        "path": "gate_evidence/G2/briefs/timelock-governance-executor.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "0176bce4aaf3d27bb1106a72cab5e9acc07db0b000a058e2d4fdf088782cbc93"
+    },
+    {
+      "task_id": "timelock-governance-executor-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "1e41fa9b566fb2f87470f837eec7a7f1fd21701e90182046f7376e1f76ffd402"
+    },
+    {
+      "task_id": "timelock-governance-executor-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "6a6b73e21c7317fbcd6ae838977ae0e53c11363418efd3db60e666394c7c844c"
+    },
+    {
+      "task_id": "timelock-governance-executor-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "041dbe94ecf1993e6f63737b95ebd310c77110e924e3eba55fcc0ef935ad49d1"
+    },
+    {
+      "task_id": "timelock-governance-executor-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "54e10877763df84bb20f82f114b91fb1c13c17a375ab2be1520273045f1e15c1"
+    },
+    {
+      "task_id": "timelock-governance-executor-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "8fe76f1dbb7adab585f7b8dff70f8ada4c3dec00e0a1fb85b7c1ff2debc23056"
+    },
+    {
+      "task_id": "timelock-governance-executor-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "478dc44558ab2939722237fef587cec8de9b69226511087c7eb1b80ba7100d32"
+    },
+    {
+      "task_id": "timelock-governance-executor-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "93f1ff24b8d749f872e26460057be2117f5e9b9733189fcfda57d74f69195b17"
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b01",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "bbb72ab7efe5b67d7e8df44ca257c27b799a28f45f0f59165cc6fbb61bbc942b"
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b02",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "b64e2a949975b39837d16222479eb960447b5b0bfb0037f4c95fb06591300b43"
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b03",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "97e0b59d11f903c652964c5abc67a55cafaaa6fb988860bca0a8f2d4f05f11b2"
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b04",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+      "brief_source": null,
+      "package_sha256": "a7bb3c9b58c8a1a9ad3366190d25b4a8e63dde649c0ad40a0ad9d00287a01d05"
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b05",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "93c309f328194b9ec274eafd725eec7d8ebf94dc81a150cb5d0648347b665766"
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b06",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "c62dd39713d4c5f660a131591cf9f31d67d5a0314b4f3848ec1355d1e8a50465"
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b07",
+      "split": "train",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "22b66ecf7558d6ed24cec6d8cca9bbd3220c16b96d8f6161d184b685cd66c4dd"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-001",
+      "split": "val",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Orchard Basket Pool",
+        "path": "gate_evidence/G2/briefs/yield-bearing-share-vault.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "d1f5e5725e5f71cecb554c1b98faa078e952cfd48ae584e05b0acd3b9acbf70f"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-002",
+      "split": "val",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Lantern Savings Fund",
+        "path": "gate_evidence/G2/briefs/yield-bearing-share-vault.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "bb7e3887aef46e5fc80732ccc246768e0fc3ff7413bef0ebc45a68986e280c74"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-003",
+      "split": "val",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Copper Fern Fee Pool",
+        "path": "gate_evidence/G2/briefs/yield-bearing-share-vault.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "e761d5d67874fdc106f8d47f939f3b9b793ad707f473a4a2058cbe339b47e78b"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-004",
+      "split": "val",
+      "corpus_role": "smoke",
+      "generator_model": "local:codex",
+      "brief_source": {
+        "title": "Cloudberry Capped Pool",
+        "path": "gate_evidence/G2/briefs/yield-bearing-share-vault.json",
+        "model": "OpenAI: gpt-6.1-terra"
+      },
+      "package_sha256": "5f555d5f74dae679a473bc2d17fb56425486d63f1203bf15aa11220eae63e3e7"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b01",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "Mistral: vibe",
+      "brief_source": null,
+      "package_sha256": "0e10419f3fa84a84d5336f20190f06c01b0eb84bb8135553ee676cb7fa5d1976"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b02",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "f997c4e2318b94c35fa1572c31e138f9137f47747a54c35fa24c2127326eb144"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b03",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "74d619bf8a7519158dcba9e92d981de8aa2c629924fab741f4e6d75178ebc0cc"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b04",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "f3aef78a17b41e94d7b539185643fd9dc894506f481d82466841764e60f7a7ad"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b05",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "54f8ae1cfc35f6e652780dcc7123bda66d21a1363f8f66da10874d41143670fc"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b06",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "d024cfee639ca2a58ca6133e7da832874c1342bef6b8382560b48f96a9297611"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b07",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "62ff9346cc25296b7b5e9f53aca8180ae46108dc81d5f675479cd7931af53e82"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b08",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-6.1-terra",
+      "brief_source": null,
+      "package_sha256": "58c807f86caf162df04df06d9f6b39752b9c6a5fa78f4061ea14e8ae7fde166b"
+    },
+    {
+      "task_id": "yield-bearing-share-vault-b09",
+      "split": "val",
+      "corpus_role": "benchmark",
+      "generator_model": "OpenAI: gpt-5.4",
+      "brief_source": null,
+      "package_sha256": "7e515b9e2a2d1c3765046fab7901eeffd2368ac90df1a06f6ea5d8d04e687178"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+Implement a self-contained Solidity smart contract named `FableStakeRewardDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IERC721 {
+    function transferFrom(address from, address to, uint256 id) external;
+}
+
+interface IContract {
+    error InvalidConfig();
+    error AlreadyStaked();
+    error NotStaker();
+    error PendingExists();
+    error NoReward();
+    error PaymentFailed();
+    error NotActive();
+
+    event Staked(address indexed staker, uint256 indexed id);
+    event Requested(address indexed staker, uint256 indexed id, uint256 amount);
+    event Paid(address indexed staker, uint256 indexed id, uint256 amount);
+    event Unstaked(address indexed staker, uint256 indexed id);
+
+    function stake(uint256 id) external;
+    function request(uint256 id) external;
+    function execute(uint256 id) external;
+    function unstake(uint256 id) external;
+    function position(uint256 id) external view returns (address staker, uint256 checkpoint, uint256 pending, bool active);
+    function rate() external view returns (uint256);
+}
+```
+
+Functional Specification:
+FableStakeRewardDesk holds one specified collectible collection and pays a specified reward token. Its constructor takes the collection address, reward token address, and reward units earned per second per staked collectible, in that order. Both addresses must contain deployed code and the rate must be nonzero, otherwise it reverts with InvalidConfig. The deployer or another party must supply reward tokens directly to the desk; the desk does not mint them.
+
+stake(id) records the caller as the staker and the current timestamp as the checkpoint, transfers the collectible from the caller to the desk using transferFrom, and emits Staked. It reverts with AlreadyStaked if the id is already recorded. The caller must arrange the collectible approval required by the collection. Collection call failures propagate.
+
+request(id) is available only to the recorded staker. It calculates (current timestamp minus checkpoint) multiplied by the immutable rate, records that amount as the pending reward, advances the checkpoint to the current timestamp, and emits Requested. It reverts with NotStaker if the caller is not the recorded staker, PendingExists if a reward for the id is already pending, or NoReward if the calculated amount is zero. Rewards continue accumulating from the new checkpoint while a request is pending.
+
+execute(id) pays the entire pending reward to the recorded staker, clears the pending amount, and emits Paid. It reverts with NotStaker if the caller is not the recorded staker, NoReward if there is no pending reward, or PaymentFailed if the reward token returns false. A reverted reward-token call propagates. A failed payment leaves the pending amount unchanged.
+
+unstake(id) is available only to the recorded staker and requires no pending reward. It calculates any reward accrued since the checkpoint; if nonzero, it records that amount as pending and emits Requested. It then returns the collectible to the staker and emits Unstaked. The staker remains recorded while an exit reward is pending, so it can be executed after exit; otherwise the record is cleared. After payment of an exit reward, the record is cleared. The id cannot be staked again until its record is cleared. unstake reverts with NotStaker for a non-staker, PendingExists when an earlier request is pending, and NotActive if the collectible has already exited. Collection call failures propagate.
+
+position(id) returns the recorded staker, checkpoint, pending reward, and whether the collectible is active, in that order. A cleared or never-used id returns zero values. rate() returns the immutable reward rate. Arithmetic uses Solidity checked arithmetic. Constructor signature: constructor(address collection_, address reward_, uint256 rate_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

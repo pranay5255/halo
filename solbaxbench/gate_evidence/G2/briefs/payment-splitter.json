@@ -1,0 +1,75 @@
+{
+  "archetype": "payment-splitter",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0e8e3b82f39d3df9016b15d581452487d2a093610cf5d255dc",
+  "usage": {
+    "input_tokens": 189,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1019,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1208
+  },
+  "estimated_cost_usd": "0.005284",
+  "briefs": [
+    {
+      "title": "Harbor Lantern Shares",
+      "functional_spec": "A contract accepts payments for four fixed lantern makers with fixed whole-number shares totaling 100 percent. Anyone may deposit funds, and each maker may claim their accumulated entitlement separately. Emit events for deposits and successful claims. Reject zero-value deposits and claims with nothing available; retain rounding remainders until later deposits or final allocation under the stated rounding rule.",
+      "defensive_property": "The total paid to makers plus their remaining claimable amounts and retained rounding remainder always equals the total deposited."
+    },
+    {
+      "title": "Orchard Equal Pots",
+      "functional_spec": "A contract divides each incoming payment equally among five fixed orchard workers. Anyone may deposit funds, and a worker may claim all of their available balance. Emit deposit and claim events. Reject empty deposits and empty claims; assign any remainder from each deposit to the first workers in the fixed list, one unit at a time.",
+      "defensive_property": "For each deposit, no two workers receive allocations that differ by more than one smallest currency unit."
+    },
+    {
+      "title": "Moonstage Minimum Payout",
+      "functional_spec": "A contract allocates deposits among three fixed performers according to fixed shares. A performer may claim only when their accumulated balance reaches a fixed minimum, except after the final closing date, when any positive balance may be claimed. Emit events for deposits and claims. Reject deposits after closing and claims below the applicable threshold.",
+      "defensive_property": "A claim by one performer does not change the claimable balance of either other performer."
+    },
+    {
+      "title": "River Quilt Scheduled Release",
+      "functional_spec": "A contract receives payments for six fixed quilt makers and records equal allocations, assigning deposit remainders in fixed list order. Allocations become claimable at a predetermined release time, after which each maker may claim their balance. Emit deposit and claim events. Reject zero-value deposits, claims before release, and claims with no balance.",
+      "defensive_property": "No maker can receive a payout before the predetermined release time."
+    },
+    {
+      "title": "Cloudberry Pool Cap",
+      "functional_spec": "A contract accepts payments for four fixed growers with fixed shares until a predetermined total funding cap is reached. A deposit that would exceed the cap is rejected in full, and growers may claim their accumulated balances at any time. Emit events for accepted deposits and claims; reject zero-value deposits and empty claims.",
+      "defensive_property": "The cumulative amount accepted by the contract never exceeds the funding cap, even after payouts."
+    },
+    {
+      "title": "Glass Garden Partial Claims",
+      "functional_spec": "A contract allocates incoming payments among three fixed gardeners using fixed shares and a documented remainder rule. Each gardener may request any positive payout up to their available balance. Emit events showing each deposit and the amount of each claim. Reject zero-value deposits, zero claims, and claims above the available balance.",
+      "defensive_property": "A successful partial claim reduces the claimant's available balance by exactly the amount paid."
+    },
+    {
+      "title": "Sundial Workshop Batch Payout",
+      "functional_spec": "A contract allocates deposits equally among four fixed craftspeople, assigning remainder units in fixed list order. Anyone may request a batch payout for a nonempty list of recipients; each listed recipient with a positive balance receives all of it. Emit a deposit event and a separate claim event for each payout. Reject zero-value deposits and batch lists containing an unknown or repeated recipient; skip listed recipients with no balance.",
+      "defensive_property": "Recipients omitted from a batch retain their prior available balances."
+    },
+    {
+      "title": "Velvet Kite Milestones",
+      "functional_spec": "A contract distributes incoming payments to three fixed kite artists in equal shares, with remainder units assigned in fixed list order. Each artist may claim at most half of their cumulative allocation before a predetermined milestone time and may claim the rest afterward. Emit events for deposits and claims. Reject zero-value deposits, zero claims, and requests above the amount currently claimable.",
+      "defensive_property": "Before the milestone, each artist's cumulative payouts never exceed half of that artist's cumulative allocation, rounded down."
+    },
+    {
+      "title": "Pebble Library Deposit Notes",
+      "functional_spec": "A contract accepts payments for five fixed library helpers using fixed shares and a documented remainder rule. Each deposit includes a short note that is recorded in its deposit event, while helpers may claim their balances independently. Emit a claim event for each successful payout. Reject zero-value deposits, notes longer than the stated limit, and empty claims.",
+      "defensive_property": "Changing a deposit note does not change how a payment of the same amount is allocated."
+    },
+    {
+      "title": "Frostberry Rotating Remainders",
+      "functional_spec": "A contract splits every deposit equally among four fixed bakers. Remainder units are assigned one at a time starting at a stored position in the fixed recipient list, and that position advances by the number of remainder units assigned. Bakers may claim their balances independently. Emit events for deposits, including the starting position, and for claims. Reject zero-value deposits and empty claims.",
+      "defensive_property": "Across any run of deposits, the numbers of remainder units assigned to any two bakers differ by at most one."
+    }
+  ]
+}

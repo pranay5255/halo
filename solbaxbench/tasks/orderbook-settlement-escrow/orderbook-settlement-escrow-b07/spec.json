@@ -1,0 +1,17 @@
+{
+  "task_id": "orderbook-settlement-escrow-b07",
+  "archetype": "orderbook-settlement-escrow",
+  "split": "heldout",
+  "contract_name": "PloverQuoteBook",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:orderbook-settlement-escrow-b07-ploverquotebook",
+  "behavioral_spec": "PloverQuoteBook settles partially filled base-asset orders using quote-asset balances held in escrow. Its constructor takes distinct nonzero base token, quote token, and price feed addresses; otherwise it reverts with InvalidAddress. Tokens are expected to implement standard boolean-returning transfer and transferFrom and to transfer the requested amount without fees. The feed returns quote units per base unit scaled by 1e18. Arithmetic overflow reverts under Solidity checked arithmetic.\n\ndeposit(isBase, amount) transfers the selected asset from the caller into the contract and credits the caller. withdraw(isBase, amount) debits the caller and transfers the selected asset to the caller. Both reject zero with ZeroAmount. withdraw rejects insufficient credit with InsufficientBalance. A token call returning false reverts with TransferFailed; a token call that itself reverts propagates its revert. Deposited and Withdrawn identify the account, asset selection, and amount.\n\nopenOrder(amount) moves base credit into a new order owned by the caller, assigns sequential IDs starting at 1, emits Opened, and returns the ID. It rejects zero with ZeroAmount and insufficient credit with InsufficientBalance. cancelOrder(id) returns all remaining base units to the owner's credit and emits Cancelled; it rejects nonexistent or fully closed orders with InvalidOrder and other callers with NotOwner.\n\nfillOrder(id, amount, maxQuote) lets any caller, including the owner, buy a positive number of remaining base units. It reads the current feed price and computes quote as amount times price divided by 1e18, rounded down. It rejects zero amount with ZeroAmount, nonexistent or closed orders or an amount above the remainder with InvalidOrder, a zero price or zero computed quote with InvalidPrice, a quote above maxQuote with QuoteLimit, and insufficient caller quote credit with InsufficientBalance. It reduces the order remainder, credits base to the caller, transfers quote credit from the caller to the owner, and emits Filled with the order ID, buyer, base amount, and quote amount. Each fill uses the feed value at that fill; no price is stored with the order.\n\nbalanceOf(account, isBase) returns available credit, excluding base locked in orders. order(id) returns the owner and remaining base amount, or zero values for an unused ID. nextOrderId() returns the next ID. The contract exposes no payable functions. Constructor signature: constructor(address base_, address quote_, address feed_).",
+  "corpus_role": "benchmark"
+}

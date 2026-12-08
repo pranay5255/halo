@@ -1,0 +1,17 @@
+{
+  "task_id": "escrowed-milestone-payer-b07",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "FjordQuoteEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:escrowed-milestone-payer-b07-fjordquoteescrow",
+  "behavioral_spec": "FjordQuoteEscrow holds native ETH for independently funded milestones. The constructor takes a nonzero price feed address, otherwise it reverts with InvalidAddress. The feed's price() returns wei per whole quote-asset unit, scaled so that one whole quote-asset unit is 1e18 units. create(id, beneficiary, units) is payable and creates a milestone funded by msg.value, with the caller as payer. The id must be unused, the beneficiary must be nonzero, and both units and the deposit must be nonzero; otherwise it reverts with AlreadyExists, InvalidAddress, or ZeroAmount respectively. It emits Created. accept(id) may only be called by the payer of an existing, not-yet-accepted milestone. It reads the current feed price and computes floor(units * price / 1e18) wei. A zero result or a result above the deposit reverts with InvalidQuote. Arithmetic overflow and feed failures propagate. Acceptance stores the computed amount permanently and emits Accepted. claim(id) may only be called by the beneficiary after acceptance and before payment. It marks the milestone paid, sends the stored amount of ETH to the beneficiary, and emits Paid. A failed ETH transfer reverts with TransferFailed. refund(id) may only be called by the payer after payment. It sends the remaining deposit to the payer and emits Refunded. A zero remainder or a previously collected remainder reverts with ZeroAmount, and a failed transfer reverts with TransferFailed. For accept, claim, and refund, an unknown id reverts with NotFound, an incorrect caller with Unauthorized, and an inappropriate milestone state with InvalidState, in that order. milestone(id) returns the payer, beneficiary, deposit, units, accepted amount, acceptance flag, payment flag, and refund-collected flag; unknown ids return zero values. The contract has no receive or fallback function. Constructor signature: constructor(address feed_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "yield-bearing-share-vault-b08",
+  "archetype": "yield-bearing-share-vault",
+  "split": "val",
+  "contract_name": "SaffronFeedShareVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:yield-bearing-share-vault-b08-saffronfeedsharevault",
+  "behavioral_spec": "SaffronFeedShareVault holds two distinct ERC20 assets and issues internal shares. Its constructor takes the base token, quote token, and price feed addresses; each must be nonzero and the tokens must differ, otherwise BadAddress is raised. The feed returns the number of quote units per base unit scaled by 1e18. Token amounts are raw units; no decimal adjustment is performed. The tokens must return true on successful transfers and must transfer exactly the requested amount. The feed and tokens are expected to behave consistently during each call.\n\nsharesOf(account) and totalShares() return the internal share balances and supply. poolValue() reads the feed and returns the vault's base balance plus floor(quote balance * 1e18 / price). A zero price raises BadPrice. Arithmetic exceeding uint256 bounds reverts.\n\njoin(isQuote, amount) deposits the selected token from the caller. It rejects zero amount with ZeroAmount. Before the transfer it reads the price and pool balances. The deposit value is amount for base tokens or floor(amount * 1e18 / price) for quote tokens. A zero deposit value raises ZeroValue. If supply is zero, minted shares equal deposit value; otherwise minted shares equal floor(deposit value * supply / pool value). A zero pool value with outstanding shares raises ZeroValue, as does a zero share result. The transfer must return true or TransferFailed is raised. The caller receives the minted shares and Joined is emitted. Assets sent directly to the vault are included in pool value; when supply is zero, the first participant receives shares based only on the new deposit.\n\nexit(shares) burns the caller's shares and transfers floor(base balance * shares / supply) base units and floor(quote balance * shares / supply) quote units to the caller. Zero shares raises ZeroAmount and more shares than the caller owns raises InsufficientShares. Zero-valued individual outputs are allowed and skipped. A transfer returning false raises TransferFailed. Exited reports both outputs. A call to join or exit while another join or exit is active raises Busy. Failed calls leave all changes reverted. Constructor signature: constructor(address base_, address quote_, address feed_).",
+  "corpus_role": "benchmark"
+}

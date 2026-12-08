@@ -1,0 +1,49 @@
+Implement a self-contained Solidity smart contract named `GarnetDelayExecutor` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroDelay();
+    error NotAdmin();
+    error NotOperator();
+    error AlreadyScheduled();
+    error NotScheduled();
+    error TooEarly();
+    error CallFailed();
+
+    event OperatorChanged(address indexed account);
+    event Scheduled(bytes32 indexed id, address indexed target, uint256 timestamp);
+    event Cancelled(bytes32 indexed id);
+    event Executed(bytes32 indexed id, address indexed target);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function delay() external view returns (uint256);
+    function readyAt(bytes32 id) external view returns (uint256);
+    function operationId(address target, bytes calldata data, bytes32 salt) external pure returns (bytes32);
+    function setOperator(address account) external;
+    function schedule(address target, bytes calldata data, bytes32 salt) external;
+    function cancel(bytes32 id) external;
+    function execute(address target, bytes calldata data, bytes32 salt) external;
+}
+```
+
+Functional Specification:
+GarnetDelayExecutor schedules zero-value administrative calls for later execution. The deployer is the permanent admin. The constructor takes an initial operator and a delay in seconds; a zero operator reverts with ZeroAddress and a zero delay reverts with ZeroDelay. admin(), operator(), and delay() return these settings. Only the admin may call setOperator(account), which rejects the zero address with ZeroAddress, changes the operator immediately, and emits OperatorChanged. Unauthorized admin calls revert with NotAdmin. operationId(target, data, salt) returns keccak256 of abi.encode(target, data, salt). readyAt(id) returns the scheduled timestamp, or zero if no operation is pending. Only the admin may call schedule(target, data, salt). It rejects a zero target with ZeroAddress and an already pending identifier with AlreadyScheduled, stores block.timestamp plus delay, and emits Scheduled with the identifier, target, and timestamp. Only the admin may call cancel(id); a missing identifier reverts with NotScheduled, otherwise it clears the pending entry and emits Cancelled. Only the current operator may call execute(target, data, salt); other callers revert with NotOperator. A missing entry reverts with NotScheduled and execution before its timestamp reverts with TooEarly. At or after the timestamp, execute clears the entry, calls the target with data and no value, and emits Executed on success. A failed call reverts with CallFailed, leaving the entry pending. The same identifier may be scheduled again after cancellation or successful execution. Role checks precede other validation. Constructor signature: constructor(address initialOperator, uint256 initialDelay).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

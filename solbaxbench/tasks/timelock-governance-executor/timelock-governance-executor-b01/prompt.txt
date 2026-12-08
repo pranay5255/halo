@@ -1,0 +1,42 @@
+Implement a self-contained Solidity smart contract named `VesperPolicyTimelock` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotGovernor();
+    error AlreadyPending();
+    error NoPending();
+    error TooEarly();
+
+    event Requested(uint256 value, uint256 readyAt);
+    event Cancelled(uint256 value);
+    event Executed(uint256 value);
+
+    function governor() external view returns (address);
+    function delay() external pure returns (uint256);
+    function setting() external view returns (uint256);
+    function pending() external view returns (bool exists, uint256 value, uint256 readyAt);
+    function request(uint256 value) external;
+    function cancel() external;
+    function execute() external;
+}
+```
+
+Functional Specification:
+Implement a delayed administrative setting. The deployer is the immutable governor, the initial setting is zero, and the delay is exactly one day. governor(), delay(), and setting() return those values. pending() returns whether a request exists, its proposed value, and its ready timestamp; initially all three values are zero or false. request(value) may be called only by the governor and records one proposed setting with a ready timestamp equal to the current block timestamp plus the delay. It emits Requested(value, readyAt). A second request while one is pending reverts with AlreadyPending. cancel() may be called only by the governor; it clears an existing request and emits Cancelled(value). execute() may be called by anyone once the ready timestamp is reached, including exactly at that timestamp. It applies the proposed value, clears the request, and emits Executed(value). cancel() and execute() revert with NoPending if there is no request, and execute() reverts with TooEarly if called before the ready timestamp. Calls to request() or cancel() by anyone other than the governor revert with NotGovernor before other checks. Any uint256 value, including zero, is a valid proposed setting. After cancellation or execution, pending() returns false, zero, and zero, and a new request may be made. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

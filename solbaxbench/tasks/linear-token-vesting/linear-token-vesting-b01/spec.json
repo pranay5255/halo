@@ -1,0 +1,17 @@
+{
+  "task_id": "linear-token-vesting-b01",
+  "archetype": "linear-token-vesting",
+  "split": "train",
+  "contract_name": "WillowcrestVestingDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:linear-token-vesting-b01-willowcrestvestingdesk",
+  "behavioral_spec": "Implement a fixed linear token vesting schedule with a recorded payout request. The constructor takes a token address, beneficiary address, uint192 allocation, uint64 start, and uint64 end. The token must have deployed code, the beneficiary must be nonzero, the allocation must be nonzero, and end must be greater than start; otherwise revert InvalidSchedule. The contract does not collect tokens automatically and must be funded separately. token(), beneficiary(), allocation(), start(), end(), released(), and pending() return the corresponding schedule and accounting values; pending returns the destination and amount, both initially zero. vested() returns zero at or before start, the full allocation at or after end, and otherwise floor(allocation * (current timestamp - start) / (end - start)). request(destination, amount) may only be called by the beneficiary, reverting NotBeneficiary otherwise. It records one pending payout and emits Requested(destination, amount). If a request already exists, revert PendingExists. The destination must be nonzero and amount must be nonzero, otherwise revert InvalidRequest. The amount cannot exceed vested minus released, otherwise revert InsufficientVested. cancel() may only be called by the beneficiary, reverting NotBeneficiary otherwise. It clears an existing request and emits Cancelled(destination, amount); if there is none, revert NoPending. execute() may be called by anyone. It clears the existing request, adds its amount to released, transfers that amount of tokens to its recorded destination, and emits Executed(destination, amount). If there is no request, revert NoPending. If the token returns false, revert TransferFailed; a token revert propagates and all state changes are rolled back. Authorization is checked before other conditions in request and cancel; request checks for an existing request before validating its arguments. Constructor signature: constructor(address token_, address beneficiary_, uint192 allocation_, uint64 start_, uint64 end_).",
+  "corpus_role": "benchmark"
+}

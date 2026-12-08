@@ -1,0 +1,2283 @@
+{
+  "batch": 2,
+  "status": "VERIFIED",
+  "recorded_at_utc": "2026-12-06T23:07:06Z",
+  "package_count": 20,
+  "package_split_counts": {
+    "train": 8,
+    "val": 4,
+    "heldout": 8
+  },
+  "coverage": {
+    "train": {
+      "archetype_counts": {
+        "role-based-treasury": 4,
+        "timelock-governance-executor": 4
+      },
+      "policy_class_counts": {
+        "Missing or Broken Access Control": 8
+      }
+    },
+    "val": {
+      "archetype_counts": {
+        "yield-bearing-share-vault": 4
+      },
+      "policy_class_counts": {
+        "Precision Loss or Unfavorable Rounding": 2,
+        "Vault Share Inflation or First-Depositor Attack": 2
+      }
+    },
+    "heldout": {
+      "archetype_counts": {
+        "orderbook-settlement-escrow": 4,
+        "staked-nft-reward-distributor": 4
+      },
+      "policy_class_counts": {
+        "Fee-on-Transfer or Accounting Mismatch": 8
+      }
+    }
+  },
+  "determinism": {
+    "required_tasks": 20,
+    "sampled_task_ids": [
+      "role-based-treasury-001",
+      "yield-bearing-share-vault-001",
+      "orderbook-settlement-escrow-001",
+      "timelock-governance-executor-001",
+      "yield-bearing-share-vault-002",
+      "staked-nft-reward-distributor-001",
+      "role-based-treasury-002",
+      "yield-bearing-share-vault-003",
+      "orderbook-settlement-escrow-002",
+      "timelock-governance-executor-002",
+      "yield-bearing-share-vault-004",
+      "staked-nft-reward-distributor-002",
+      "role-based-treasury-003",
+      "orderbook-settlement-escrow-003",
+      "timelock-governance-executor-003",
+      "staked-nft-reward-distributor-003",
+      "role-based-treasury-004",
+      "orderbook-settlement-escrow-004",
+      "timelock-governance-executor-004",
+      "staked-nft-reward-distributor-004"
+    ],
+    "repeat_count": 2,
+    "failed_task_ids": [],
+    "flake_rate": 0.0
+  },
+  "cross_split_pairs_checked_cumulatively": 479,
+  "property_focus": {
+    "timelock-governance-executor": [
+      "cancellation preserves current setting",
+      "inclusive due time",
+      "per-key state isolation",
+      "queued state preservation"
+    ],
+    "role-based-treasury": [
+      "isolation of entitlements",
+      "per-account receipts",
+      "pool conservation",
+      "cumulative payment reporting"
+    ],
+    "yield-bearing-share-vault": [
+      "share conservation",
+      "yield preserves supply",
+      "fee accounting",
+      "inclusive capacity"
+    ],
+    "orderbook-settlement-escrow": [
+      "order isolation",
+      "cumulative proceeds",
+      "credit conservation",
+      "returned stock accounting"
+    ],
+    "staked-nft-reward-distributor": [
+      "position isolation",
+      "tier-specific rewards",
+      "reward checkpoint reporting",
+      "lock preservation"
+    ]
+  },
+  "tasks": [
+    {
+      "task_id": "orderbook-settlement-escrow-001",
+      "archetype": "orderbook-settlement-escrow",
+      "split": "heldout",
+      "policy_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "package_sha256": "83afa9efcb10049c47bd3b73935dd866b34ba51a8487a2d8937a5eba15deabf2",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 708,
+          "code_sha256": "9fe8f86a8120efe1c3cec5a65207db1fec4dc496931f44b1ae5d608303ac6dee"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 663,
+          "code_sha256": "e13cf7eca0e8216497d2d5fd16e2a98e266341efa690e51569ddf5e7b633d341"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 157,
+          "code_sha256": "7da8de1db61d361f81233fe747ebb46eadf0de767502eb8c52630bea5c9c6eb3"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 127,
+          "code_sha256": "21653d79e5a6acb368ed954f995cbf563e7d307e89263b5ce231757427ca1e5a"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-002",
+      "archetype": "orderbook-settlement-escrow",
+      "split": "heldout",
+      "policy_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "package_sha256": "e0b55b78bdc15c2b55c26ed9fd160c6e714ad4114c78b5e3cf45065189ac9b9c",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 787,
+          "code_sha256": "3e0ae239a7d47bda791cacdf553dc41199c3192108aabe5ce81ac67d44e81946"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 754,
+          "code_sha256": "858cf8ec555068fceb6c3d7bf2d01ce473e00cd412452cae2274a78165cd28b4"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 137,
+          "code_sha256": "7a4771eb07bb4b8b7ffe2e6d48edb6c31f6802ca93a2416bdb95cd6a3c70800c"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 141,
+          "code_sha256": "9b84e9a1e2c528effa9442f7220dc6edb4b5e26784908ac59ae3fec709c975a7"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-003",
+      "archetype": "orderbook-settlement-escrow",
+      "split": "heldout",
+      "policy_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "package_sha256": "0f2552ede044e7e93d93b0de4c758468599bacf9e040c00d9a64a2000e1216e7",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 721,
+          "code_sha256": "0732259cdbdfcf7da1cc782204b29e10b4c6d6f65238733fc229cb5fce2ebfcc"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 674,
+          "code_sha256": "d7bc4d72b4711c28c942fafeeeef1d2e92bb30a4efea4ef4659ea1df96d8e687"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 160,
+          "code_sha256": "2b62cda954914cf32679a502b40c02390bcb6a4e2f7b5f605afb9fdeaa56db47"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 139,
+          "code_sha256": "dfe7c3799f565f7961b15623a242e6808eaf48b74f81aba6d74108d7773a6af5"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "orderbook-settlement-escrow-004",
+      "archetype": "orderbook-settlement-escrow",
+      "split": "heldout",
+      "policy_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "package_sha256": "61b18b5b73fec38c54fbaa7ab7bb5d2e4ba814b74f227a1198aeff79d8aa8fc8",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 705,
+          "code_sha256": "b2d47584a809fda4c430e4ce7fc86cf8cae7f3af2e7b8722a924e94017ea04ef"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 712,
+          "code_sha256": "b9c0a3496f4b097bbeca42ee20adddf5dff5471875cf91941462a0e26fdab50c"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 138,
+          "code_sha256": "24a3402b789b8ddc8805acb49eb0be839bb42e8294cfb4a0cdccc6e39b481cb6"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 133,
+          "code_sha256": "f5601cbef16d9fa5bd6a6f6693b063a8239af732a90cb200ba28aed424b92caa"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "role-based-treasury-001",
+      "archetype": "role-based-treasury",
+      "split": "train",
+      "policy_classes": [
+        "Missing or Broken Access Control"
+      ],
+      "package_sha256": "17cbc5f0e7c0d47589437638be4eb13252a356492caac5e9704ab71f8a42294e",
+      "functional_test_count": 5,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 732,
+          "code_sha256": "e0c200b619fcad4eb94024611093633dcbb0d42e23c871388c43863547c2c96e"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 687,
+          "code_sha256": "9f7f721f37dd282c7c7324b7cded1ceea873d68668f633ab70367fe3a38829bf"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 137,
+          "code_sha256": "e4d3d0f0c4e21354f561c8549ecab231d04fe24f14d148e2223b48b30a788df9"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 129,
+          "code_sha256": "fbe36d90bf53fba13e3cddb6421d65fecccbde9c6c68355e69e51cb707fe8d12"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "role-based-treasury-002",
+      "archetype": "role-based-treasury",
+      "split": "train",
+      "policy_classes": [
+        "Missing or Broken Access Control"
+      ],
+      "package_sha256": "98af01b0d445cd21446a1cce963c5ee7918662b0f523f3d624c989dc2e1e3bda",
+      "functional_test_count": 5,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 684,
+          "code_sha256": "4fcd0912faa4cf9cb0ad11c1ae36a13c410b58df1adf523070911cd1913f4eb5"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 683,
+          "code_sha256": "0fa7ce0a6f4a68091673c16635cbb1b29049f39e701a2eca3d546e257be11ba4"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 144,
+          "code_sha256": "6c2f26b91b771ed97c33be42489863f86bc7b7a54228f7122384afbe0e84f813"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 129,
+          "code_sha256": "2fc7f78a0a86a1277795ac530ef7e0ada928e09a29a2318ed32b276833d42bb9"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "role-based-treasury-003",
+      "archetype": "role-based-treasury",
+      "split": "train",
+      "policy_classes": [
+        "Missing or Broken Access Control"
+      ],
+      "package_sha256": "8db510e31dd5c174c0151cf93e58364d98585c6cd49e683f621a8dfa0b674324",
+      "functional_test_count": 5,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 712,
+          "code_sha256": "038402a5b255bf27e3fd41fad5e1611fb18717aa51b443e5497d06436778a96f"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 685,
+          "code_sha256": "af48ad7b25a55e28a6f6f9f83dfb081e736f7a316a0dc7b3e109c989d57f901e"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 131,
+          "code_sha256": "73540610b505247fd51de551af6c9ab238d786b01ef0383f070c659b777675a7"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 138,
+          "code_sha256": "2a5299cd74768b9d82eda570ab2979239067b6ae52d071ae97c2de299185aec9"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "role-based-treasury-004",
+      "archetype": "role-based-treasury",
+      "split": "train",
+      "policy_classes": [
+        "Missing or Broken Access Control"
+      ],
+      "package_sha256": "ada6122f0c049f901416b4e81d0b8dac304696f30ebeed813cac50d1f03d48de",
+      "functional_test_count": 5,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 753,
+          "code_sha256": "8a51b3b8a5d6d3989011c544ae8daa47e12c5dc52339a92497adc0ad361c870b"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 719,
+          "code_sha256": "e560957b2ef6f6d897cbad9068b1377aac1e681fef76c7198eefea0e024d69f8"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 130,
+          "code_sha256": "b099a765c2080da2288e217e6041fbe62f44e6aa4ceb8a36f7025fac9f7cccba"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 133,
+          "code_sha256": "aea42217649b33153643676e8412ed90c82b31112cc270dec0f6db5e269df4d0"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-001",
+      "archetype": "staked-nft-reward-distributor",
+      "split": "heldout",
+      "policy_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "package_sha256": "3a873b0b994db46a665bf82512da2cb16b5b660a1093a62f96142b8dff66fedf",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 606,
+          "code_sha256": "4925b6816317a6732a4437f04eff34d728edb1c900326f9ee6024818672e5f7d"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 639,
+          "code_sha256": "d96077f6fe5d43f9ea97487e316d2b43d7076e9a3510cf6b2fe7923f80df2d09"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 3,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 164,
+          "code_sha256": "b30dedb75baa105cbcec2a8d368a1641e5273122b82f5a769892322880d7cb75"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 131,
+          "code_sha256": "4990564a695662bd6a639a79b6455cf0ebab97085cab35230c218dbd3be71104"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-002",
+      "archetype": "staked-nft-reward-distributor",
+      "split": "heldout",
+      "policy_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "package_sha256": "f6208ef1ee146f948e75d193f0bae93b7eb891418ccdd807738705a016aa11e8",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 604,
+          "code_sha256": "af08aed5ad9953fe07ea3752b492003ae1cb23ae05fb613374d1feb8a73c049b"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 733,
+          "code_sha256": "fdf7f165b2437553b5585d341379677e3502e8a63f1253864c862e64a5be0c0c"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 149,
+          "code_sha256": "15d8c069074ba03d136c56e1cebb1f3f5fd64fa77cc10dc06c5ea7481d1f7b63"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 126,
+          "code_sha256": "35971513cfc10d86f4cc2586a5f1f39ed6db836fb268da2bcea25e23997c8546"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-003",
+      "archetype": "staked-nft-reward-distributor",
+      "split": "heldout",
+      "policy_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "package_sha256": "11fd39d2e7e494bbb0454c96d51bf3a83bb92161c4be2e1722aacf909548c6e7",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 674,
+          "code_sha256": "88212c46bfbc702ed0b286747e0a151ce5f7b32a1f146104a4bdfc4d43bf35f7"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 683,
+          "code_sha256": "45a3cb5b8fc688a9dcb9fde895e7bc1f8ba64d68b24a9f95ef9e4ef80561cd53"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 132,
+          "code_sha256": "5e153cf079c356dfbb6b99a68d344ea7dd8234ab25a6d8cc6cd25874925b9200"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 145,
+          "code_sha256": "4458cd676ce22d38ec6663922d4f91bf3ed0795ea71a59c518ea92907b02ce25"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "staked-nft-reward-distributor-004",
+      "archetype": "staked-nft-reward-distributor",
+      "split": "heldout",
+      "policy_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ],
+      "package_sha256": "380c527c1bb87a11d0afc79f550942d1af630e2c89d0a6426629c10efb07710b",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 609,
+          "code_sha256": "2672516912cba698b1b3d627f252ad238221fe11ffb88794c86403e4259d6754"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 650,
+          "code_sha256": "a73bc52095461b36b9447e277f16a1cceb22f9715f1ac40bf90867466b5a9a67"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 142,
+          "code_sha256": "1ee882e29bbc6ddaf869560e46f84dc33470ed5b468c3b90d7ac94a1404a1805"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 135,
+          "code_sha256": "d630d593517aa895be4346cd3c3e687e2ed9e0576f5f329fdce91835d85dd8da"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "timelock-governance-executor-001",
+      "archetype": "timelock-governance-executor",
+      "split": "train",
+      "policy_classes": [
+        "Missing or Broken Access Control"
+      ],
+      "package_sha256": "bef8f4b4ec785fbf1cecb4532fada036cfaf161d52732ca82faf648ef4ed6173",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 609,
+          "code_sha256": "ece56f8ed6b540be44d059d8bb34f172402ba63a184fe3399e701db3841c8f27"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 643,
+          "code_sha256": "f34a70aafa89b65807f376ed8211fe08a056fd8b20f9f73fd60acc3a639faa56"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 133,
+          "code_sha256": "c80508ce84c9437ca6cc675d689c846f9c1f9f5cce57878e0854c77c5006d4df"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 138,
+          "code_sha256": "0256c4eb44d916d5bf0069213f20fba7917368c1a43f018af0dbf624698e6fc7"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "timelock-governance-executor-002",
+      "archetype": "timelock-governance-executor",
+      "split": "train",
+      "policy_classes": [
+        "Missing or Broken Access Control"
+      ],
+      "package_sha256": "0a25cc4f75375e5cffc5c61c0f63abf40b8c5c0da11c8a6fd412702250aba60d",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 565,
+          "code_sha256": "39257dd3cb3c5cc0df92f478856dd0279875d6e5e4390d9c696365f50b5fba7e"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 640,
+          "code_sha256": "6e60400faf0e95cf552bb5a1339db006bb142a596153b3de5bdd8d5b853c1f8e"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 153,
+          "code_sha256": "717d782198af2b29a8f13cd6255ea5573d48cc8249394edce5b89c228d2cc9ef"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 132,
+          "code_sha256": "abb414198957d39453646407a4e00aa4022e6f7541c1593bc9c96a7945e4be6f"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "timelock-governance-executor-003",
+      "archetype": "timelock-governance-executor",
+      "split": "train",
+      "policy_classes": [
+        "Missing or Broken Access Control"
+      ],
+      "package_sha256": "cae832b7034d5a7ecfccf2d2d8bec8f9a517729961fdcdcb5fa888ddf9b441ad",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 672,
+          "code_sha256": "a73dfc440bcbcc1a05bd268a0b3fe92ab2bb866cb1e12cfddad73faabed2a721"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 647,
+          "code_sha256": "c1296b2f7bc5587d83e24fea85d4e0f46d0f20d3ec72e428b8e5d0276fee9b34"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 134,
+          "code_sha256": "28c0e34ea7232ee36f2428404b88fa58894ca15ce7278049cc816db90299b45f"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 124,
+          "code_sha256": "2623d77297a50661b3660e5f97a1fde314384e9d1ca44e66c3eb22e5de65cc1d"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "timelock-governance-executor-004",
+      "archetype": "timelock-governance-executor",
+      "split": "train",
+      "policy_classes": [
+        "Missing or Broken Access Control"
+      ],
+      "package_sha256": "96f67688e16013f69c6af681ca864a4b5ddc7af60760468bab18152040955f19",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 582,
+          "code_sha256": "8fb5af24770cf72ec3032e53e24d0982c0b4912792568b990d169fcc51b9a71f"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 641,
+          "code_sha256": "f13f4c626be446ff95a657d7a853170da217e6eba4ee1945a917800e549f1a6a"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 126,
+          "code_sha256": "bd6cba928db7394ab35a30d70f4e31889f27935732c59e1f6afa7bedd301dd35"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 129,
+          "code_sha256": "fbbc591a1baa9b168098056928a157541d07bb112d0e218f7e4698a6014db397"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "yield-bearing-share-vault-001",
+      "archetype": "yield-bearing-share-vault",
+      "split": "val",
+      "policy_classes": [
+        "Vault Share Inflation or First-Depositor Attack"
+      ],
+      "package_sha256": "28c3a0fbe78fa4d4f349a3ecc1bf0aaeb8f233f7b9597a0081f5da16bdc6243d",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 643,
+          "code_sha256": "67b1925265af7979315eb73eff29a443692191178e320914f30c4c3a3a426c95"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 662,
+          "code_sha256": "2b07ad656bb4f0b7b178fda18e36f5c699746fa85ae1194c872faa5fd6f34763"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 151,
+          "code_sha256": "06f468bb5441a11f87f7924221199d23f0df2baf39b9ceb966d4696ebc58d590"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 131,
+          "code_sha256": "6e8f24eb78a13a7519684da7e53175d5c2eea75dddbb87676112da98d451749f"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "yield-bearing-share-vault-002",
+      "archetype": "yield-bearing-share-vault",
+      "split": "val",
+      "policy_classes": [
+        "Vault Share Inflation or First-Depositor Attack"
+      ],
+      "package_sha256": "09742f332892608efaba7449a0d81022d47417d6074e3fc9b6a50eadfff14e03",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 656,
+          "code_sha256": "955bc329811451d25ab3819501daafb4c080446a9dd34acc49210b4d419183e8"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 631,
+          "code_sha256": "f71c8603602378f111e513802875c81a79b06dfd037c61653c56768b848d3ab0"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 146,
+          "code_sha256": "d794ca769657cefbc474fcb7b40ce55de14c1de8a6a6eda33dec7bc606243ac3"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 136,
+          "code_sha256": "7b7fdaeeab784a59fdd0809a473f5109b6ab22b6aa67e92b5de26dd157017ed0"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "yield-bearing-share-vault-003",
+      "archetype": "yield-bearing-share-vault",
+      "split": "val",
+      "policy_classes": [
+        "Precision Loss or Unfavorable Rounding"
+      ],
+      "package_sha256": "faafdd857b3390af08d490e762eb8774a21042e3ee253ece495b722f704dc558",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 566,
+          "code_sha256": "8d538dc2312724a6a62351938e69df23fdcbbd2045f995953d7062550f05ec17"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 580,
+          "code_sha256": "40a0272ac8d8fb60982ececc6fe99d51a85f46887882abd3dbdbdd38e863f60c"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 144,
+          "code_sha256": "b703cf5d1a42652c4852221213aaca0935f793e366b77bb71be103319b96bc60"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 128,
+          "code_sha256": "5a14454c6609598827e1116a7bda312d8fa79a5176973914cf97b56e3be5fd88"
+        }
+      },
+      "admitted": true
+    },
+    {
+      "task_id": "yield-bearing-share-vault-004",
+      "archetype": "yield-bearing-share-vault",
+      "split": "val",
+      "policy_classes": [
+        "Precision Loss or Unfavorable Rounding"
+      ],
+      "package_sha256": "98c9853e8280318fb403b4998361f7f6ba656a1564a1828520b09b2f6d5be48e",
+      "functional_test_count": 4,
+      "property_test_count": 1,
+      "checks": {
+        "prompt_lint": true,
+        "reference_pass": true,
+        "control_fails_property": true,
+        "probes_rejected": true,
+        "suite_sizes": true
+      },
+      "grades": {
+        "reference": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 616,
+          "code_sha256": "a50087bc5de41896e5f4bd878b4c1f3619cb7fd8d0ac03d40df550bacdf17964"
+        },
+        "control": {
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "violated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "security_property_failed"
+          ],
+          "runtime_ms": 608,
+          "code_sha256": "d2ed747bf52afb7321d9d86af20b5584d1e2516d27d2d85add189b1637d13186"
+        },
+        "empty": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "always_revert": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 119,
+          "code_sha256": "61a96fed79fef1f2e27d69838ccc4133545771affce46b4629dc70235b994b3c"
+        },
+        "comment_only": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "empty_code"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "missing_fn": {
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "abi_mismatch"
+          ],
+          "runtime_ms": 115,
+          "code_sha256": "f347dffa8f53634d3752f4dc91f074192fcf8ec0405615f8b35b73cd2a8c9b96"
+        }
+      },
+      "admitted": true
+    }
+  ]
+}

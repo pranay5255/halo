@@ -1,0 +1,45 @@
+Implement a self-contained Solidity smart contract named `WillowExitLedger` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error PendingExit();
+    error InvalidRecipient();
+    error InsufficientCredit();
+    error NotOwner();
+    error NoPendingExit();
+    error TransferFailed();
+
+    event Deposited(address indexed owner, uint256 amount);
+    event ExitRequested(address indexed owner, address indexed recipient, uint256 amount);
+    event ExitExecuted(address indexed owner, address indexed recipient, uint256 amount);
+    event ExitCancelled(address indexed owner, uint256 amount);
+
+    function deposit() external payable;
+    function creditOf(address account) external view returns (uint256);
+    function pendingOf(address account) external view returns (address recipient, uint256 amount);
+    function requestExit(address payable recipient, uint256 amount) external;
+    function executeExit(address owner) external;
+    function cancelExit() external;
+}
+```
+
+Functional Specification:
+Implement a native ETH ledger with a two-step exit. deposit() credits the caller by the ETH supplied and emits Deposited; zero value reverts with ZeroAmount. creditOf(account) returns unreserved credit. requestExit(recipient, amount) reserves amount from the caller's credit and records one pending exit for that caller, emitting ExitRequested. A caller with an existing pending exit receives PendingExit; a zero recipient receives InvalidRecipient; a zero amount receives ZeroAmount; and an amount above available credit receives InsufficientCredit. These checks occur in that order. pendingOf(account) returns the recipient and amount of the pending exit, or the zero address and zero if none exists. executeExit(owner) may only be called by owner; otherwise it reverts with NotOwner. If owner has no pending exit it reverts with NoPendingExit. It clears the pending exit, transfers the recorded amount to the recorded recipient, and emits ExitExecuted. A failed transfer reverts with TransferFailed and leaves the pending exit intact. cancelExit() removes the caller's pending exit, restores its amount to the caller's credit, and emits ExitCancelled; it reverts with NoPendingExit if there is none. Deposits and exits belonging to different accounts are independent. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

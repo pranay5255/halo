@@ -1,0 +1,62 @@
+Implement a self-contained Solidity smart contract named `CitrineCollectibleExchange` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IERC721 {
+    function transferFrom(address from, address to, uint256 id) external;
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error AlreadyStaked();
+    error NotStaker();
+    error NoCredit();
+    error BadPrice();
+    error TransferFailed();
+    event Staked(address indexed account, uint256 indexed id);
+    event Credited(address indexed account, uint256 indexed id, uint256 amount);
+    event Exited(address indexed account, uint256 indexed id);
+    event Redeemed(address indexed account, uint256 quoteAmount, uint256 tokenAmount);
+    function stake(uint256 id) external;
+    function checkpoint(uint256 id) external;
+    function exit(uint256 id) external;
+    function exitBatch(uint256[] calldata ids) external;
+    function redeem() external;
+    function stakerOf(uint256 id) external view returns (address);
+    function creditOf(address account) external view returns (uint256);
+    function since(uint256 id) external view returns (uint256);
+}
+```
+
+Functional Specification:
+CitrineCollectibleExchange holds one collectible collection and pays a reward token. Its constructor takes the collection, reward token, and price feed addresses, in that order; each must be nonzero or it reverts with ZeroAddress. The feed returns reward-token base units per quote unit, scaled by 1e18. Each staked collectible accrues one quote unit per elapsed second. Anyone may fund the contract by transferring reward tokens to it directly.
+
+stake(id) transfers the collectible from the caller into the contract and starts accrual. It reverts with AlreadyStaked if that id is already recorded and emits Staked(account, id). checkpoint(id) adds the elapsed quote units for the caller's staked id to the caller's credit and restarts its accrual clock. exit(id) performs the same accounting, removes the stake, returns the collectible to the caller, and emits Exited(account, id). checkpoint and exit revert with NotStaker if the caller is not the recorded staker. Each accounting operation emits Credited(account, id, amount), including when amount is zero; exit emits it before Exited. exitBatch(ids) applies exactly the same accounting and collectible return as exit(id) to each listed id in order under the caller's own stakes, emits Credited and Exited once per id, and reverts with NotStaker when any listed id is not staked by the caller. Settlement stays a pull: exiting never moves reward tokens, so the batch always succeeds even when the reward token refuses or reverts payments to the caller, and every returned collectible is independent of the reward token's behavior. Reward tokens move only through redeem().
+
+redeem() converts all of the caller's credited quote units at the current feed price, rounding down after multiplication by the price and division by 1e18. It reverts with NoCredit if the credit is zero, BadPrice if the feed returns zero, and TransferFailed if the reward token returns false. On success it clears the credit, transfers the calculated token amount to the caller, and emits Redeemed(account, quoteAmount, tokenAmount). A rounded token amount of zero is allowed. A feed or token call that itself reverts propagates its revert. Arithmetic uses Solidity checked arithmetic.
+
+stakerOf(id) returns the recorded staker or zero, creditOf(account) returns settled quote credit, and since(id) returns the current accrual start timestamp or zero when not staked. Unsettled time is not included in creditOf. Constructor signature: constructor(address collection_, address reward_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

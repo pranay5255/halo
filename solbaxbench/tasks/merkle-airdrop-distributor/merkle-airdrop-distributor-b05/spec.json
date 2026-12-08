@@ -1,0 +1,17 @@
+{
+  "task_id": "merkle-airdrop-distributor-b05",
+  "archetype": "merkle-airdrop-distributor",
+  "split": "train",
+  "contract_name": "SageMeridianDistributor",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:merkle-airdrop-distributor-b05-sagemeridiandistributor",
+  "behavioral_spec": "Implement a fixed-allocation token distributor. The constructor takes a token address, a nonzero Merkle root, and a positive allocation limit. The deployer is the permanent admin; the initial operator is unset and claims initially are enabled. A zero token address or zero operator address reverts with ZeroAddress. A zero root or allocation limit reverts with InvalidAllocation. The contract does not collect tokens itself and must be funded separately.\n\nadmin(), operator(), token(), root(), limit(), distributed(), paused(), and claimed(index) return the corresponding values. setOperator(account) is callable only by the admin, checks for a nonzero account, updates the operator, and emits OperatorSet. setPaused(value) is callable only by the current operator, sets the claim status even if unchanged, and emits PauseSet. Unauthorized calls revert respectively with NotAdmin or NotOperator; these checks precede argument checks.\n\nAnyone may call claim(index, account, amount, proof) to pay account. First reject paused claims with Paused, then a zero account with ZeroAddress, a zero amount with InvalidAllocation, and a previously used index with AlreadyClaimed. The leaf is keccak256(abi.encode(index, account, amount)). For each proof element, hash the concatenation of the current hash and the element in ascending bytes32 order. If the resulting hash differs from root, revert InvalidProof. If the amount exceeds the remaining allocation, revert LimitExceeded. Mark the index claimed and add the amount to distributed before calling the token's transfer(account, amount). If the token returns false, revert TransferFailed; a revert or malformed return from the token propagates. On success emit Claimed with index, account, and amount. A reverted transfer leaves the claim and distributed total unchanged. All events index the parameters shown in the interface. Constructor signature: constructor(address token_, bytes32 root_, uint256 limit_).",
+  "corpus_role": "benchmark"
+}

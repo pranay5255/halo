@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `ReedbankStakePool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error NotAdmin();
+    error NotOperator();
+    error ZeroAddress();
+    error ZeroAmount();
+    error InsufficientStake();
+    error InsufficientRewards();
+    error TransferFailed();
+    event OperatorSet(address indexed account);
+    event RateSet(uint256 newRate);
+    event Staked(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+    event RewardsFunded(address indexed account, uint256 amount);
+    event Claimed(address indexed account, uint256 amount);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function token() external view returns (address);
+    function rate() external view returns (uint256);
+    function totalStaked() external view returns (uint256);
+    function rewardReserve() external view returns (uint256);
+    function stakeOf(address account) external view returns (uint256);
+    function earned(address account) external view returns (uint256);
+    function setOperator(address account) external;
+    function setRate(uint256 newRate) external;
+    function stake(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function fundRewards(uint256 amount) external;
+    function claim() external;
+}
+```
+
+Functional Specification:
+ReedbankStakePool holds one ERC20 token for principal and rewards. Its constructor takes a nonzero token address, records the deployer as admin, starts with no operator and a zero reward rate, and initializes the reward index at the deployment timestamp. The token is expected to have conventional transfer and transferFrom behavior and return a boolean. admin(), operator(), token(), rate(), totalStaked(), rewardReserve(), stakeOf(account), and earned(account) report the corresponding values. The admin alone may call setOperator(account), which permits the zero address to disable the role and emits OperatorSet. The operator alone may call setRate(newRate), which first records rewards through the current timestamp at the old rate, then sets the new rate and emits RateSet. The rate is the reward index increment per second; an account earns its stake multiplied by the index increase divided by 1e18, rounded down whenever that account is checkpointed. The index increases even when nobody is staked. earned includes uncheckpointed rewards calculated through the current timestamp. stake(amount) checkpoints the caller, transfers a positive amount from the caller, increases principal, and emits Staked. withdraw(amount) checkpoints the caller, decreases principal, transfers the positive amount to the caller, and emits Withdrawn; an amount above the caller's stake reverts with InsufficientStake. Anyone may call fundRewards(amount) to transfer a positive amount into the separate reward reserve, emitting RewardsFunded. claim() checkpoints the caller and transfers all accrued rewards, decreasing the reserve and emitting Claimed. A zero claim reverts with ZeroAmount, and a claim exceeding the reserve reverts with InsufficientRewards. Zero token address reverts with ZeroAddress. Non-admin role assignment reverts with NotAdmin and non-operator rate changes revert with NotOperator; role checks occur before other work. Zero amounts revert with ZeroAmount. A token operation returning false reverts with TransferFailed; token reverts propagate. Solidity checked arithmetic applies to all calculations. Constructor signature: constructor(address tokenAddress).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

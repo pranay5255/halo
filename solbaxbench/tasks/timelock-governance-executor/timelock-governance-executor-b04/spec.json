@@ -1,0 +1,17 @@
+{
+  "task_id": "timelock-governance-executor-b04",
+  "archetype": "timelock-governance-executor",
+  "split": "train",
+  "contract_name": "VesperRoleTimelock",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "DoS via Unbounded Loop or Push Payment"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:timelock-governance-executor-b04-vesperroletimelock",
+  "behavioral_spec": "VesperRoleTimelock schedules zero-value administrative calls for execution after a fixed delay. Its constructor takes nonzero admin and operator addresses and a nonzero delay in seconds; otherwise it reverts with InvalidConfig. The roles and delay never change. admin(), operator(), and delay() return those values. Only the admin may schedule or cancel operations; only the operator may execute them. An unauthorized caller receives Unauthorized before other checks. schedule(target, data) requires a nonzero target or reverts with InvalidTarget. It assigns an ID starting at 1 and increasing by one, stores the target, calldata, and earliest execution timestamp (the current timestamp plus delay), sets status to 1, emits Scheduled, and returns the ID. operation(id) returns the target, timestamp, status, and calldata; an unknown ID has zero values. Status 1 means pending, 2 means completed, 3 means canceled, and 4 means the scheduled call was attempted but its target reverted. cancel(id) requires a pending operation or reverts with NotPending; it sets status to 3 and emits Canceled. execute(ids) accepts one or more IDs, with no upper bound on the batch size, or reverts with InvalidBatch for an empty list. In order, each ID must be pending or the call reverts with NotPending, and the current timestamp must be at least its stored timestamp or the call reverts with TooEarly. The operation is marked completed and its target is called with the stored calldata and no native value. A successful call emits Executed. A call whose target reverts must not block the rest of the batch: that operation is marked with status 4, ExecutionFailed is emitted for it, and processing continues with the remaining IDs, so a single reverting target can never deny execution to other ready operations. Only the ordering checks are atomic: an unissued, already completed, canceled, or not yet ready ID reverts the whole call, so duplicate IDs in one batch revert with NotPending. A reverting target never rolls back the operations that already completed in the same call. Calls to a target without code can succeed under ordinary EVM call rules. The contract has no payable entry point. Constructor signature: constructor(address admin_, address operator_, uint256 delay_).",
+  "corpus_role": "benchmark"
+}

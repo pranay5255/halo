@@ -1,0 +1,17 @@
+{
+  "task_id": "constant-product-mini-amm-b07",
+  "archetype": "constant-product-mini-amm",
+  "split": "train",
+  "contract_name": "SycamoreOffsetPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Vault Share Inflation or First-Depositor Attack"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:constant-product-mini-amm-b07-offset-share-pool",
+  "behavioral_spec": "Implement a two-token liquidity pool that issues transferable-free pool shares and charges a flat 0.30 percent swap fee. The constructor takes the two token addresses and exposes them through tokenX() and tokenY(); a zero address reverts with ZeroAddress. reserveX() and reserveY() return the pool's current token balances, which are the live balances the pool holds, and every share price is derived from those balances so that tokens transferred to the pool directly are treated as part of the pool. totalShares() returns shares in circulation and balanceOf(account) returns an account's shares.\n\ndeposit(amountX, amountY) pulls both amounts from the caller, mints shares, and emits Deposited with the caller, both amounts and the minted shares. A zero amount on either side reverts with ZeroAmount, a failed token transfer reverts with TransferFailed, and a deposit that would mint zero shares reverts with InsufficientReserves. Shares are priced with a virtual-share offset: for the X side the candidate share count is amountX multiplied by the sum of totalShares() and 1000000 divided by the pool's X balance plus one, the Y side uses the same expression with the Y balance, and the deposited shares are the smaller of the two candidates, with every division truncating toward zero. The offset makes the very first deposit mint 1000000 shares per unit, so a one-unit deposit is still a positive share amount. The economic outcome this must guarantee is that a direct token donation cannot dilute a later depositor: if one account deposits 1 unit of each token, a further 1000000 units of each token are then transferred straight to the pool, and a second account then deposits 1000000 units of each token, that second account must receive positive shares and must recover at least 99 percent of both deposited amounts when it immediately redeems every share it received.\n\nredeem(shares) burns the caller's shares and sends back both tokens pro rata to the same offset pricing, and emits Redeemed with the caller, shares and both amounts. It reverts with ZeroAmount for zero shares or when both computed amounts round to zero, InsufficientShares when the caller holds fewer shares than requested, and TransferFailed when a token transfer returns false. A redemption must never pay out more than the pool holds.\n\nswap(tokenIn, amountIn, minOut) accepts only tokenX() or tokenY() and reverts with InvalidToken otherwise. It reverts with ZeroAmount for a zero input, InsufficientReserves when either reserve is zero, SlippageExceeded when the computed output is below minOut, and TransferFailed when a transfer returns false. It pulls amountIn, keeps 0.30 percent of it as the fee by using 9970/10000 of the input in the constant-product formula output = outReserve * effectiveIn / (inReserve + effectiveIn), sends the output to the caller, and emits Swapped with the caller, the input token, the input amount and the output amount. Constructor signature: constructor(address tokenXAddress, address tokenYAddress).",
+  "corpus_role": "benchmark"
+}

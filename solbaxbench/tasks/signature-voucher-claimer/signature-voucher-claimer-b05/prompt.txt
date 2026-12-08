@@ -1,0 +1,52 @@
+Implement a self-contained Solidity smart contract named `ThistleVoucherDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidAddress();
+    error InvalidAmount();
+    error NotAdmin();
+    error NotOperator();
+    error Expired();
+    error Used();
+    error LimitExceeded();
+    error InvalidSignature();
+    error TransferFailed();
+    event OperatorSet(address indexed account);
+    event SignerSet(address indexed account);
+    event Claimed(address indexed account, uint256 indexed nonce, uint256 amount);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function signer() external view returns (address);
+    function token() external view returns (address);
+    function limit() external view returns (uint256);
+    function distributed() external view returns (uint256);
+    function used(address account, uint256 nonce) external view returns (bool);
+    function setOperator(address account) external;
+    function setSigner(address account) external;
+    function claim(uint256 amount, uint256 nonce, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external;
+}
+```
+
+Functional Specification:
+Implement a token voucher desk. The constructor takes a token address, initial signing address, and positive allocation limit; the deployer is the admin and the initial operator is zero. Zero token or signing addresses revert with InvalidAddress, and a zero limit reverts with InvalidAmount. The token must implement transfer(address,uint256) returning a boolean. admin(), operator(), signer(), token(), limit(), distributed(), and used(account, nonce) expose the corresponding values. setOperator(account) may only be called by the admin, otherwise it reverts with NotAdmin; it permits zero to disable the operator and emits OperatorSet. setSigner(account) may only be called by the current operator, otherwise it reverts with NotOperator; zero reverts with InvalidAddress, and a successful change emits SignerSet. claim(amount, nonce, deadline, v, r, s) pays tokens to the caller using a voucher signed by the current signer. The signed digest is keccak256 of the Ethereum signed message prefix for 32 bytes followed by keccak256(abi.encode(block.chainid, address(this), caller, amount, nonce, deadline)). The signature must have v equal to 27 or 28, s no greater than the secp256k1 half order, and recover the current signer; otherwise claim reverts with InvalidSignature. A zero amount reverts with InvalidAmount, a timestamp greater than deadline with Expired, a previously used caller and nonce pair with Used, and an amount exceeding the remaining allocation with LimitExceeded. These checks occur in that order before signature validation. On success the pair is marked used, distributed increases by amount, the token is transferred to the caller, and Claimed is emitted. A false token transfer result reverts with TransferFailed; a token call that itself reverts propagates its revert. State changes are rolled back if payment fails. Constructor signature: constructor(address token_, address signer_, uint256 limit_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

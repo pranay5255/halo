@@ -1,0 +1,46 @@
+Implement a self-contained Solidity smart contract named `UmberLotSale` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IPriceFeed {
+    function latestRate() external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroLots();
+    error InsufficientInventory(uint256 requested, uint256 remaining);
+    error InsufficientPayment(uint256 required, uint256 provided);
+    error ZeroRate();
+    error RefundFailed();
+    error InvalidDuration();
+    error InvalidPrices();
+    error ZeroInventory();
+
+    event LotPurchased(address indexed buyer, uint256 lots, uint256 tokenValue, uint256 paid, uint256 refunded);
+
+    function buy(uint256 lots) external payable;
+    function currentPrice() external view returns (uint256);
+    function remainingLots() external view returns (uint256);
+    function lotsSold() external view returns (uint256);
+    function priceFeed() external view returns (IPriceFeed);
+}
+```
+
+Functional Specification:
+Implement a timed Dutch lot sale that disposes of a fixed inventory of identical lots. Each lot is quoted in token units at a unit price that decreases linearly from startPrice at the sale start to endPrice once duration seconds have elapsed, and stays at endPrice afterwards. Buyers pay in native ETH: buy(lots) reads the current exchange rate from an external price feed (wei of ETH per whole token unit, 18 decimals), converts the lot value tokenValue = currentPrice() * lots into ETH, and rounds the required payment up to the next whole wei so the sale never accepts less than the full converted value. buy reverts with ZeroLots for zero lots, InsufficientInventory when lots exceed remainingLots(), ZeroRate when the feed returns zero, and InsufficientPayment when msg.value is below the required amount; any excess ETH above the required amount is refunded to the buyer, and a failed refund reverts with RefundFailed. Each successful purchase increases lotsSold(), decreases remainingLots(), and emits LotPurchased(buyer, lots, tokenValue, paid, refunded). The constructor reverts with InvalidDuration for a zero duration, InvalidPrices when startPrice is below endPrice, and ZeroInventory for a zero lot count. currentPrice() returns the current unit price, remainingLots() the unsold lot count, lotsSold() the number of lots sold, and priceFeed() the feed address. Constructor signature: constructor(uint256 startPrice_, uint256 endPrice_, uint256 duration_, uint256 totalLots_, IPriceFeed feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

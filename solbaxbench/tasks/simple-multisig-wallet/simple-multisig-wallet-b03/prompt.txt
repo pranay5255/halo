@@ -1,0 +1,79 @@
+Implement a self-contained Solidity smart contract named `CypressTierMultisig` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotSigner();
+    error ZeroAddress();
+    error DuplicateSigner();
+    error BadThreshold();
+    error InvalidTransaction();
+    error AlreadyApproved();
+    error ThresholdNotMet();
+    error AlreadyExecuted();
+    error InvalidFeeSchedule();
+    error ZeroAmount();
+    error TransferFailed();
+
+    event Deposit(address indexed from, uint256 amount);
+    event FeeCollectorUpdated(address indexed collector);
+    event FeeScheduleUpdated(uint256 firstBreakpoint, uint256 secondBreakpoint, uint256 firstFeeBps, uint256 secondFeeBps, uint256 thirdFeeBps);
+    event TransactionSubmitted(uint256 indexed txId, address indexed proposer, address indexed to, uint256 value, bytes data);
+    event TransactionApproved(uint256 indexed txId, address indexed signer, uint256 approvals);
+    event TransactionExecuted(uint256 indexed txId, address indexed executor, address indexed to, uint256 grossValue, uint256 feePaid);
+
+    function admin() external view returns (address);
+    function feeCollector() external view returns (address);
+    function threshold() external view returns (uint256);
+    function signerCount() external view returns (uint256);
+    function isSigner(address account) external view returns (bool);
+    function cumulativeVolume() external view returns (uint256);
+    function currentFeeBps() external view returns (uint256);
+    function transactionCount() external view returns (uint256);
+    function approvedBy(uint256 txId, address account) external view returns (bool);
+    function walletBalance() external view returns (uint256);
+    function getTransaction(uint256 txId) external view returns (address to, uint256 value, bytes memory data, uint256 approvals, bool executed);
+    function deposit() external payable;
+    function setFeeCollector(address account) external;
+    function setFeeSchedule(uint256 firstBreakpoint, uint256 secondBreakpoint, uint256 firstFeeBps, uint256 secondFeeBps, uint256 thirdFeeBps) external;
+    function submitTransaction(address to, uint256 value, bytes calldata data) external returns (uint256 txId);
+    function approveTransaction(uint256 txId) external;
+    function executeTransaction(uint256 txId) external;
+}
+```
+
+Functional Specification:
+Implement a native ETH multi signer wallet with a fixed approval threshold and a volume based fee schedule. The constructor receives an array of signer accounts, a required approval count, an initial fee collector, two cumulative volume breakpoints, and three fee rates in basis points. At deployment there must be at least one signer, every signer address must be nonzero and unique, the threshold must be between 1 and the number of signers, the fee collector must be nonzero, the first breakpoint must be strictly below the second breakpoint, and each fee rate must be at most 10,000. The deployer becomes the admin account.
+
+Signers may submit outbound transactions with submitTransaction(to, value, data). The target address must be nonzero. The call stores the target, ETH amount, arbitrary calldata, an executed flag, and an approval count that starts at zero. It emits TransactionSubmitted with the new transaction id, proposer, target, value, and data.
+
+Signers may approve a stored transaction with approveTransaction(txId). The transaction id must exist, the transaction must not already be executed, and the same signer may not approve the same transaction twice. On success the approval count increases by one and TransactionApproved is emitted with the transaction id, signer, and updated approval count.
+
+A signer may execute a stored transaction with executeTransaction(txId) once its approval count is at least the fixed threshold. The transaction id must exist, the transaction must not already be executed, and a transaction below the threshold must revert. The contract calculates the active fee rate from cumulative executed volume before the current execution: if cumulative volume is below the first breakpoint, use the first fee rate; otherwise if cumulative volume is below the second breakpoint, use the second fee rate; otherwise use the third fee rate. The fee is value multiplied by the active basis points divided by 10,000 using integer division toward zero. The transaction is then marked executed, cumulative volume increases by the full value, fee amount is sent to the fee collector when nonzero, and the remaining ETH is sent to the target using the stored calldata. Any failed value transfer or target call reverts. On success TransactionExecuted is emitted with the transaction id, executor, target, gross value, and fee paid.
+
+Anyone may fund the wallet with deposit() by sending native ETH. A zero value deposit reverts. On success Deposit is emitted with the sender and amount.
+
+The admin may change the fee collector with setFeeCollector(account). The new collector must be nonzero. On success FeeCollectorUpdated is emitted with the new collector.
+
+The admin may replace the full fee schedule with setFeeSchedule(firstBreakpoint, secondBreakpoint, firstFeeBps, secondFeeBps, thirdFeeBps). The first breakpoint must be strictly below the second breakpoint and each fee rate must be at most 10,000. On success FeeScheduleUpdated is emitted with the new values.
+
+View functions expose the admin, fee collector, threshold, number of signers, whether an address is a signer, cumulative executed volume, current fee basis points under the present cumulative volume, total stored transaction count, whether a signer already approved a transaction, the contract ETH balance, and transaction details through getTransaction(txId), which returns target, value, data, approval count, and executed flag for an existing transaction and reverts for a missing id.
+
+Custom errors: NotAdmin when a non admin calls an admin only function; NotSigner when a non signer calls a signer only function; ZeroAddress for any required nonzero address that is zero; DuplicateSigner when the constructor receives the same signer twice; BadThreshold when the threshold is out of range; InvalidTransaction when a transaction id does not exist; AlreadyApproved when the same signer approves the same transaction twice; ThresholdNotMet when execution is attempted before enough approvals; AlreadyExecuted when an action requires a pending transaction but the transaction is already executed; InvalidFeeSchedule when breakpoints or fee rates are invalid; ZeroAmount when deposit is called without ETH; and TransferFailed when either the fee payment or target call does not complete. Constructor signature: constructor(address[] memory signers_, uint256 threshold_, address initialFeeCollector, uint256 firstBreakpoint, uint256 secondBreakpoint, uint256 firstFee, uint256 secondFee, uint256 thirdFee).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,40 @@
+Implement a self-contained Solidity smart contract named `DriftwoodBatchVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error EmptyBatch();
+    error LengthMismatch();
+    error ZeroEntryAmount(uint256 index);
+    error InsufficientBalance();
+    error TransferFailed(uint256 index, address recipient, uint256 amount);
+
+    event Deposited(address indexed account, uint256 amount);
+    event Distribution(address indexed sender, address indexed recipient, uint256 index, uint256 amount);
+
+    function deposit() external payable;
+    function distribute(address[] calldata recipients, uint256[] calldata amounts) external;
+    function balanceOf(address account) external view returns (uint256);
+    function totalTracked() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native-asset vault that credits each depositor and lets a credited account send several native payouts in one call. deposit() accepts the native value sent with the call, credits the sender by that amount, increases the tracked total, and emits Deposited. It reverts with ZeroAmount when no value is sent. distribute(address[] recipients, uint256[] amounts) processes a batch of native payouts funded from the caller's credited balance. It reverts with EmptyBatch when the batch has no entries, with LengthMismatch when the two arrays have different lengths, with ZeroEntryAmount(index) when any entry amount is zero, with InsufficientBalance when the sum of all entry amounts exceeds the caller's credited balance, and with TransferFailed(index, recipient, amount) when sending native value for an entry does not succeed. On success, it reduces the caller's credited balance and the tracked total by the summed amount, sends each listed amount of native value to the matching recipient, and emits Distribution for each entry in order. balanceOf(account) returns the credited balance for that account, and totalTracked() returns the total credited native amount still held for all accounts. The contract has no receive function, so normal funding is done through deposit(). Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,265 @@
+"""CPU verification that both Halo Offline GRPO configs carry only declared keys and agree with runtime_settings.
+
+No torch, no GPU, no Modal: the key set comes from Halo's own dataclass source (``scripts/halo_config_schema.py``),
+so a typo like ``gradient_checkpointing_use_reentrant`` or an undeclared ``drop_degenerate_groups`` fails here instead
+of after a checkpoint has been paid for.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import unittest
+
+import yaml
+
+from scripts import halo_config_schema as schema
+from scripts import runtime_settings as runtime
+
+ROOT = Path(__file__).resolve().parents[1]
+EVIDENCE = ROOT / "gate_evidence" / "G4" / "offline_grpo_config_cpu_check.json"
+
+
+class _NoDuplicatesLoader(yaml.SafeLoader):
+    """A YAML loader that refuses a repeated key: ``safe_load`` would keep the last one silently."""
+
+
+def _construct_mapping(loader, node, deep=False):
+    mapping = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in mapping:
+            raise AssertionError(f"duplicate key {key!r} in the YAML")
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
+
+
+_NoDuplicatesLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_mapping)
+
+
+def load_yaml(path: Path) -> dict:
+    return yaml.load(path.read_text(encoding="utf-8"), Loader=_NoDuplicatesLoader)
+
+
+class SchemaResolutionTest(unittest.TestCase):
+    """What Halo's offline script accepts, read from its source instead of guessed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.resolved = schema.resolve()
+        cls.accepted = set(cls.resolved["accepted_keys"]) | set(cls.resolved["external_keys"])
+
+    def test_roots_are_the_four_dataclasses_the_script_parses(self):
+        self.assertIn("halo.configs.grpo_offline.OfflineGRPOConfig", self.resolved["roots"])
+        self.assertIn("halo.configs.grpo_offline.OfflineGRPOScriptArguments", self.resolved["roots"])
+
+    def test_offline_config_fields_are_reachable(self):
+        for key in (
+            "max_prompt_length",
+            "max_completion_length",
+            "advantage_method",
+            "loss_type",
+            "kl_beta",
+            "min_log_prob",
+            "initial_min_log_prob",
+            "drop_degenerate_groups",
+        ):
+            self.assertIn(key, self.resolved["accepted_keys"], key)
+            self.assertEqual(self.resolved["accepted_keys"][key], "halo.configs.grpo_offline.OfflineGRPOConfig")
+
+    def test_inherited_bundles_are_reachable(self):
+        self.assertEqual(
+            self.resolved["accepted_keys"]["use_chunked_grpo_logprobs"],
+            "halo.configs.grpo.ChunkedLogprobsArguments",
+        )
+
+    def test_script_arguments_are_reachable(self):
+        for key in ("chat_template", "force_chat_template", "dataset", "moe_balancing", "test_size"):
+            self.assertEqual(
+                self.resolved["accepted_keys"][key], "halo.configs.script_arguments.CommonScriptArguments"
+            )
+        self.assertEqual(
+            self.resolved["accepted_keys"]["expert_parallel_size"],
+            "halo.configs.parallelism_arguments.ParallelismArguments",
+        )
+
+    def test_init_false_field_is_not_a_key(self):
+        self.assertNotIn("max_length", self.accepted)
+        self.assertEqual(self.resolved["rejected_keys"]["max_length"]["reason"].split(":")[0], "field(init=False)")
+
+    def test_class_vars_are_not_keys(self):
+        self.assertIn("PROJECT_NAME", self.resolved["rejected_keys"])
+        self.assertIn("RETIRED_CHOICES", self.resolved["rejected_keys"])
+
+    def test_the_retired_and_on_policy_keys_are_not_on_the_offline_surface(self):
+        # num_generations belongs to the on-policy rollout configs; the rollout_* knobs to the async trainers.
+        self.assertNotIn("num_generations", self.accepted)
+        self.assertNotIn("rollout_max_thinking_tokens", self.accepted)
+
+    def test_the_flat_gradient_checkpointing_switch_is_not_declared(self):
+        self.assertNotIn("gradient_checkpointing_use_reentrant", self.accepted)
+        self.assertIn("gradient_checkpointing_kwargs", self.accepted)
+
+    def test_every_external_base_has_a_recorded_field_list(self):
+        for base in self.resolved["external_bases"]:
+            self.assertIn(base, schema.EXTERNAL_FIELDS)
+
+
+class ConfigFileTest(unittest.TestCase):
+    """Both pinned YAML configs, key by key."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.resolved = schema.resolve()
+        cls.accepted = set(cls.resolved["accepted_keys"]) | set(cls.resolved["external_keys"])
+        cls.settings = runtime.load_raw()
+
+    def config(self, mode_name: str) -> dict:
+        mode = self.settings["modes"][mode_name]
+        return load_yaml(ROOT / mode["halo_config"])
+
+    def test_zero_unknown_keys_in_the_thinking_on_config(self):
+        data = self.config("thinking_on_capped")
+        self.assertEqual(sorted(set(data) - self.accepted), [])
+
+    def test_zero_unknown_keys_in_the_thinking_off_config(self):
+        data = self.config("thinking_off")
+        self.assertEqual(sorted(set(data) - self.accepted), [])
+
+    def test_no_config_carries_the_flat_reentrant_switch(self):
+        for mode_name in runtime.MODES:
+            self.assertNotIn("gradient_checkpointing_use_reentrant", self.config(mode_name))
+
+    def test_reentrant_gradient_checkpointing_is_the_nested_dict(self):
+        for mode_name in runtime.MODES:
+            data = self.config(mode_name)
+            self.assertIs(data["gradient_checkpointing"], True)
+            self.assertEqual(data["gradient_checkpointing_kwargs"], {"use_reentrant": True})
+
+    def test_each_config_matches_the_shared_runtime_settings(self):
+        for mode_name in runtime.MODES:
+            mode = runtime.resolve_mode(mode_name)
+            data = self.config(mode_name)
+            expected = runtime.halo_yaml_expectations(mode)
+            for key, value in expected.items():
+                self.assertEqual(data[key], value, f"{mode_name}: {key}")
+
+    def test_completion_budget_divides_between_thinking_and_answer(self):
+        on = self.config("thinking_on_capped")
+        off = self.config("thinking_off")
+        self.assertEqual(on["max_completion_length"], 8192)
+        self.assertEqual(off["max_completion_length"], 6144)
+        self.assertEqual(on["max_prompt_length"], off["max_prompt_length"])
+
+    def test_thinking_off_declares_no_enable_thinking_key(self):
+        off = self.config("thinking_off")
+        self.assertNotIn("enable_thinking", off)
+        self.assertNotIn("thinking_token_budget", off)
+
+    def test_the_training_pins_the_runbook_requires(self):
+        for mode_name in runtime.MODES:
+            data = self.config(mode_name)
+            self.assertEqual(data["advantage_method"], "z_norm")
+            self.assertEqual(data["loss_type"], "dapo")
+            self.assertAlmostEqual(data["kl_beta"], 0.04)
+            self.assertAlmostEqual(data["initial_min_log_prob"], -0.5)
+            self.assertAlmostEqual(data["min_log_prob"], -3.0)
+            self.assertIs(data["drop_degenerate_groups"], True)
+            self.assertIs(data["use_chunked_grpo_logprobs"], True)
+            self.assertEqual(data["attn_implementation"], "sdpa")
+            self.assertEqual(data["moe_balancing"], "none")
+            self.assertEqual(data["expert_parallel_size"], 4)
+            self.assertAlmostEqual(data["learning_rate"], 5.0e-06)
+            self.assertIs(data["save_only_model"], True)
+            self.assertEqual(data["report_to"], "none")
+
+    def test_the_model_revision_is_pinned_in_both_configs(self):
+        for mode_name in runtime.MODES:
+            data = self.config(mode_name)
+            self.assertEqual(data["model_revision"], self.settings["model"]["model_revision"])
+            self.assertEqual(len(data["model_revision"]), 40)
+
+
+class RuntimeSettingsTest(unittest.TestCase):
+    """The shared settings file is the single source of truth, and it validates."""
+
+    def test_settings_validate(self):
+        runtime.validate_settings(runtime.load_raw())
+
+    def test_two_pinned_modes_with_their_arithmetic(self):
+        on = runtime.resolve_mode("thinking_on_capped")
+        off = runtime.resolve_mode("thinking_off")
+        self.assertIs(on.enable_thinking, True)
+        self.assertEqual(on.thinking_token_budget, 4096)
+        self.assertEqual(on.max_answer_tokens, 4096)
+        self.assertEqual(on.max_tokens, on.max_completion_length)
+        self.assertIs(off.enable_thinking, False)
+        self.assertIsNone(off.thinking_token_budget)
+        self.assertEqual(off.max_tokens, off.max_completion_length)
+        self.assertTrue(on.store_reasoning_content)
+        self.assertFalse(off.store_reasoning_content)
+
+    def test_vllm_field_names_are_halos(self):
+        on = runtime.resolve_mode("thinking_on_capped")
+        off = runtime.resolve_mode("thinking_off")
+        self.assertEqual(on.vllm_request_fields()["chat_template_kwargs"], {"enable_thinking": True})
+        self.assertEqual(on.vllm_request_fields()["thinking_token_budget"], 4096)
+        self.assertNotIn("thinking_token_budget", off.vllm_request_fields())
+        self.assertEqual(off.vllm_request_fields()["chat_template_kwargs"], {"enable_thinking": False})
+        capture = runtime.request_fields(on, temperature=0.6, top_p=0.95, seed=0, capture_token_ids=True)
+        # Halo's spelling for the server's own ids, not a client-side re-render.
+        self.assertIs(capture["return_token_ids"], True)
+        self.assertIs(capture["logprobs"], True)
+        self.assertEqual(capture["top_logprobs"], 0)
+
+    def test_vendored_template_is_byte_identical_to_halos(self):
+        settings = runtime.load_raw()
+        vendored = ROOT / settings["template"]["vendored_chat_template"]
+        digest = hashlib.sha256(vendored.read_bytes()).hexdigest()
+        self.assertEqual(digest, settings["template"]["sha256"])
+        halo_template = runtime.HALO_ROOT / settings["template"]["halo_chat_template"]
+        if halo_template.is_file():
+            self.assertEqual(hashlib.sha256(halo_template.read_bytes()).hexdigest(), digest)
+
+    def test_a_broken_completion_budget_is_refused(self):
+        settings = json.loads(json.dumps(runtime.load_raw()))
+        settings["modes"]["thinking_on_capped"]["max_completion_length"] = 6144
+        with self.assertRaises(runtime.RuntimeSettingsError):
+            runtime.validate_settings(settings)
+
+    def test_a_thinking_budget_without_thinking_is_refused(self):
+        settings = json.loads(json.dumps(runtime.load_raw()))
+        settings["modes"]["thinking_off"]["thinking_token_budget"] = 512
+        with self.assertRaises(runtime.RuntimeSettingsError):
+            runtime.validate_settings(settings)
+
+    def test_an_unknown_mode_is_refused(self):
+        with self.assertRaises(runtime.RuntimeSettingsError):
+            runtime.resolve_mode("thinking_maybe")
+
+
+class ConfigCheckEvidenceTest(unittest.TestCase):
+    """The CPU audit artifact stays in sync with the resolver's own answer."""
+
+    def test_evidence_file_matches_the_current_schema(self):
+        self.assertTrue(EVIDENCE.is_file(), f"missing {EVIDENCE}; run scripts/halo_config_schema.py --output")
+        recorded = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+        current = schema.build_report()
+        self.assertEqual(recorded["accepted_key_count"], current["accepted_key_count"])
+        self.assertEqual(recorded["accepted_halo_keys"], current["accepted_halo_keys"])
+        self.assertEqual(recorded["rejected_keys"], current["rejected_keys"])
+        self.assertIn("max_length", recorded["rejected_keys"])
+        self.assertIn("accepted_external_keys", recorded)
+
+    def test_evidence_records_both_configs(self):
+        recorded = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+        configs = recorded.get("configs")
+        self.assertIsInstance(configs, dict)
+        self.assertEqual(sorted(configs), sorted(runtime.MODES))
+        for mode_name, entry in configs.items():
+            self.assertEqual(entry["unknown_keys"], [], mode_name)
+
+
+if __name__ == "__main__":
+    unittest.main()

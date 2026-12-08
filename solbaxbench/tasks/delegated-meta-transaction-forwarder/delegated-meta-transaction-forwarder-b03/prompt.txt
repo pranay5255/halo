@@ -1,0 +1,63 @@
+Implement a self-contained Solidity smart contract named `AuricSigRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    struct Request {
+        address from;
+        address to;
+        uint256 value;
+        bytes data;
+        uint256 nonce;
+        uint256 deadline;
+    }
+
+    error NotAdmin();
+    error NotRelayer();
+    error ZeroAddress();
+    error ZeroAmount();
+    error Expired();
+    error InvalidNonce();
+    error InvalidSignature();
+    error InsufficientBalance();
+    error ActionFailed();
+    error InvalidTier();
+
+    event Deposited(address indexed account, uint256 amount);
+    event RelayerUpdated(address indexed account, bool allowed);
+    event Executed(address indexed from, address indexed relayer, address indexed to, uint256 value, uint256 fee, uint256 nonce);
+    event TierChanged(address indexed account, uint8 newTier);
+
+    function admin() external view returns (address);
+    function isRelayer(address account) external view returns (bool);
+    function balances(address account) external view returns (uint256);
+    function volumeOf(address account) external view returns (uint256);
+    function nonceOf(address account) external view returns (uint256);
+    function feePot() external view returns (uint256);
+    function tierOf(address account) external view returns (uint8);
+    function tierFeeBps(uint8 tier) external view returns (uint256);
+    function requestDigest(Request calldata req) external view returns (bytes32);
+    function deposit() external payable;
+    function setRelayer(address account, bool allowed) external;
+    function execute(Request calldata req, bytes calldata signature) external returns (bool);
+}
+```
+
+Functional Specification:
+Implement a delegated meta-transaction forwarder for signed requests. The deployer is the admin. deposit() accepts native ETH and credits the sender's internal balance, reverting with ZeroAmount when no ETH is sent and emitting Deposited. setRelayer(account, allowed) updates relayer authorization and emits RelayerUpdated; only the admin may call it and any other caller reverts with NotAdmin, and the zero address reverts with ZeroAddress. isRelayer(account), balances(account), volumeOf(account), nonceOf(account), feePot(), admin(), tierOf(account), tierFeeBps(tier), and requestDigest(req) are views. requestDigest(req) returns the digest that is signed directly, with no Ethereum signed-message prefix and no separate typed-data domain: keccak256(abi.encode(REQUEST_TYPEHASH, from, to, value, keccak256(data), nonce, deadline, address(this), block.chainid)) where REQUEST_TYPEHASH is keccak256("Request(address from,address to,uint256 value,bytes data,uint256 nonce,uint256 deadline)"), keccak256(data) is the hash of the request's raw call data bytes, address(this) is the relay's own address, and block.chainid is the current chain id. The signature argument carries exactly the 96 bytes of abi.encode(r, s, v), that is r and then s as two 32-byte words followed by v as a 32-byte left-padded word whose value is 27 or 28. tierOf maps cumulative forwarded volume to tier 0 below 1000 ether, tier 1 at or above 1000 ether, and tier 2 at or above 10000 ether; tierFeeBps returns 30, 20, or 10 basis points for tiers 0, 1, 2 and reverts with InvalidTier for any other tier. execute(req, signature) may be called only by an authorized relayer, otherwise it reverts with NotRelayer. It reverts with ZeroAddress for a zero from or to, Expired when block.timestamp is greater than req.deadline, InvalidNonce when req.nonce does not equal the stored nonce of req.from, InvalidSignature when signature is not 96 bytes, has a v other than 27 or 28, or does not recover to req.from over requestDigest(req), and InsufficientBalance when the sender's internal balance cannot cover req.value plus the tier fee. On success it consumes the nonce, debits value plus fee from the sender balance, credits fee to feePot, adds req.value to volumeOf(req.from), performs the requested call with req.value and req.data to req.to reverting with ActionFailed when the call fails, emits TierChanged when the volume tier increases, emits Executed, and returns true. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

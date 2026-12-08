@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `OakleafBatchCollectibleRewards` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 value) external returns (bool);
+    function transferFrom(address from, address to, uint256 value) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IERC721 {
+    function transferFrom(address from, address to, uint256 tokenId) external;
+}
+
+interface IContract {
+    error EmptyArray();
+    error NotTokenStaker(uint256 tokenId);
+    error AlreadyStaked(uint256 tokenId);
+    error ZeroAmount();
+    error RewardTransferFailed();
+
+    event Staked(address indexed staker, uint256 indexed tokenId);
+    event Unstaked(address indexed staker, uint256 indexed tokenId, uint256 bankedReward);
+    event RewardsClaimed(address indexed account, uint256 amount, uint256 tokenCount);
+    event RewardFunding(address indexed funder, uint256 amount);
+
+    function stakeBatch(uint256[] calldata tokenIds) external;
+    function unstakeBatch(uint256[] calldata tokenIds) external;
+    function claimBatch(uint256[] calldata tokenIds) external;
+    function claimStoredRewards() external;
+    function fundRewards(uint256 amount) external;
+    function pendingRewards(address account, uint256[] calldata tokenIds) external view returns (uint256);
+    function stakerOf(uint256 tokenId) external view returns (address);
+    function accrualTimestamp(uint256 tokenId) external view returns (uint256);
+    function storedClaimable(address account) external view returns (uint256);
+    function totalStaked() external view returns (uint256);
+    function rewardRatePerSecond() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a reward distributor for staked ERC721 collectibles that pays an ERC20 reward token based on how long each staked token has been held in the contract. The constructor sets the collectible token address, the reward token address, and a constant reward rate per second for each staked token. stakeBatch(tokenIds) accepts an array of token ids, requires the array to be non-empty, requires each listed token to not already be tracked as staked, transfers each token from the caller into the contract, records the caller as the staker for each token, sets that token's accrual timestamp to the current block timestamp, increments the total staked count by the number of tokens, and emits Staked once per token. unstakeBatch(tokenIds) accepts an array of token ids, requires the array to be non-empty, and for each listed token requires the caller to be the recorded staker, computes that token's newly accrued reward from its last accrual timestamp up to the current block timestamp, adds that amount into the caller's stored claimable balance, clears the stake record for that token, decrements the total staked count, transfers the collectible back to the caller, and emits Unstaked once per token. claimBatch(tokenIds) accepts an array of token ids, requires the array to be non-empty, and for each listed token requires the caller to be the recorded staker, computes that token's newly accrued reward since its last accrual timestamp, advances that token's accrual timestamp to the current block timestamp, and sums the reward across the batch together with any already stored claimable balance for the caller. The function then clears the caller's stored claimable balance, transfers the summed ERC20 reward amount to the caller, and emits RewardsClaimed with the total amount and the number of listed tokens. claimStoredRewards() transfers only the caller's already stored claimable balance, clears that balance, and emits RewardsClaimed with a token count of zero; it requires the stored amount to be non-zero. fundRewards(amount) pulls reward tokens from the caller into the contract using transferFrom and emits RewardFunding; it reverts when amount is zero or when the token pull does not report success. pendingRewards(account, tokenIds) returns the sum of the account's stored claimable balance plus the currently accrued reward for each listed token that is presently recorded to that account; listed token ids recorded to some other account contribute zero to this view result. stakerOf(tokenId) returns the currently recorded staker address or the zero address when the token is not staked. accrualTimestamp(tokenId) returns the last stored accrual timestamp for that token or zero when not staked. storedClaimable(account) returns the claimable amount already banked for that account through prior unstake activity. totalStaked() returns the number of tokens currently tracked as staked. rewardRatePerSecond() returns the fixed per-token rate configured at deployment. The contract emits Staked(staker, tokenId) for each successful stake, Unstaked(staker, tokenId, bankedReward) for each successful unstake with the amount banked for that token, RewardsClaimed(account, amount, tokenCount) after a successful reward payout, and RewardFunding(funder, amount) after successful reward funding. The contract reverts with EmptyArray when a batch function receives no token ids, NotTokenStaker(tokenId) when the caller is not the recorded staker for a listed token in unstakeBatch or claimBatch, AlreadyStaked(tokenId) when a stake is attempted for a token already tracked as staked, ZeroAmount when a reward funding or stored-only claim amount is zero, and RewardTransferFailed when the ERC20 reward token transfer or transferFrom call does not report success. Constructor signature: constructor(address collectible_, address rewardToken_, uint256 rewardRatePerSecond_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

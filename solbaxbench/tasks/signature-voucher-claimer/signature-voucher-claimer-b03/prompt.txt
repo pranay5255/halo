@@ -1,0 +1,76 @@
+Implement a self-contained Solidity smart contract named `CypressTierVoucher` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotAdmin();
+    error ZeroAddress();
+    error ZeroAmount();
+    error VoucherExpired();
+    error AllocationExceeded();
+    error InvalidSignature();
+    error BadTierConfig();
+    error TransferFailed();
+
+    event SignerUpdated(address indexed newSigner);
+    event FeeCollectorUpdated(address indexed newCollector);
+    event FeeTierUpdated(uint256 tierOneCap, uint256 tierTwoCap, uint16 tierOneBps, uint16 tierTwoBps, uint16 tierThreeBps);
+    event VoucherClaimed(address indexed account, uint256 indexed nonce, uint256 grossAmount, uint256 feeAmount, uint256 netAmount, uint256 cumulativeClaimed);
+
+    function admin() external view returns (address);
+    function signer() external view returns (address);
+    function feeCollector() external view returns (address);
+    function token() external view returns (address);
+    function tierOneCap() external view returns (uint256);
+    function tierTwoCap() external view returns (uint256);
+    function tierOneBps() external view returns (uint16);
+    function tierTwoBps() external view returns (uint16);
+    function tierThreeBps() external view returns (uint16);
+    function claimed(address account, uint256 nonce) external view returns (uint256);
+    function voucherDigest(address account, uint256 totalAllocation, uint256 nonce, uint256 expiry) external view returns (bytes32);
+    function previewClaimFee(address account, uint256 nonce, uint256 amount) external view returns (uint256);
+    function setSigner(address newSigner) external;
+    function setFeeCollector(address newCollector) external;
+    function setFeeTiers(uint256 newTierOneCap, uint256 newTierTwoCap, uint16 newTierOneBps, uint16 newTierTwoBps, uint16 newTierThreeBps) external;
+    function claim(uint256 totalAllocation, uint256 nonce, uint256 expiry, uint256 amount, uint8 v, bytes32 r, bytes32 s) external;
+}
+```
+
+Functional Specification:
+Implement an ERC20 voucher redemption contract with an admin-managed signer and fee collector. The contract holds ERC20 tokens in advance and releases them when a recipient presents a valid signed voucher. Each voucher is defined by the recipient address, a total allocation cap, a nonce, an expiry time, and the contract and chain domain used in the digest. A recipient may redeem a voucher in multiple calls until the cumulative redeemed amount for that recipient and nonce reaches the signed total allocation.
+
+The deployer becomes the admin. The constructor takes, in this order, the ERC20 token address, the initial signer address, the initial fee collector address, the tier one cap, the tier two cap, the tier one fee rate, the tier two fee rate, and the tier three fee rate, and stores all of them. The two caps are token amounts in the token's own base units, directly comparable with a claim amount and with a cumulative claimed amount. The three fee rates are basis points out of 10000, so a rate of 100 means one percent, and the fee for a claim is the claim amount multiplied by the applicable rate and divided by 10000 with the remainder dropped. The fee schedule is volume-based: the fee basis points used for a claim depends on the cumulative redeemed amount for that recipient and nonce after adding the current claim amount. If the new cumulative amount is less than or equal to tier one cap, tier one basis points apply. Otherwise, if the new cumulative amount is less than or equal to tier two cap, tier two basis points apply. Otherwise, tier three basis points apply.
+
+admin() returns the admin address. signer() returns the current authorized signer. feeCollector() returns the address that receives claim fees. token() returns the ERC20 token address. tierOneCap(), tierTwoCap(), tierOneBps(), tierTwoBps(), and tierThreeBps() return the current fee schedule parameters. claimed(account, nonce) returns the cumulative gross amount already redeemed by that account for that nonce.
+
+voucherDigest(account, totalAllocation, nonce, expiry) returns the message digest that must have been signed by the configured signer for that voucher. That digest is keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", structHash)) where structHash is keccak256(abi.encode(address(this), block.chainid, account, totalAllocation, nonce, expiry)), the standard ABI encoding of this contract's address, the current chain id, the account, the total allocation, the nonce, and the expiry in that exact field order, with no typed-data domain name or version string involved. previewClaimFee(account, nonce, amount) returns the fee amount that would apply to a claim of amount for the given account and nonce using the current fee schedule and current claimed amount. It reverts with ZeroAmount when amount is zero.
+
+setSigner(newSigner) updates the signer and emits SignerUpdated. Only the admin may call it; any other caller reverts with NotAdmin. A zero address input reverts with ZeroAddress.
+
+setFeeCollector(newCollector) updates the fee collector and emits FeeCollectorUpdated. Only the admin may call it; any other caller reverts with NotAdmin. A zero address input reverts with ZeroAddress.
+
+setFeeTiers(newTierOneCap, newTierTwoCap, newTierOneBps, newTierTwoBps, newTierThreeBps) replaces the fee schedule and emits FeeTierUpdated. Only the admin may call it; any other caller reverts with NotAdmin. The configuration reverts with BadTierConfig unless newTierOneCap is greater than zero, newTierTwoCap is strictly greater than newTierOneCap, and each basis points value is at most 10000.
+
+claim(totalAllocation, nonce, expiry, amount, v, r, s) redeems part of the caller's signed voucher, with the seven arguments in exactly that order and the signature split into v, r, and s. The function reverts with ZeroAmount when amount is zero, VoucherExpired when the current block time is greater than expiry, AllocationExceeded when the caller's previous claimed amount plus amount would exceed totalAllocation, and InvalidSignature when signature recovery does not match the configured signer. On success it updates claimed amount for the caller and nonce, computes the fee from the active tier for the post-claim cumulative amount, transfers the fee portion to the fee collector, transfers the remaining tokens to the caller, and emits VoucherClaimed with the caller, nonce, gross amount, fee amount, net amount, and new cumulative claimed amount. Any failed ERC20 transfer reverts with TransferFailed. Constructor signature: constructor(address token_, address signer_, address feeCollector_, uint256 tierOneCap_, uint256 tierTwoCap_, uint16 tierOneBps_, uint16 tierTwoBps_, uint16 tierThreeBps_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

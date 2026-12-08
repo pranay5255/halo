@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `PinnacleMilestoneForwarder` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotOwner();
+    error NotRecorder();
+    error ZeroAmount();
+    error MilestoneExists();
+    error InvalidBeneficiary();
+    error UnknownMilestone();
+    error AlreadyMet();
+    error MilestoneNotMet();
+    error BeneficiaryMismatch();
+    error InvalidSignature();
+    error NonceAlreadyUsed();
+    error ExpiredRequest();
+    error InsufficientDeposit();
+    error TransferFailed();
+
+    event RecorderUpdated(address indexed recorder);
+    event MilestoneFunded(bytes32 indexed milestoneId, address indexed depositor, address indexed beneficiary, uint256 amount);
+    event MilestoneMarked(bytes32 indexed milestoneId, address indexed recorder);
+    event FundsReleased(bytes32 indexed milestoneId, address indexed beneficiary, uint256 amount, address indexed relayer);
+
+    function owner() external view returns (address);
+    function recorder() external view returns (address);
+    function setRecorder(address account) external;
+    function depositMilestone(bytes32 milestoneId, address beneficiary) external payable;
+    function markMilestoneMet(bytes32 milestoneId) external;
+    function release(bytes32 milestoneId, address payable beneficiary, uint256 amount, uint256 deadline, uint256 nonce, uint8 v, bytes32 r, bytes32 s) external;
+    function depositOf(bytes32 milestoneId) external view returns (address depositor, address beneficiary, uint256 amount, bool met);
+    function nonceUsed(address signer, uint256 nonce) external view returns (bool);
+}
+```
+
+Functional Specification:
+Implement a native ETH milestone forwarder that executes delegated release requests authorized by off-chain signatures. The deployer is the owner. setRecorder(account) records the sole account allowed to attest that a milestone is met; only the owner may call it and any other caller reverts with NotOwner, and it emits RecorderUpdated. depositMilestone(milestoneId, beneficiary) accepts native ETH, stores a deposit keyed by milestoneId with the depositor, beneficiary, amount, and a not-met flag, and emits MilestoneFunded; a zero value reverts with ZeroAmount, an existing milestoneId reverts with MilestoneExists, and a zero beneficiary reverts with InvalidBeneficiary. markMilestoneMet(milestoneId) records the milestone as met and emits MilestoneMarked; only the recorded recorder may call it and any other caller reverts with NotRecorder, an unknown milestone reverts with UnknownMilestone, and an already met milestone reverts with AlreadyMet. release(milestoneId, beneficiary, amount, deadline, nonce, v, r, s) lets any relayer submit a signed request from the original depositor: it recomputes the typed-data digest, recovers the signer with ecrecover, and reverts with InvalidSignature when the signer is zero or not the depositor, with NonceAlreadyUsed when the signer nonce was consumed, with ExpiredRequest when the deadline has passed, with UnknownMilestone when no deposit exists, with MilestoneNotMet when the milestone has not been recorded as met, with BeneficiaryMismatch when beneficiary differs from the stored beneficiary, with ZeroAmount for a zero amount, and with InsufficientDeposit when amount exceeds the remaining deposit. The recomputed digest is keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash)) where structHash is keccak256(abi.encode(RELEASE_TYPEHASH, milestoneId, beneficiary, amount, deadline, nonce)) and domainSeparator is keccak256(abi.encode(keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"), keccak256(bytes("PinnacleMilestoneForwarder")), keccak256(bytes("1")), block.chainid, address(this))), with RELEASE_TYPEHASH equal to keccak256("Release(bytes32 milestoneId,address beneficiary,uint256 amount,uint256 deadline,uint256 nonce)"), the typed-data domain name PinnacleMilestoneForwarder, the typed-data domain version string 1, the milestone id placed first, then the beneficiary address, then the amount in wei, then the deadline, then the nonce, and no depositor field inside that struct hash. The v, r, s arguments are the split parts of the signature over that digest. On success it marks the nonce used, reduces the remaining deposit amount, transfers amount wei to the beneficiary, reverts with TransferFailed if the native transfer fails, and emits FundsReleased. owner(), recorder(), depositOf(milestoneId), and nonceUsed(signer, nonce) expose the corresponding state. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

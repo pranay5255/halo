@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `WillowcrestVestingDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidSchedule();
+    error NotBeneficiary();
+    error PendingExists();
+    error InvalidRequest();
+    error InsufficientVested();
+    error NoPending();
+    error TransferFailed();
+
+    event Requested(address indexed destination, uint256 amount);
+    event Cancelled(address indexed destination, uint256 amount);
+    event Executed(address indexed destination, uint256 amount);
+
+    function token() external view returns (address);
+    function beneficiary() external view returns (address);
+    function allocation() external view returns (uint192);
+    function start() external view returns (uint64);
+    function end() external view returns (uint64);
+    function released() external view returns (uint256);
+    function pending() external view returns (address destination, uint256 amount);
+    function vested() external view returns (uint256);
+    function request(address destination, uint256 amount) external;
+    function cancel() external;
+    function execute() external;
+}
+```
+
+Functional Specification:
+Implement a fixed linear token vesting schedule with a recorded payout request. The constructor takes a token address, beneficiary address, uint192 allocation, uint64 start, and uint64 end. The token must have deployed code, the beneficiary must be nonzero, the allocation must be nonzero, and end must be greater than start; otherwise revert InvalidSchedule. The contract does not collect tokens automatically and must be funded separately. token(), beneficiary(), allocation(), start(), end(), released(), and pending() return the corresponding schedule and accounting values; pending returns the destination and amount, both initially zero. vested() returns zero at or before start, the full allocation at or after end, and otherwise floor(allocation * (current timestamp - start) / (end - start)). request(destination, amount) may only be called by the beneficiary, reverting NotBeneficiary otherwise. It records one pending payout and emits Requested(destination, amount). If a request already exists, revert PendingExists. The destination must be nonzero and amount must be nonzero, otherwise revert InvalidRequest. The amount cannot exceed vested minus released, otherwise revert InsufficientVested. cancel() may only be called by the beneficiary, reverting NotBeneficiary otherwise. It clears an existing request and emits Cancelled(destination, amount); if there is none, revert NoPending. execute() may be called by anyone. It clears the existing request, adds its amount to released, transfers that amount of tokens to its recorded destination, and emits Executed(destination, amount). If there is no request, revert NoPending. If the token returns false, revert TransferFailed; a token revert propagates and all state changes are rolled back. Authorization is checked before other conditions in request and cancel; request checks for an existing request before validating its arguments. Constructor signature: constructor(address token_, address beneficiary_, uint192 allocation_, uint64 start_, uint64 end_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

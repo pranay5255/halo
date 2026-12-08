@@ -1,0 +1,75 @@
+{
+  "archetype": "fixed-price-token-crowdsale",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0739a514945a67cb016b15d4e5005087d2a3692cfd53debcb4",
+  "usage": {
+    "input_tokens": 191,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1141,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1332
+  },
+  "estimated_cost_usd": "0.005896",
+  "briefs": [
+    {
+      "title": "Lantern Fair Flat-Price Sale",
+      "functional_spec": "A fair sells Lantern tokens for 2 units of payment each, with at most 1,000 tokens sold. Buyers purchase whole tokens and provide the exact payment. Emit a purchase event with the buyer, token quantity and payment. Reject zero-quantity purchases and purchases that would exceed the cap; allow a purchase that reaches it exactly.",
+      "defensive_property": "After every successful purchase, the recorded total sold equals the sum of all purchased token quantities and never exceeds 1,000."
+    },
+    {
+      "title": "Cloudberry Per-Buyer Allowance",
+      "functional_spec": "A cooperative sells Cloudberry tokens for 5 units each, with a sale cap of 600 and a lifetime limit of 40 tokens per buyer. Buyers purchase whole tokens using exact payment. Emit a purchase event naming the buyer and quantity. Reject zero quantities, purchases above the buyer's remaining allowance, and purchases above the remaining sale capacity; allow either limit to be reached exactly.",
+      "defensive_property": "One buyer's purchase does not change any other buyer's recorded purchased quantity or remaining allowance."
+    },
+    {
+      "title": "Moonkite Timed Window",
+      "functional_spec": "A club sells Moonkite tokens for 3 units each, up to a cap of 800, during a published opening and closing time. The opening time is inclusive and the closing time is exclusive. Buyers pay the exact amount for whole tokens. Emit a purchase event for each successful purchase. Reject purchases outside the window, zero quantities and quantities above the remaining cap.",
+      "defensive_property": "The total sold changes only after a successful purchase within the sale window."
+    },
+    {
+      "title": "Pebble Press Pausable Sale",
+      "functional_spec": "A publisher sells Pebble tokens for 4 units each, up to 500 tokens. Its designated manager may pause and resume purchases, with an event for each change. Buyers use exact payment for whole tokens, and successful purchases emit buyer and quantity events. Reject purchases while paused, zero quantities and purchases above the remaining cap; repeated requests to set the current pause state leave it unchanged.",
+      "defensive_property": "Pausing and resuming do not alter the total sold or any buyer's token balance."
+    },
+    {
+      "title": "Saffron Studio Minimum Batch",
+      "functional_spec": "A studio sells Saffron tokens for 2 units each, with a cap of 1,050 tokens and a minimum purchase of 10 tokens. Buyers pay the exact amount and receive whole tokens; emit an event with the buyer and quantity. Reject smaller purchases and purchases above the remaining cap. If fewer than 10 tokens remain, no further purchase is accepted.",
+      "defensive_property": "Each successful purchase increases the buyer's token balance and the total sold by the same quantity."
+    },
+    {
+      "title": "Marble Orchard Gift Purchases",
+      "functional_spec": "An orchard sells Marble tokens for 6 units each, up to 900 tokens. A payer may buy whole tokens for a named recipient using exact payment. Emit a purchase event identifying the payer, recipient and quantity. Reject a missing recipient, zero quantities and purchases beyond the remaining cap; allow payer and recipient to be the same person.",
+      "defensive_property": "A successful gift purchase increases only the named recipient's token balance by the purchased quantity."
+    },
+    {
+      "title": "Willow Workshop Proceeds Withdrawal",
+      "functional_spec": "A workshop sells Willow tokens for 7 units each, with a cap of 300 tokens. Buyers pay the exact amount for whole tokens, and each purchase emits a buyer and quantity event. The designated manager may withdraw any positive amount up to the recorded sale proceeds, with a withdrawal event. Reject purchases over the remaining cap and withdrawals above available proceeds.",
+      "defensive_property": "Recorded available proceeds equal successful purchase payments minus successful withdrawals, and a withdrawal does not change token balances or the total sold."
+    },
+    {
+      "title": "Frostbell Buyer Refunds",
+      "functional_spec": "A festival sells Frostbell tokens for 3 units each, with at most 400 tokens outstanding from the sale. A buyer may return any positive number of their purchased tokens and receive 3 units per token. Emit purchase and return events with the buyer and quantity. Reject zero quantities, returns above the buyer's balance and purchases above the remaining capacity; returned tokens make capacity available again.",
+      "defensive_property": "The recorded outstanding sale quantity equals total purchased tokens minus total returned tokens and remains between zero and 400."
+    },
+    {
+      "title": "Copper Finch Reserved Quota",
+      "functional_spec": "A gallery sells Copper Finch tokens for 8 units each, with a total cap of 700. Of these, 100 are reserved for buyers on a manager-maintained list until a published release time; other buyers may purchase only from the unreserved capacity before that time. After release, all remaining capacity is open to everyone. Emit events for list changes and purchases. Require exact payment and reject zero quantities or purchases above the capacity available to the buyer.",
+      "defensive_property": "Before release, purchases by buyers not on the list cannot consume the 100-token reserved quota."
+    },
+    {
+      "title": "Blue Thimble Closing Report",
+      "functional_spec": "A craft circle sells Blue Thimble tokens for 4 units each, up to 250 tokens. Buyers make exact-payment purchases of whole tokens, with a purchase event for each one. The manager may permanently close the sale early, emitting a closing event that reports the total sold; reaching the cap also closes the sale and emits the report. Reject zero quantities, purchases above the remaining cap and purchases after closure.",
+      "defensive_property": "Once the sale is closed, its reported total sold remains equal to the final total sold and cannot increase through later operations."
+    }
+  ]
+}

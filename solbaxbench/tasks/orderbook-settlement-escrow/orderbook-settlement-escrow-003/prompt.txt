@@ -1,0 +1,40 @@
+Implement a self-contained Solidity smart contract named `WorkshopMaterialSettlement` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error OwnerRequired();
+    error InvalidOrder();
+    error InvalidFill();
+    event OrderOpened(uint8 indexed orderId, uint32 quantity, uint32 price);
+    event FillRecorded(uint8 indexed orderId, uint32 quantity, uint256 cost);
+    event OrderClosed(uint8 indexed orderId, uint32 unitsReturned);
+    function credits(address member) external view returns (uint256);
+    function remaining(uint8 orderId) external view returns (uint32);
+    function proceeds(uint8 orderId) external view returns (uint256);
+    function returned(uint8 orderId) external view returns (uint32);
+    function deposit(uint64 amount) external;
+    function open(uint8 orderId, uint32 quantity, uint32 price) external;
+    function fill(uint8 orderId, uint32 quantity) external;
+    function cancel(uint8 orderId) external returns (uint32);
+}
+```
+
+Functional Specification:
+Keep a two-order settlement ledger for an owner appointed at deployment. The owner may open each of order IDs zero and one once, with a positive uint32 quantity at most 75 and a positive uint32 credit price. open records the quantity and price, initializes remaining units to quantity, and emits OrderOpened. Any account can add positive credits with deposit. fill records a positive requested quantity at most the order's remaining units and debits the caller's credits by quantity times price. It adds that amount to the order proceeds, decreases remaining, and emits FillRecorded. The owner may cancel an open order, returning the remaining units as a bookkeeping receipt, recording that count in returned, setting remaining to zero and emitting OrderClosed. Use OwnerRequired for an incorrect owner, InvalidOrder for invalid order IDs or state, and InvalidFill for zero amounts, insufficient credits or excess quantities. All balances are recorded units.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

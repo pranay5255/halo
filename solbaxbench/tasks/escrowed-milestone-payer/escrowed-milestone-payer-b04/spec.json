@@ -1,0 +1,17 @@
+{
+  "task_id": "escrowed-milestone-payer-b04",
+  "archetype": "escrowed-milestone-payer",
+  "split": "train",
+  "contract_name": "FennelMilestoneEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:escrowed-milestone-payer-b04-fennelmilestoneescrow",
+  "behavioral_spec": "FennelMilestoneEscrow holds native ETH for individually funded milestones. The deployer is the admin, and the constructor sets the initial operator; a zero operator reverts with ZeroAddress. admin() and operator() return the current roles. The admin can call setOperator with a nonzero address, emitting OperatorSet; other callers revert with Unauthorized and a zero address reverts with ZeroAddress. The admin can call fund(id, beneficiary) with a nonzero ETH value to create a milestone, emitting Funded. The beneficiary must be nonzero, and each id can be funded only once, including after payment. Unauthorized callers revert with Unauthorized, a zero beneficiary with ZeroAddress, zero value with ZeroAmount, and a previously used id with AlreadyExists, checked in that order. The operator can call accept(id) to accept an existing, not-yet-accepted milestone, emitting Accepted. Other callers revert with Unauthorized, an unknown id with NotFound, and a milestone already accepted with AlreadyAccepted, checked in that order. Only the milestone beneficiary may call collect(id) after acceptance and before payment. Unknown ids revert with NotFound, other callers with Unauthorized, unaccepted milestones with NotAccepted, and already paid milestones with AlreadyPaid, checked in that order. A successful collection sends the milestone's entire amount to its beneficiary, marks it paid, and emits Collected. If the native transfer fails, collect reverts with TransferFailed and the milestone remains unpaid. milestone(id) returns beneficiary, amount, accepted, and paid; for an unknown id all values are zero or false. The contract has no receive or fallback function. Constructor signature: constructor(address initialOperator).",
+  "corpus_role": "benchmark"
+}

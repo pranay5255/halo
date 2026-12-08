@@ -1,0 +1,17 @@
+{
+  "task_id": "english-auction-b04",
+  "archetype": "english-auction",
+  "split": "train",
+  "contract_name": "NorthlightTimelockAuction",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:english-auction-b04-northlighttimelockauction",
+  "behavioral_spec": "Implement an English auction with a timelock delay between settlement request and settlement execution. initialize() sets the caller as the seller exactly once and emits Initialized; it reverts with AlreadyInitialized on a second call. fund() accepts native ETH only from the seller, reverts with NotInitialized before initialization, NotSeller for other callers, and ZeroAmount for no ETH, and emits Funded. startAuction(duration) can be called only by the seller while no auction is active, reverts with InvalidDuration for zero duration and AuctionAlreadyActive if one is running, sets the auction end time to block.timestamp + duration, and emits AuctionStarted. bid() is payable during an active auction, reverts with AuctionNotActive when no auction is running, AuctionEnded after the end time, ZeroBid for zero value, and BidTooLow when a previous bid exists and the new value is not strictly higher; it records the new highest bidder and highest bid, refunds the previous highest bidder with a native transfer, emits PreviousBidRefunded for that refund and BidPlaced for the new bid, and reverts with RefundFailed if the refund transfer fails. requestSettlement() can be called only by the seller after the auction has ended and while it is active, not already requested, and not settled; it stores the request time and emits SettlementRequested. executeSettlement() can be called after the request once block.timestamp is at least request time plus settlementDelay(); it reverts with AuctionNotActive, AuctionEnded, SettlementNotRequested, AlreadySettled, SettlementTooEarly, or NoBids as applicable, transfers the highest bid to the seller, marks the auction settled and inactive, clears the winning bid state, emits Settled, and reverts with TransferFailed if the native transfer fails. View functions expose seller, initialization, active state, end time, highest bidder, highest bid, requested flag, request time, settled flag, and the settlement delay. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

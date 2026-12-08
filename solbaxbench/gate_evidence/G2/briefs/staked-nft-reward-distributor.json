@@ -1,0 +1,75 @@
+{
+  "archetype": "staked-nft-reward-distributor",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_02eba1f4a07a2342016b15d611bca887d2aafbbcb768e6b065",
+  "usage": {
+    "input_tokens": 189,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1158,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1347
+  },
+  "estimated_cost_usd": "0.005979",
+  "briefs": [
+    {
+      "title": "Lantern Gallery",
+      "functional_spec": "A single contract tracks deposited Lantern collectible IDs by owner and accrues reward credits at a fixed rate per collectible per elapsed whole day. Owners may deposit, withdraw, inspect balances, and claim accrued credits; deposits, withdrawals, and claims emit corresponding events. Reject duplicate deposits and actions on collectibles not held by the caller. A claim with no accrued credits leaves balances unchanged and emits no claim event.",
+      "defensive_property": "Withdrawing one Lantern preserves the recorded owner and accrued credits of every other deposited Lantern."
+    },
+    {
+      "title": "Moonseed Orchard",
+      "functional_spec": "A single contract lets owners stake Moonseed collectibles and receive reward credits according to each collectible's registered tier. Owners may stake, claim, and unstake, and an administrator may register tiers before a collectible is first staked. Emit events for tier registration, staking, claiming, and unstaking. Reject unregistered tiers, duplicate stakes, and unstaking by anyone other than the recorded owner; claiming an empty position returns zero without an event.",
+      "defensive_property": "The credits earned during any interval equal the sum of the registered tier rates for the collectibles staked throughout that interval."
+    },
+    {
+      "title": "Clockwork Menagerie",
+      "functional_spec": "A single contract records staked clockwork animals and distributes reward credits in numbered weekly rounds. Owners may stake or unstake animals and claim completed rounds, with events identifying the owner, animal, and relevant round. An animal earns for a round only if it remains staked for that entire round. Reject duplicate stakes and claims for incomplete or already claimed rounds.",
+      "defensive_property": "Each eligible animal contributes to its owner's reward at most once for each completed round."
+    },
+    {
+      "title": "Coral Constellations",
+      "functional_spec": "A single contract tracks staked coral collectibles and awards a base reward per elapsed day plus a daily bonus when an owner has at least three corals staked for that whole day. Owners may stake, unstake, inspect accrued credits, and claim; emit events for each stake, unstake, and nonzero claim. Reject duplicate stakes and withdrawals by nonowners. Partial days earn no credits.",
+      "defensive_property": "An owner with fewer than three corals staked throughout a day receives no constellation bonus for that day."
+    },
+    {
+      "title": "Paper Dragon Rest Stop",
+      "functional_spec": "A single contract accepts paper dragon collectibles into positions with a chosen lock period of seven or thirty days and accrues credits at the rate assigned to that period. Owners may claim credits during the lock and withdraw their dragons once the chosen period ends. Emit events for deposits, claims, and withdrawals. Reject unsupported lock periods, duplicate deposits, and early withdrawals; a withdrawal at the exact unlock time is allowed.",
+      "defensive_property": "Claiming credits does not change a dragon's recorded unlock time."
+    },
+    {
+      "title": "Cloudberry Caravan",
+      "functional_spec": "A single contract tracks packs of staked cloudberry collectibles, with each owner permitted to hold at most five in an active pack. Each active collectible earns one credit per elapsed whole hour. Owners may add or remove collectibles and claim credits, with an event for each successful change or nonzero claim. Reject additions beyond the limit, duplicate additions, and removal by nonowners.",
+      "defensive_property": "No owner's active pack ever contains more than five collectibles."
+    },
+    {
+      "title": "Velvet Moth Nursery",
+      "functional_spec": "A single contract records staked moth collectibles and accrues credits at a fixed rate until an owner chooses to pause a moth. Owners may pause and resume individual moths, claim credits, and withdraw them; emit events for staking, pausing, resuming, claiming, and withdrawing. Reject duplicate stakes, repeated pause or resume requests, and actions on another owner's moth. Paused moths earn no new credits.",
+      "defensive_property": "Pausing one moth leaves the earning status and accrued credits of the owner's other moths unchanged."
+    },
+    {
+      "title": "Sunstone Seasons",
+      "functional_spec": "A single contract tracks staked Sunstone collectibles and distributes credits according to an administrator-set seasonal rate. Owners may stake, unstake, and claim, while the administrator may start a new season with a new nonnegative rate; emit events for these operations and identify each new season. A rate change applies from the start of the new season onward, and a zero rate is permitted. Reject duplicate stakes and withdrawals by nonowners.",
+      "defensive_property": "Starting a new season does not alter credits already accrued under earlier seasonal rates."
+    },
+    {
+      "title": "Tin Star Exchange",
+      "functional_spec": "A single contract records staked Tin Star collectibles and lets an owner assign each position to a designated reward recipient. The owner may change the recipient, claim for the current recipient, or withdraw the collectible; emit events for staking, recipient changes, claims, and withdrawals. Credits accrued before a recipient change remain payable to the previous recipient, while later credits belong to the new recipient. Reject duplicate stakes and changes or withdrawals by nonowners; a recipient with no credits receives nothing.",
+      "defensive_property": "Changing a position's recipient preserves all credits already recorded for its previous recipient."
+    },
+    {
+      "title": "Frostflake Milestones",
+      "functional_spec": "A single contract tracks staked Frostflake collectibles and grants one fixed reward credit each time a collectible completes a consecutive ten-day staking milestone. Owners may stake, inspect completed milestones, claim unclaimed credits, and withdraw; emit events for stakes, nonzero claims, and withdrawals. Withdrawal ends the current streak, and a later restake begins a new streak. Reject duplicate stakes and withdrawals by nonowners; an incomplete milestone grants no credit.",
+      "defensive_property": "After a Frostflake is withdrawn and restaked, time from its earlier streak does not count toward its new milestones."
+    }
+  ]
+}

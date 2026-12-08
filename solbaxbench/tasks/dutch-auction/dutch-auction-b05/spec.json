@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-b05",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "VioletOperatorAuction",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:dutch-auction-b05-violetoperatorauction",
+  "behavioral_spec": "Implement a native ETH auction for identical units with distinct administrator and operator roles. The constructor takes operator, opening price, floor price, duration in seconds, and inventory. The deployer is administrator. Reject a zero operator, zero floor price, opening price below floor price or above 1e30 wei, zero duration or duration above 1e9 seconds, and zero inventory or inventory above 1e9 units with InvalidConfig. The administrator and operator may be the same address. The operator alone may call launch(), once, recording the current timestamp and emitting Launched(timestamp). A non-operator gets Unauthorized; a second launch gets AlreadyLaunched. price() reverts with NotLaunched before launch. Thereafter it returns opening price minus floor((opening price - floor price) * elapsed / duration), with elapsed capped at duration; the floor price remains in effect indefinitely. buy(quantity) accepts ETH after launch, including after the duration. It rejects zero quantity with InvalidQuantity, quantity exceeding remaining inventory with InsufficientInventory, and payment below quantity times current price with InsufficientPayment. It decreases inventory, adds quantity to the buyer's recorded units, adds the cost to proceeds, credits excess payment to the buyer's refundable balance, and emits Purchased(buyer, quantity, cost, refund). claimRefund() sends the caller's entire refundable balance to the caller, clears it, and emits RefundClaimed; it reverts with NothingToClaim for a zero balance and TransferFailed if the transfer fails. The administrator alone may call collect(amount) to send proceeds to the administrator, reducing proceeds and emitting Collected; non-administrators get Unauthorized, zero amount or amount above proceeds gets InvalidAmount, and an unsuccessful transfer gets TransferFailed. Failed transfers leave accounting unchanged. admin(), operator(), remaining(), unitsOf(account), refundOf(account), proceeds(), and launchedAt() expose their respective values; launchedAt is zero before launch. No direct ETH transfers are accepted. Constructor signature: constructor(address operator_, uint256 opening_, uint256 floor_, uint256 duration_, uint256 inventory_).",
+  "corpus_role": "benchmark"
+}

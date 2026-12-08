@@ -1,0 +1,17 @@
+{
+  "task_id": "collateralized-lending-vault-b01",
+  "archetype": "collateralized-lending-vault",
+  "split": "train",
+  "contract_name": "LendingVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Price Oracle Manipulation or Staleness"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: vibe",
+  "source_lineage": "original:collateralized-lending-vault-b01-lending-vault",
+  "behavioral_spec": "Implement a lending vault that takes an ERC20 token as collateral and lends the same token against a price feed. The constructor takes the token address and the price feed address, exposed via collateralToken() and priceFeed(). maxPriceAge() returns 3600 seconds (1 hour), the maximum accepted age of a price quote. Feed quotes are 18-decimal fixed point: the feed reports the price of one whole collateral token scaled by 1e18, so the value of a collateral amount is amount * price / 1e18 with the division truncating toward zero. deposit(amount) pulls amount collateral tokens from the caller with transferFrom and credits the caller's collateral, emitting Deposited; a zero amount reverts with ZeroAmount and a failed token transfer reverts with TransferFailed. withdrawCollateral(amount) sends amount collateral tokens held for the caller back to the caller and reduces the recorded collateral, emitting CollateralWithdrawn; it reverts with ZeroAmount for zero, with InsufficientCollateral when amount exceeds the caller's recorded collateral or when the collateral left after the withdrawal would no longer cover the caller's outstanding debt at 80 percent loan-to-value, and with TransferFailed when the token transfer returns false. When the caller has no outstanding debt the withdrawal needs no price quote. borrow(amount) lends amount tokens to the caller when the caller's collateral, valued at the feed's latest price, covers the new total debt at 80 percent loan-to-value, that is 8000 basis points of the valued collateral; it reverts with ZeroAmount for zero, InvalidPrice when the feed price is not positive, StalePrice when the quote timestamp is zero, later than the current block timestamp, or older than maxPriceAge, InsufficientCollateral when the new debt would exceed the allowed value, and TransferFailed when the token transfer returns false, emitting Borrowed on success and leaving debt and collateral unchanged on every rejection. repay(amount) pulls amount tokens from the caller and reduces the caller's debt, emitting Repaid; it reverts with ZeroAmount for zero, ExcessiveRepayment when amount exceeds the debt, and TransferFailed on a failed transfer, leaving debt unchanged on every rejection. collateralOf(account) and debtOf(account) return the recorded collateral and debt. Constructor signature: constructor(address token_, address feed_).",
+  "corpus_role": "benchmark"
+}

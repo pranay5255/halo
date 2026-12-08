@@ -1,0 +1,59 @@
+Implement a self-contained Solidity smart contract named `SageMeridianDistributor` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error InvalidAllocation();
+    error NotAdmin();
+    error NotOperator();
+    error Paused();
+    error AlreadyClaimed();
+    error InvalidProof();
+    error LimitExceeded();
+    error TransferFailed();
+
+    event OperatorSet(address indexed account);
+    event PauseSet(bool value);
+    event Claimed(uint256 indexed index, address indexed account, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function token() external view returns (address);
+    function root() external view returns (bytes32);
+    function limit() external view returns (uint256);
+    function distributed() external view returns (uint256);
+    function paused() external view returns (bool);
+    function claimed(uint256 index) external view returns (bool);
+    function setOperator(address account) external;
+    function setPaused(bool value) external;
+    function claim(uint256 index, address account, uint256 amount, bytes32[] calldata proof) external;
+}
+```
+
+Functional Specification:
+Implement a fixed-allocation token distributor. The constructor takes a token address, a nonzero Merkle root, and a positive allocation limit. The deployer is the permanent admin; the initial operator is unset and claims initially are enabled. A zero token address or zero operator address reverts with ZeroAddress. A zero root or allocation limit reverts with InvalidAllocation. The contract does not collect tokens itself and must be funded separately.
+
+admin(), operator(), token(), root(), limit(), distributed(), paused(), and claimed(index) return the corresponding values. setOperator(account) is callable only by the admin, checks for a nonzero account, updates the operator, and emits OperatorSet. setPaused(value) is callable only by the current operator, sets the claim status even if unchanged, and emits PauseSet. Unauthorized calls revert respectively with NotAdmin or NotOperator; these checks precede argument checks.
+
+Anyone may call claim(index, account, amount, proof) to pay account. First reject paused claims with Paused, then a zero account with ZeroAddress, a zero amount with InvalidAllocation, and a previously used index with AlreadyClaimed. The leaf is keccak256(abi.encode(index, account, amount)). For each proof element, hash the concatenation of the current hash and the element in ascending bytes32 order. If the resulting hash differs from root, revert InvalidProof. If the amount exceeds the remaining allocation, revert LimitExceeded. Mark the index claimed and add the amount to distributed before calling the token's transfer(account, amount). If the token returns false, revert TransferFailed; a revert or malformed return from the token propagates. On success emit Claimed with index, account, and amount. A reverted transfer leaves the claim and distributed total unchanged. All events index the parameters shown in the interface. Constructor signature: constructor(address token_, bytes32 root_, uint256 limit_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,46 @@
+Implement a self-contained Solidity smart contract named `MapleBatchWrapLedger` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error ZeroEntries();
+    error LengthMismatch();
+    error InsufficientUnits();
+    error TransferFailed();
+
+    event WrappedEntry(address indexed payer, address indexed recipient, uint256 requested, uint256 credited);
+    event Redeemed(address indexed account, uint256 burned, uint256 amount);
+
+    function underlying() external view returns (address);
+    function totalUnits() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function batchDepositFor(address[] calldata recipients, uint256[] calldata amounts) external;
+    function redeem(uint256 units) external;
+}
+```
+
+Functional Specification:
+Implement a wrapper that holds an ERC20 token and tracks wrapper units for recipients across a batch call. The constructor takes the token address, exposed through underlying(). batchDepositFor(recipients, amounts) processes the two arrays in order and pulls each listed amount from the caller into the wrapper using transferFrom, then credits wrapper units to the matching recipient based on the wrapper's real token balance increase for that entry. A WrappedEntry event is emitted for every processed entry with the caller, recipient, requested amount, and credited units. The function reverts with LengthMismatch when the array lengths differ, ZeroEntries when both arrays are empty, ZeroAmount when any entry amount is zero, and TransferFailed when a token transfer returns false. redeem(units) burns the caller's wrapper units and sends the same nominal amount of underlying tokens to the caller with transfer, emitting Redeemed with the caller, burned units, and token amount. It reverts with ZeroAmount for a zero request, InsufficientUnits when the caller lacks enough wrapper units, and TransferFailed when the token transfer returns false. balanceOf(account) returns that account's wrapper units and totalUnits() returns the total wrapper units issued. The wrapper is intended to keep issued units aligned with the underlying tokens actually received during batch deposits, including tokens that reduce transferred amounts. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,75 @@
+{
+  "archetype": "constant-product-mini-amm",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_00875b6ca64a2f6e016b15d53e7f4c87d29ae1d7adf159c3d6",
+  "usage": {
+    "input_tokens": 191,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1088,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1279
+  },
+  "estimated_cost_usd": "0.005631",
+  "briefs": [
+    {
+      "title": "Two-Token Village Pool",
+      "functional_spec": "A pool holds two fictional tokens, Pebble and Reed. Participants deposit both tokens in the pool's current ratio to receive liquidity shares, redeem shares for both tokens, and swap either token for the other using the constant-product quote. Emit events for deposits, redemptions, and swaps. Reject zero amounts, deposits that do not match the required ratio, and swaps whose output rounds to zero or exceeds the available reserve. The first deposit establishes the reserve ratio and mints shares equal to its Pebble amount.",
+      "defensive_property": "After each successful operation, the recorded total shares equal the sum of participants' share balances."
+    },
+    {
+      "title": "Harvest Fee Pool",
+      "functional_spec": "A pool accepts paired deposits of fictional Grain and Dew tokens and issues proportional shares. Shareholders may redeem proportionally, and anyone may swap in either direction. Each swap retains a fixed 1% input fee in the pool before calculating output from the constant-product formula. Emit deposit, redemption, and swap events, with the swap event reporting the fee. Reject zero amounts and outputs that round to zero.",
+      "defensive_property": "A successful swap leaves the reserve product at least as large as it was immediately before the swap."
+    },
+    {
+      "title": "Minimum Harvest Quote",
+      "functional_spec": "Participants may provide paired Orchard and Rain tokens, receive proportional shares, and redeem them. Swappers specify an input amount and a minimum acceptable output for either direction; the pool computes output from its constant-product reserves without a fee. Emit events for each completed deposit, redemption, and swap. Reject a swap if its quoted output is zero, is below the stated minimum, or would exhaust the output reserve.",
+      "defensive_property": "Every completed swap delivers at least the minimum output specified by its caller."
+    },
+    {
+      "title": "Sunrise Deposit Window",
+      "functional_spec": "A Seed and Mist pool begins accepting paired deposits at a stated opening time. Once opened, participants may add liquidity, redeem shares, and swap either token using constant-product pricing. Emit an event for each completed operation. Before opening, reject all deposits, redemptions, and swaps; after opening, reject zero amounts and swaps with zero rounded output.",
+      "defensive_property": "No successful deposit, redemption, or swap occurs before the stated opening time."
+    },
+    {
+      "title": "Garden Share Transfers",
+      "functional_spec": "A pool for Moss and Clay tokens supports proportional paired deposits, proportional redemptions, and constant-product swaps in either direction. Shareholders may also transfer a positive number of shares to another participant. Emit events for deposits, redemptions, swaps, and share transfers. Reject transfers above the sender's balance and operations with zero amounts.",
+      "defensive_property": "A share transfer changes neither the pool reserves nor the total number of shares."
+    },
+    {
+      "title": "Lantern Pool Capacity",
+      "functional_spec": "A Glow and Wax pool has a fixed maximum total share supply set when it is created. Participants deposit both tokens in the pool ratio to mint shares, redeem shares for proportional reserves, and swap in either direction at constant-product prices. Emit events for completed deposits, redemptions, and swaps. Reject deposits that would exceed the share cap, zero amounts, and swaps with zero rounded output.",
+      "defensive_property": "The total share supply never exceeds the pool's fixed cap."
+    },
+    {
+      "title": "Pond Pool Closing",
+      "functional_spec": "A Ripple and Lily pool supports paired deposits, proportional share redemptions, and constant-product swaps. Its creator may close the pool once; after closure, new deposits and swaps are unavailable, but shareholders may continue redeeming. Emit events for closure and each completed pool operation. Reject repeated closure, zero amounts, and redemptions exceeding the caller's shares.",
+      "defensive_property": "Once the pool is closed, its reserves can change only through share redemptions."
+    },
+    {
+      "title": "Rounded Basket Pool",
+      "functional_spec": "A Berry and Basket pool issues shares for paired deposits and returns proportional reserves when shares are redeemed. Swaps use the constant-product formula. All divisions round down, and a redemption that would return zero of either token is rejected. Emit events reporting the actual tokens and shares exchanged. Reject zero amounts and swaps with zero rounded output.",
+      "defensive_property": "Redeeming shares does not change any other participant's share balance."
+    },
+    {
+      "title": "Exact Lantern Purchase",
+      "functional_spec": "A Lantern and Ribbon pool accepts paired liquidity deposits and proportional redemptions. A swapper may request an exact positive output of either token and state the maximum input they will pay; the pool calculates the required input from the constant-product reserves, rounding the input up. Emit events for deposits, redemptions, and swaps. Reject requests that would exhaust the output reserve or require more than the stated maximum input.",
+      "defensive_property": "Every completed exact-output swap charges no more than the caller's stated maximum input."
+    },
+    {
+      "title": "Seasonal Liquidity Records",
+      "functional_spec": "A Maple and Frost pool supports paired deposits, proportional redemptions, and swaps in both directions at constant-product prices. It also keeps a cumulative count of completed swaps and cumulative input volume separately for each token. Emit events for deposits, redemptions, and swaps. Reject zero amounts and swaps whose output rounds to zero.",
+      "defensive_property": "A completed swap increases the swap count by one and increases only the input token's cumulative volume by the amount supplied."
+    }
+  ]
+}

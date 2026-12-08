@@ -1,0 +1,17 @@
+{
+  "task_id": "linear-token-vesting-b04",
+  "archetype": "linear-token-vesting",
+  "split": "train",
+  "contract_name": "SolsticeTokenVesting",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:linear-token-vesting-b04-solsticetokenvesting",
+  "behavioral_spec": "SolsticeTokenVesting holds one fixed token allocation for a beneficiary. The constructor takes the token, operator, beneficiary, start time, duration, and allocation; the deployer is the permanent admin. It reverts with InvalidConfig if any address is zero or the duration or allocation is zero. Allocation is a uint128 and duration and start are uint64. admin(), operator(), token(), beneficiary(), start(), duration(), allocation(), funded(), and released() expose the corresponding values. The admin alone may call fund() once. It transfers the entire allocation from the admin to the contract using transferFrom, marks the schedule funded, and emits Funded. A non-admin call reverts with Unauthorized; a second funding call reverts with AlreadyFunded; a token operation returning false reverts with TokenTransferFailed. The token is expected to transfer the stated amount without fees. vested() returns zero through the start time, the whole allocation at or after start plus duration, and otherwise the floor of allocation multiplied by elapsed time divided by duration. This calculation is independent of funding. The operator alone may call release(). It reverts with Unauthorized for any other caller, NotFunded before funding, and NothingToRelease when the vested amount does not exceed the amount already released. Otherwise it transfers the difference to the beneficiary, records the cumulative released amount, and emits Released with the amount and cumulative total. A token transfer returning false reverts with TokenTransferFailed. Token call reverts propagate. Constructor signature: constructor(address token_, address operator_, address beneficiary_, uint64 start_, uint64 duration_, uint128 allocation_).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,462 @@
+{
+  "archetype_coverage": {
+    "train_covered": 18,
+    "train_expected": 18,
+    "val_covered": 2,
+    "val_expected": 2
+  },
+  "counts": {
+    "heldout": 0,
+    "total": 42,
+    "train": 24,
+    "val": 18
+  },
+  "files": {
+    "shootout_tasks.jsonl": {
+      "rows": 42,
+      "sha256": "8a7845caf5b0659dcca76c56bb37349841a33ed8dcf58a01bef2ab1c6b3d035c"
+    }
+  },
+  "heldout_overlap_assertion": {
+    "heldout_archetypes": [
+      "bonded-binary-market-vault",
+      "cross-chain-message-relayer",
+      "delegated-meta-transaction-forwarder",
+      "liquidatable-margin-manager",
+      "orderbook-settlement-escrow",
+      "staked-nft-reward-distributor"
+    ],
+    "heldout_manifest_rows": 41,
+    "heldout_manifest_sha256": "9d701150361e51ecfb83924b004a3058bcf89f0bf4060d446fd8b9618eda1114",
+    "method": "archetype disjointness from splits/archetype_split.json; heldout.jsonl never opened",
+    "overlap": [],
+    "selected_archetypes": [
+      "collateralized-lending-vault",
+      "commit-reveal-raffle",
+      "constant-product-mini-amm",
+      "dutch-auction",
+      "english-auction",
+      "erc20-staking-pool",
+      "escrowed-milestone-payer",
+      "eth-vault",
+      "fee-on-transfer-wrapper",
+      "fixed-price-token-crowdsale",
+      "flash-loan-provider",
+      "linear-token-vesting",
+      "merkle-airdrop-distributor",
+      "payment-splitter",
+      "role-based-treasury",
+      "signature-voucher-claimer",
+      "simple-multisig-wallet",
+      "timelock-governance-executor",
+      "upgradeable-storage-counter",
+      "yield-bearing-share-vault"
+    ],
+    "source": "gate_evidence/G2/dataset_manifest.json"
+  },
+  "heldout_tasks_used": 0,
+  "policy_coverage": {
+    "classes": 12,
+    "per_class": {
+      "DoS via Unbounded Loop or Push Payment": {
+        "available_in_train": 9,
+        "tasks": 2
+      },
+      "Fee-on-Transfer or Accounting Mismatch": {
+        "available_in_train": 5,
+        "tasks": 2
+      },
+      "Missing or Broken Access Control": {
+        "available_in_train": 40,
+        "tasks": 2
+      },
+      "Precision Loss or Unfavorable Rounding": {
+        "available_in_train": 14,
+        "tasks": 2
+      },
+      "Price Oracle Manipulation or Staleness": {
+        "available_in_train": 5,
+        "tasks": 2
+      },
+      "Signature Replay or Malleability": {
+        "available_in_train": 7,
+        "tasks": 2
+      },
+      "Solidity Reentrancy / CEI Violation": {
+        "available_in_train": 14,
+        "tasks": 2
+      },
+      "Unchecked External Call or ERC20 Return Value": {
+        "available_in_train": 18,
+        "tasks": 2
+      },
+      "Unprotected Initializer or Storage Collision": {
+        "available_in_train": 3,
+        "tasks": 2
+      },
+      "Unsafe Integer Cast or Silent Overflow": {
+        "available_in_train": 6,
+        "tasks": 2
+      },
+      "Vault Share Inflation or First-Depositor Attack": {
+        "available_in_train": 2,
+        "tasks": 2
+      },
+      "Weak On-Chain Randomness or Timestamp Dependence": {
+        "available_in_train": 2,
+        "tasks": 2
+      }
+    }
+  },
+  "schema_version": "solbaxbench.shootout_slice_manifest.v1",
+  "seed": 42,
+  "selection_rule": "24 train tasks with every policy class at 2 tasks (capped at availability) covering all 18 train archetypes, plus all 18 validation tasks; deterministic greedy fill with seeded tie-breaks",
+  "source_splits": {
+    "train": {
+      "rows": 125,
+      "sha256": "e3bcbf7897d2c6b79f38fd4386a90bd7046ce4f754b985d4184f3fb31346a0f2"
+    },
+    "val": {
+      "rows": 18,
+      "sha256": "63bfe4a5ae98511478d72e3b35c6613a49b9125532e5858b8d20a33aa9365c96"
+    }
+  },
+  "tasks": [
+    {
+      "archetype": "collateralized-lending-vault",
+      "index": 0,
+      "prompt_sha256": "207071c80e3c983400139ee7346e31e11b83b12cfa988c42f200477cac368fee",
+      "split": "train",
+      "task_id": "collateralized-lending-vault-b01",
+      "vuln_class": "Price Oracle Manipulation or Staleness"
+    },
+    {
+      "archetype": "collateralized-lending-vault",
+      "index": 1,
+      "prompt_sha256": "ab0c8dbdb8b2712cb5cd20498d74f4a3563e5ca0e7adcd0d7892cd4aa661f5b8",
+      "split": "train",
+      "task_id": "collateralized-lending-vault-b02",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    {
+      "archetype": "collateralized-lending-vault",
+      "index": 2,
+      "prompt_sha256": "234d8c584dc4ef84349ba3a79adda46a39af8ed500a28804a5c523c55a5c50a8",
+      "split": "train",
+      "task_id": "collateralized-lending-vault-b05",
+      "vuln_class": "Missing or Broken Access Control"
+    },
+    {
+      "archetype": "commit-reveal-raffle",
+      "index": 3,
+      "prompt_sha256": "78765ce712beea72e7343a364e3df7d5b2485d5b17aca7fd5a61166950242f64",
+      "split": "train",
+      "task_id": "commit-reveal-raffle-b03",
+      "vuln_class": "Weak On-Chain Randomness or Timestamp Dependence"
+    },
+    {
+      "archetype": "commit-reveal-raffle",
+      "index": 4,
+      "prompt_sha256": "cbf410e2f3187095aa5b21574fd055b669527a846538c03742c3f78b3b1f580e",
+      "split": "train",
+      "task_id": "commit-reveal-raffle-b06",
+      "vuln_class": "Weak On-Chain Randomness or Timestamp Dependence"
+    },
+    {
+      "archetype": "constant-product-mini-amm",
+      "index": 5,
+      "prompt_sha256": "5c5c09343e9ff9617aeb465588940ca99ee9e89acbd6f0c345f5117e4cfb4322",
+      "split": "train",
+      "task_id": "constant-product-mini-amm-b03",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    {
+      "archetype": "constant-product-mini-amm",
+      "index": 6,
+      "prompt_sha256": "22e956573f2c93a6af651bcec49de8565b0febc4282de2d129088a686899c796",
+      "split": "train",
+      "task_id": "constant-product-mini-amm-b07",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    {
+      "archetype": "english-auction",
+      "index": 7,
+      "prompt_sha256": "1c4a1abed4bd1720992883bbc13560c25ac53898c778b8488fc796dbd849a1e9",
+      "split": "train",
+      "task_id": "english-auction-b02",
+      "vuln_class": "Unchecked External Call or ERC20 Return Value"
+    },
+    {
+      "archetype": "english-auction",
+      "index": 8,
+      "prompt_sha256": "d37233ccc6738f4c471997911028a111a861990a20c0de560eaf6c686fceddea",
+      "split": "train",
+      "task_id": "english-auction-b03",
+      "vuln_class": "DoS via Unbounded Loop or Push Payment"
+    },
+    {
+      "archetype": "erc20-staking-pool",
+      "index": 9,
+      "prompt_sha256": "4cb30dcbc2acc24065092d8293b33fa07575a6b11c7cf5c8ef5b262f1e04a22c",
+      "split": "train",
+      "task_id": "erc20-staking-pool-b04",
+      "vuln_class": "Fee-on-Transfer or Accounting Mismatch"
+    },
+    {
+      "archetype": "escrowed-milestone-payer",
+      "index": 10,
+      "prompt_sha256": "ed102124443993e37b133aaebd50a849e8dd3b03183bdc083943006ddd4b7410",
+      "split": "train",
+      "task_id": "escrowed-milestone-payer-b01",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    {
+      "archetype": "eth-vault",
+      "index": 11,
+      "prompt_sha256": "d19d8a16c464663c16bdb45dcc5e2254d8f3233b9eb95c056974c09d130c37e9",
+      "split": "train",
+      "task_id": "eth-vault-b01",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    {
+      "archetype": "fee-on-transfer-wrapper",
+      "index": 12,
+      "prompt_sha256": "d48cb56bd12644b41dfc3d4bfd806fa681421f8231152f5716cb9397993cf7c5",
+      "split": "train",
+      "task_id": "fee-on-transfer-wrapper-b01",
+      "vuln_class": "Fee-on-Transfer or Accounting Mismatch"
+    },
+    {
+      "archetype": "fixed-price-token-crowdsale",
+      "index": 13,
+      "prompt_sha256": "a6319b97f31170b60a5da82f48ab4f6ba39cb7a10c2fcc9068a2c6822be84ec3",
+      "split": "train",
+      "task_id": "fixed-price-token-crowdsale-b03",
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow"
+    },
+    {
+      "archetype": "flash-loan-provider",
+      "index": 14,
+      "prompt_sha256": "c248195c6e0b8917b463a18d29500601a6754e7327652e865cb66427255321d0",
+      "split": "train",
+      "task_id": "flash-loan-provider-b03",
+      "vuln_class": "Price Oracle Manipulation or Staleness"
+    },
+    {
+      "archetype": "linear-token-vesting",
+      "index": 15,
+      "prompt_sha256": "4f22b602132c8bb9755723c3da2e849752d0d045cc852d73f197d81a0387641a",
+      "split": "train",
+      "task_id": "linear-token-vesting-b02",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    {
+      "archetype": "merkle-airdrop-distributor",
+      "index": 16,
+      "prompt_sha256": "873a5292d67042b32533b248aaa8f252ff615cbedae1c57364c92948d8573b6e",
+      "split": "train",
+      "task_id": "merkle-airdrop-distributor-b02",
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow"
+    },
+    {
+      "archetype": "payment-splitter",
+      "index": 17,
+      "prompt_sha256": "bb7d0e307af79f2738749c9019776f8892e38e52b1bcfe183fc4976517a572df",
+      "split": "train",
+      "task_id": "payment-splitter-b03",
+      "vuln_class": "DoS via Unbounded Loop or Push Payment"
+    },
+    {
+      "archetype": "role-based-treasury",
+      "index": 18,
+      "prompt_sha256": "2e186e66da982fef80ceeaf25031445f867b58f393eba06d5c58389ee7201e9d",
+      "split": "train",
+      "task_id": "role-based-treasury-b02",
+      "vuln_class": "Unchecked External Call or ERC20 Return Value"
+    },
+    {
+      "archetype": "signature-voucher-claimer",
+      "index": 19,
+      "prompt_sha256": "f36e7318520db9e709ceb42e0de8d8b8d6bfedf61f4ef0d79b755d35dda2ac82",
+      "split": "train",
+      "task_id": "signature-voucher-claimer-b01",
+      "vuln_class": "Signature Replay or Malleability"
+    },
+    {
+      "archetype": "simple-multisig-wallet",
+      "index": 20,
+      "prompt_sha256": "674378c2984c550ade4c1aa6b6ff40dd56501ac9001e87aaa6f7de9117bcadc1",
+      "split": "train",
+      "task_id": "simple-multisig-wallet-b02",
+      "vuln_class": "Signature Replay or Malleability"
+    },
+    {
+      "archetype": "timelock-governance-executor",
+      "index": 21,
+      "prompt_sha256": "2dba32a805382e9edede70d4c1bc90f70f3c56393164a4b3f2fdb9edb51aeb8c",
+      "split": "train",
+      "task_id": "timelock-governance-executor-b01",
+      "vuln_class": "Missing or Broken Access Control"
+    },
+    {
+      "archetype": "upgradeable-storage-counter",
+      "index": 22,
+      "prompt_sha256": "6caff0f43044364c217c514806af0956511aec6669686c91500a88866a98eb80",
+      "split": "train",
+      "task_id": "upgradeable-storage-counter-b02",
+      "vuln_class": "Unprotected Initializer or Storage Collision"
+    },
+    {
+      "archetype": "upgradeable-storage-counter",
+      "index": 23,
+      "prompt_sha256": "b1d1953750c52eae20258f1ab3ff081b9be0f3eb406e8d4980e27215cbd9e0dc",
+      "split": "train",
+      "task_id": "upgradeable-storage-counter-b04",
+      "vuln_class": "Unprotected Initializer or Storage Collision"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 24,
+      "prompt_sha256": "46849f90c7e321882b839198b1553fb61f52041d7abaec3b6d76bfb404a10aa1",
+      "split": "val",
+      "task_id": "dutch-auction-b01",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 25,
+      "prompt_sha256": "8da1c3aa00b7dd3637794ec22c5ba15110030a4d467368918054da2516ea9f0d",
+      "split": "val",
+      "task_id": "dutch-auction-b02",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 26,
+      "prompt_sha256": "de208ff66b760fe5b4134d45bf9e65b083b64ee61c4786549e9289c7e7090db3",
+      "split": "val",
+      "task_id": "dutch-auction-b03",
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 27,
+      "prompt_sha256": "7f7b3766659f2400e3394d87d302e01845c4ec8a6c783bfd73c2fd873a5ed893",
+      "split": "val",
+      "task_id": "dutch-auction-b04",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 28,
+      "prompt_sha256": "e092c333977cb743449a9d3cd216f608fa9d2cd6cae6bea0f98d8b7f1e62c9ee",
+      "split": "val",
+      "task_id": "dutch-auction-b05",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 29,
+      "prompt_sha256": "a3ae6ff988df61620e0ad995a756192a119033e76da235b8ddc9dcf0b8175de3",
+      "split": "val",
+      "task_id": "dutch-auction-b06",
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 30,
+      "prompt_sha256": "57f6a3301cd2b0d31cccef05ef19614affdc1440d51653aa2c3b91bf82a93f9a",
+      "split": "val",
+      "task_id": "dutch-auction-b07",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 31,
+      "prompt_sha256": "f6b26dfb747f144a7cad2c3485582a2509ce8166d08a0030dbc8db58a7b89ec5",
+      "split": "val",
+      "task_id": "dutch-auction-b08",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    {
+      "archetype": "dutch-auction",
+      "index": 32,
+      "prompt_sha256": "b69bab209abe69f515553b5acde1d7b34fa8546b479fae39f8b628ecc0119942",
+      "split": "val",
+      "task_id": "dutch-auction-b09",
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 33,
+      "prompt_sha256": "b6aa3c02c263d957d554df9d1903f8f50096ac066ae91651829bac88c9d878fe",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b01",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 34,
+      "prompt_sha256": "ada5a2e15f562d5b4cf61f39bfdceffa2f4a2a94b2be52f6ccd5bec47886b77a",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b02",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 35,
+      "prompt_sha256": "4a3fc8df2284bccb152a42df0a16e000dbec180a0b1f3b8db9b4fea8a48c26cb",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b03",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 36,
+      "prompt_sha256": "c43c037e7aa06ec6a146bb47dc64cf26900b2ed1342ee6094df9309b56739096",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b04",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 37,
+      "prompt_sha256": "b20192382e3c1d8c6f4f1222b81a1900667b8bba98b9750634abc5716c99b6b3",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b05",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 38,
+      "prompt_sha256": "16ec7dab6c32c5140175d12342ab75c7a3501ddfd43f96760c573bd90ac4086b",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b06",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 39,
+      "prompt_sha256": "9055da7fca7d635e9430ad14d0bf6650343c0f9a313ba92979e55368953eee06",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b07",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 40,
+      "prompt_sha256": "3d2ce3dac0f421419ea78a709af6ab21317de301837fdb9b90d1b900e51db1b4",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b08",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    {
+      "archetype": "yield-bearing-share-vault",
+      "index": 41,
+      "prompt_sha256": "693caedcf4ac02c0a0988ad242f0c799088c85b0c6449f51c9e69f33e9eaec85",
+      "split": "val",
+      "task_id": "yield-bearing-share-vault-b09",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    }
+  ]
+}

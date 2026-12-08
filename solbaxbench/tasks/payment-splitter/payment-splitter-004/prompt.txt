@@ -1,0 +1,36 @@
+Implement a self-contained Solidity smart contract named `MoonstageCreditPayout` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidDeposit();
+    error InvalidClaim();
+    error ManagerRequired();
+    event DepositRecorded(uint128 amount);
+    event ClaimRecorded(uint8 indexed recipient, uint128 amount);
+    function balances(uint8 recipient) external view returns (uint256);
+    function totalDeposited() external view returns (uint256);
+    function totalClaimed() external view returns (uint256);
+    function recordDeposit(uint128 amount) external;
+    function claim(uint8 recipient, uint128 amount) external;
+}
+```
+
+Functional Specification:
+Keep a deposit ledger for three recipients at indexes zero through two with weights 1, 1, 1. Any account can record a positive uint128 deposit. Allocate each recipient the deposit times their weight divided by the sum of weights using integer division. Residual credits remain undistributed. The smallest claim is twenty credits. Update totalDeposited and emit DepositRecorded. The deployer records claims for recipients using claim with a positive uint128 amount up to that recipient's balance. Decrease only that balance, increase totalClaimed, and emit ClaimRecorded. Use InvalidDeposit for an invalid deposit, InvalidClaim for an invalid claim and ManagerRequired for a claim by an account other than the deployer. All amounts are ledger units.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,46 @@
+Implement a self-contained Solidity smart contract named `AuroraBatchRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error LengthMismatch();
+    error Expired();
+    error AlreadyUsedNonce();
+    error InvalidSignature();
+    error InsufficientContractBalance();
+    error TransferFailed();
+
+    event EntryExecuted(address indexed recipient, uint256 amount, uint256 nonce);
+    event BatchExecuted(uint256 count);
+
+    function signer() external view returns (address);
+    function nextNonce(address account) external view returns (uint256);
+    function fund() external payable;
+    function executeBatch(
+        address[] calldata recipients,
+        uint256[] calldata amounts,
+        uint256[] calldata nonces,
+        uint256[] calldata deadlines,
+        bytes[] calldata signatures
+    ) external;
+}
+```
+
+Functional Specification:
+Implement a batch relay that pays native ETH for several signed payment entries submitted in one call. The constructor takes the signer account, exposed via signer(). fund() accepts native ETH sent with the call. executeBatch(recipients, amounts, nonces, deadlines, signatures) requires all five arrays to have the same length, otherwise reverts with LengthMismatch. For each entry in order: a deadline earlier than or equal to the current block timestamp reverts with Expired; a nonce not equal to the next unused nonce for that recipient reverts with AlreadyUsedNonce; a signature that is not 65 bytes, has a v value other than 27 or 28, has an s value above half of the secp256k1 curve order, or does not recover the signer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), recipient, amount, nonce, deadline)) reverts with InvalidSignature; an amount above the contract balance reverts with InsufficientContractBalance; a failed native transfer reverts with TransferFailed. A valid entry consumes the recipient nonce, pays amount wei to the recipient, and emits EntryExecuted; after all entries the call emits BatchExecuted with the number of entries. nextNonce(account) returns the next unused nonce for account. Constructor signature: constructor(address signer_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

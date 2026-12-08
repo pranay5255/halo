@@ -1,0 +1,17 @@
+{
+  "task_id": "simple-multisig-wallet-b07",
+  "archetype": "simple-multisig-wallet",
+  "split": "train",
+  "contract_name": "SequoiaQuorumConverter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:simple-multisig-wallet-b07-sequoiaquorumconverter",
+  "behavioral_spec": "Implement a wallet that converts one token into another after a fixed quorum of distinct signers approves a proposal. The constructor takes a nonempty array of unique, nonzero signer addresses, a threshold between one and the signer count inclusive, two distinct nonzero token addresses, a nonzero feed address, and a nonzero venue address. Invalid constructor arguments revert InvalidConfig. The feed returns the number of output base units per 1e18 input base units. The venue must have approved the wallet to transfer output tokens on its behalf. Tokens are held directly by the wallet and may be sent to it without calling a wallet function.\n\nisSigner(account), threshold(), inputToken(), outputToken(), feed(), venue(), and proposalCount() return the corresponding configuration or count. proposal(id) returns the input amount, minimum output, approval count, and executed flag; approved(id, account) reports whether that account approved. Both proposal and approved revert UnknownProposal for an id outside the created range.\n\nOnly a signer may call propose(amount, minOutput); otherwise it reverts NotSigner. A zero amount reverts ZeroAmount. A valid proposal receives the next consecutive id starting at zero, starts with no approvals and not executed, and emits Proposed(id, proposer, amount, minOutput). propose returns the id. Only a signer may call approve(id), otherwise it reverts NotSigner. An unknown id reverts UnknownProposal, an executed proposal reverts AlreadyExecuted, and a repeated approval by the same signer reverts AlreadyApproved. A successful approval increments the count and emits Approved(id, signer, count).\n\nAnyone may call execute(id). An unknown id reverts UnknownProposal, an already executed proposal reverts AlreadyExecuted, and a proposal below threshold reverts InsufficientApprovals. The wallet reads the current feed price; zero reverts InvalidPrice. It calculates output as amount multiplied by price divided by 1e18, rounding down; arithmetic overflow uses Solidity's standard checked arithmetic. A zero output or output below the proposal minimum reverts OutputTooSmall. The wallet marks the proposal executed, transfers the input amount to the venue, then transfers the calculated output from the venue to itself. A token operation returning false reverts TokenTransferFailed; a token or feed revert propagates. A successful execution emits Executed(id, amount, output). A failed execution leaves the proposal and token balances unchanged. Constructor signature: constructor(address[] memory members, uint256 required, address tokenIn, address tokenOut, address priceFeed, address exchange).",
+  "corpus_role": "benchmark"
+}

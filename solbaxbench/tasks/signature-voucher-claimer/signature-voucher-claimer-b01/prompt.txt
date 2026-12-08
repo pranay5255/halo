@@ -1,0 +1,36 @@
+Implement a self-contained Solidity smart contract named `VoucherClaimer` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidSignature();
+    error Expired();
+    error AlreadyClaimed();
+    error InsufficientContractBalance();
+    error TransferFailed();
+    event Claimed(address indexed recipient, uint256 amount, uint256 nonce);
+    function issuer() external view returns (address);
+    function nextNonce(address account) external view returns (uint256);
+    function fund() external payable;
+    function claim(address payable recipient, uint256 amount, uint256 nonce, uint256 deadline, bytes calldata signature) external;
+}
+```
+
+Functional Specification:
+Implement a voucher claimer that pays out native ETH against signed authorizations. The constructor takes the issuer account, exposed via issuer(). fund() accepts the ETH sent with the call. claim(recipient, amount, nonce, deadline, signature) pays amount wei of native ETH to recipient when the authorization is valid: a deadline in the past reverts with Expired, a nonce that does not equal the next unused nonce for recipient reverts with AlreadyClaimed, a signature that is not 65 bytes, has a v value other than 27 or 28, has an s value above half of the secp256k1 curve order, or does not recover the issuer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), recipient, amount, nonce, deadline)) reverts with InvalidSignature, and an amount above the contract balance reverts with InsufficientContractBalance. A successful claim emits Claimed and consumes the nonce. nextNonce(account) returns the next unused nonce for account. Constructor signature: constructor(address issuer_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

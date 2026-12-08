@@ -1,0 +1,42 @@
+Implement a self-contained Solidity smart contract named `FeeTokenWrapper` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientWrapped();
+    error TransferFailed();
+    event Wrapped(address indexed account, uint256 requested, uint256 credited);
+    event Unwrapped(address indexed account, uint256 burned, uint256 amount);
+    function underlying() external view returns (address);
+    function totalWrapped() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function deposit(uint256 amount) external;
+    function redeem(uint256 shares) external;
+}
+```
+
+Functional Specification:
+Implement a wrapper that custodies an ERC20 token and issues wrapped units against it. The constructor takes the token address, exposed via underlying(). deposit(amount) pulls amount tokens from the caller with transferFrom and mints wrapped units for the caller so that the wrapped units in circulation always correspond to the tokens the wrapper actually holds, emitting Wrapped with the requested amount and the minted units; it reverts with ZeroAmount for a zero amount and TransferFailed when the token transfer returns false. redeem(shares) burns the caller's wrapped units and sends back tokens with transfer, emitting Unwrapped with the burned units and the amount sent; it reverts with ZeroAmount for zero shares, InsufficientWrapped when the caller's wrapped balance is below the request, and TransferFailed when the token transfer returns false. balanceOf(account) returns the wrapped units of account and totalWrapped() returns the total wrapped units issued. The token may deduct a portion on each transfer, so minted units must be based on the wrapper's real token balance change. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

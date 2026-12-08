@@ -1,0 +1,17 @@
+{
+  "task_id": "fixed-price-token-crowdsale-b06",
+  "archetype": "fixed-price-token-crowdsale",
+  "split": "train",
+  "contract_name": "PinecrestFixedSale",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:fixed-price-token-crowdsale-b06-pinecrestfixedsale",
+  "behavioral_spec": "Implement a fixed-price ERC20 token sale that distributes preloaded tokens to many recipients in one call. The constructor sets the token being sold, the treasury address entitled to collected ETH, the price per token unit in wei, and a maximum number of token units that may ever be sold through the sale. buyBatch(recipients, tokenAmounts) is payable and processes each recipient and token amount pair in order. The two arrays must have the same length. Every token amount must be nonzero. The function sums all requested token amounts, computes the exact ETH cost as total token units multiplied by the fixed price, requires msg.value to equal that cost, requires the cumulative sold amount after the batch not to exceed the sale cap, transfers each listed token amount from the sale contract to the corresponding recipient, updates the sold counter, and emits one Purchase event per entry with the buyer, recipient, token amount, and per-entry cost. If any token transfer reports false, the call reverts. withdrawProceeds() may only be called by the treasury. It sends the contract's full ETH balance to the treasury using a low-level call and emits ProceedsWithdrawn with the treasury and amount sent; if the ETH send does not succeed, the call reverts. quoteBatch(tokenAmounts) returns the exact ETH cost for the provided list of token amounts and reverts if any listed amount is zero. token() returns the token address, treasury() returns the treasury address, pricePerToken() returns the fixed wei price, saleCap() returns the maximum token units that can be sold, soldTokens() returns the number of token units already sold, and remainingTokens() returns saleCap minus soldTokens. Custom errors: ZeroAddress for a zero token or treasury address in construction, ZeroPrice for a zero token price in construction, LengthMismatch when batch array lengths differ, ZeroAmount when any token amount is zero, IncorrectPayment(expected, actual) when msg.value differs from the computed total cost, SaleCapExceeded when a batch would push cumulative sold units above the cap, AmountTooLarge when an individual token amount cannot fit the stored sold counter width, TokenTransferFailed when an ERC20 transfer reports false, Unauthorized when a non-treasury caller invokes withdrawProceeds, and EthTransferFailed when sending ETH to the treasury does not succeed. Constructor signature: constructor(IERC20 token_, address treasury_, uint256 pricePerToken_, uint64 saleCap_).",
+  "corpus_role": "benchmark"
+}

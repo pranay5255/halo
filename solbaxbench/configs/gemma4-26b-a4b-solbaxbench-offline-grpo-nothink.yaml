@@ -1,0 +1,82 @@
+# SolBaxBench — Halo Offline GRPO, mode `thinking_off` (control arm of the G4 24x8 A/B pilot).
+#
+# Identical pins to configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml except the completion budget: thinking is
+# off, so the whole 6144-token turn is visible answer and max_completion_length drops from 8192 to 6144 (Gemma's
+# 90th-percentile completion of 4606 sits well inside it).
+#
+# There is deliberately no `enable_thinking` key here: OfflineGRPOConfig does not declare one, and Halo's offline
+# renderer (halo/data/conversation.py chat_template_kwargs) builds the trainer's template variables from the row's
+# tools, reasoning_effort and clear_thinking only. The switch reaches vLLM at generation and evaluation time
+# (scripts/eval_solbaxbench.py sends chat_template_kwargs={enable_thinking: false} from configs/runtime_settings.json).
+# So this arm is exact for rollout and evaluation; if it wins the pilot, G4's mode_decision.json must record the
+# trainer render delta as accepted before G5 trains it (see trainer_render_note in configs/runtime_settings.json).
+#
+# Launch: torchrun --nproc_per_node=4 scripts/training/grpo/offline.py <this config>
+
+# --- Model (pinned revision; see configs/runtime_settings.json) ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+attn_implementation: sdpa
+moe_balancing: none
+
+# --- Chat template (byte-identical to Halo's file) ---
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+force_chat_template: true
+
+# --- Parallelism ---
+expert_parallel_size: 4
+
+# --- Dataset ---
+dataset:
+  - data/offline_grpo_round_1.jsonl
+test_size: 0.05
+
+# --- Sequence lengths (6144 = max_answer_tokens, no thinking budget) ---
+max_prompt_length: 2560
+max_completion_length: 6144
+
+# --- Offline GRPO hyperparameters ---
+advantage_method: z_norm
+loss_type: dapo
+kl_beta: 0.04
+initial_min_log_prob: -0.5
+min_log_prob: -3.0
+drop_degenerate_groups: true
+use_chunked_grpo_logprobs: true
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 1.0
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_grad_norm: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Output ---
+output_dir: checkpoints/offline-grpo-solbaxbench-nothink-r1
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Generation callback: off ---
+generate_eval_examples: false
+
+# --- Data loading ---
+dataloader_num_workers: 2
+dataloader_drop_last: true
+remove_unused_columns: false
+
+# --- Reproducibility ---
+seed: 0

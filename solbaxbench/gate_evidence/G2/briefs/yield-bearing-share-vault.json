@@ -1,0 +1,75 @@
+{
+  "archetype": "yield-bearing-share-vault",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0d59b107c443384f016b15d5ba43d487d2bebeca9c39cf7262",
+  "usage": {
+    "input_tokens": 191,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1028,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1219
+  },
+  "estimated_cost_usd": "0.005331",
+  "briefs": [
+    {
+      "title": "Orchard Basket Pool",
+      "functional_spec": "Accept deposits of a single yield-bearing asset and issue shares proportional to existing pool assets and shares; for the first deposit, issue one share per asset unit. Allow holders to redeem shares for their proportional asset amount. Emit Deposit and Redemption events with the holder, asset amount, and share amount. Reject zero amounts and redemptions above the holder's balance; round calculated amounts down.",
+      "defensive_property": "After any successful deposit or redemption, total shares equal the sum of all holders' share balances."
+    },
+    {
+      "title": "Lantern Savings Fund",
+      "functional_spec": "Allow users to deposit an asset, redeem their shares, and donate additional assets without receiving shares. Price deposits and redemptions using the assets and shares present immediately before the operation; issue first-deposit shares one-for-one. Emit Deposit, Redemption, and Donation events. Reject zero amounts and any operation whose rounded share or asset result would be zero.",
+      "defensive_property": "A donation changes pool assets but leaves every holder's share balance and the total share supply unchanged."
+    },
+    {
+      "title": "Moonwell Exit Queue",
+      "functional_spec": "Issue proportional shares for deposits and let holders request redemption by locking shares until a fixed waiting period has elapsed. Once ready, a request can be completed for its proportional assets at completion time or cancelled to unlock its shares. Emit Deposit, RedemptionRequested, RedemptionCompleted, and RedemptionCancelled events. Reject zero requests, requests above unlocked balances, and completion before the waiting period; round amounts down.",
+      "defensive_property": "Cancelling a redemption request restores exactly the shares locked by that request without changing the total share supply."
+    },
+    {
+      "title": "Copper Fern Fee Pool",
+      "functional_spec": "Accept deposits and redemptions at proportional share value, with a fixed one-percent asset fee retained in the pool on each redemption. Issue initial shares one-for-one and round calculations down. Emit Deposit and Redemption events, including gross assets, fee, and net assets for redemptions. Reject zero amounts, over-redemptions, and redemptions whose net payout rounds to zero.",
+      "defensive_property": "For every completed redemption, the gross asset amount equals the fee plus the net payout."
+    },
+    {
+      "title": "Cloudberry Capped Pool",
+      "functional_spec": "Accept deposits up to a fixed asset capacity and issue proportional shares, using one-for-one issuance when the pool is empty. Allow proportional redemptions and emit Deposit and Redemption events. Reject a deposit that would exceed capacity, zero amounts, and redemptions above the holder's balance; round calculated amounts down.",
+      "defensive_property": "A successful deposit never leaves the pool holding more assets than its fixed capacity."
+    },
+    {
+      "title": "Paper Kite Gift Shares",
+      "functional_spec": "Allow a payer to deposit assets and designate a recipient for the proportional shares, and allow share holders to redeem for assets to a designated recipient. Issue initial shares one-for-one and round subsequent calculations down. Emit Deposit and Redemption events identifying the payer or holder, recipient, and amounts. Reject zero amounts, missing recipients, and redemptions above the holder's balance.",
+      "defensive_property": "A deposit for one recipient does not change any other holder's share balance."
+    },
+    {
+      "title": "Bluebell Minimum Ticket",
+      "functional_spec": "Accept deposits at or above a fixed minimum and issue proportional shares; allow redemption of any positive number of shares up to the holder's balance. Issue initial shares one-for-one, round calculations down, and emit Deposit and Redemption events. Reject deposits below the minimum and operations whose rounded result is zero.",
+      "defensive_property": "Every successful deposit transfers at least the fixed minimum asset amount into the pool."
+    },
+    {
+      "title": "Mosaic Transfer Pool",
+      "functional_spec": "Issue proportional shares for asset deposits, allow holders to transfer shares to another holder, and allow proportional redemption. Issue initial shares one-for-one and round calculated amounts down. Emit Deposit, ShareTransfer, and Redemption events. Reject zero amounts, missing recipients, and transfers or redemptions above the sender's balance.",
+      "defensive_property": "A share transfer leaves total share supply and pool assets unchanged."
+    },
+    {
+      "title": "Rainjar Yield Ledger",
+      "functional_spec": "Accept deposits and proportional redemptions, and let a designated keeper record newly received yield assets without issuing shares. Use one-for-one initial issuance and round subsequent calculations down. Emit Deposit, Redemption, and YieldRecorded events. Reject zero amounts, yield recording when no shares exist, and redemptions above the holder's balance.",
+      "defensive_property": "Recording yield increases pool assets by exactly the recorded amount while leaving total shares unchanged."
+    },
+    {
+      "title": "Saffron Partial Exit",
+      "functional_spec": "Allow proportional deposits and let holders redeem either a specified share amount or their entire balance through a redeem-all operation. Issue initial shares one-for-one, round asset payouts down, and emit Deposit and Redemption events with actual amounts. Reject zero deposits, empty redeem-all requests, over-redemptions, and payouts that round to zero.",
+      "defensive_property": "After a successful redeem-all operation, the caller's share balance is zero and other holders' share balances are unchanged."
+    }
+  ]
+}

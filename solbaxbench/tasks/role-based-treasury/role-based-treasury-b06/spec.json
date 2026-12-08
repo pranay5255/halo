@@ -1,0 +1,17 @@
+{
+  "task_id": "role-based-treasury-b06",
+  "archetype": "role-based-treasury",
+  "split": "train",
+  "contract_name": "CypressPayrollTreasury",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:role-based-treasury-b06-cypresspayrolltreasury",
+  "behavioral_spec": "Implement an ERC20 treasury that releases payroll-style disbursements through distinct roles. The contract is created with a token address, an admin address, and a dispatcher address. The admin may replace the dispatcher by calling setDispatcher(newDispatcher); this emits DispatcherUpdated with the previous and new dispatcher values and reverts with NotAdmin when called by any other account or with ZeroAddress when the new dispatcher is the zero address. batchDisburse(recipients, amounts, batchId) may only be called by the dispatcher and processes several payouts in one transaction. It reverts with NotDispatcher for any other caller, EmptyBatch when the batch has no entries, LengthMismatch when the array lengths differ, ZeroAddress when any recipient is the zero address, ZeroAmount when any listed amount is zero, and TokenTransferFailed when a token transfer for any entry does not report success. For each successful entry it emits Disbursement with the batch identifier, recipient, and amount, and after the full batch it emits BatchDisbursed with the caller, batch identifier, number of entries, and total amount sent. The function returns the total amount sent in that batch and adds it to the cumulative spentTotal value. token() returns the ERC20 token address used for payouts, admin() returns the admin address, dispatcher() returns the current dispatcher address, and spentTotal() returns the cumulative amount recorded from successful batches. Constructor signature: constructor(address token_, address admin_, address dispatcher_).",
+  "corpus_role": "benchmark"
+}

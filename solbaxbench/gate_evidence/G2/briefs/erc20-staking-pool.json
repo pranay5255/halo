@@ -1,0 +1,75 @@
+{
+  "archetype": "erc20-staking-pool",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_0b43fc6a25f37bd5016b15d4d82d9087d281a7e0974b2b5909",
+  "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 944,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1132
+  },
+  "estimated_cost_usd": "0.004908",
+  "briefs": [
+    {
+      "title": "Harbor Points Staking",
+      "functional_spec": "A contract accepts one stake token and awards one reward token at a fixed rate per token per second. Participants may deposit, withdraw, and claim accrued rewards. Emit events for deposits, withdrawals, and claims. Reject zero deposits and withdrawals above the participant's balance; a claim with no rewards pays nothing.",
+      "defensive_property": "After any deposit or withdrawal, the recorded total stake equals the sum of participant stakes."
+    },
+    {
+      "title": "Orchard Seasonal Pool",
+      "functional_spec": "Participants stake one token to earn rewards only between a configured season start and end. They may deposit, withdraw, and claim at any time, and events record each action. Deposits before the season earn nothing until it starts; no rewards accrue after it ends. Reject withdrawals above the participant's stake.",
+      "defensive_property": "Waiting longer after the season ends does not increase a participant's accrued reward."
+    },
+    {
+      "title": "Lantern Tier Rewards",
+      "functional_spec": "Participants deposit a stake token and earn rewards at a rate determined by their current balance tier. They may add stake, withdraw, and claim; emit an event for each operation. Accrue rewards under the old tier before applying a balance change, and reject zero-value deposits and withdrawals.",
+      "defensive_property": "Changing a participant's tier leaves rewards already accrued under the previous tier unchanged."
+    },
+    {
+      "title": "Meadow Lock Choices",
+      "functional_spec": "On each deposit, a participant chooses a 30-day or 90-day lock, with a fixed reward rate for each choice. Track deposits as separate positions, allow claims on each position, and allow principal withdrawal only after its lock expires. Emit events for position creation, claims, and withdrawals; reject zero deposits.",
+      "defensive_property": "Withdrawing one matured position does not change the principal or accrued rewards of the participant's other positions."
+    },
+    {
+      "title": "Copper Reward Budget",
+      "functional_spec": "Participants stake one token to share a fixed reward budget over a configured distribution period, in proportion to their stakes. They may deposit, withdraw, and claim, with events for each operation. Rewards are not allocated during intervals with no stake, and accrual stops at the period end. Reject withdrawals above the participant's balance.",
+      "defensive_property": "The total rewards paid plus rewards currently owed never exceed the configured reward budget."
+    },
+    {
+      "title": "Cloud Pause Calendar",
+      "functional_spec": "Participants deposit stake and earn rewards at a fixed rate while the pool is active. A designated manager may pause and resume reward accrual; deposits, withdrawals, and claims remain available throughout. Emit events for participant actions and pause changes. Reject zero deposits and withdrawals above the recorded stake.",
+      "defensive_property": "No participant earns additional rewards for time spent while the pool is paused."
+    },
+    {
+      "title": "Willow Partial Claims",
+      "functional_spec": "Participants stake tokens and accumulate rewards continuously at a fixed rate. They may withdraw any portion of their stake and claim any portion of their accrued rewards, with events showing each amount. Reject requests above the relevant balance and zero-value deposits or withdrawals.",
+      "defensive_property": "A partial claim reduces the participant's accrued reward by exactly the amount claimed, apart from rewards earned since the previous update."
+    },
+    {
+      "title": "Pebble Stake Cap",
+      "functional_spec": "A pool accepts stake up to a fixed total capacity and awards rewards at a fixed per-token rate. Participants may deposit, withdraw, and claim, with events for each action. Reject deposits that would exceed capacity, and reject withdrawals above the participant's stake. Withdrawn capacity becomes available for later deposits.",
+      "defensive_property": "The recorded total stake never exceeds the pool's fixed capacity."
+    },
+    {
+      "title": "Festival Exit Bonus",
+      "functional_spec": "Participants stake tokens during a festival and earn rewards at a fixed rate. If a participant keeps a stake position until the festival ends, withdrawal of that position also awards a fixed bonus per staked token; earlier withdrawal earns only ordinary accrued rewards. Emit events for deposits, claims, and withdrawals, including any bonus paid. Reject zero deposits and withdrawals above the position balance.",
+      "defensive_property": "An early withdrawal never receives the festival-end bonus."
+    },
+    {
+      "title": "Bramble Rate Schedule",
+      "functional_spec": "Participants stake one token and earn rewards according to a published sequence of time intervals, each with a fixed rate. They may deposit, withdraw, and claim, and events record each action. Apply the rate for each interval only to time within that interval; outside the schedule, no rewards accrue. Reject withdrawals above the participant's stake.",
+      "defensive_property": "For a stake held unchanged across a rate boundary, its reward equals the sum earned under the applicable rate on each side of the boundary."
+    }
+  ]
+}

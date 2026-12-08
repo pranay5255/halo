@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-b09",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "UmberShareLotSale",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:dutch-auction-b09-umbersharelotsale",
+  "behavioral_spec": "Implement a timed Dutch sale that converts incoming ETH into sale shares at a conversion rate that rises linearly from startRate to endRate over the sale window, so the effective unit price falls over time. The sale has a fixed inventory of shares stored as a uint64 and tracks each buyer's share balance. buy() is payable: while the sale is active it computes gross shares from msg.value and the current conversion rate, reverts with ZeroAmount when nothing is sent or no shares would be minted, reverts with ShareOverflow when the computed share amount does not fit the uint64 share accounting type, caps the minted amount at the remaining inventory, refunds any excess ETH with Refunded, credits the buyer, decrements remaining inventory, and emits Purchased. buy() reverts with SaleInactive after the sale end time and with TransferFailed if the refund transfer fails. conversionRate() returns startRate before the sale, endRate at or after the end, and a linear interpolation in between. isActive() reports whether the sale has not ended. totalShares(), remainingShares(), sharesOf(account), and saleEnd() expose the sale configuration and accounting state. Constructor signature: constructor(uint256 startRate_, uint256 endRate_, uint64 duration_, uint64 totalShares_).",
+  "corpus_role": "benchmark"
+}

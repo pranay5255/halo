@@ -1,0 +1,17 @@
+{
+  "task_id": "payment-splitter-b02",
+  "archetype": "payment-splitter",
+  "split": "train",
+  "contract_name": "PloverRequestSplitter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:payment-splitter-b02-ploverrequestsplitter",
+  "behavioral_spec": "Implement a native ETH splitter for two distinct, nonzero recipients fixed at construction. The constructor takes the two recipients and the first recipient's weight in basis points; the weight must be between 1 and 9999 inclusive. Invalid constructor arguments revert with InvalidConfiguration. The second recipient receives the remaining weight out of 10000.\n\nrequest() accepts a positive ETH payment, assigns a sequential ID starting at 1, and records the payment and its allocation without crediting either recipient yet. The first allocation is floor(payment * firstWeight / 10000), calculated without overflowing for any representable payment; the second allocation is the rest of the payment. It returns the ID and emits Requested. A zero payment reverts with ZeroAmount. Each request is independent, including its rounding.\n\nexecute(id) may be called by anyone. It marks an existing, unexecuted request executed, adds its recorded allocations to the recipients' respective credits, and emits Executed. A nonexistent ID reverts with UnknownRequest; an already executed ID reverts with AlreadyExecuted. requestInfo(id) returns the recorded payment, first allocation, second allocation, and execution status, and reverts with UnknownRequest for a nonexistent ID. configuration() returns the two recipients and first weight. creditOf(account) returns the account's current credit, or zero if none.\n\nwithdraw() sends all of the caller's credit to the caller and emits Withdrawn. It reverts with NoCredit if the caller has no credit, or TransferFailed if the native ETH transfer fails; a failed transfer leaves the credit unchanged. Credits are reduced before the transfer. The contract has no receive or fallback function; ordinary payments enter through request(). Constructor signature: constructor(address first, address second, uint256 firstWeight).",
+  "corpus_role": "benchmark"
+}

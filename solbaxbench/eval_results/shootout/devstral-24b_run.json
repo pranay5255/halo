@@ -1,0 +1,26 @@
+{
+  "concurrency": 16,
+  "dropped_flags": [],
+  "dtype": "bfloat16",
+  "est_modal_cost_usd": 0.2087,
+  "hf_id": "mistralai/Devstral-Small-2-24B-Instruct-2512",
+  "log_tail": "(APIServer pid=304) INFO 12-07 21:50:06 [launcher.py:270] [shutdown] API server: stopping engine client mode=abort timeout=0s\n(APIServer pid=304) INFO 12-07 21:50:06 [core_client.py:770] [shutdown] MPClient: start timeout=0s\n(APIServer pid=304) INFO 12-07 21:50:06 [core_client.py:772] [shutdown] MPClient: stopping engine manager\n(APIServer pid=304) INFO 12-07 21:50:06 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore\n(APIServer pid=304) WARNING 12-07 21:50:06 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1\n(APIServer pid=304) WARNING 12-07 21:50:06 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 384\n(APIServer pid=304) INFO 12-07 21:50:06 [core_client.py:774] [shutdown] MPClient: engine manager stopped\n(APIServer pid=304) INFO 12-07 21:50:06 [core_client.py:775] [shutdown] MPClient: cleaning up background resources\n(APIServer pid=304) INFO 12-07 21:50:06 [core_client.py:777] [shutdown] MPClient: complete\n(APIServer pid=304) ERROR 12-07 21:50:06 [async_llm.py:906] AsyncLLM output_handler failed.\n(APIServer pid=304) ERROR 12-07 21:50:06 [async_llm.py:906] Traceback (most recent call last):\n(APIServer pid=304) ERROR 12-07 21:50:06 [async_llm.py:906]   File \"/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/async_llm.py\", line 849, in output_handler\n(APIServer pid=304) ERROR 12-07 21:50:06 [async_llm.py:906]     outputs = await engine_core.get_output_async()\n(APIServer pid=304) ERROR 12-07 21:50:06 [async_llm.py:906]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n(APIServer pid=304) ERROR 12-07 21:50:06 [async_llm.py:906]   File \"/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py\", line 1235, in get_output_async\n(APIServer pid=304) ERROR 12-07 21:50:06 [async_llm.py:906]     raise self._format_exception(outputs) from None\n(APIServer pid=304) ERROR 12-07 21:50:06 [async_llm.py:906] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.\n(APIServer pid=304) INFO 12-07 21:50:06 [launcher.py:279] [shutdown] API server: engine client stopped\n(APIServer pid=304) INFO 12-07 21:50:06 [launcher.py:282] [shutdown] API server: signalling HTTP server shutdown\n(APIServer pid=304) INFO 12-07 21:50:06 [launcher.py:304] [shutdown] API server: shutting down FastAPI HTTP server\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\n/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown\n  warnings.warn('resource_tracker: There appear to be %d '",
+  "max_model_len": 8192,
+  "model_path": "/__modal/volumes/vo-gbrqLPVYko8eHiBVTJlpw8/hf/hub/models--mistralai--Devstral-Small-2-24B-Instruct-2512/snapshots/d9ff3a2e073c5593f4d4fef4513eb067e862839f",
+  "revision": "d9ff3a2e073c5593f4d4fef4513eb067e862839f",
+  "slug": "devstral-24b",
+  "timings": {
+    "fetch_seconds": 2.586,
+    "function_seconds": 150.539,
+    "generation_seconds": 31.553,
+    "gpu_seconds_billed": 150.539,
+    "startup_seconds": 115.026
+  },
+  "track": "ft-mistral",
+  "variant": "config-format-mistral",
+  "vllm_args": [
+    "--config-format",
+    "mistral",
+    "--enable-prefix-caching"
+  ]
+}

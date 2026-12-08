@@ -1,0 +1,57 @@
+Implement a self-contained Solidity smart contract named `PinecrestTokenSale` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20SaleToken {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error InvalidConfig();
+    error NotAdmin();
+    error NotOperator();
+    error SaleClosed();
+    error ZeroAmount();
+    error CapExceeded();
+    error IncorrectPayment();
+    error TokenTransferFailed();
+    error InvalidRecipient();
+    error PaymentFailed();
+
+    event OperatorSet(address indexed account);
+    event SaleStateSet(bool open);
+    event Purchased(address indexed buyer, uint256 amount, uint256 paid);
+    event Withdrawn(address indexed to, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function token() external view returns (address);
+    function price() external view returns (uint256);
+    function cap() external view returns (uint256);
+    function sold() external view returns (uint256);
+    function isOpen() external view returns (bool);
+    function setOperator(address account) external;
+    function setOpen(bool open) external;
+    function buy(uint256 amount) external payable;
+    function withdraw(address payable to) external;
+}
+```
+
+Functional Specification:
+Implement a fixed-price token sale with separate admin and operator roles. The constructor takes a token address, a nonzero price in wei per base token unit, a nonzero lifetime cap in base token units, and a nonzero operator address. The deployer is the permanent admin. A zero address or zero numeric constructor argument reverts with InvalidConfig; a cap greater than the maximum uint256 divided by the price also reverts with InvalidConfig. The sale starts closed. admin(), operator(), token(), price(), cap(), sold(), and isOpen() return the corresponding values. The admin alone may call setOperator(account), which requires a nonzero account and emits OperatorSet. Other callers revert with NotAdmin, checked before the account. The current operator alone may call setOpen(open), which sets the sale state and emits SaleStateSet even if unchanged; other callers revert with NotOperator. Anyone may call buy(amount) with exactly amount times price wei. It first requires an open sale, then a nonzero amount, then that amount fits within the remaining lifetime cap, then exact payment, reverting respectively with SaleClosed, ZeroAmount, CapExceeded, or IncorrectPayment. It increments sold and transfers amount token units from the sale contract to the buyer using transfer; a false return reverts with TokenTransferFailed. It emits Purchased on success. The sale must already hold sufficient tokens for transfers. The admin alone may call withdraw(to), sending the entire native balance to a nonzero recipient and emitting Withdrawn even when the balance is zero. A caller other than the admin reverts with NotAdmin before recipient validation; a zero recipient reverts with InvalidRecipient, and a failed native transfer reverts with PaymentFailed. Withdrawals do not change sold or the cap. Token call failures propagate. Constructor signature: constructor(address token_, uint256 price_, uint256 cap_, address operator_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

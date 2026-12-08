@@ -1,0 +1,59 @@
+Implement a self-contained Solidity smart contract named `ThornwoodConversionClock` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidConfiguration();
+    error NotAdmin();
+    error InvalidOperation();
+    error AlreadyPending();
+    error NothingPending();
+    error TooEarly();
+    error InvalidPrice();
+    error TransferFailed();
+    event Scheduled(uint256 amount, address indexed recipient, uint256 readyAt);
+    event Cancelled();
+    event Executed(uint256 amount, address indexed recipient, uint256 outputAmount, uint256 price);
+    function admin() external view returns (address);
+    function inputAsset() external view returns (address);
+    function outputAsset() external view returns (address);
+    function feed() external view returns (address);
+    function inputRecipient() external view returns (address);
+    function delay() external view returns (uint256);
+    function pending() external view returns (uint256 amount, address recipient, uint256 readyAt);
+    function schedule(uint256 amount, address recipient) external;
+    function cancel() external;
+    function execute() external;
+}
+```
+
+Functional Specification:
+ThornwoodConversionClock holds two ERC-20 assets and schedules conversions of its inventory. Its constructor takes nonzero input asset, output asset, feed, and input recipient addresses, plus a nonzero delay in seconds. The deployer is the permanent administrator. The two assets must differ. Invalid constructor arguments revert with InvalidConfiguration. The feed's price() returns output units per input unit scaled by 1e18. Assets are assumed to use compatible raw units and standard boolean-returning transfers. Anyone may transfer assets directly to the contract to supply inventory.
+admin(), inputAsset(), outputAsset(), feed(), inputRecipient(), and delay() return the corresponding configuration. pending() returns the scheduled input amount, output recipient, and earliest execution timestamp; all three are zero when no conversion is scheduled.
+Only the administrator may call schedule(amount, recipient). Other callers revert with NotAdmin. A zero amount or zero recipient reverts with InvalidOperation. An existing pending conversion causes AlreadyPending. Otherwise the operation becomes executable at block.timestamp plus delay, and Scheduled is emitted with the amount, recipient, and timestamp. Arithmetic overflow follows Solidity's checked arithmetic rules.
+Only the administrator may call cancel(); other callers revert with NotAdmin. If nothing is scheduled it reverts with NothingPending; otherwise it clears the pending conversion and emits Cancelled.
+Anyone may call execute(). It reverts with NothingPending if no conversion is scheduled and TooEarly if called before its timestamp. At or after the timestamp it reads the current feed price. A zero price or a computed output of zero reverts with InvalidPrice. Output is amount multiplied by price divided by 1e18, rounded down; multiplication overflow follows Solidity's checked arithmetic rules. The pending operation is cleared, the input amount is transferred to inputRecipient, and the output amount is transferred to the scheduled recipient. A token transfer returning false reverts with TransferFailed; a revert from a token or feed propagates. Success emits Executed with the input amount, output recipient, output amount, and price. Any revert leaves the operation pending. Constructor signature: constructor(address input_, address output_, address feed_, address destination_, uint256 delay_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

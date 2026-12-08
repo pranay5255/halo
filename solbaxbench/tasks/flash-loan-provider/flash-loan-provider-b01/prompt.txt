@@ -1,0 +1,45 @@
+Implement a self-contained Solidity smart contract named `CoralRequestLoanPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface ILoanCallback {
+    function onLoan(uint256 amount, uint256 fee) external payable;
+}
+
+interface IContract {
+    error ZeroAmount();
+    error PendingRequest();
+    error NoRequest();
+    error InsufficientLiquidity();
+    error CallbackFailed();
+    error Shortfall();
+    event Funded(address indexed sender, uint256 amount);
+    event Requested(address indexed borrower, uint256 amount);
+    event Executed(address indexed borrower, uint256 amount, uint256 fee);
+    event Repaid(address indexed sender, uint256 amount);
+    function fund() external payable;
+    function request(uint256 amount) external;
+    function pending(address account) external view returns (uint256);
+    function execute() external;
+    function repay() external payable;
+}
+```
+
+Functional Specification:
+Implement a native ETH loan pool with a request followed by execution. fund() accepts a nonzero contribution and emits Funded; zero value reverts with ZeroAmount. request(amount) records one pending amount for the caller and emits Requested. A zero amount reverts with ZeroAmount, and an existing pending request reverts with PendingRequest. pending(account) returns the recorded amount, or zero if none exists. execute() uses the caller's pending request; it reverts with NoRequest if there is none, or InsufficientLiquidity if the pool's ETH balance is below the amount. The fee is one percent of the amount rounded up to the nearest wei. Before calling the borrower, execute removes the pending request. It calls the borrower's onLoan(amount, fee) function with the loan amount as ETH. A failed call reverts with CallbackFailed. After the call, the pool balance must be at least its balance immediately before the call plus the fee, otherwise execute reverts with Shortfall. On success it emits Executed. A borrower may create a new pending request during its callback. repay() accepts ETH from any sender, including zero, and emits Repaid. Failed execution restores all changes made within that execution. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "fixed-price-token-crowdsale-b01",
+  "archetype": "fixed-price-token-crowdsale",
+  "split": "train",
+  "contract_name": "LarkspurCrowdSale",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: deepseek-v4-1-flash-1017",
+  "source_lineage": "original:fixed-price-token-crowdsale-b01-larkspurcrowdsale",
+  "behavioral_spec": "Deploy a fixed-price token sale. The deployer becomes the admin. The constructor records the sale token address, the price in wei for one whole token unit (1e18 token base units), the per-account contribution cap in wei, and the total sale cap in wei. A zero token address reverts with ZeroAddress, a zero price reverts with InvalidPrice, and a zero account or sale cap reverts with ZeroAmount.\n\nadmin() returns the admin, saleToken() returns the sale token address, pricePerToken() returns the fixed price, perAccountCap() returns the current per-account cap, saleCap() returns the total sale cap, totalRaised() returns the total wei contributed, and contributions(account) returns the wei contributed by that account.\n\nsetPerAccountCap(newCap) updates the per-account contribution cap and emits PerAccountCapUpdated. Only the admin may call it; any other caller reverts with NotAdmin. A zero newCap reverts with ZeroAmount.\n\ncontribute() is payable. A zero value reverts with ZeroAmount. The caller's total contribution after the call must not exceed perAccountCap, otherwise it reverts with AccountCapExceeded. The total raised after the call must not exceed saleCap, otherwise it reverts with SaleCapExceeded. The number of tokens bought is msg.value multiplied by 1e18 and divided by pricePerToken; if that result is zero it reverts with ZeroAmount. The contract records the caller's new contribution and increases totalRaised, then transfers the bought tokens from the contract to the caller. If the token transfer returns false it reverts with TransferFailed. It emits Contributed with the buyer, amount paid, tokens bought, and the buyer's new contribution.\n\nwithdrawProceeds(to, amount) sends amount wei of native ETH to to and emits ProceedsWithdrawn. Only the admin may call it; any other caller reverts with NotAdmin. A zero address reverts with ZeroAddress, a zero amount reverts with ZeroAmount, an amount above the contract's native balance reverts with InsufficientProceeds, and a failed native transfer reverts with TransferFailed. Constructor signature: constructor(IERC20 token, uint256 price, uint256 accountCap_, uint256 saleCap_).",
+  "corpus_role": "benchmark"
+}

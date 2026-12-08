@@ -1,0 +1,17 @@
+{
+  "task_id": "orderbook-settlement-escrow-b04",
+  "archetype": "orderbook-settlement-escrow",
+  "split": "heldout",
+  "contract_name": "RookeryOrderEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:orderbook-settlement-escrow-b04-rookeryorderescrow",
+  "behavioral_spec": "Implement a native currency escrow for partially settled purchase orders. The deployer is the permanent admin. The constructor takes a nonzero initial operator, otherwise it reverts with InvalidAddress. admin() and operator() return the current roles. Only the admin may call setOperator(next), which requires a nonzero address and emits OperatorChanged(next); an unauthorized caller reverts with Unauthorized. deposit() credits the caller with the native currency sent and emits Deposited; zero value reverts with ZeroAmount. creditOf(account) returns an account's available credit. openOrder(seller, amount) reserves amount of the caller's credit for a purchase from seller, assigns a sequential order ID starting at 1, emits OrderOpened, and returns the ID. The seller must be nonzero and different from the buyer, otherwise InvalidAddress is raised. Amount must be nonzero and at most the maximum uint64 value, otherwise ZeroAmount or AmountTooLarge is raised respectively. Insufficient available credit raises InsufficientCredit. order(id) returns buyer, seller and remaining reserved amount; an unused ID returns zero values. Only the current operator may call settle(id, amount). It moves amount from the order's remaining reserve to the seller's available credit and emits Settled. Unauthorized callers revert with Unauthorized; unused IDs revert with UnknownOrder; zero amount reverts with ZeroAmount; amounts exceeding the maximum uint64 value revert with AmountTooLarge; and amounts exceeding the remaining reserve revert with InsufficientReserve. A fully settled order remains queryable. Only the buyer may call cancel(id), returning all remaining reserve to the buyer's credit and emitting Cancelled. An unused ID reverts with UnknownOrder, a different caller with Unauthorized, and a zero remaining reserve with InsufficientReserve. withdraw(amount) deducts the caller's available credit and sends that amount of native currency to the caller, emitting Withdrawn on success. Zero amounts revert with ZeroAmount, amounts exceeding credit with InsufficientCredit, and failed transfers with TransferFailed. No direct native currency transfers are accepted outside deposit(). Constructor signature: constructor(address initialOperator).",
+  "corpus_role": "benchmark"
+}

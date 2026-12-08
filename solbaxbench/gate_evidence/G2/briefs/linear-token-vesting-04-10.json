@@ -1,0 +1,60 @@
+{
+  "archetype": "linear-token-vesting",
+  "provider": "OpenAI",
+  "model": "gpt-6.1-terra",
+  "response_id": "resp_086cd772232e7b3b016b15d5000a0c87d28a72a227a63f8c96",
+  "usage": {
+    "input_tokens": 202,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 800,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1002
+  },
+  "estimated_cost_usd": "0.004202",
+  "briefs": [
+    {
+      "title": "Lighthouse Keeper Stipend",
+      "functional_spec": "A single contract holds one token allocation for a lighthouse keeper and releases it in equal portions on eight fixed weekly dates. The keeper may claim any amount currently released but not yet claimed. Emit an allocation-created event and a claim event showing the recipient and amount. Before the first date, no tokens are claimable; at and after the final date, the full allocation is released.",
+      "defensive_property": "After every claim, the total claimed plus the remaining allocation equals the original allocation."
+    },
+    {
+      "title": "Planetarium Volunteer Awards",
+      "functional_spec": "A single contract holds separate token allocations for named volunteers, each released in equal portions on four fixed quarterly dates. Each volunteer may claim their own released balance. Emit an event when an allocation is recorded and when a volunteer claims. A claim before the first date or for more than the available balance does not change the records.",
+      "defensive_property": "A volunteer's claim leaves every other volunteer's allocation and claimed total unchanged."
+    },
+    {
+      "title": "River Festival Flexible Claims",
+      "functional_spec": "A single contract releases a festival artist's token allocation evenly over a fixed ninety-day interval. The artist may claim a chosen positive amount up to the currently released, unclaimed balance, including several claims on the same day. Emit a claim event with the amount and cumulative claimed total. Nothing is released before the start, and the entire allocation is released at the end.",
+      "defensive_property": "The cumulative claimed total never exceeds the amount released by the schedule."
+    },
+    {
+      "title": "Sculpture Studio Early Finish",
+      "functional_spec": "A single contract holds a token allocation for a sculptor, released in five equal portions on fixed monthly dates. An organizer may end the arrangement early; the sculptor retains all portions released by that time, and the organizer may withdraw the unreleased remainder. Emit events for ending the arrangement, withdrawing the remainder, and claiming tokens. Ending on a release date includes that date's portion; after ending, no later portions are released.",
+      "defensive_property": "The sculptor's claimable amount at the end of the arrangement is preserved until claimed, regardless of whether the organizer withdraws first."
+    },
+    {
+      "title": "Mountain Radio Funding Pause",
+      "functional_spec": "A single contract holds a radio team's token allocation, released in six equal portions on fixed monthly dates. An organizer may pause and resume claims without changing the release dates. Emit events for pauses, resumptions, and claims. Claims are unavailable while paused; after resumption, the team may claim all portions whose dates have passed and which have not already been claimed.",
+      "defensive_property": "Pausing and resuming do not change the total allocation or the amount already claimed."
+    },
+    {
+      "title": "Storybook Illustrator Residue",
+      "functional_spec": "A single contract releases an illustrator's whole-token allocation in three installments on fixed dates. The first two installments each contain one third of the allocation rounded down, and the final installment contains the remainder. The illustrator may claim accumulated unclaimed installments. Emit events when the allocation is established and when tokens are claimed. On each installment date, that installment becomes claimable; after the final date, no further release occurs.",
+      "defensive_property": "The three installment amounts always add up to the original allocation, including when it is not divisible by three."
+    },
+    {
+      "title": "Island Choir Schedule Extension",
+      "functional_spec": "A single contract holds a choir's token allocation, with an initial portion released on a fixed opening date and the rest released in equal portions on four later fixed dates. Before the opening date, the organizer may replace the four later dates with later dates that remain in increasing order. Emit an event showing the revised dates and an event for each claim. Once the opening date arrives, the dates can no longer be changed, and the choir may claim any released, unclaimed tokens.",
+      "defensive_property": "Changing the later dates before opening leaves the allocation amount and opening-date portion unchanged."
+    }
+  ]
+}

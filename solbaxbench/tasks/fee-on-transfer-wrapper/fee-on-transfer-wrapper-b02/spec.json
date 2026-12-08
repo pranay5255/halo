@@ -1,0 +1,17 @@
+{
+  "task_id": "fee-on-transfer-wrapper-b02",
+  "archetype": "fee-on-transfer-wrapper",
+  "split": "train",
+  "contract_name": "MallowReceiptWrapper",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:fee-on-transfer-wrapper-b02-mallowreceiptwrapper",
+  "behavioral_spec": "MallowReceiptWrapper custodies one ERC20 token and accounts for wrapper units at a fixed rate of three units per two token base units. The constructor takes the token address and rejects the zero address with BadToken. token() returns that address. requestDeposit(amount) transfers the nominal amount from the caller and records the actual increase in the wrapper's token balance as that caller's pending deposit. It rejects zero amount with ZeroAmount, an existing pending deposit with PendingExists, a failed token transfer with TransferFailed, and a zero received amount with ZeroAmount. It emits DepositRequested(account, received). executeDeposit() clears the caller's pending deposit and credits floor(received * 3 / 2) units, emitting DepositExecuted(account, received, units). It reverts with NoPending if there is no pending deposit. requestRedemption(amount) records a nominal token payout and immediately removes ceil(amount * 3 / 2) units from the caller and total units. It rejects zero amount with ZeroAmount, an existing pending redemption with PendingExists, and insufficient units with InsufficientUnits. It emits RedemptionRequested(account, amount, units). executeRedemption() clears the caller's pending redemption and transfers the recorded nominal token amount to the caller, emitting RedemptionExecuted(account, amount). It reverts with NoPending if none exists and TransferFailed if the token reports failure. A token may charge a fee on either transfer; the recipient's net amount on redemption can therefore be less than the nominal amount. balanceOf(account), totalUnits(), pendingDeposit(account), and pendingRedemption(account) return the corresponding recorded values. Token transfers must return a boolean. Calls that enter a state-changing function while another such call is in progress revert with Busy. Arithmetic uses Solidity's checked integer operations. Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

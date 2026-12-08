@@ -1,0 +1,17 @@
+{
+  "task_id": "delegated-meta-transaction-forwarder-b06",
+  "archetype": "delegated-meta-transaction-forwarder",
+  "split": "heldout",
+  "contract_name": "AuroraBatchRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:delegated-meta-transaction-forwarder-b06-aurorabatchrelay",
+  "behavioral_spec": "Implement a batch relay that pays native ETH for several signed payment entries submitted in one call. The constructor takes the signer account, exposed via signer(). fund() accepts native ETH sent with the call. executeBatch(recipients, amounts, nonces, deadlines, signatures) requires all five arrays to have the same length, otherwise reverts with LengthMismatch. For each entry in order: a deadline earlier than or equal to the current block timestamp reverts with Expired; a nonce not equal to the next unused nonce for that recipient reverts with AlreadyUsedNonce; a signature that is not 65 bytes, has a v value other than 27 or 28, has an s value above half of the secp256k1 curve order, or does not recover the signer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), recipient, amount, nonce, deadline)) reverts with InvalidSignature; an amount above the contract balance reverts with InsufficientContractBalance; a failed native transfer reverts with TransferFailed. A valid entry consumes the recipient nonce, pays amount wei to the recipient, and emits EntryExecuted; after all entries the call emits BatchExecuted with the number of entries. nextNonce(account) returns the next unused nonce for account. Constructor signature: constructor(address signer_).",
+  "corpus_role": "benchmark"
+}

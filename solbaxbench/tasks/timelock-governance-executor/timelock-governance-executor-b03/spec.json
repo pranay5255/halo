@@ -1,0 +1,17 @@
+{
+  "task_id": "timelock-governance-executor-b03",
+  "archetype": "timelock-governance-executor",
+  "split": "train",
+  "contract_name": "BanyanDelayCouncil",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:timelock-governance-executor-b03-banyandelaycouncil",
+  "behavioral_spec": "Implement a timelocked administrator for a tiered fee schedule based on trade volume. The account that deploys the contract is the administrator and the constructor receives the minimum delay in seconds. Each fee tier is identified by a positive tier id and stores a minimum volume threshold and a fee rate in basis points. Tiers are considered in ascending order of id when quoting a fee for a given volume, and the active fee is the fee rate of the highest configured tier whose minimum volume is less than or equal to the provided volume. If no configured tier matches, the fee is zero.\n\nscheduleTierChange(tierId, minVolume, feeBps) creates a pending administrative operation and returns its operation id. Only the administrator may call it or the call reverts with NotAdmin. tierId must be nonzero or the call reverts with InvalidTier. feeBps must be at most 10000 or the call reverts with FeeTooHigh. The operation records the provided tier values, sets executeAfter to the current block timestamp plus the contract delay, marks the operation as not executed, emits TierChangeScheduled, and increases the next operation id counter.\n\ncancelTierChange(operationId) removes a pending operation that has not been executed. Only the administrator may call it or the call reverts with NotAdmin. If the referenced operation was never created, has already been canceled, or has already been executed, the call reverts with UnknownOperation. On success it deletes the stored operation and emits TierChangeCanceled.\n\nexecuteTierChange(operationId) applies a previously scheduled tier change after the waiting period. Only the administrator may call it or the call reverts with NotAdmin. If the referenced operation was never created, has already been canceled, or has already been executed, the call reverts with UnknownOperation. If the current block timestamp is still below the stored executeAfter value, the call reverts with TooEarly. Otherwise the contract stores the tier configuration as active, marks the operation as executed, emits TierChangeExecuted, and emits TierConfigured with the final tier values.\n\nquoteFee(volume) returns the fee amount for the provided volume using the active schedule. The result is volume multiplied by the selected fee rate and divided by 10000.\n\ngetTier(tierId) returns whether the tier is configured together with its minimum volume threshold and fee rate. getScheduledChange(operationId) returns whether the operation exists, whether it has been executed, the target tier id, the pending minimum volume, the pending fee rate, and the earliest execution timestamp. admin() returns the administrator, delaySeconds() returns the configured delay, and nextOperationId() returns the next id that will be assigned. Constructor signature: constructor(uint256 delay_).",
+  "corpus_role": "benchmark"
+}

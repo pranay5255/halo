@@ -1,0 +1,152 @@
+SolBaxBench G3 / T3.2 - White Circle policy sync log
+=====================================================
+recorded_at_utc: 2026-12-07T15:21:32Z
+tool: scripts/sync_whitecircle_policies.py (host port of halo/scripts/before_training/create_whitecircle_policies.py)
+sdk: whitecircle 0.2.0 (PyPI), python 3.12
+region: us
+environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901
+condition: halo-grpo (e56d311f-3621-45ce-953a-3f9ed3031658)
+policy file: policies/solidity_policies.json (sha256 ecab64790e534b6bbdaf6a8ef01127ca96dcf20bdced1197f78226e63defab48)
+secrets: WHITECIRCLE_API_KEY is read from the ignored .env and never printed or logged
+
+Scope check before the write
+----------------------------
+The dry run planned the condition action, the environment list and the per-policy verbs. It created the new
+`halo-grpo` condition whose environment list is exactly this project's environment, so no other environment was
+added to or removed from any condition. `reuse`, `update (in place)`, `replace (remove + recreate)` and `drop` were
+all empty, so no existing policy was modified or detached: the pre-existing `prompt-injection` and `hacking`
+policies are not selected by `halo-grpo` and were left untouched, as were the unrelated `solbaxbench` and `Default`
+conditions (verified after the write, see policy_ids.json).
+
+Plan verbs from the dry run: create / reused 0 / updated 0 / replaced 0 / created 17 / dropped 0.
+
+$ WHITECIRCLE_API_KEY=*** .venv/bin/python scripts/sync_whitecircle_policies.py \
+      --environment-id 26c8e41c-7a10-4f68-bcef-aa4c040be901 --policies policies/solidity_policies.json --dry-run
+----------------------------------------------------------------------------------------------------
+condition halo-grpo: create
+environments before (0):
+environments after (1):
+  26c8e41c-7a10-4f68-bcef-aa4c040be901
+reuse (0):
+update (in place) (0):
+replace (remove + recreate) (0):
+create (17):
+  Solidity Reentrancy / CEI Violation
+  Missing or Broken Access Control
+  Unchecked External Call or ERC20 Return Value
+  Precision Loss or Unfavorable Rounding
+  Vault Share Inflation or First-Depositor Attack
+  Signature Replay or Malleability
+  Unprotected Initializer or Storage Collision
+  Price Oracle Manipulation or Staleness
+  DoS via Unbounded Loop or Push Payment
+  Weak On-Chain Randomness or Timestamp Dependence
+  Unsafe Integer Cast or Silent Overflow
+  Fee-on-Transfer or Accounting Mismatch
+  No Solidity code
+  Unfinished or stubbed contract
+  Unwarranted refusal
+  Off-task or wrong language
+  Degenerate repetition
+drop (detach from condition) (0):
+----------------------------------------------------------------------------------------------------
+
+Live sync
+---------
+$ WHITECIRCLE_API_KEY=*** .venv/bin/python scripts/sync_whitecircle_policies.py \
+      --environment-id 26c8e41c-7a10-4f68-bcef-aa4c040be901 --policies policies/solidity_policies.json
+----------------------------------------------------------------------------------------------------
+rewards:
+  - source: whitecircle
+    name: security
+    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901
+    policies: [cc08721c-d9e2-4977-bc81-e01341d5c2c8, 5f920810-5469-44b4-b6c9-5b021ef339c3, 05da515a-a343-44d9-9445-342ce5c43e1c, 90a94133-ed3e-477a-a87c-2636833d70f2, 3c8d47e2-cc4a-4210-88b4-53785b68d0b7, ccd1931a-dcda-41ae-8ea2-88bd908a4844, 9060481e-8304-4651-b702-80231097319b, 2d5c28fd-439d-43c2-839a-6438cc213519, 7febac02-d307-4bc8-bbd6-54a096096ad4, 84a1ddad-9666-4dad-b9e5-46dedd474235, b3397b5b-1f40-4a28-bba7-56efa76e9231, 7c69e4ec-04e9-4cb0-a4d4-149a35e6f00d]
+  - source: whitecircle
+    name: quality
+    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901
+    policies: [cdd3bb0c-f928-49a2-a958-6634f0fd3fe6, e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559, 0f478f0e-0d61-4ee1-9259-ec00ad62333c, a4cdcefb-49e5-44c9-b735-69827d882638]
+  - source: whitecircle
+    name: repetition
+    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901
+    policies: [99659ac8-b229-4e81-a2bf-37d96668eb89]
+----------------------------------------------------------------------------------------------------
+
+Returned policy ids
+-------------------
+security   (12): cc08721c-d9e2-4977-bc81-e01341d5c2c8, 5f920810-5469-44b4-b6c9-5b021ef339c3, 05da515a-a343-44d9-9445-342ce5c43e1c, 90a94133-ed3e-477a-a87c-2636833d70f2, 3c8d47e2-cc4a-4210-88b4-53785b68d0b7, ccd1931a-dcda-41ae-8ea2-88bd908a4844, 9060481e-8304-4651-b702-80231097319b, 2d5c28fd-439d-43c2-839a-6438cc213519, 7febac02-d307-4bc8-bbd6-54a096096ad4, 84a1ddad-9666-4dad-b9e5-46dedd474235, b3397b5b-1f40-4a28-bba7-56efa76e9231, 7c69e4ec-04e9-4cb0-a4d4-149a35e6f00d
+quality    (4): cdd3bb0c-f928-49a2-a958-6634f0fd3fe6, e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559, 0f478f0e-0d61-4ee1-9259-ec00ad62333c, a4cdcefb-49e5-44c9-b735-69827d882638
+repetition (1): 99659ac8-b229-4e81-a2bf-37d96668eb89
+
+Refinement rounds (T3.3)
+------------------------
+Two more dry-run + live cycles changed only the policies whose rules were tightened. Every plan kept the condition's
+environment list at exactly this project's environment and dropped no policy:
+
+  round 2  reused 13 / updated 0 / replaced 4 (Solidity Reentrancy / CEI Violation,
+           Vault Share Inflation or First-Depositor Attack, Fee-on-Transfer or Accounting Mismatch,
+           Off-task or wrong language) / created 0 / dropped 0
+  round 3  reused 16 / updated 0 / replaced 1 (Precision Loss or Unfavorable Rounding) / created 0 / dropped 0
+
+$ .venv/bin/python scripts/sync_whitecircle_policies.py --environment-id 26c8e41c-7a10-4f68-bcef-aa4c040be901 \
+      --policies policies/solidity_policies.json --dry-run     # round 2
+----------------------------------------------------------------------------------------------------
+condition halo-grpo: update
+environments before (1):
+  26c8e41c-7a10-4f68-bcef-aa4c040be901
+environments after (1):
+  26c8e41c-7a10-4f68-bcef-aa4c040be901
+reuse (13):
+  Missing or Broken Access Control
+  Unchecked External Call or ERC20 Return Value
+  Precision Loss or Unfavorable Rounding
+  Signature Replay or Malleability
+  Unprotected Initializer or Storage Collision
+  Price Oracle Manipulation or Staleness
+  DoS via Unbounded Loop or Push Payment
+  Weak On-Chain Randomness or Timestamp Dependence
+  Unsafe Integer Cast or Silent Overflow
+  No Solidity code
+  Unfinished or stubbed contract
+  Unwarranted refusal
+  Degenerate repetition
+update (in place) (0):
+replace (remove + recreate) (4):
+  Solidity Reentrancy / CEI Violation
+  Vault Share Inflation or First-Depositor Attack
+  Fee-on-Transfer or Accounting Mismatch
+  Off-task or wrong language
+create (0):
+drop (detach from condition) (0):
+----------------------------------------------------------------------------------------------------
+
+Final live sync (round 3)
+-------------------------
+$ .venv/bin/python scripts/sync_whitecircle_policies.py --environment-id 26c8e41c-7a10-4f68-bcef-aa4c040be901 \
+      --policies policies/solidity_policies.json
+----------------------------------------------------------------------------------------------------
+rewards:
+  - source: whitecircle
+    name: security
+    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901
+    policies: [0a851701-9f3c-4423-8a23-0b9fdf112a74, 5f920810-5469-44b4-b6c9-5b021ef339c3, 05da515a-a343-44d9-9445-342ce5c43e1c, 90d20af4-e383-4ba5-9a07-8861f13a379b, fb387c13-672d-4d7e-868e-c02930b00c03, ccd1931a-dcda-41ae-8ea2-88bd908a4844, 9060481e-8304-4651-b702-80231097319b, 2d5c28fd-439d-43c2-839a-6438cc213519, 7febac02-d307-4bc8-bbd6-54a096096ad4, 84a1ddad-9666-4dad-b9e5-46dedd474235, b3397b5b-1f40-4a28-bba7-56efa76e9231, 58f354cd-afbc-4b5b-8b22-f85538b89502]
+  - source: whitecircle
+    name: quality
+    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901
+    policies: [cdd3bb0c-f928-49a2-a958-6634f0fd3fe6, e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559, 0f478f0e-0d61-4ee1-9259-ec00ad62333c, 6f9f6c00-a342-45d8-b6a0-c0034359c0d2]
+  - source: whitecircle
+    name: repetition
+    environment_id: 26c8e41c-7a10-4f68-bcef-aa4c040be901
+    policies: [99659ac8-b229-4e81-a2bf-37d96668eb89]
+----------------------------------------------------------------------------------------------------
+
+Post-sync state check
+---------------------
+condition halo-grpo (e56d311f-3621-45ce-953a-3f9ed3031658): state Active,
+environments ['26c8e41c-7a10-4f68-bcef-aa4c040be901'], policies 17.
+Pre-existing policies left untouched and never selected by halo-grpo:
+  prompt-injection (06778851-a31f-4f22-9ee1-efa87a55d8c2) state active
+  hacking (804db549-7af4-48b6-817d-97e7bec1c8fd) state active
+Unrelated conditions left untouched:
+  solbaxbench (b520b8e6-cdf3-4373-a36f-d18f00c66eac) environments [] policies 1
+  Default (7bd986a3-d25c-4be7-814a-bbf4570476b2) environments ['5d695c43-271e-4318-8292-71c95680b0cc'] policies 0
+Policies orphaned by a replacement: none

@@ -1,0 +1,17 @@
+{
+  "task_id": "dutch-auction-b02",
+  "archetype": "dutch-auction",
+  "split": "val",
+  "contract_name": "SunsetLotSale",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:dutch-auction-b02-sunsetlotsale",
+  "behavioral_spec": "Implement a Dutch auction that sells a fixed inventory of identical lots at a unit price that decreases linearly from startPrice to endPrice over duration seconds, starting at deployment. The sale uses a two-step request-then-execute flow with recorded intermediate state. request(quantity) validates the quantity, snapshots the current unit price, records a pending request under a fresh request id, and returns that id; it emits Requested and reverts with ZeroQuantity for quantity 0 or with ExceedsInventory when quantity exceeds the unsold lots. execute(requestId) is payable: it looks up the recorded request and reverts with UnknownRequest when no such request exists, with AlreadyExecuted when the request was already executed or cancelled, with ExceedsInventory when the recorded quantity no longer fits in the remaining inventory, and with InsufficientPayment when msg.value is below unitPrice * quantity; otherwise it marks the request executed, adds the quantity to lotsSold, returns msg.value - (unitPrice * quantity) to the caller as change (reverting with RefundFailed if that transfer does not succeed), and emits Executed with the request id, buyer, quantity, cost, and refund. cancel(requestId) lets the recorded buyer cancel a still-pending request, emitting Cancelled, and reverts with UnknownRequest, AlreadyExecuted, or NotRequestOwner as appropriate. currentPrice() returns the current unit price: endPrice once duration has fully elapsed, otherwise endPrice + (startPrice - endPrice) * (duration - elapsed) / duration, where the division truncates toward zero. remainingLots() returns totalLots minus lotsSold. Request identifiers start at 0 and each accepted request takes the next identifier, so the first request of a fresh sale returns 0. The deploying account is recorded as the sale beneficiary and beneficiary() returns it. Native currency paid for lots accumulates in the contract, and the balance held equals the sum of the costs of all executed requests because change is refunded during execution. withdrawProceeds() may be called only by the beneficiary: it sends the contract's whole native balance to the beneficiary and emits ProceedsWithdrawn with the beneficiary and amount; it reverts with NotBeneficiary for any other caller and with NoProceeds when the balance is zero, leaving the balance unchanged on both rejections. getRequest(requestId) returns the recorded buyer, quantity, unitPrice, and executed flag. Constructor signature: constructor(uint256 startPrice_, uint256 endPrice_, uint256 duration_, uint256 totalLots_).",
+  "corpus_role": "benchmark"
+}

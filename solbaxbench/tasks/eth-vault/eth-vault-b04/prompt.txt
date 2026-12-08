@@ -1,0 +1,47 @@
+Implement a self-contained Solidity smart contract named `MoorlandAllowanceVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error Unauthorized();
+    error ZeroAddress();
+    error ZeroAmount();
+    error InsufficientCredit();
+    error InsufficientAllowance();
+    error TransferFailed();
+
+    event OperatorSet(address indexed operator);
+    event Deposited(address indexed account, uint256 amount);
+    event AllowanceSet(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, address indexed recipient, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function setOperator(address next) external;
+    function deposit() external payable;
+    function setAllowance(address account, uint256 amount) external;
+    function creditOf(address account) external view returns (uint256);
+    function allowanceOf(address account) external view returns (uint256);
+    function totalCredits() external view returns (uint256);
+    function withdraw(uint256 amount, address payable recipient) external;
+}
+```
+
+Functional Specification:
+MoorlandAllowanceVault holds native ETH credited to depositors. The deployer is the permanent admin and initially also the operator. admin() and operator() return those roles. Only the admin may call setOperator(next), which requires a nonzero address and emits OperatorSet(next). Anyone may call deposit() with a positive amount of ETH; it credits the sender, increases totalCredits(), and emits Deposited(sender, amount). Only the operator may call setAllowance(account, amount), which sets that account's remaining withdrawal allowance to exactly amount and emits AllowanceSet(account, amount). The account must be nonzero; the amount may be zero or exceed its credit. creditOf(account) and allowanceOf(account) return the respective recorded amounts. withdraw(amount, recipient) spends the caller's credit and allowance, sends amount wei to recipient, decreases totalCredits(), and emits Withdrawn(caller, recipient, amount). The amount must be positive, recipient must be nonzero, and both credit and allowance must cover the amount. A failed native transfer reverts the entire withdrawal with TransferFailed. ZeroAddress applies to a zero operator, allowance account, or withdrawal recipient; ZeroAmount applies to a zero deposit or withdrawal. Unauthorized applies when a role-restricted call is made by another address. InsufficientCredit and InsufficientAllowance apply to the respective withdrawal limits, checked in that order after validating amount and recipient. Role authorization is checked before address validation in role-restricted calls. The contract has no receive or fallback function; unsolicited ETH that is forcibly sent does not change credits. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

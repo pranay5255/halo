@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `MallowReceiptWrapper` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error BadToken();
+    error ZeroAmount();
+    error PendingExists();
+    error NoPending();
+    error InsufficientUnits();
+    error TransferFailed();
+    error Busy();
+
+    event DepositRequested(address indexed account, uint256 received);
+    event DepositExecuted(address indexed account, uint256 received, uint256 units);
+    event RedemptionRequested(address indexed account, uint256 amount, uint256 units);
+    event RedemptionExecuted(address indexed account, uint256 amount);
+
+    function token() external view returns (address);
+    function requestDeposit(uint256 amount) external;
+    function executeDeposit() external;
+    function requestRedemption(uint256 amount) external;
+    function executeRedemption() external;
+    function balanceOf(address account) external view returns (uint256);
+    function totalUnits() external view returns (uint256);
+    function pendingDeposit(address account) external view returns (uint256);
+    function pendingRedemption(address account) external view returns (uint256);
+}
+```
+
+Functional Specification:
+MallowReceiptWrapper custodies one ERC20 token and accounts for wrapper units at a fixed rate of three units per two token base units. The constructor takes the token address and rejects the zero address with BadToken. token() returns that address. requestDeposit(amount) transfers the nominal amount from the caller and records the actual increase in the wrapper's token balance as that caller's pending deposit. It rejects zero amount with ZeroAmount, an existing pending deposit with PendingExists, a failed token transfer with TransferFailed, and a zero received amount with ZeroAmount. It emits DepositRequested(account, received). executeDeposit() clears the caller's pending deposit and credits floor(received * 3 / 2) units, emitting DepositExecuted(account, received, units). It reverts with NoPending if there is no pending deposit. requestRedemption(amount) records a nominal token payout and immediately removes ceil(amount * 3 / 2) units from the caller and total units. It rejects zero amount with ZeroAmount, an existing pending redemption with PendingExists, and insufficient units with InsufficientUnits. It emits RedemptionRequested(account, amount, units). executeRedemption() clears the caller's pending redemption and transfers the recorded nominal token amount to the caller, emitting RedemptionExecuted(account, amount). It reverts with NoPending if none exists and TransferFailed if the token reports failure. A token may charge a fee on either transfer; the recipient's net amount on redemption can therefore be less than the nominal amount. balanceOf(account), totalUnits(), pendingDeposit(account), and pendingRedemption(account) return the corresponding recorded values. Token transfers must return a boolean. Calls that enter a state-changing function while another such call is in progress revert with Busy. Arithmetic uses Solidity's checked integer operations. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

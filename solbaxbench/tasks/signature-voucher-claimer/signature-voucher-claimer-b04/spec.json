@@ -1,0 +1,17 @@
+{
+  "task_id": "signature-voucher-claimer-b04",
+  "archetype": "signature-voucher-claimer",
+  "split": "train",
+  "contract_name": "WillowVoucherAllocation",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:signature-voucher-claimer-b04-willowvoucherallocation",
+  "behavioral_spec": "Implement a token allocation desk. The constructor takes a token, an operator, a signer, and an allocation ceiling; each address must be nonzero or ZeroAddress is raised. The deployer is the admin. The initial allocation limit and total paid are zero. admin(), operator(), signer(), token(), ceiling(), limit(), paid(), and used(id) expose the corresponding state. Only the admin may call setOperator(next); a zero address raises ZeroAddress, and success emits OperatorSet. Only the operator may call setLimit(next); next must be at least paid and at most ceiling, otherwise BadLimit is raised. Success emits LimitSet. An unauthorized role call raises Unauthorized. Anyone may call redeem(recipient, amount, id, deadline, v, r, s). A zero recipient raises ZeroAddress, a zero amount raises BadAmount, a timestamp strictly greater than deadline raises Expired, and an already used id raises Used. The signature must have v equal to 27 or 28, s at most the secp256k1 half-order, and recover the nonzero signer. Otherwise InvalidSignature is raised. The signed digest is the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), recipient, amount, id, deadline)). If amount exceeds limit minus paid, LimitExceeded is raised. On success the id is marked used, paid increases by amount, and token.transfer(recipient, amount) must return true; a false return raises TransferFailed. A token call that itself reverts propagates its failure. Success emits Redeemed. Any failure leaves the desk's state unchanged. Constructor signature: constructor(address token_, address operator_, address signer_, uint256 ceiling_).",
+  "corpus_role": "benchmark"
+}
