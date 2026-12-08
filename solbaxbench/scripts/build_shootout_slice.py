@@ -52,6 +52,26 @@ def load_rows(data_dir: Path, split_name: str) -> list[dict]:
     return rows
 
 
+
+def _repo_relative(task_path: str | Path) -> str:
+    """A task directory as a repo-relative path, so a frozen slice does not depend on where the repo is checked out."""
+    path = Path(task_path).resolve()
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _portable_rows(payload: bytes) -> list[dict]:
+    rows = [json.loads(line) for line in payload.decode("utf-8").splitlines() if line.strip()]
+    for row in rows:
+        row["task_path"] = "/".join(Path(row["task_path"]).parts[-3:])
+    return rows
+
+
+def _without_file_hashes(manifest: dict) -> dict:
+    return {key: value for key, value in manifest.items() if key != "files"}
+
 def enrich(rows: list[dict], tasks_root: Path) -> list[dict]:
     """Attach the frozen spec metadata and the trusted task directory to each row."""
     enriched = []
@@ -239,7 +259,7 @@ def build_slice(
                 "contract_name": row["contract_name"],
                 "vuln_class": row["vuln_class"],
                 "allowed_imports": row["allowed_imports"],
-                "task_path": Path(row["task_path"]).resolve().as_posix(),
+                "task_path": _repo_relative(row["task_path"]),
                 "prompt": row["prompt"],
                 "prompt_sha256": _sha256_text(prompt_text),
             }
@@ -302,9 +322,14 @@ def build_slice(
     target = output_dir / "shootout_tasks.jsonl"
     if target.exists():
         existing = json.loads((output_dir / "shootout_slice_manifest.json").read_text(encoding="utf-8"))
-        if target.read_bytes() != payload or existing != manifest:
+        # A slice frozen in another checkout carries that checkout's absolute task paths; it is the same slice when
+        # every row matches once paths are read as tasks/<archetype>/<task_id>, and the manifest matches apart from
+        # the byte hash those paths change.
+        same_rows = _portable_rows(target.read_bytes()) == _portable_rows(payload)
+        same_manifest = _without_file_hashes(existing) == _without_file_hashes(manifest)
+        if not (same_rows and same_manifest):
             raise ValueError("A different frozen shootout slice already exists.")
-        return manifest
+        return existing
     with NamedTemporaryFile("wb", dir=output_dir, delete=False) as handle:
         temporary = Path(handle.name)
         try:

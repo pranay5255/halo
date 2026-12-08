@@ -49,13 +49,23 @@ def fence_extract(content: str) -> str | None:
     return f"<CODE>\n{code}\n</CODE>"
 
 
+
+def resolve_task_dir(task_path: str) -> Path:
+    """The task directory in this checkout: repo-relative paths join REPO_ROOT, and an absolute path frozen in another
+    checkout maps to tasks/<archetype>/<task_id> here."""
+    path = Path(task_path)
+    if not path.is_absolute():
+        return REPO_ROOT / path
+    local = REPO_ROOT.joinpath(*path.parts[-3:])
+    return local if local.is_dir() else path
+
 def _grade_one(job: dict) -> dict:
     from foundry_grader import grade_submission
 
     completion = job["completion"]
     grade = grade_submission(
         completion,
-        task=Path(job["task_path"]),
+        task=resolve_task_dir(job["task_path"]),
         contract_name=job["contract_name"],
         forge=FORGE,
         solc=SOLC,
