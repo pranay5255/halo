@@ -1,0 +1,44 @@
+{
+  "stage": "A",
+  "round": 1,
+  "attempt": 1,
+  "expected_rows": 1000,
+  "valid_rows": 1000,
+  "capture": {
+    "label": "g6-round-1-g8-a1",
+    "rows": 1000,
+    "request_errors": 0,
+    "prompt_token_ids": 1000,
+    "token_ids": 1000,
+    "token_strings": 1000,
+    "stop": 982,
+    "length": 18,
+    "empty_content": 0,
+    "all_rows_carry_token_ids": true,
+    "total_completion_tokens": 1558232
+  },
+  "gpu_seconds": 819.9,
+  "est_usd": 1.1364,
+  "status": "succeeded",
+  "plan": {
+    "label": "g6-round-1-g8-a1",
+    "model": {
+      "kind": "hub",
+      "path": "google/gemma-4-26B-A4B-it",
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "served_name": "gemma4-26b-g6-r1"
+    },
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "max_tokens": 6144,
+      "enable_thinking": false
+    },
+    "max_model_len": 12288,
+    "max_num_seqs": 64,
+    "concurrency": 32,
+    "template_file": "gemma4-nothink-offline.jinja",
+    "progress_remote": "/mnt/halo/solbaxbench/g6_rollouts/round_1_g8.jsonl",
+    "done": []
+  }
+}

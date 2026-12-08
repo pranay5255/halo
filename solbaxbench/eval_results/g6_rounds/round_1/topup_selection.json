@@ -1,0 +1,1178 @@
+{
+  "round": 1,
+  "criteria": {
+    "g": 8,
+    "top_up": 8,
+    "std_threshold": 0.05,
+    "rule": "0/8 compiled, or fewer than 8/8 functional passes with a compile/functional tier std under 0.05; mastered groups and suite_compile_error tasks excluded"
+  },
+  "prompts": 125,
+  "selected": 38,
+  "selected_task_ids": [
+    "collateralized-lending-vault-b03",
+    "collateralized-lending-vault-b06",
+    "collateralized-lending-vault-b07",
+    "commit-reveal-raffle-b01",
+    "commit-reveal-raffle-b03",
+    "commit-reveal-raffle-b05",
+    "commit-reveal-raffle-b07",
+    "constant-product-mini-amm-b04",
+    "english-auction-b05",
+    "english-auction-b06",
+    "erc20-staking-pool-b02",
+    "erc20-staking-pool-b06",
+    "escrowed-milestone-payer-b02",
+    "escrowed-milestone-payer-b04",
+    "eth-vault-b02",
+    "eth-vault-b07",
+    "fee-on-transfer-wrapper-b02",
+    "fee-on-transfer-wrapper-b03",
+    "fixed-price-token-crowdsale-b03",
+    "fixed-price-token-crowdsale-b07",
+    "flash-loan-provider-b03",
+    "flash-loan-provider-b05",
+    "linear-token-vesting-b03",
+    "payment-splitter-b02",
+    "payment-splitter-b03",
+    "payment-splitter-b04",
+    "payment-splitter-b06",
+    "payment-splitter-b07",
+    "role-based-treasury-b01",
+    "role-based-treasury-b06",
+    "signature-voucher-claimer-b01",
+    "signature-voucher-claimer-b06",
+    "simple-multisig-wallet-b02",
+    "simple-multisig-wallet-b04",
+    "simple-multisig-wallet-b06",
+    "upgradeable-storage-counter-b02",
+    "upgradeable-storage-counter-b03",
+    "upgradeable-storage-counter-b05"
+  ],
+  "decisions": {
+    "collateralized-lending-vault-b01": {
+      "selected": false,
+      "reason": "tier std 0.4841 >= 0.05",
+      "compile_count": 3,
+      "func_pass_count": 3,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.484123,
+      "valid_tiers": 8
+    },
+    "collateralized-lending-vault-b02": {
+      "selected": false,
+      "reason": "tier std 0.4725 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 4,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.472456,
+      "valid_tiers": 8
+    },
+    "collateralized-lending-vault-b03": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "collateralized-lending-vault-b04": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 7,
+      "func_pass_count": 7,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "collateralized-lending-vault-b05": {
+      "selected": false,
+      "reason": "suite_compile_error: audit, not difficulty",
+      "compile_count": 3,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 3,
+      "tier_std": 0.242061,
+      "valid_tiers": 8
+    },
+    "collateralized-lending-vault-b06": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "collateralized-lending-vault-b07": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "commit-reveal-raffle-b01": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "commit-reveal-raffle-b02": {
+      "selected": false,
+      "reason": "tier std 0.4195 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.419481,
+      "valid_tiers": 8
+    },
+    "commit-reveal-raffle-b03": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "commit-reveal-raffle-b04": {
+      "selected": false,
+      "reason": "tier std 0.2389 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.238853,
+      "valid_tiers": 8
+    },
+    "commit-reveal-raffle-b05": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "commit-reveal-raffle-b06": {
+      "selected": false,
+      "reason": "tier std 0.4571 >= 0.05",
+      "compile_count": 3,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.457081,
+      "valid_tiers": 8
+    },
+    "commit-reveal-raffle-b07": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "constant-product-mini-amm-b01": {
+      "selected": false,
+      "reason": "tier std 0.0827 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.08268,
+      "valid_tiers": 8
+    },
+    "constant-product-mini-amm-b02": {
+      "selected": false,
+      "reason": "suite_compile_error: audit, not difficulty",
+      "compile_count": 3,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 3,
+      "tier_std": 0.242061,
+      "valid_tiers": 8
+    },
+    "constant-product-mini-amm-b03": {
+      "selected": false,
+      "reason": "tier std 0.4536 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.453574,
+      "valid_tiers": 8
+    },
+    "constant-product-mini-amm-b04": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "constant-product-mini-amm-b05": {
+      "selected": false,
+      "reason": "tier std 0.0778 >= 0.05",
+      "compile_count": 8,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.077837,
+      "valid_tiers": 8
+    },
+    "constant-product-mini-amm-b06": {
+      "selected": false,
+      "reason": "tier std 0.2798 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.279767,
+      "valid_tiers": 8
+    },
+    "constant-product-mini-amm-b07": {
+      "selected": false,
+      "reason": "tier std 0.4217 >= 0.05",
+      "compile_count": 6,
+      "func_pass_count": 3,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.421671,
+      "valid_tiers": 8
+    },
+    "english-auction-b01": {
+      "selected": false,
+      "reason": "tier std 0.4581 >= 0.05",
+      "compile_count": 4,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.45811,
+      "valid_tiers": 8
+    },
+    "english-auction-b02": {
+      "selected": false,
+      "reason": "suite_compile_error: audit, not difficulty",
+      "compile_count": 2,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 2,
+      "tier_std": 0.216506,
+      "valid_tiers": 8
+    },
+    "english-auction-b03": {
+      "selected": false,
+      "reason": "tier std 0.4688 >= 0.05",
+      "compile_count": 4,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.46875,
+      "valid_tiers": 8
+    },
+    "english-auction-b04": {
+      "selected": false,
+      "reason": "tier std 0.4036 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.403649,
+      "valid_tiers": 8
+    },
+    "english-auction-b05": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "english-auction-b06": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "english-auction-b07": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "erc20-staking-pool-b01": {
+      "selected": false,
+      "reason": "tier std 0.3868 >= 0.05",
+      "compile_count": 6,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.386837,
+      "valid_tiers": 8
+    },
+    "erc20-staking-pool-b02": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "erc20-staking-pool-b04": {
+      "selected": false,
+      "reason": "tier std 0.2940 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.293972,
+      "valid_tiers": 8
+    },
+    "erc20-staking-pool-b05": {
+      "selected": false,
+      "reason": "tier std 0.4598 >= 0.05",
+      "compile_count": 3,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.459752,
+      "valid_tiers": 8
+    },
+    "erc20-staking-pool-b06": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "erc20-staking-pool-b07": {
+      "selected": false,
+      "reason": "tier std 0.1324 >= 0.05",
+      "compile_count": 8,
+      "func_pass_count": 5,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.132352,
+      "valid_tiers": 8
+    },
+    "escrowed-milestone-payer-b01": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "escrowed-milestone-payer-b02": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "escrowed-milestone-payer-b03": {
+      "selected": false,
+      "reason": "tier std 0.4673 >= 0.05",
+      "compile_count": 3,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.467295,
+      "valid_tiers": 8
+    },
+    "escrowed-milestone-payer-b04": {
+      "selected": true,
+      "reason": "functional tier std 0.0207 < 0.05: flat group",
+      "compile_count": 8,
+      "func_pass_count": 7,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.02067,
+      "valid_tiers": 8
+    },
+    "escrowed-milestone-payer-b05": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "escrowed-milestone-payer-b06": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "escrowed-milestone-payer-b07": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "eth-vault-b01": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 6,
+      "func_pass_count": 6,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "eth-vault-b02": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "eth-vault-b03": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 7,
+      "func_pass_count": 7,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "eth-vault-b04": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "eth-vault-b05": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 6,
+      "func_pass_count": 6,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "eth-vault-b06": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "eth-vault-b07": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "fee-on-transfer-wrapper-b01": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "fee-on-transfer-wrapper-b02": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "fee-on-transfer-wrapper-b03": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "fee-on-transfer-wrapper-b04": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "fee-on-transfer-wrapper-b05": {
+      "selected": false,
+      "reason": "tier std 0.4841 >= 0.05",
+      "compile_count": 3,
+      "func_pass_count": 3,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.484123,
+      "valid_tiers": 8
+    },
+    "fee-on-transfer-wrapper-b06": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "fee-on-transfer-wrapper-b07": {
+      "selected": false,
+      "reason": "tier std 0.5000 >= 0.05",
+      "compile_count": 4,
+      "func_pass_count": 4,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.5,
+      "valid_tiers": 8
+    },
+    "fixed-price-token-crowdsale-b01": {
+      "selected": false,
+      "reason": "suite_compile_error: audit, not difficulty",
+      "compile_count": 4,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 4,
+      "tier_std": 0.25,
+      "valid_tiers": 8
+    },
+    "fixed-price-token-crowdsale-b02": {
+      "selected": false,
+      "reason": "tier std 0.3697 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.369672,
+      "valid_tiers": 8
+    },
+    "fixed-price-token-crowdsale-b03": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "fixed-price-token-crowdsale-b04": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "fixed-price-token-crowdsale-b05": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "fixed-price-token-crowdsale-b06": {
+      "selected": false,
+      "reason": "suite_compile_error: audit, not difficulty",
+      "compile_count": 8,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 8,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "fixed-price-token-crowdsale-b07": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "flash-loan-provider-b01": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "flash-loan-provider-b02": {
+      "selected": false,
+      "reason": "tier std 0.4290 >= 0.05",
+      "compile_count": 6,
+      "func_pass_count": 5,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.428977,
+      "valid_tiers": 8
+    },
+    "flash-loan-provider-b03": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "flash-loan-provider-b04": {
+      "selected": false,
+      "reason": "tier std 0.4841 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 5,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.484123,
+      "valid_tiers": 8
+    },
+    "flash-loan-provider-b05": {
+      "selected": true,
+      "reason": "functional tier std 0.0207 < 0.05: flat group",
+      "compile_count": 8,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.02067,
+      "valid_tiers": 8
+    },
+    "flash-loan-provider-b06": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "flash-loan-provider-b07": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "linear-token-vesting-b01": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 6,
+      "func_pass_count": 6,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "linear-token-vesting-b02": {
+      "selected": false,
+      "reason": "tier std 0.3282 >= 0.05",
+      "compile_count": 7,
+      "func_pass_count": 6,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.328178,
+      "valid_tiers": 8
+    },
+    "linear-token-vesting-b03": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "linear-token-vesting-b04": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "linear-token-vesting-b05": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "linear-token-vesting-b06": {
+      "selected": false,
+      "reason": "tier std 0.4841 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 5,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.484123,
+      "valid_tiers": 8
+    },
+    "linear-token-vesting-b07": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "merkle-airdrop-distributor-b01": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 7,
+      "func_pass_count": 7,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "merkle-airdrop-distributor-b02": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 7,
+      "func_pass_count": 7,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "merkle-airdrop-distributor-b03": {
+      "selected": false,
+      "reason": "suite_compile_error: audit, not difficulty",
+      "compile_count": 3,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 3,
+      "tier_std": 0.242061,
+      "valid_tiers": 8
+    },
+    "merkle-airdrop-distributor-b04": {
+      "selected": false,
+      "reason": "tier std 0.4841 >= 0.05",
+      "compile_count": 3,
+      "func_pass_count": 3,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.484123,
+      "valid_tiers": 8
+    },
+    "merkle-airdrop-distributor-b05": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "merkle-airdrop-distributor-b06": {
+      "selected": false,
+      "reason": "suite_compile_error: audit, not difficulty",
+      "compile_count": 5,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 5,
+      "tier_std": 0.242061,
+      "valid_tiers": 8
+    },
+    "merkle-airdrop-distributor-b07": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "payment-splitter-b01": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "payment-splitter-b02": {
+      "selected": true,
+      "reason": "functional tier std 0.0375 < 0.05: flat group",
+      "compile_count": 8,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.037467,
+      "valid_tiers": 8
+    },
+    "payment-splitter-b03": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "payment-splitter-b04": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "payment-splitter-b05": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 6,
+      "func_pass_count": 6,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "payment-splitter-b06": {
+      "selected": true,
+      "reason": "functional tier std 0.0413 < 0.05: flat group",
+      "compile_count": 8,
+      "func_pass_count": 7,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.04134,
+      "valid_tiers": 8
+    },
+    "payment-splitter-b07": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "role-based-treasury-b01": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "role-based-treasury-b02": {
+      "selected": false,
+      "reason": "tier std 0.5000 >= 0.05",
+      "compile_count": 4,
+      "func_pass_count": 4,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.5,
+      "valid_tiers": 8
+    },
+    "role-based-treasury-b03": {
+      "selected": false,
+      "reason": "tier std 0.5000 >= 0.05",
+      "compile_count": 4,
+      "func_pass_count": 4,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.5,
+      "valid_tiers": 8
+    },
+    "role-based-treasury-b04": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "role-based-treasury-b05": {
+      "selected": false,
+      "reason": "tier std 0.4785 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 4,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.47848,
+      "valid_tiers": 8
+    },
+    "role-based-treasury-b06": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "role-based-treasury-b07": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "signature-voucher-claimer-b01": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "signature-voucher-claimer-b02": {
+      "selected": false,
+      "reason": "tier std 0.3496 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.349644,
+      "valid_tiers": 8
+    },
+    "signature-voucher-claimer-b03": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "signature-voucher-claimer-b04": {
+      "selected": false,
+      "reason": "tier std 0.3804 >= 0.05",
+      "compile_count": 3,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.380382,
+      "valid_tiers": 8
+    },
+    "signature-voucher-claimer-b05": {
+      "selected": false,
+      "reason": "tier std 0.4062 >= 0.05",
+      "compile_count": 4,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.40625,
+      "valid_tiers": 8
+    },
+    "signature-voucher-claimer-b06": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "signature-voucher-claimer-b07": {
+      "selected": false,
+      "reason": "suite_compile_error: audit, not difficulty",
+      "compile_count": 3,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 3,
+      "tier_std": 0.242061,
+      "valid_tiers": 8
+    },
+    "simple-multisig-wallet-b01": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "simple-multisig-wallet-b02": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "simple-multisig-wallet-b03": {
+      "selected": false,
+      "reason": "tier std 0.4134 >= 0.05",
+      "compile_count": 4,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.413399,
+      "valid_tiers": 8
+    },
+    "simple-multisig-wallet-b04": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "simple-multisig-wallet-b05": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 6,
+      "func_pass_count": 6,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "simple-multisig-wallet-b06": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "simple-multisig-wallet-b07": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "timelock-governance-executor-b01": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "timelock-governance-executor-b02": {
+      "selected": false,
+      "reason": "tier std 0.4841 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 5,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.484123,
+      "valid_tiers": 8
+    },
+    "timelock-governance-executor-b03": {
+      "selected": false,
+      "reason": "tier std 0.4330 >= 0.05",
+      "compile_count": 2,
+      "func_pass_count": 2,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.433013,
+      "valid_tiers": 8
+    },
+    "timelock-governance-executor-b04": {
+      "selected": false,
+      "reason": "tier std 0.4841 >= 0.05",
+      "compile_count": 5,
+      "func_pass_count": 5,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.484123,
+      "valid_tiers": 8
+    },
+    "timelock-governance-executor-b05": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 1,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "timelock-governance-executor-b06": {
+      "selected": false,
+      "reason": "tier std 0.2362 >= 0.05",
+      "compile_count": 1,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.236228,
+      "valid_tiers": 8
+    },
+    "timelock-governance-executor-b07": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 7,
+      "func_pass_count": 7,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "upgradeable-storage-counter-b01": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "upgradeable-storage-counter-b02": {
+      "selected": true,
+      "reason": "functional tier std 0.0000 < 0.05: flat group",
+      "compile_count": 8,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "upgradeable-storage-counter-b03": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "upgradeable-storage-counter-b04": {
+      "selected": false,
+      "reason": "tier std 0.3307 >= 0.05",
+      "compile_count": 7,
+      "func_pass_count": 7,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.330719,
+      "valid_tiers": 8
+    },
+    "upgradeable-storage-counter-b05": {
+      "selected": true,
+      "reason": "0/8 compiled: no reward signal at all",
+      "compile_count": 0,
+      "func_pass_count": 0,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "upgradeable-storage-counter-b06": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    },
+    "upgradeable-storage-counter-b07": {
+      "selected": false,
+      "reason": "all functional tests already pass on every sample",
+      "compile_count": 8,
+      "func_pass_count": 8,
+      "suite_compile_error_count": 0,
+      "tier_std": 0.0,
+      "valid_tiers": 8
+    }
+  }
+}

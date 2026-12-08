@@ -29,5 +29,7 @@ eval_results/**/parity_fixtures_*.jsonl
 eval_results/base/val/
 eval_results/base/heldout/
 eval_results/base/*_graded.jsonl
+eval_results/g6_rounds/**/rollout_*.jsonl
+eval_results/g6_val/**/val_*_raw.jsonl
 data/offline_grpo_*.jsonl
 

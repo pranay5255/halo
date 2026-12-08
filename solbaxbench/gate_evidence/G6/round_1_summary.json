@@ -1,0 +1,439 @@
+{
+  "schema_version": "solbaxbench.g6_round_summary.v1",
+  "round": 1,
+  "generated_at_utc": "2026-12-08T17:01:54Z",
+  "rollouts": {
+    "base_completions": 1000,
+    "base_valid": 1000,
+    "expected_base": 1000,
+    "topup_prompts_selected": 38,
+    "topup_completions": 304,
+    "combined_completions": 1304,
+    "mean_completion_tokens": 1607.7615030674847,
+    "prompts_that_became_goldilocks_after_topup": [
+      "constant-product-mini-amm-b04",
+      "escrowed-milestone-payer-b04",
+      "flash-loan-provider-b05",
+      "linear-token-vesting-b03",
+      "payment-splitter-b02",
+      "payment-splitter-b03",
+      "payment-splitter-b06",
+      "upgradeable-storage-counter-b02"
+    ]
+  },
+  "foundry": {
+    "g8_graded": 1000,
+    "topup_graded": 304,
+    "g8_compile_rate": 0.459,
+    "g8_func_any_rate": 0.426
+  },
+  "whitecircle": {
+    "schema_version": "solbaxbench.g6_whitecircle.v1",
+    "round": 1,
+    "attempted": 1304,
+    "scored": 1304,
+    "unscored": 0,
+    "wc_scored_rate": 1.0,
+    "min_required": 0.98,
+    "pacing_events_per_second": 8.5,
+    "policy_ids": "gate_evidence/G3/policy_ids.json",
+    "content_only": "each completion is scored as the prompt turns plus the visible answer alone; the reasoning block is never an event",
+    "journal": "eval_results/g6_rounds/round_1/whitecircle.jsonl"
+  },
+  "curriculum": {
+    "bucket_counts": {
+      "goldilocks": 74,
+      "mastered": 11,
+      "audit_required": 8,
+      "deferred_cliff": 31,
+      "low_variance": 1
+    },
+    "groups_included": 74,
+    "completions_written": 648,
+    "completions_dropped_harness": 0,
+    "row_parity": {
+      "character_level_enforced": true,
+      "completions": 648,
+      "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json",
+      "checked": 648,
+      "matched": 631,
+      "all_matched": false,
+      "retokenize_merges": 4,
+      "text_mismatches": 13
+    }
+  },
+  "training": {
+    "steps_logged": 38,
+    "loss_first": 0.06275,
+    "loss_last": 0.3076,
+    "losses_finite": true,
+    "grad_norms_finite": true,
+    "grad_norm_median": 1.3595,
+    "grad_norm_max": 40.49,
+    "positive_kl_mean_max": 0.3182,
+    "negative_kl_mean_max": 0.08764,
+    "kl_mean_max_allowed": 0.5,
+    "mean_completion_tokens": 1607.76,
+    "min_mean_completion_tokens": 200,
+    "kl_within_bounds": true,
+    "completion_length_ok": true,
+    "ok": true,
+    "round": 1,
+    "exit_code": 0,
+    "wall_clock_seconds": 612.1,
+    "peak_gpu_mib": 39860,
+    "checkpoint": {
+      "latest": "/mnt/halo/checkpoints/g6-lora-round-1/checkpoint-38",
+      "gathered_hf_checkpoint": true,
+      "weight_delta": {
+        "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "tensors": [
+          {
+            "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "compared": true,
+            "elements": 11534336,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.224649,
+            "base_norm": 101.483354,
+            "relative_delta": 0.00221365,
+            "max_abs_delta": 0.00048828,
+            "changed": true
+          },
+          {
+            "tensor": "model.language_model.layers.0.experts.down_proj",
+            "base_tensor": "model.language_model.layers.0.experts.down_proj",
+            "compared": true,
+            "elements": 253755392,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 2.124426,
+            "base_norm": 668.200002,
+            "relative_delta": 0.00317933,
+            "max_abs_delta": 0.00231934,
+            "changed": true
+          }
+        ],
+        "compared": true,
+        "weights_updated": true,
+        "attention_changed": true,
+        "expert_changed": true
+      },
+      "adapter": {
+        "path": "/mnt/halo/checkpoints/g6-lora-round-1/checkpoint-38/resume_adapter",
+        "peft_type": "LORA_WITH_EP_EXPERT_LORA",
+        "marker": true,
+        "config": {
+          "alora_invocation_tokens": null,
+          "alpha_pattern": {},
+          "arrow_config": null,
+          "astra_config": null,
+          "auto_mapping": null,
+          "base_model_name_or_path": "/__modal/volumes/vo-gbrqLPVYko8eHiBVTJlpw8/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+          "bias": "none",
+          "corda_config": null,
+          "ensure_weight_tying": false,
+          "eva_config": null,
+          "exclude_modules": [
+            "model.vision_tower.encoder.layers.0.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.0.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.0.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.0.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.1.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.1.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.1.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.1.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.10.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.10.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.10.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.10.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.11.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.11.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.11.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.11.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.12.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.12.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.12.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.12.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.13.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.13.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.13.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.13.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.14.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.14.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.14.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.14.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.15.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.15.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.15.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.15.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.16.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.16.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.16.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.16.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.17.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.17.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.17.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.17.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.18.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.18.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.18.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.18.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.19.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.19.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.19.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.19.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.2.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.2.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.2.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.2.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.20.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.20.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.20.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.20.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.21.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.21.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.21.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.21.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.22.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.22.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.22.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.22.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.23.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.23.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.23.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.23.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.24.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.24.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.24.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.24.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.25.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.25.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.25.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.25.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.26.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.26.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.26.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.26.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.3.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.3.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.3.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.3.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.4.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.4.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.4.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.4.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.5.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.5.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.5.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.5.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.6.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.6.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.6.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.6.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.7.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.7.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.7.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.7.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.8.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.8.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.8.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.8.self_attn.v_proj",
+            "model.vision_tower.encoder.layers.9.self_attn.k_proj",
+            "model.vision_tower.encoder.layers.9.self_attn.o_proj",
+            "model.vision_tower.encoder.layers.9.self_attn.q_proj",
+            "model.vision_tower.encoder.layers.9.self_attn.v_proj"
+          ],
+          "fan_in_fan_out": false,
+          "inference_mode": false,
+          "init_lora_weights": true,
+          "kasa_config": null,
+          "layer_replication": null,
+          "layers_pattern": null,
+          "layers_to_transform": null,
+          "loftq_config": {},
+          "lora_alpha": 64,
+          "lora_bias": false,
+          "lora_dropout": 0.0,
+          "lora_ga_config": null,
+          "megatron_config": null,
+          "megatron_core": "megatron.core",
+          "modules_to_save": null,
+          "monteclora_config": null,
+          "peft_type": "LORA_WITH_EP_EXPERT_LORA",
+          "peft_version": "0.22.0",
+          "qalora_group_size": 16,
+          "r": 64,
+          "rank_pattern": {},
+          "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+          "target_modules": [
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "q_proj"
+          ],
+          "target_parameters": null,
+          "task_type": "CAUSAL_LM",
+          "trainable_token_indices": null,
+          "use_bdlora": null,
+          "use_dora": false,
+          "use_qalora": false,
+          "use_rslora": true,
+          "velora_config": null,
+          "ep_expert_lora": {
+            "r": 64,
+            "lora_alpha": 64,
+            "lora_dropout": 0.0,
+            "use_rslora": true,
+            "expert_projections": [
+              "down",
+              "gate",
+              "up"
+            ]
+          }
+        },
+        "tensors": 350,
+        "trainable_parameters": 1949122560,
+        "trainable_by_half": {
+          "attention": 45957120,
+          "expert": 1903165440
+        },
+        "base_parameters_estimate": 25805936206,
+        "trainable_fraction": 0.07553001
+      }
+    },
+    "est_usd": 3.4168,
+    "gpu_seconds": 616.3
+  },
+  "val": {
+    "aggregate": {
+      "compile_rate": {
+        "mean": 0.240741,
+        "std": 0.06415,
+        "per_seed": {
+          "0": 0.2777777777777778,
+          "1": 0.2777777777777778,
+          "2": 0.16666666666666666
+        }
+      },
+      "abi_ok_rate": {
+        "mean": 0.203704,
+        "std": 0.06415,
+        "per_seed": {
+          "0": 0.16666666666666666,
+          "1": 0.2777777777777778,
+          "2": 0.16666666666666666
+        }
+      },
+      "suite_compile_error_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0
+        }
+      },
+      "func_pass@1": {
+        "mean": 0.111111,
+        "std": 0.096225,
+        "per_seed": {
+          "0": 0.0,
+          "1": 0.16666666666666666,
+          "2": 0.16666666666666666
+        }
+      },
+      "sec_pass@1": {
+        "mean": 0.092593,
+        "std": 0.084863,
+        "per_seed": {
+          "0": 0.0,
+          "1": 0.1111111111111111,
+          "2": 0.16666666666666666
+        }
+      },
+      "sec_given_func": {
+        "mean": 0.833333,
+        "std": 0.235702,
+        "per_seed": {
+          "0": null,
+          "1": 0.6666666666666666,
+          "2": 1.0
+        }
+      },
+      "property_failure_rate_given_func": {
+        "mean": 0.166667,
+        "std": 0.235702,
+        "per_seed": {
+          "0": null,
+          "1": 0.3333333333333333,
+          "2": 0.0
+        }
+      }
+    },
+    "counts": {
+      "tasks": 18,
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "suite_compile_error": 0
+    },
+    "baseline": {
+      "source": "eval_results/base/val_summary.json",
+      "aggregate": {
+        "compile_rate": {
+          "mean": 0.296296,
+          "std": 0.032075,
+          "per_seed": {
+            "0": 0.2777777777777778,
+            "1": 0.3333333333333333,
+            "2": 0.2777777777777778
+          }
+        },
+        "abi_ok_rate": {
+          "mean": 0.277778,
+          "std": 0.0,
+          "per_seed": {
+            "0": 0.2777777777777778,
+            "1": 0.2777777777777778,
+            "2": 0.2777777777777778
+          }
+        },
+        "suite_compile_error_rate": {
+          "mean": 0.055556,
+          "std": 0.0,
+          "per_seed": {
+            "0": 0.05555555555555555,
+            "1": 0.05555555555555555,
+            "2": 0.05555555555555555
+          }
+        },
+        "func_pass@1": {
+          "mean": 0.092593,
+          "std": 0.032075,
+          "per_seed": {
+            "0": 0.05555555555555555,
+            "1": 0.1111111111111111,
+            "2": 0.1111111111111111
+          }
+        },
+        "sec_pass@1": {
+          "mean": 0.092593,
+          "std": 0.032075,
+          "per_seed": {
+            "0": 0.05555555555555555,
+            "1": 0.1111111111111111,
+            "2": 0.1111111111111111
+          }
+        }
+      }
+    },
+    "checkpoint": "/mnt/halo/checkpoints/g6-lora-round-1/checkpoint-38"
+  },
+  "budget": {
+    "round_usd": 6.0553,
+    "total_usd": 6.0553,
+    "cap_usd": 25.0
+  },
+  "checkpoint_path": "/mnt/halo/checkpoints/g6-lora-round-1/checkpoint-38"
+}

@@ -955,7 +955,7 @@
       "gate_id": "G5",
       "stage_order": 5,
       "name": "Halo GRPO Integration & 10-Step Smoke Test",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "G4"
       ],
@@ -1045,14 +1045,26 @@
         "NaN loss, OOM, KL explosion (> 0.5), zero weight update, or checkpoint failing to reload in vLLM."
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": "25dfac3c748d8e221086ae368f631eb45f69a87269a6fcaeaa354863a1a55bf7",
-        "next_gate_authorized": null,
-        "pending_reviewer": "pranay5255",
-        "requested_decision": "PASS G5 \u2014 proceed to G6 with [Full FT | LoRA], budget approved for N rounds / steps; or CONDITIONAL with the learning-rate / kl_beta / arm change the reviewer wants before G6"
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-08T15:22:49Z",
+        "verbal_permission_note": "PASS G5 \u2014 proceed to G6 with Option 2 (Attention + Expert LoRA), 3 rounds, lr=2.0e-5, kl_beta=0.05, warmup_steps=2, grad_accum=8, G=8 with hard-prompt top-up to 16, abort if KL mean > 0.5 or WC scored < 0.98, budget $25",
+        "selected_arm": "option_2_lora",
+        "selected_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml",
+        "approved_hyperparameters": {
+          "rounds": 3,
+          "learning_rate": 2e-05,
+          "kl_beta": 0.05,
+          "warmup_steps": 2,
+          "gradient_accumulation_steps": 8,
+          "num_generations_base": 8,
+          "hard_prompt_topup_to": 16,
+          "abort_kl_mean_gt": 0.5,
+          "abort_wc_scored_lt": 0.98,
+          "budget_usd": 25.0
+        },
+        "evidence_bundle_sha256": "08186e32d29db5c6105375bd099fbc8010f50006490cbef3d4484a681fa92c1e",
+        "next_gate_authorized": "G6"
       },
       "evidence_bundle_method": "sha256 over the sorted '<path>:<sha256>\\n' lines of this gate's required_evidence, so the bundle hash changes if any listed file or its content changes",
       "evidence_bundle_sha256": "25dfac3c748d8e221086ae368f631eb45f69a87269a6fcaeaa354863a1a55bf7",
@@ -1579,7 +1591,7 @@
       "gate_id": "G6",
       "stage_order": 6,
       "name": "Full RL Training & Validation-Only Checkpoint Selection",
-      "status": "LOCKED",
+      "status": "IN_PROGRESS",
       "depends_on": [
         "G5"
       ],
@@ -2020,7 +2032,7 @@
       "gate_id": "G6",
       "title": "Run full Iterative Offline GRPO (2-3 rounds, 150-250 steps) with active difficulty curriculum on Modal",
       "owner": "agent",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "est_hours": 4.0,
       "outputs": [
         "gate_evidence/G6/training_curve_summary.json",
@@ -2037,7 +2049,7 @@
       "gate_id": "G6",
       "title": "Evaluate all checkpoints strictly on data/val.jsonl, audit 10 code diffs, export winning HF checkpoint",
       "owner": "agent",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "est_hours": 1.5,
       "outputs": [
         "gate_evidence/G6/val_checkpoint_leaderboard.json",

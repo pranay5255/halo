@@ -482,10 +482,14 @@ class LedgerTest(unittest.TestCase):
         cls.ledger = json.loads((ROOT / "gates.json").read_text(encoding="utf-8"))
         cls.g5 = next(gate for gate in cls.ledger["gates"] if gate["gate_id"] == "G5")
 
-    def test_the_gate_states_are_unchanged(self):
+    def test_the_gate_states_track_the_approvals(self):
+        # G5 was approved by pranay5255 on the Option 2 LoRA arm, so the gate reads PASS and G6 (the only gate that may
+        # be active) reads IN_PROGRESS; G7 and G8 stay locked until G6 has its own approval. The G5 evidence hashes
+        # this class pins are unchanged by that approval.
         statuses = {gate["gate_id"]: gate["status"] for gate in self.ledger["gates"]}
-        self.assertEqual(statuses["G5"], "PENDING_HUMAN_REVIEW")
-        for gate_id in ("G6", "G7", "G8"):
+        self.assertEqual(statuses["G5"], "PASS")
+        self.assertEqual(statuses["G6"], "IN_PROGRESS")
+        for gate_id in ("G7", "G8"):
             self.assertEqual(statuses[gate_id], "LOCKED", gate_id)
 
     def test_every_pinned_evidence_file_still_hashes_to_its_record(self):
