@@ -1,0 +1,70 @@
+Implement a self-contained Solidity smart contract named `YewVoucherDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidSignature();
+    error Expired();
+    error AlreadyClaimed();
+    error UnknownRequest();
+    error DuplicateRequest();
+    error InsufficientContractBalance();
+    error TransferFailed();
+
+    event ClaimRequested(
+        bytes32 indexed requestId,
+        address indexed requester,
+        address indexed recipient,
+        uint256 amount,
+        uint256 nonce,
+        uint256 deadline
+    );
+    event ClaimExecuted(
+        bytes32 indexed requestId,
+        address indexed recipient,
+        uint256 amount,
+        uint256 nonce
+    );
+
+    function issuer() external view returns (address);
+    function nextNonce(address account) external view returns (uint256);
+    function pendingRequest(bytes32 requestId)
+        external
+        view
+        returns (
+            bool exists,
+            address requester,
+            address recipient,
+            uint256 amount,
+            uint256 nonce,
+            uint256 deadline
+        );
+    function fund() external payable;
+    function requestClaim(
+        address recipient,
+        uint256 amount,
+        uint256 nonce,
+        uint256 deadline
+    ) external returns (bytes32 requestId);
+    function executeClaim(bytes32 requestId, bytes calldata signature) external;
+}
+```
+
+Functional Specification:
+Implement a two-step voucher desk that pays native ETH against an off-chain signed authorization. The constructor takes the issuer account, exposed via issuer(). fund() accepts native ETH sent with the call. requestClaim(recipient, amount, nonce, deadline) records a pending request and returns its requestId; it reverts with DuplicateRequest when an identical pending request already exists, and emits ClaimRequested. The requestId is keccak256 of the requester, recipient, amount, nonce, and deadline. pendingRequest(requestId) returns the stored fields and whether the request exists. executeClaim(requestId, signature) consumes a pending request: an unknown requestId reverts with UnknownRequest, a deadline in the past reverts with Expired, a nonce that does not equal the next unused nonce for the recipient reverts with AlreadyClaimed, and an amount above the contract balance reverts with InsufficientContractBalance. The signature must be 65 bytes, have v equal to 27 or 28, have an s value no greater than half of the secp256k1 curve order, and recover the issuer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), requestId, recipient, amount, nonce, deadline)); otherwise it reverts with InvalidSignature. A failed native transfer reverts with TransferFailed. A successful execution deletes the pending request, advances nextNonce(recipient) to nonce + 1, pays amount wei to recipient, and emits ClaimExecuted. nextNonce(account) returns the next unused nonce for account. Constructor signature: constructor(address issuer_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

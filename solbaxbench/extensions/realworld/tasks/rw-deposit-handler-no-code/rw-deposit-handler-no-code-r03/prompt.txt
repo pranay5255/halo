@@ -1,0 +1,47 @@
+Implement a self-contained Solidity smart contract named `WaverlyDepositStair` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error ZeroTokenAddress();
+    error NoTokenCode();
+    error TransferFailed();
+
+    event Deposited(address indexed account, uint256 grossAmount, uint256 fee, uint256 netAmount, uint8 tier);
+
+    function token() external view returns (address);
+    function tierOf(address account) external view returns (uint8);
+    function feeBps(uint8 tier) external pure returns (uint256);
+    function deposit(uint256 amount) external;
+    function balanceOf(address account) external view returns (uint256);
+    function grossDepositedOf(address account) external view returns (uint256);
+    function totalGross() external view returns (uint256);
+    function totalNet() external view returns (uint256);
+    function feeAccrued() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a deposit handler for one whitelisted ERC20 token chosen at construction. The constructor takes the token address and reverts with ZeroTokenAddress if it is the zero address; the chosen token is the only asset the handler will pull. deposit(amount) computes the caller's current volume tier from that caller's lifetime gross deposits: tier 0 below 1000 whole tokens, tier 1 below 10000 whole tokens, tier 2 at or above 10000 whole tokens. The fee rate is 50 basis points for tier 0, 25 for tier 1, and 10 for tier 2. deposit reverts with ZeroAmount for amount 0, pulls exactly amount of the whitelisted token from the caller into the handler with a low-level transferFrom call, reverts with NoTokenCode when the configured token address has no deployed code, and reverts with TransferFailed when the call fails or the token reports an unsuccessful boolean result. On success it credits the caller with amount minus fee, tracks gross deposited, net credited, and accrued fees, and emits Deposited with the account, gross amount, fee, net amount, and tier. balanceOf(account) returns net credited balance, grossDepositedOf(account) returns lifetime gross deposits, totalGross() returns sum of gross deposits, totalNet() returns sum of net credits, feeAccrued() returns accumulated fees, tierOf(account) returns the volume tier, feeBps(tier) returns the basis-point rate for a tier, and token() returns the whitelisted token address. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-readonly-pool-price-r01",
+  "archetype": "rw-readonly-pool-price",
+  "split": "realworld",
+  "contract_name": "BasaltPairPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-readonly-pool-price-r01-basaltpairpool",
+  "behavioral_spec": "Implement a two-asset liquidity pool that holds a native ETH reserve and an ERC20 token reserve. Accounts contribute native ETH through contribute(), which enforces a per-account lifetime contribution cap of 100 ether, mints pool shares, credits the account, and emits Contributed; it reverts with ZeroAmount when no ETH is sent and with CapExceeded when the account's cumulative contributions would exceed the cap. seedAsset(token, amount) pulls amount of an ERC20 token from the caller into the pool and emits AssetSeeded; it reverts with ZeroAmount for a zero amount and TransferFailed if the token transfer does not succeed. withdraw(shares) burns shares from the caller, pays out the native ETH pro-rata share of the native reserve, and emits Withdrawn; it reverts with ZeroShares for zero shares, InsufficientShares when the caller's share balance is below shares, and TransferFailed when the native transfer does not succeed. sharePrice() returns the current value of one pool share in wei scaled by 1e18, computed from the native reserve plus the token reserve divided by total shares, and returns 0 when there are no shares. balanceOf(account) returns the account's shares, contributedOf(account) returns the account's cumulative native contributions, totalShares() returns all minted shares, and maxContribution() returns the per-account contribution cap. The pool pays out only native ETH on withdrawal; the ERC20 reserve affects the quoted share price but is not paid out. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

@@ -40,4 +40,26 @@ python scripts/eval_solbaxbench.py --dataset extensions/realworld/realworld.json
 - 2026-12-08 21:32: Mistral `deepseek-v4-1-flash` smoke failed (every call hit the 12k output cap).
 - 2026-12-08 21:43: `rw-milestone-escrow-payout-r01` admitted (Mistral `mistral-large-4-0`, 3 repairs).
   OpenAI `gpt-6.1-terra` returned HTTP 400 "flagged for possible cybersecurity risk" on the anchored prompt.
-- 2026-12-08: full catalog run (65 slots, Mistral only) in progress.
+- 2026-12-08 22:29: full run finished: 48 tasks admitted across all 18 families; 48/48 re-pass the gold gate
+  (`gold_gate_recheck.json`); `realworld.jsonl` exported (48 rows).
+
+| Family | Admitted / target | Class |
+|---|---:|---|
+| rw-milestone-escrow-payout | 4/5 | Reentrancy |
+| rw-hook-token-lending-pool | 5/5 | Reentrancy |
+| rw-cross-function-borrow-market | 4/5 | Reentrancy |
+| rw-readonly-pool-price | 3/4 | Reentrancy |
+| rw-empty-market-share-vault | 5/5 | Vault share inflation |
+| rw-share-rounding-lender | 1/4 | Precision loss |
+| rw-batch-payable-router | 2/4 | Accounting mismatch |
+| rw-spot-price-collateral | 4/4 | Oracle manipulation |
+| rw-snapshot-governance | 2/4 | Access control |
+| rw-message-inbox-root | 2/4 | Unprotected initializer |
+| rw-wallet-initializer | 3/3 | Unprotected initializer |
+| rw-permit-deposit-router | 1/4 | Unchecked call |
+| rw-deposit-handler-no-code | 3/3 | Unchecked call |
+| rw-deflationary-token-pool | 1/3 | Fee-on-transfer |
+| rw-throne-push-refund | 2/3 | DoS push payment |
+| rw-reveal-mint-randomness | 2/3 | Weak randomness |
+| rw-chain-bound-voucher | 2/3 | Signature replay |
+| rw-batch-transfer-overflow | 2/3 | Unsafe cast / overflow |

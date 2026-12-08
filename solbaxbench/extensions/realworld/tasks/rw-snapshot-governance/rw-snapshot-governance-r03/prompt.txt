@@ -1,0 +1,56 @@
+Implement a self-contained Solidity smart contract named `HalcyonSnapshotTreasury` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientShares();
+    error NoVotingPower();
+    error UnknownProposal();
+    error AlreadyVoted();
+    error AlreadyExecuted();
+    error NotProposer();
+    error DelayNotElapsed();
+    error NotPassed();
+    error InsufficientFunds();
+    error TransferFailed();
+
+    event SharesTransferred(address indexed from, address indexed to, uint256 amount);
+    event Funded(address indexed from, uint256 amount);
+    event ProposalCreated(uint256 indexed proposalId, address indexed proposer, address indexed recipient, uint256 amount, uint256 snapshotBlock, uint256 executableAt);
+    event VoteCast(uint256 indexed proposalId, address indexed voter, bool support, uint256 weight);
+    event ProposalExecuted(uint256 indexed proposalId, address indexed recipient, uint256 amount);
+
+    function delay() external view returns (uint256);
+    function quorum() external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function treasuryBalance() external view returns (uint256);
+    function hasVoted(uint256 proposalId, address voter) external view returns (bool);
+    function getProposal(uint256 proposalId) external view returns (address proposer, address recipient, uint256 amount, uint256 snapshotBlock, uint256 executableAt, uint256 forVotes, uint256 againstVotes, bool executed);
+    function transferShares(address to, uint256 amount) external;
+    function fund() external payable;
+    function createProposal(address payable recipient, uint256 amount) external returns (uint256 proposalId);
+    function castVote(uint256 proposalId, bool support) external;
+    function executeProposal(uint256 proposalId) external;
+}
+```
+
+Functional Specification:
+Implement a token-weighted governance treasury. The contract keeps internal voting shares with per-block checkpoints, so a proposal records the block at which it was created and each vote is weighted by the voter's share balance at that recorded block. The deployer receives the initial share supply in the constructor. transferShares moves shares from the caller to another account, reverting with ZeroAmount for a zero amount and InsufficientShares when the caller's current balance is too low, and emits SharesTransferred. fund accepts native ETH sent with the call, reverting with ZeroAmount when none is sent, and emits Funded; treasuryBalance returns the contract's native ETH balance. createProposal(recipient, amount) records a treasury transfer proposal, requires a non-zero amount (ZeroAmount) and a non-zero current share balance for the proposer (NoVotingPower), stores the current block as the voting snapshot block, sets the executable time to the current timestamp plus the configured delay, and emits ProposalCreated; it returns the new proposal id. castVote(proposalId, support) reverts with UnknownProposal for an unknown id, AlreadyExecuted for an executed proposal, AlreadyVoted when the caller already voted, and NoVotingPower when the caller's snapshot-block balance is zero; otherwise it adds that snapshot weight to the for or against tally and emits VoteCast. executeProposal(proposalId) reverts with UnknownProposal, NotProposer when the caller is not the proposal's proposer, DelayNotElapsed when the configured delay has not passed, AlreadyExecuted when already executed, NotPassed when the proposal has not received more support than opposition or has not reached the quorum, InsufficientFunds when the treasury balance is too low, and TransferFailed when the native transfer fails; on success it marks the proposal executed, sends the amount of native ETH to the recipient, and emits ProposalExecuted. delay returns the configured timelock delay, quorum returns the minimum support votes, totalShares and balanceOf return share totals and balances, hasVoted reports whether an account voted on a proposal, and getProposal returns the stored proposal fields. Constructor signature: constructor(uint256 initialDelay), which reverts with ZeroAmount for a zero delay and mints the initial share supply to the deployer.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-cross-function-borrow-market-r04",
+  "archetype": "rw-cross-function-borrow-market",
+  "split": "realworld",
+  "contract_name": "EmberlineBorrowMarket",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-cross-function-borrow-market-r04-emberlineborrowmarket",
+  "behavioral_spec": "Implement a collateralised native-asset borrowing market. Users post native ETH as collateral with postCollateral(), which credits the sender and emits CollateralPosted, reverting with ZeroAmount when no ETH is sent. A user opens a borrow with requestBorrow(amount): it reverts with ZeroAmount for a zero amount and with InsufficientCollateral when the caller's posted collateral is below amount, otherwise it stores a request with an unlock time equal to the current block timestamp plus BORROW_DELAY, emits BorrowRequested, and returns a sequential request id. executeBorrow(requestId) reverts with RequestNotFound for an unknown id, RequestAlreadyExecuted for an already executed request, and DelayNotElapsed before the unlock time; once eligible it sends the requested amount of native ETH to the caller, records the caller's outstanding debt, marks the request executed, and emits BorrowExecuted, reverting with TransferFailed if the native transfer does not succeed. repay() is payable: it reverts with ZeroAmount when no ETH is sent, NoOutstandingDebt when the caller has no debt, and ExcessRepayment when the sent value exceeds the caller's debt; otherwise it reduces the caller's debt by the sent value and emits Repaid. exitCollateral(amount) withdraws posted collateral: it reverts with ZeroAmount for zero, and with InsufficientCollateral when amount exceeds posted collateral or when the remaining collateral after withdrawal would be below the caller's outstanding debt; otherwise it reduces the caller's collateral, sends amount of native ETH to the caller, emits CollateralExited, and reverts with TransferFailed if the native transfer does not succeed. collateralOf(account), debtOf(account), totalCollateral(), totalDebt(), BORROW_DELAY(), and getRequest(requestId) expose the corresponding state; getRequest returns amount, unlockAt, and executed. The market holds real native ETH and has no receive() fallback, so ETH can only enter through postCollateral() or repay(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-deposit-handler-no-code-r03",
+  "archetype": "rw-deposit-handler-no-code",
+  "split": "realworld",
+  "contract_name": "WaverlyDepositStair",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-deposit-handler-no-code-r03-waverlydepositstair",
+  "behavioral_spec": "Implement a deposit handler for one whitelisted ERC20 token chosen at construction. The constructor takes the token address and reverts with ZeroTokenAddress if it is the zero address; the chosen token is the only asset the handler will pull. deposit(amount) computes the caller's current volume tier from that caller's lifetime gross deposits: tier 0 below 1000 whole tokens, tier 1 below 10000 whole tokens, tier 2 at or above 10000 whole tokens. The fee rate is 50 basis points for tier 0, 25 for tier 1, and 10 for tier 2. deposit reverts with ZeroAmount for amount 0, pulls exactly amount of the whitelisted token from the caller into the handler with a low-level transferFrom call, reverts with NoTokenCode when the configured token address has no deployed code, and reverts with TransferFailed when the call fails or the token reports an unsuccessful boolean result. On success it credits the caller with amount minus fee, tracks gross deposited, net credited, and accrued fees, and emits Deposited with the account, gross amount, fee, net amount, and tier. balanceOf(account) returns net credited balance, grossDepositedOf(account) returns lifetime gross deposits, totalGross() returns sum of gross deposits, totalNet() returns sum of net credits, feeAccrued() returns accumulated fees, tierOf(account) returns the volume tier, feeBps(tier) returns the basis-point rate for a tier, and token() returns the whitelisted token address. Constructor signature: constructor(address token_).",
+  "corpus_role": "benchmark"
+}

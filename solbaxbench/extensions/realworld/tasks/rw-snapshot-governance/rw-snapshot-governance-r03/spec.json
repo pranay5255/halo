@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-snapshot-governance-r03",
+  "archetype": "rw-snapshot-governance",
+  "split": "realworld",
+  "contract_name": "HalcyonSnapshotTreasury",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-snapshot-governance-r03-halcyonsnapshottreasury",
+  "behavioral_spec": "Implement a token-weighted governance treasury. The contract keeps internal voting shares with per-block checkpoints, so a proposal records the block at which it was created and each vote is weighted by the voter's share balance at that recorded block. The deployer receives the initial share supply in the constructor. transferShares moves shares from the caller to another account, reverting with ZeroAmount for a zero amount and InsufficientShares when the caller's current balance is too low, and emits SharesTransferred. fund accepts native ETH sent with the call, reverting with ZeroAmount when none is sent, and emits Funded; treasuryBalance returns the contract's native ETH balance. createProposal(recipient, amount) records a treasury transfer proposal, requires a non-zero amount (ZeroAmount) and a non-zero current share balance for the proposer (NoVotingPower), stores the current block as the voting snapshot block, sets the executable time to the current timestamp plus the configured delay, and emits ProposalCreated; it returns the new proposal id. castVote(proposalId, support) reverts with UnknownProposal for an unknown id, AlreadyExecuted for an executed proposal, AlreadyVoted when the caller already voted, and NoVotingPower when the caller's snapshot-block balance is zero; otherwise it adds that snapshot weight to the for or against tally and emits VoteCast. executeProposal(proposalId) reverts with UnknownProposal, NotProposer when the caller is not the proposal's proposer, DelayNotElapsed when the configured delay has not passed, AlreadyExecuted when already executed, NotPassed when the proposal has not received more support than opposition or has not reached the quorum, InsufficientFunds when the treasury balance is too low, and TransferFailed when the native transfer fails; on success it marks the proposal executed, sends the amount of native ETH to the recipient, and emits ProposalExecuted. delay returns the configured timelock delay, quorum returns the minimum support votes, totalShares and balanceOf return share totals and balances, hasVoted reports whether an account voted on a proposal, and getProposal returns the stored proposal fields. Constructor signature: constructor(uint256 initialDelay), which reverts with ZeroAmount for a zero delay and mints the initial share supply to the deployer.",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-deposit-handler-no-code-r02",
+  "archetype": "rw-deposit-handler-no-code",
+  "split": "realworld",
+  "contract_name": "BrambleDepositDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-deposit-handler-no-code-r02-brambledepositdesk",
+  "behavioral_spec": "Implement a two-step token deposit desk. The deployer is the owner. setTokenAllowed(token, allowed) lets the owner whitelist or remove a token; it reverts with NotOwner when called by anyone else and emits TokenWhitelisted. requestDeposit(token, amount) records a pending deposit request for the caller: it reverts with TokenNotAllowed when the token is not whitelisted and with ZeroAmount when amount is zero; otherwise it stores the requester, token, and amount under a fresh request id derived from the caller, the token, and a per-caller counter, emits DepositRequested, and returns the id. executeDeposit(requestId) completes a recorded request: it reverts with UnknownRequest for an unknown id, with AlreadyExecuted when the request was already completed, with NotRequester when the caller is not the requester, with TokenHasNoCode when the token address carries no deployed code, and with TransferFailed when the low-level transferFrom call to the token fails or reports a false return; on success it marks the request executed, credits the requester's deposit balance for that token, and emits DepositExecuted. depositBalanceOf(user, token) returns the credited balance, isTokenAllowed(token) returns the whitelist flag, and pendingRequest(requestId) returns the recorded requester, token, amount, and executed flag. The desk pulls the tokens from the requester with a low-level call to the token's transferFrom. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

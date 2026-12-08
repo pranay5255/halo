@@ -1,0 +1,75 @@
+Implement a self-contained Solidity smart contract named `FathomCollateralDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IPool {
+    function getReserves() external view returns (uint256 reserveCollateral, uint256 reserveLoan);
+}
+
+interface IPriceFeed {
+    function latestRoundData() external view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientCollateral();
+    error ExcessiveRepayment();
+    error TransferFailed();
+    error StalePrice();
+    error InvalidPrice();
+    error PriceDeviationTooHigh();
+    error NoPendingBorrow();
+    error RequestNotReady();
+    error RequestAlreadyPending();
+
+    event Deposited(address indexed account, uint256 amount);
+    event BorrowRequested(address indexed account, uint256 amount, uint256 price);
+    event BorrowCancelled(address indexed account);
+    event BorrowExecuted(address indexed account, uint256 amount, uint256 price);
+    event Repaid(address indexed account, uint256 amount);
+    event CollateralWithdrawn(address indexed account, uint256 amount);
+
+    function collateralToken() external view returns (address);
+    function loanToken() external view returns (address);
+    function pool() external view returns (address);
+    function priceFeed() external view returns (address);
+    function timelockDelay() external view returns (uint256);
+    function maxPriceAge() external view returns (uint256);
+    function ltvBps() external view returns (uint256);
+    function maxPriceDeviationBps() external view returns (uint256);
+    function collateralOf(address account) external view returns (uint256);
+    function debtOf(address account) external view returns (uint256);
+    function pendingBorrow(address account) external view returns (uint256 amount, uint256 requestedAt, uint256 requestedPrice, bool active);
+    function deposit(uint256 amount) external;
+    function requestBorrow(uint256 amount) external;
+    function cancelBorrow() external;
+    function executeBorrow() external;
+    function repay(uint256 amount) external;
+    function withdrawCollateral(uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a lending desk that accepts an ERC20 collateral token and lends an ERC20 loan token against a price quote. The constructor takes the collateral token address, the loan token address, a two-asset pool address, and a price feed address, exposed via collateralToken(), loanToken(), pool(), and priceFeed(). timelockDelay() returns 30 minutes, the minimum delay between a borrow request and its execution. maxPriceAge() returns 3600 seconds, ltvBps() returns 8000, and maxPriceDeviationBps() returns 500. Collateral is valued with the price feed's latestRoundData quote: quotes are 18-decimal fixed point, the answer is the value of one whole collateral token in loan-token units, so the valued collateral is collateralAmount * price / 1e18 with division truncating toward zero. A quote is invalid when answer is not positive, and stale when updatedAt is zero, later than the current block timestamp, older than maxPriceAge, or answeredInRound is below roundId. deposit(amount) pulls collateral from the caller with transferFrom and credits collateralOf, emitting Deposited; zero reverts with ZeroAmount and a false token return reverts with TransferFailed. requestBorrow(amount) records one pending request per account with the amount, the current timestamp, and the current valid feed price, emitting BorrowRequested; it reverts with ZeroAmount for zero, RequestAlreadyPending when an active request exists, and the price errors when no valid quote exists. cancelBorrow() clears an active request and emits BorrowCancelled, reverting with NoPendingBorrow when none exists. executeBorrow() can run only after timelockDelay has elapsed since requestedAt, reverts with NoPendingBorrow when inactive and RequestNotReady when early, reads a fresh valid quote, reverts with PriceDeviationTooHigh when the fresh quote differs from the requested quote by more than maxPriceDeviationBps in either direction, reverts with InsufficientCollateral when debt plus the requested amount exceeds ltvBps of the valued collateral, then records the debt, clears the request, transfers loan tokens to the caller, and emits BorrowExecuted; a false loan transfer reverts with TransferFailed and all rejections leave debt and the pending request unchanged. repay(amount) pulls loan tokens from the caller and reduces debtOf, emitting Repaid; it reverts with ZeroAmount for zero, ExcessiveRepayment above debt, and TransferFailed on a false token return. withdrawCollateral(amount) returns collateral to the caller and reduces collateralOf, emitting CollateralWithdrawn; it reverts with ZeroAmount for zero, InsufficientCollateral when amount exceeds recorded collateral or when the remaining collateral would not cover outstanding debt at ltvBps using a fresh valid quote, and TransferFailed on a false token return; when there is no debt no quote is needed. collateralOf(account), debtOf(account), and pendingBorrow(account) expose recorded state, with pendingBorrow returning amount, requestedAt, requestedPrice, and active. Constructor signature: constructor(address collateralToken_, address loanToken_, address pool_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,44 @@
+Implement a self-contained Solidity smart contract named `IrisCappedDeposit` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error CapExceeded();
+    error NoTokenCode();
+    error TransferFailed();
+
+    event Deposited(address indexed account, uint256 amount);
+
+    function deposit(uint256 amount) external;
+    function balanceOf(address account) external view returns (uint256);
+    function totalDeposited() external view returns (uint256);
+    function depositToken() external view returns (address);
+    function perAccountCap() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a capped deposit handler for one whitelisted ERC20 token. The constructor signature is constructor(address token, uint256 perAccountCap): it fixes the deposit token and the maximum amount any single account may contribute. deposit(amount) pulls amount tokens from the caller into the contract with an ERC20 transferFrom call, credits the caller's deposited balance, increases totalDeposited, and emits Deposited; it reverts with ZeroAmount for amount 0, with CapExceeded when the caller's resulting balance would exceed perAccountCap, with NoTokenCode when the configured token address holds no contract code, and with TransferFailed when the token transfer does not report success. balanceOf(account) returns the credited deposit of account, totalDeposited() returns the sum of all credited deposits, depositToken() returns the configured token address, and perAccountCap() returns the configured per-account maximum. The contract holds real tokens and has no native receive fallback.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

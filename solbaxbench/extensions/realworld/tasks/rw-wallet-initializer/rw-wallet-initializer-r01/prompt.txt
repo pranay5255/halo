@@ -1,0 +1,52 @@
+Implement a self-contained Solidity smart contract named `CobwebQuorumPurse` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error AlreadyInitialized();
+    error NotInitialized();
+    error ZeroAmount();
+    error ZeroAddress();
+    error CapExceeded(uint256 attempted, uint256 cap);
+    error InvalidOwners();
+    error InvalidThreshold();
+    error InvalidCap();
+    error NotOwner();
+    error InsufficientBalance();
+    error TransferFailed();
+
+    event Initialized(address indexed caller, uint256 ownerCount, uint256 threshold, uint256 cap);
+    event Contributed(address indexed account, uint256 amount, uint256 total);
+    event Released(address indexed to, uint256 amount);
+
+    function initialize(address[] calldata owners_, uint256 threshold_, uint256 perAccountCap_) external;
+    function contribute() external payable;
+    function release(address payable to, uint256 amount) external;
+    function isInitialized() external view returns (bool);
+    function isOwner(address account) external view returns (bool);
+    function getOwners() external view returns (address[] memory);
+    function threshold() external view returns (uint256);
+    function perAccountCap() external view returns (uint256);
+    function contributedOf(address account) external view returns (uint256);
+    function totalReceived() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a multi-owner contribution purse intended to sit behind a proxy. The deployment account calls initialize(owners_, threshold_, perAccountCap_) exactly once to register a non-empty list of distinct non-zero owner addresses, a threshold between 1 and the owner count, and a positive per-account contribution cap; it emits Initialized and later calls revert with AlreadyInitialized. contribute() accepts native ETH, reverts with NotInitialized before initialization, with ZeroAmount for no ETH, and with CapExceeded when the sender's lifetime contribution would exceed the per-account cap; otherwise it credits the sender, increases totalReceived(), and emits Contributed. release(to, amount) is restricted to registered owners and reverts with NotInitialized, NotOwner, ZeroAddress, ZeroAmount, InsufficientBalance, or TransferFailed as applicable; on success it sends amount wei to to and emits Released. Views expose initialization state, owner membership, the owner list, threshold, cap, per-account contributed totals, and totalReceived. The contract holds only the native ETH contributed to it and has no receive() fallback.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

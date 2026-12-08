@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `TansyMilestoneEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error NotClient();
+    error NotApprover();
+    error ZeroAmount();
+    error InvalidMilestone();
+    error MilestoneAlreadyReleased();
+    error PendingRequestExists();
+    error NoPendingRequest();
+    error InsufficientEscrow();
+    error TransferFailed();
+
+    event Deposited(address indexed client, uint256 amount);
+    event PayoutRequested(uint256 indexed milestone, uint256 amount, address indexed approver);
+    event PayoutReleased(uint256 indexed milestone, address indexed payee, uint256 amount);
+    event Refunded(address indexed client, uint256 amount);
+
+    function deposit() external payable;
+    function requestPayout(uint256 milestone, uint256 amount) external;
+    function executePayout(uint256 milestone) external;
+    function refund() external;
+    function client() external view returns (address);
+    function payee() external view returns (address);
+    function approver() external view returns (address);
+    function totalDeposited() external view returns (uint256);
+    function releasedTotal() external view returns (uint256);
+    function unreleasedBalance() external view returns (uint256);
+    function isReleased(uint256 milestone) external view returns (bool);
+    function pendingPayout(uint256 milestone) external view returns (bool exists, uint256 amount);
+}
+```
+
+Functional Specification:
+Implement a native-asset milestone escrow with three roles set once in the constructor: constructor(address client, address payee, address approver). The constructor reverts with ZeroAddress if any role is the zero address. The client funds the escrow through deposit(), which is payable, only callable by the client, reverts with ZeroAmount when msg.value is zero, credits totalDeposited by msg.value, and emits Deposited(client, msg.value). The approver starts a two-step payout through requestPayout(uint256 milestone, uint256 amount): it is only callable by the approver, reverts with ZeroAmount for a zero amount, with InvalidMilestone for milestone zero, with MilestoneAlreadyReleased if that milestone was already released, and with PendingRequestExists if that milestone already has a recorded pending request; on success it records the pending request for that milestone and emits PayoutRequested(milestone, amount, approver). executePayout(uint256 milestone) is callable by anyone: it reverts with NoPendingRequest when no request is recorded for the milestone, with MilestoneAlreadyReleased if already released, and with InsufficientEscrow when the requested amount exceeds totalDeposited minus releasedTotal; on success it clears the pending request, marks the milestone released, increases releasedTotal by the amount, sends exactly amount wei of native asset to the payee, and emits PayoutReleased(milestone, payee, amount); if the native transfer to the payee does not succeed it reverts with TransferFailed. refund() is only callable by the client: it computes the unreleased balance as totalDeposited minus releasedTotal, reverts with ZeroAmount when that balance is zero, marks the full deposited amount as accounted for, sends the whole unreleased balance to the client, and emits Refunded(client, amount); if the native transfer to the client does not succeed it reverts with TransferFailed. Views: client(), payee(), and approver() return the immutable roles; totalDeposited() returns all native asset ever deposited; releasedTotal() returns the amount already paid out or refunded; unreleasedBalance() returns totalDeposited minus releasedTotal; isReleased(uint256 milestone) returns whether a milestone has been released; pendingPayout(uint256 milestone) returns a bool telling whether a request is recorded and the recorded amount. The contract holds real native asset and has no receive() or fallback, so native asset can only enter through deposit().
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

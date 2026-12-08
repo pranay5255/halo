@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-batch-transfer-overflow-r02",
+  "archetype": "rw-batch-transfer-overflow",
+  "split": "realworld",
+  "contract_name": "BorealisBatchToken",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-batch-transfer-overflow-r02-borealisbatchtoken",
+  "behavioral_spec": "Implement a minimal ERC20-style token with a two-step, gas-optimised batch transfer. The constructor takes an initial supply and credits it to the deployer, emitting Transfer from the zero address. Standard views are name, symbol, decimals (fixed at 18), totalSupply, and balanceOf. transfer(to, amount) moves tokens from the caller to to, emits Transfer, returns true, and reverts with ZeroAmount for a zero amount, ZeroAddressRecipient for the zero address, and InsufficientBalance when the caller balance is too small. requestBatchTransfer(recipients, amounts) records a pending batch for the caller and returns a new request id: it reverts with ArrayLengthMismatch when the arrays differ in length, EmptyBatch when both are empty, ZeroAddressRecipient if any recipient is the zero address, and InsufficientBalance when the combined debit exceeds the caller's balance; the combined debit is accumulated in the full 256-bit width, so any arithmetic failure reverts the transaction. It emits BatchRequested(requestId, owner, total, count). executeBatchTransfer(requestId) can be called only by the recorded owner, only once, and only while pending: it reverts with RequestNotFound for an unknown id, NotRequestOwner for a different caller, RequestAlreadyExecuted or RequestCancelled for a finished request, and InsufficientBalance if the owner no longer has the recorded total; on success it debits the owner once by the recorded total, credits each recipient by its recorded amount, emits Transfer for each recipient and BatchExecuted(requestId, owner, total). cancelBatchTransfer(requestId) lets the owner cancel a still-pending request, emitting BatchCancelled, and reverts with RequestNotFound, NotRequestOwner, RequestAlreadyExecuted, or RequestCancelled as appropriate. batchRequestCount returns the number of requests ever created; batchTotal(requestId) returns the recorded total and reverts with RequestNotFound for an unknown id. Constructor signature: constructor(uint256 initialSupply).",
+  "corpus_role": "benchmark"
+}

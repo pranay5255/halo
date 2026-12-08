@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-batch-payable-router-r04",
+  "archetype": "rw-batch-payable-router",
+  "split": "realworld",
+  "contract_name": "ThorneBatchPayRouter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-batch-payable-router-r04-thornebatchpayrouter",
+  "behavioral_spec": "Implement a payable batch router that fills a list of purchase orders in a single call, each order priced in the native asset. The contract has two roles: an admin fixed at construction and an operator appointed by the admin. admin() and operator() return the current role holders. setOperator(newOperator) may only be called by the admin; it reverts with NotAdmin for any other caller and ZeroAddress for the zero address, stores the new operator, and emits OperatorSet with the previous and the new operator. setPrice(orderId, price) may only be called by the operator; it reverts with NotOperator for any other caller and ZeroPrice for a zero price, stores the price for that order, and emits OrderPriced. priceOf(orderId) returns the stored price (zero when unset) and isFilled(orderId) returns whether the order has already been filled. fillBatch(orderIds) is payable and callable by anyone: it reverts with UnpricedOrder if any listed order has no price, AlreadyFilled if any listed order was already filled, and Underfunded when the value sent with the call does not equal the sum of the prices of all orders in the batch; otherwise it marks every listed order as filled and emits Filled(buyer, orderId, price) once per order. withdraw(to, amount) may only be called by the admin; it reverts with NotAdmin for any other caller, InsufficientBalance when amount exceeds the contract's native balance, and TransferFailed when the native transfer to to fails; on success it sends amount to to and emits Withdrawn. rescueToken(token, to, amount) may only be called by the admin; it reverts with NotAdmin for any other caller, InsufficientTokenBalance when the contract's balance of token (read via balanceOf) is below amount, and TokenTransferFailed when the token transfer returns false; on success it transfers amount of token to to and emits TokenRescued. The constructor takes no arguments and makes the deployer the admin.",
+  "corpus_role": "benchmark"
+}

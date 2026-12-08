@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-chain-bound-voucher-r02",
+  "archetype": "rw-chain-bound-voucher",
+  "split": "realworld",
+  "contract_name": "BrindleVoucherDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-chain-bound-voucher-r02-brindlevoucherdesk",
+  "behavioral_spec": "Implement a two-step payout desk that releases native ETH against an off-chain authorization from a fixed issuer. The constructor takes the issuer account and issuer() returns it. fund() accepts native ETH sent with the call. requestPayout(recipient, amount, nonce, deadline) records an intermediate request and returns requestId equal to keccak256(abi.encode(recipient, amount, nonce, deadline)); it reverts with Expired when block.timestamp is greater than deadline, with NonceMismatch when nonce does not equal nextNonce(recipient), and with RequestAlreadyPending when the same requestId is already recorded; on success it stores the request fields and emits PayoutRequested. The pendingExists, pendingRecipient, pendingAmount, pendingNonce, and pendingDeadline views expose the stored fields. executePayout(requestId, signature) looks up the recorded request and reverts with UnknownRequest when absent or Expired when the deadline has passed; it accepts only a 65-byte signature whose v is 27 or 28 and whose s is at most half of the secp256k1 curve order, recovers the signer with ecrecover over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), requestId, recipient, amount, nonce, deadline)), and reverts with InvalidSignature when the recovered signer is zero or not the issuer; it reverts with InsufficientContractBalance when the contract balance is below amount, otherwise clears the recorded request, advances nextNonce(recipient) to nonce + 1, transfers amount wei to recipient, reverts with TransferFailed if the transfer fails, and emits PayoutExecuted. nextNonce(account) returns the next unused nonce for account. Constructor signature: constructor(address issuer_).",
+  "corpus_role": "benchmark"
+}

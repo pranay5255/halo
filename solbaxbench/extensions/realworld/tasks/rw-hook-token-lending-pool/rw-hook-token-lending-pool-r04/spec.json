@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-hook-token-lending-pool-r04",
+  "archetype": "rw-hook-token-lending-pool",
+  "split": "realworld",
+  "contract_name": "BrackenHookPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-hook-token-lending-pool-r04-brackenhookpool",
+  "behavioral_spec": "Implement a delayed supply-and-withdraw pool for one callback-enabled token. The pool is constructed with the token address and a delay in seconds. requestSupply(amount) records a pending supply request for the caller, returns a request id, and emits SupplyRequested; it reverts with ZeroAmount for a zero amount. requestWithdraw(amount) records a pending withdrawal request for the caller, returns a request id, and emits WithdrawRequested; it reverts with ZeroAmount for a zero amount and with InsufficientBalance when the caller's recorded pool balance is below amount. executeSupply(id) can be called by the requester only after the request's unlock time; it reverts with UnknownRequest for an unknown id, RequestAlreadyExecuted when already executed, DelayNotElapsed before the unlock time, and TransferFailed when the token transferFrom into the pool does not succeed; on success it credits the caller's pool balance, increases totalDeposited, emits SupplyExecuted, and pulls amount tokens from the caller into the pool. executeWithdraw(id) follows the same id, execution, and delay rules, additionally reverts with InsufficientBalance when the caller's recorded pool balance is below the requested amount or the pool token balance is insufficient, and on success it debits the caller's pool balance, decreases totalDeposited, emits WithdrawExecuted, and sends amount tokens to the caller; it reverts with TransferFailed when the token transfer does not succeed. The token may notify the pool through onHookTransfer(from, to, amount) during transfers involving the pool; only the configured token may call it, otherwise NotToken is reverted, and it returns the callback selector. balanceOf(account) returns the recorded pool balance, totalDeposited() returns the sum of recorded balances, token() returns the configured token address, delay() returns the configured delay, and supplyRequest(id)/withdrawRequest(id) return the stored amount, unlockAt, and executed flag. Constructor signature: constructor(address token_, uint256 delay_).",
+  "corpus_role": "benchmark"
+}

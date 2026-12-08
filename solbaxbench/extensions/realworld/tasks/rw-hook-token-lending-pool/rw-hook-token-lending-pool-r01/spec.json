@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-hook-token-lending-pool-r01",
+  "archetype": "rw-hook-token-lending-pool",
+  "split": "realworld",
+  "contract_name": "QuillstoneHookPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-hook-token-lending-pool-r01-quillstonehookpool",
+  "behavioral_spec": "Implement a supply-and-withdraw pool for a single hook-enabled token. The token notifies both the sender and the recipient of every transfer through a callback interface, so any account with code may run logic while a transfer is in progress. supply(amount) pulls amount tokens from the caller into the pool, credits the caller, enforces a fixed per-account cap on every contribution, and emits Supplied; it reverts with ZeroAmount for a zero amount, with CapExceeded when the caller's resulting credited balance would be above the cap, and with TransferFailed when the token transfer does not succeed. withdraw(amount) sends amount tokens from the pool back to the caller, debits the caller, and emits Withdrawn; it reverts with ZeroAmount for a zero amount, with InsufficientBalance when the caller's credited balance is below amount, and with TransferFailed when the token transfer does not succeed. balanceOf(account) returns the credited balance of account, totalSupplied() returns the sum of credited balances, perAccountCap() returns the immutable cap, and token() returns the pool's token. The pool also exposes onTokenTransfer(from, to, amount), the recipient/sender notification entry point, which performs no state change. Constructor signature: constructor(IHookToken token_, uint256 perAccountCap_) (sets the immutable token and cap; a zero cap is allowed and then every positive supply reverts with CapExceeded).",
+  "corpus_role": "benchmark"
+}

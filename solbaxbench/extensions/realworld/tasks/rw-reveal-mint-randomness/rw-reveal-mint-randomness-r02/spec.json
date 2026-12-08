@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-reveal-mint-randomness-r02",
+  "archetype": "rw-reveal-mint-randomness",
+  "split": "realworld",
+  "contract_name": "SolsticeRareMintDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Weak On-Chain Randomness or Timestamp Dependence"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-reveal-mint-randomness-r02-solsticeraremintdesk",
+  "behavioral_spec": "Implement a two-step reveal mint desk that assigns a rarity tier from a committed value at execution time. A minter first calls requestMint(commitment), where commitment is a non-zero bytes32 value binding the minter to a secret salt; the desk records the request and returns a fresh requestId, emitting MintRequested. Later the same minter calls executeMint(requestId, salt), revealing the salt; the desk verifies that the request exists, is not yet executed, belongs to the caller, and that keccak256(abi.encodePacked(caller, salt)) equals the recorded commitment. On success it marks the request executed, assigns a tier in the inclusive range 0 through 3, stores it, emits MintExecuted, and returns the tier. previewTier(requestId, salt) is a view that applies the same validation and returns the tier that executeMint would assign without changing state. Getters expose pendingCommitment(requestId), isExecuted(requestId), mintedTier(requestId), and nextRequestId(). Reverts: ZeroCommitment for a zero commitment in requestMint; RequestNotFound when requestId does not exist; RequestAlreadyExecuted when execution or preview is attempted after execution; NotRequestOwner when the caller is not the recorded minter; CommitmentMismatch when the revealed salt does not match the commitment. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

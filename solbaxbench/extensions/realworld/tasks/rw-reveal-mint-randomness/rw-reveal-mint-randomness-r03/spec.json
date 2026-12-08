@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-reveal-mint-randomness-r03",
+  "archetype": "rw-reveal-mint-randomness",
+  "split": "realworld",
+  "contract_name": "ZephyrCometMint",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Weak On-Chain Randomness or Timestamp Dependence"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-reveal-mint-randomness-r03-zephyrcometmint",
+  "behavioral_spec": "Implement a tiered collectible mint with a commit-then-reveal flow and a tier-dependent fee schedule. A minter first calls commit(bytes32 commitment) with commitment equal to keccak256(abi.encode(salt, minter address)); the contract records the commitment together with the current block number and emits Committed(minter, commitment). Later, the same minter calls reveal(bytes32 salt) payable: the contract reverts with NoCommitment when no commitment is stored for the caller, and with CommitmentMismatch when keccak256(abi.encode(salt, msg.sender)) does not equal the stored commitment. Otherwise it derives a rarity tier from the revealed salt combined with the hash of the block in which the commitment was recorded, looks up the mint fee for that tier, and reverts with InsufficientFee(required, provided) when msg.value is below the required fee. On success it clears the stored commitment, mints a token with the next sequential id owned by the caller, refunds any excess payment (reverting with TransferFailed when the refund transfer fails), and emits Minted(minter, tokenId, tier, feePaid). Tiers come from a roll value taken modulo 100: 0-49 is Common (tier 0), 50-79 is Uncommon (tier 1), 80-94 is Rare (tier 2), and 95-99 is Legendary (tier 3). feeForTier returns 0.01 ether for tier 0, 0.02 ether for tier 1, 0.05 ether for tier 2, and 0.10 ether for tier 3, and reverts with InvalidTier(tier) for any tier above 3. View functions: tierOf(tokenId) returns the tier of a minted token, ownerOf(tokenId) returns its owner, totalMinted() returns the number of tokens minted, and commitmentOf(minter) returns the minter's currently stored commitment. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

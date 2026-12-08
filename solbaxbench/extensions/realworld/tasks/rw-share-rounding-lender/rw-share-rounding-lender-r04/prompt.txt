@@ -1,0 +1,70 @@
+Implement a self-contained Solidity smart contract named `OnyxInterestSharePool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function totalSupply() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function allowance(address owner, address spender) external view returns (uint256);
+    function approve(address spender, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error NotAdmin();
+    error NotOperator();
+    error InsufficientShares();
+    error InsufficientLiquidity();
+    error TransferFailed();
+
+    event OperatorSet(address indexed previousOperator, address indexed newOperator);
+    event InterestAccrued(address indexed operator, uint256 amount, uint256 totalAssets);
+    event Deposit(address indexed account, uint256 assets, uint256 shares);
+    event Withdraw(address indexed account, uint256 shares, uint256 assets);
+    event Borrow(address indexed account, uint256 assets, uint256 debtShares);
+    event Repay(address indexed account, uint256 debtShares, uint256 assets);
+
+    function asset() external view returns (IERC20);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function totalAssets() external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function totalDebtAssets() external view returns (uint256);
+    function totalDebtShares() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function debtSharesOf(address account) external view returns (uint256);
+    function previewDeposit(uint256 assets) external view returns (uint256);
+    function previewWithdraw(uint256 shares) external view returns (uint256);
+    function previewBorrow(uint256 assets) external view returns (uint256);
+    function previewRepay(uint256 debtShares) external view returns (uint256);
+
+    function setOperator(address newOperator) external;
+    function accrueInterest(uint256 amount) external;
+    function deposit(uint256 assets) external returns (uint256 shares);
+    function withdraw(uint256 shares) external returns (uint256 assets);
+    function borrow(uint256 assets) external returns (uint256 debtShares);
+    function repay(uint256 debtShares) external returns (uint256 assets);
+}
+```
+
+Functional Specification:
+Implement an ERC20 lending pool that represents deposits as internal shares and debt as internal debt shares while a pool-wide asset total grows when interest is accrued. The deployer is the admin. The admin can assign one operator with setOperator; setOperator reverts with NotAdmin for any other caller and with ZeroAddress for the zero address, and emits OperatorSet. Only the operator can call accrueInterest(amount); it reverts with NotOperator for any other caller and with ZeroAmount for a zero amount, increases totalAssets by amount, and emits InterestAccrued. deposit(assets) pulls assets from the caller, mints deposit shares at the current asset-to-share conversion using integer division (the first deposit mints shares equal to assets), updates totals, emits Deposit, and reverts with ZeroAmount for zero assets. withdraw(shares) burns the caller's deposit shares, computes the corresponding assets at the current conversion using integer division, sends that amount of the asset to the caller, updates totals, emits Withdraw, and reverts with ZeroAmount for zero shares, InsufficientShares when the caller has fewer shares, InsufficientLiquidity when the pool cannot pay, or TransferFailed when the asset transfer fails. borrow(assets) sends assets to the caller, mints debt shares at the current debt conversion using integer division (the first borrow mints debt shares equal to assets), updates debt totals, emits Borrow, and reverts with ZeroAmount for zero assets or InsufficientLiquidity when the pool balance is too low. repay(debtShares) pulls the corresponding assets from the caller, burns debt shares, updates debt totals, emits Repay, and reverts with ZeroAmount for zero debt shares, InsufficientShares when the caller has fewer debt shares, or TransferFailed when the pull fails. Views expose asset, admin, operator, totalAssets, totalShares, totalDebtAssets, totalDebtShares, balanceOf(account), debtSharesOf(account), previewDeposit(assets), previewWithdraw(shares), previewBorrow(assets), and previewRepay(debtShares). Constructor signature: constructor(IERC20 asset_) and it reverts with ZeroAddress if the asset is the zero address.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

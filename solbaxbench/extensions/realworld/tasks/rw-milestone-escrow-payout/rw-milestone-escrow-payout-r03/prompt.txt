@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `WalnutMilestoneEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error NotClient();
+    error NotPayee();
+    error ZeroAmount();
+    error InvalidMilestone();
+    error MilestoneAlreadyApproved();
+    error MilestoneNotApproved();
+    error MilestoneAlreadyReleased();
+    error AllocationExceedsDeposit();
+    error InsufficientDeposit();
+    error NoRefundAvailable();
+    error TransferFailed();
+
+    event Deposited(address indexed client, uint256 amount);
+    event MilestoneAdded(uint256 indexed index, uint256 amount);
+    event MilestoneApproved(uint256 indexed index);
+    event MilestoneReleased(uint256 indexed index, address indexed payee, uint256 gross, uint256 fee, uint256 payout);
+    event Refunded(address indexed client, uint256 amount);
+
+    function client() external view returns (address);
+    function payee() external view returns (address);
+    function deposited() external view returns (uint256);
+    function totalPaid() external view returns (uint256);
+    function feesCollected() external view returns (uint256);
+    function milestoneCount() external view returns (uint256);
+    function milestone(uint256 index) external view returns (uint256 amount, bool approved, bool released);
+    function feeBps(uint256 cumulativeVolume) external pure returns (uint256);
+    function deposit() external payable;
+    function addMilestone(uint256 amount) external;
+    function approveMilestone(uint256 index) external;
+    function releaseMilestone(uint256 index) external;
+    function refund() external;
+}
+```
+
+Functional Specification:
+Implement a native-asset milestone escrow between one client and one payee. The constructor takes the client and payee addresses and reverts with ZeroAddress if either is the zero address. deposit() is payable, callable only by the client, reverts with NotClient for any other caller and with ZeroAmount when no native asset is sent, credits the escrow deposit, and emits Deposited. addMilestone(amount) is callable only by the client, reverts with NotClient otherwise, with ZeroAmount for a zero amount, and with AllocationExceedsDeposit when the sum of all milestone amounts would exceed the current deposit; it appends a milestone and emits MilestoneAdded with its index. approveMilestone(index) is callable only by the client, reverts with InvalidMilestone for an out-of-range index, with MilestoneAlreadyApproved if already approved, sets the milestone approved, and emits MilestoneApproved. releaseMilestone(index) is callable only by the payee, reverts with NotPayee otherwise, with InvalidMilestone for an out-of-range index, with MilestoneNotApproved if not approved, with MilestoneAlreadyReleased if already released, and with InsufficientDeposit if the contract balance cannot cover the payout; it computes a tiered fee from the cumulative gross paid volume using feeBps, marks the milestone released and updates cumulative paid volume and collected fees before sending the payout to the payee with a low-level native call, reverts with TransferFailed if that call fails, and emits MilestoneReleased with index, payee, gross amount, fee, and payout. refund() is callable only by the client, reverts with NotClient otherwise and with NoRefundAvailable when the unreleased balance is zero, sends the unreleased balance (deposit minus cumulative gross paid volume) to the client after updating the deposit accounting, reverts with TransferFailed if the native call fails, and emits Refunded. feeBps(cumulativeVolume) is a pure view returning 0 bps for volume up to 10 ether, 25 bps for volume above 10 ether up to 100 ether, and 75 bps above 100 ether. View functions expose client, payee, deposited, totalPaid, feesCollected, milestoneCount, and milestone details. The contract holds real native asset and has no receive fallback, so native asset can only enter through deposit().
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

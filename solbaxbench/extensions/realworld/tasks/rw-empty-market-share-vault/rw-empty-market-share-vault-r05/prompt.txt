@@ -1,0 +1,57 @@
+Implement a self-contained Solidity smart contract named `ZephyrShareVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error InsufficientShares();
+    error TransferFailed();
+    error NotAdmin();
+    error NotOperator();
+    error Paused();
+
+    event Deposited(address indexed account, uint256 assets, uint256 shares);
+    event Redeemed(address indexed account, uint256 shares, uint256 assets);
+    event OperatorSet(address indexed previousOperator, address indexed newOperator);
+    event PauseSet(address indexed operator, bool paused);
+
+    function asset() external view returns (address);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function isPaused() external view returns (bool);
+    function totalShares() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function convertToShares(uint256 assets) external view returns (uint256);
+    function deposit(uint256 assets) external returns (uint256 shares);
+    function redeem(uint256 shares) external returns (uint256 assets);
+    function setOperator(address newOperator) external;
+    function setPaused(bool paused_) external;
+}
+```
+
+Functional Specification:
+Implement a single-asset share vault for an ERC20 token with two roles. The constructor takes the token address, an admin address, and an operator address; it reverts with ZeroAddress if any is zero. asset() returns the token. admin() and operator() return the current role holders, and isPaused() returns the pause flag. totalShares() returns shares in circulation, totalAssets() returns the vault token balance, balanceOf(account) returns the share balance of account, and convertToShares(assets) returns the shares that would be minted for assets at the current rate. deposit(assets) reverts with Paused when paused and ZeroAmount for zero assets; it pulls assets from the caller with transferFrom, mints shares at the current rate, reverts with ZeroAmount if the computed shares are zero and TransferFailed if transferFrom returns false, credits the caller, and emits Deposited. redeem(shares) reverts with Paused when paused, ZeroAmount for zero shares, and InsufficientShares when the caller's share balance is below shares; it computes assets at the same rate with integer division rounding down, reverts with ZeroAmount if assets are zero and TransferFailed if transfer returns false, debits the caller's shares, sends the assets, and emits Redeemed. setOperator(newOperator) is callable only by admin, reverts with NotAdmin otherwise and ZeroAddress for a zero address, stores the new operator, and emits OperatorSet. setPaused(flag) is callable only by operator, reverts with NotOperator otherwise, stores the flag, and emits PauseSet. The share rate is priced against totalAssets() and uses fixed virtual share and asset offsets, so tokens sent directly to the vault outside deposit() raise the value of existing shares but cannot make a later deposit mint zero shares: when 1 unit is deposited, 10000 tokens are then sent directly to the vault, and a second account deposits 5000 tokens, the second account receives more than zero shares and redeeming all of those shares returns at least 4950 tokens. A sole depositor who redeems every share receives exactly the assets deposited, as 400 in and 400 out. On an empty vault convertToShares(400) is greater than zero. Constructor signature: constructor(address token_, address admin_, address operator_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

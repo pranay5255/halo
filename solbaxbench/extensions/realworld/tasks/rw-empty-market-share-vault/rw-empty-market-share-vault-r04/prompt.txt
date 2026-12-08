@@ -1,0 +1,56 @@
+Implement a self-contained Solidity smart contract named `TimberlineShareVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientShares();
+    error TransferFailed();
+    error DelayNotElapsed();
+    error NoPendingRequest();
+    error RequestAlreadyPending();
+
+    event Deposited(address indexed account, uint256 assets, uint256 shares);
+    event RedeemRequested(address indexed account, uint256 shares, uint256 unlockTime);
+    event RedeemExecuted(address indexed account, uint256 shares, uint256 assets);
+    event RedeemCancelled(address indexed account, uint256 shares);
+
+    function asset() external view returns (address);
+    function redeemDelay() external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function pendingRedeem(address account) external view returns (uint256 shares, uint256 unlockTime);
+    function convertToShares(uint256 assets) external view returns (uint256);
+    function convertToAssets(uint256 shares) external view returns (uint256);
+    function deposit(uint256 assets) external returns (uint256 shares);
+    function requestRedeem(uint256 shares) external returns (uint256 unlockTime);
+    function cancelRedeem() external;
+    function executeRedeem() external returns (uint256 assets);
+}
+```
+
+Functional Specification:
+Implement a single-asset share vault for an ERC20 token with a timelocked redemption flow. The constructor takes the token address, exposed via asset(), and redeemDelay() returns the fixed delay of 1 day. deposit(assets) pulls assets tokens from the caller with transferFrom, mints shares for the caller at the current share rate, emits Deposited, and returns the minted shares; it reverts with ZeroAmount for zero assets and TransferFailed when the token transfer returns false. Redemption is split into two steps: requestRedeem(shares) records the caller's requested share amount and an unlock time of block.timestamp + redeemDelay, emits RedeemRequested, and returns the unlock time; it reverts with ZeroAmount for zero shares, InsufficientShares when the caller's share balance is below the request, and RequestAlreadyPending when a request is already open. The requested shares remain in the caller's balanceOf until execution. executeRedeem() completes the caller's open request: it reverts with NoPendingRequest when there is no open request and DelayNotElapsed when block.timestamp is below the unlock time; otherwise it burns the requested shares, sends the corresponding assets with transfer, emits RedeemExecuted, and returns the assets paid, reverting with ZeroAmount if the computed assets round to zero and TransferFailed when the token transfer returns false. cancelRedeem() clears the caller's open request, emits RedeemCancelled, and reverts with NoPendingRequest when none is open. Views: balanceOf(account) returns the share balance, totalShares() the shares in circulation, totalAssets() the tokens held by the vault, pendingRedeem(account) returns the open request's shares and unlock time, convertToShares(assets) and convertToAssets(shares) return the current-rate conversions. The share rate must stay proportional for later depositors even when tokens are sent to the vault directly outside of deposit(). The rate is computed against totalAssets(), the vault token balance, with a virtual offset of 1000 added to the share supply and 1 added to the asset side, so tokens sent to the vault directly outside deposit() raise the value of existing shares without letting a tiny first deposit dominate the pool. Shares minted for a deposit and assets paid for an executed redemption follow the same rate with integer division that rounds down, so a sole depositor who redeems every share receives exactly the assets deposited, as 400 in and 400 out. On an empty vault convertToShares(400) is greater than zero and a deposit of 1 unit mints at least one share. The tolerated value loss after a direct token transfer is 1 percent: when 1 unit is deposited, 10000 tokens are then sent directly to the vault, and a second account then deposits 5000 tokens, the second account must receive more than zero shares and executing a full redemption of those shares must return at least 4950 tokens, which is 99 percent of the 5000 deposited. No share balance changes except through deposit and executeRedeem. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

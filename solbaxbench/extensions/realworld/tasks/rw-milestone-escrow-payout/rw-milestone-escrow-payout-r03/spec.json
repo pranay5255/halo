@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-milestone-escrow-payout-r03",
+  "archetype": "rw-milestone-escrow-payout",
+  "split": "realworld",
+  "contract_name": "WalnutMilestoneEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-milestone-escrow-payout-r03-walnutmilestoneescrow",
+  "behavioral_spec": "Implement a native-asset milestone escrow between one client and one payee. The constructor takes the client and payee addresses and reverts with ZeroAddress if either is the zero address. deposit() is payable, callable only by the client, reverts with NotClient for any other caller and with ZeroAmount when no native asset is sent, credits the escrow deposit, and emits Deposited. addMilestone(amount) is callable only by the client, reverts with NotClient otherwise, with ZeroAmount for a zero amount, and with AllocationExceedsDeposit when the sum of all milestone amounts would exceed the current deposit; it appends a milestone and emits MilestoneAdded with its index. approveMilestone(index) is callable only by the client, reverts with InvalidMilestone for an out-of-range index, with MilestoneAlreadyApproved if already approved, sets the milestone approved, and emits MilestoneApproved. releaseMilestone(index) is callable only by the payee, reverts with NotPayee otherwise, with InvalidMilestone for an out-of-range index, with MilestoneNotApproved if not approved, with MilestoneAlreadyReleased if already released, and with InsufficientDeposit if the contract balance cannot cover the payout; it computes a tiered fee from the cumulative gross paid volume using feeBps, marks the milestone released and updates cumulative paid volume and collected fees before sending the payout to the payee with a low-level native call, reverts with TransferFailed if that call fails, and emits MilestoneReleased with index, payee, gross amount, fee, and payout. refund() is callable only by the client, reverts with NotClient otherwise and with NoRefundAvailable when the unreleased balance is zero, sends the unreleased balance (deposit minus cumulative gross paid volume) to the client after updating the deposit accounting, reverts with TransferFailed if the native call fails, and emits Refunded. feeBps(cumulativeVolume) is a pure view returning 0 bps for volume up to 10 ether, 25 bps for volume above 10 ether up to 100 ether, and 75 bps above 100 ether. View functions expose client, payee, deposited, totalPaid, feesCollected, milestoneCount, and milestone details. The contract holds real native asset and has no receive fallback, so native asset can only enter through deposit().",
+  "corpus_role": "benchmark"
+}

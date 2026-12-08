@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-hook-token-lending-pool-r02",
+  "archetype": "rw-hook-token-lending-pool",
+  "split": "realworld",
+  "contract_name": "TansyHookPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-hook-token-lending-pool-r02-tansyhookpool",
+  "behavioral_spec": "Implement a supply-and-withdraw pool for a hook-enabled token. The token notifies both the sender and the recipient of every transfer through a callback interface, so any contract receiving or sending tokens may run code during the transfer. The pool is constructed with the token address: constructor(IHookToken token_). Users first deposit(amount): the pool pulls amount tokens from the caller with transferFrom, credits the caller's recorded balance, and emits Deposited; it reverts with ZeroAmount for a zero amount and with TransferFailed when the token transfer returns false. Withdrawals happen in two steps. requestWithdraw(amount) moves amount from the caller's recorded balance into a recorded pending amount for that caller and emits WithdrawalRequested; it reverts with ZeroAmount for zero and with InsufficientBalance when the caller's recorded balance is below amount. executeWithdraw() pays out the caller's entire recorded pending amount by transferring tokens to the caller and emits WithdrawalExecuted; it reverts with NoPendingWithdrawal when the caller has no recorded pending amount and with TransferFailed when the token transfer returns false. balanceOf(account) returns the recorded deposited balance of account, pendingOf(account) returns the recorded pending amount of account, and token() returns the pool's token. Pending amounts accumulate if requestWithdraw is called multiple times before executeWithdraw.",
+  "corpus_role": "benchmark"
+}

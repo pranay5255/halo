@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-chain-bound-voucher-r01",
+  "archetype": "rw-chain-bound-voucher",
+  "split": "realworld",
+  "contract_name": "YewVoucherDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-chain-bound-voucher-r01-yewvoucherdesk",
+  "behavioral_spec": "Implement a two-step voucher desk that pays native ETH against an off-chain signed authorization. The constructor takes the issuer account, exposed via issuer(). fund() accepts native ETH sent with the call. requestClaim(recipient, amount, nonce, deadline) records a pending request and returns its requestId; it reverts with DuplicateRequest when an identical pending request already exists, and emits ClaimRequested. The requestId is keccak256 of the requester, recipient, amount, nonce, and deadline. pendingRequest(requestId) returns the stored fields and whether the request exists. executeClaim(requestId, signature) consumes a pending request: an unknown requestId reverts with UnknownRequest, a deadline in the past reverts with Expired, a nonce that does not equal the next unused nonce for the recipient reverts with AlreadyClaimed, and an amount above the contract balance reverts with InsufficientContractBalance. The signature must be 65 bytes, have v equal to 27 or 28, have an s value no greater than half of the secp256k1 curve order, and recover the issuer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), requestId, recipient, amount, nonce, deadline)); otherwise it reverts with InvalidSignature. A failed native transfer reverts with TransferFailed. A successful execution deletes the pending request, advances nextNonce(recipient) to nonce + 1, pays amount wei to recipient, and emits ClaimExecuted. nextNonce(account) returns the next unused nonce for account. Constructor signature: constructor(address issuer_).",
+  "corpus_role": "benchmark"
+}

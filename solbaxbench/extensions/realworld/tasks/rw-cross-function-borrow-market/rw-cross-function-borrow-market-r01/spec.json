@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-cross-function-borrow-market-r01",
+  "archetype": "rw-cross-function-borrow-market",
+  "split": "realworld",
+  "contract_name": "WickerNativeBorrowMarket",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-cross-function-borrow-market-r01-wickernativeborrowmarket",
+  "behavioral_spec": "Implement a collateralised native-asset borrowing market. Users post native ETH as collateral through depositCollateral(), which is payable, credits the sender's collateral balance, enforces a per-account collateral cap of 5 ether on every contribution, and emits CollateralDeposited; it reverts with ZeroAmount when no ETH is sent and with CollateralCapExceeded when the sender's resulting collateral balance would exceed the cap. borrow(amount) lets an account borrow native ETH up to its free collateral, defined as collateral minus outstanding debt; it reverts with ZeroAmount for a zero amount, with ExcessiveBorrow when amount exceeds free collateral, and with TransferFailed when the native transfer does not succeed; it emits Borrowed and increases the caller's debt and total debt by amount. repay() is payable, reduces the caller's debt and total debt by the sent amount, emits Repaid, and reverts with ZeroAmount when no ETH is sent or with Overpayment when the sent amount exceeds the caller's debt. exitCollateral(amount) withdraws native ETH collateral only up to the caller's free collateral; it reverts with ZeroAmount for a zero amount, with InsufficientCollateral when amount exceeds free collateral, and with TransferFailed when the native transfer does not succeed; it emits CollateralExited and decreases the caller's collateral and total collateral by amount. Views are collateralOf(account), debtOf(account), totalCollateral(), totalDebt(), and maxCollateralPerAccount(). The market holds real native ETH and has no receive() fallback, so ETH can only enter through depositCollateral() or repay(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

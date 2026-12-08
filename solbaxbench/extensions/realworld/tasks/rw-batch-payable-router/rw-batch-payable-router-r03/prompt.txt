@@ -1,0 +1,51 @@
+Implement a self-contained Solidity smart contract named `QuillBatchRouter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    struct Order {
+        address payable recipient;
+        uint256 price;
+    }
+
+    error ZeroOrders();
+    error ZeroPrice();
+    error UnderfundedBatch(uint256 required, uint256 provided);
+    error TransferFailed();
+    error FeeTransferFailed();
+
+    event OrderFilled(uint256 indexed index, address indexed recipient, uint256 price);
+    event FeeCollected(address indexed payer, uint256 requested, uint256 collected);
+    event BatchFilled(address indexed payer, uint256 orderCount, uint256 totalValue, uint256 feeCollected, uint8 tier);
+
+    function feeToken() external view returns (address);
+    function feeCollectedTotal() external view returns (uint256);
+    function tierBps(uint256 totalValue) external view returns (uint8 tier, uint256 bps);
+    function executeBatch(Order[] calldata orders) external payable;
+}
+```
+
+Functional Specification:
+Implement a payable batch router that fills a list of purchase orders in a single call. Each order names a recipient and a price denominated in the native asset; the caller funds the whole batch with one msg.value payment. The constructor takes the address of an ERC20 fee token, exposed via feeToken(). executeBatch(orders) first validates the batch: it reverts with ZeroOrders when the array is empty and with ZeroPrice when any order has a zero price, and it reverts with UnderfundedBatch(required, provided) when msg.value is below the sum of all order prices. It then computes a tiered fee schedule from the batch total value: totals below 1 ether use tier 0 at 25 basis points, totals below 10 ether use tier 1 at 75 basis points, and larger totals use tier 2 at 150 basis points; tierBps(totalValue) returns the tier and the rate for any input. The fee is pulled from the caller in the fee token with transferFrom for the requested amount, and because the token may deduct a portion on each transfer the router measures the real change in its own token balance with balanceOf before and after the call and credits only the amount actually received to feeCollectedTotal(), emitting FeeCollected with the requested and collected amounts; it reverts with FeeTransferFailed when the token transfer returns false. The router then forwards each order's price in native asset to its recipient in array order, emitting OrderFilled with the index, recipient and price for each, and reverts with TransferFailed when a native transfer fails. Any native asset left over after all orders are paid is returned to the caller. Finally it emits BatchFilled with the payer, order count, total value, collected fee and tier. Constructor signature: constructor(address feeToken_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

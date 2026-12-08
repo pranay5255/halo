@@ -1,0 +1,47 @@
+Implement a self-contained Solidity smart contract named `NectarTierShareVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error InsufficientShares();
+    error TransferFailed();
+    event Deposited(address indexed account, uint256 assets, uint256 fee, uint256 shares);
+    event Redeemed(address indexed account, uint256 shares, uint256 assets);
+    function asset() external view returns (address);
+    function feeSink() external view returns (address);
+    function feeBps(uint256 assets) external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function convertToShares(uint256 assets) external view returns (uint256);
+    function deposit(uint256 assets) external returns (uint256 shares);
+    function redeem(uint256 shares) external returns (uint256 assets);
+}
+```
+
+Functional Specification:
+Implement a minimal single-asset share vault for an ERC20 token with a tiered deposit fee schedule based on deposit size. Constructor takes token_ and feeSink_; it reverts ZeroAddress if either is the zero address. asset() returns token, feeSink() returns feeSink. feeBps(assets) returns 0 for assets below 1000, 10 for assets from 1000 up to below 1000000, and 25 for assets at least 1000000. totalAssets() returns the vault's token balance. totalShares() returns shares in circulation. balanceOf(account) returns account shares. convertToShares(assets) returns shares that would be minted for net assets after the tier fee at the current rate. deposit(assets) reverts ZeroAmount for zero assets, computes fee = assets * feeBps(assets) / 10000, net = assets - fee, pulls assets from the caller with transferFrom and reverts TransferFailed if it returns false, sends fee to feeSink and reverts TransferFailed if that transfer returns false, mints shares for the caller based on net, emits Deposited(account, assets, fee, shares), and returns minted shares; it reverts ZeroAmount if the computed minted shares are zero. redeem(shares) reverts ZeroAmount for zero shares and InsufficientShares when shares exceed the caller balance, computes assets at the current rate, reverts ZeroAmount if computed assets are zero, burns the caller shares, sends assets with transfer and reverts TransferFailed if false, emits Redeemed(account, shares, assets), and returns assets. The conversion uses a virtual share and asset offset so an empty vault gives convertToShares(400) greater than zero and a deposit of 1 unit mints at least one share. Integer division rounds down in both directions, and a sole depositor who redeems every share receives exactly the net assets deposited. Tokens sent directly to the vault outside deposit raise totalAssets and the value of existing shares; after 1 unit is deposited, 10000 tokens are sent directly to the vault, and a second account deposits 500 tokens, the second account must receive more than zero shares and redeeming all of those shares must return at least 98 percent of the 500 tokens. No share balance changes except through deposit and redeem. Constructor signature: constructor(address token_, address feeSink_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

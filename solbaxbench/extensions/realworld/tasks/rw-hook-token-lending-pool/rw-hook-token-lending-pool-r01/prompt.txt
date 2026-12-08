@@ -1,0 +1,51 @@
+Implement a self-contained Solidity smart contract named `QuillstoneHookPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IHookToken {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IHookRecipient {
+    function onTokenTransfer(address from, address to, uint256 amount) external;
+}
+
+interface IContract {
+    error ZeroAmount();
+    error CapExceeded(uint256 resultingBalance, uint256 cap);
+    error InsufficientBalance();
+    error TransferFailed();
+
+    event Supplied(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+
+    function supply(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function balanceOf(address account) external view returns (uint256);
+    function totalSupplied() external view returns (uint256);
+    function perAccountCap() external view returns (uint256);
+    function token() external view returns (IHookToken);
+    function onTokenTransfer(address from, address to, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a supply-and-withdraw pool for a single hook-enabled token. The token notifies both the sender and the recipient of every transfer through a callback interface, so any account with code may run logic while a transfer is in progress. supply(amount) pulls amount tokens from the caller into the pool, credits the caller, enforces a fixed per-account cap on every contribution, and emits Supplied; it reverts with ZeroAmount for a zero amount, with CapExceeded when the caller's resulting credited balance would be above the cap, and with TransferFailed when the token transfer does not succeed. withdraw(amount) sends amount tokens from the pool back to the caller, debits the caller, and emits Withdrawn; it reverts with ZeroAmount for a zero amount, with InsufficientBalance when the caller's credited balance is below amount, and with TransferFailed when the token transfer does not succeed. balanceOf(account) returns the credited balance of account, totalSupplied() returns the sum of credited balances, perAccountCap() returns the immutable cap, and token() returns the pool's token. The pool also exposes onTokenTransfer(from, to, amount), the recipient/sender notification entry point, which performs no state change. Constructor signature: constructor(IHookToken token_, uint256 perAccountCap_) (sets the immutable token and cap; a zero cap is allowed and then every positive supply reverts with CapExceeded).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

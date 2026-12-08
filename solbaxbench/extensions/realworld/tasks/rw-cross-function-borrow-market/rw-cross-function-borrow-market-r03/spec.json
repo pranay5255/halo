@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-cross-function-borrow-market-r03",
+  "archetype": "rw-cross-function-borrow-market",
+  "split": "realworld",
+  "contract_name": "QuillmereBorrowMarket",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-cross-function-borrow-market-r03-quillmereborrowmarket",
+  "behavioral_spec": "Implement a collateralised native-asset borrowing market. Users post native ETH as collateral with depositCollateral(), borrow native ETH with borrow(amount), repay debt with repay(), and withdraw collateral with exitCollateral(amount). The market keeps per-account collateral, outstanding debt, and lifetime borrowed principal. A tiered fee schedule is based on the account's lifetime borrowed principal: tier 0 below 1 ether, tier 1 below 5 ether, tier 2 at or above 5 ether; the corresponding borrow fee is 30, 20, or 10 basis points of the requested amount. borrow(amount) reverts with ZeroAmount for amount 0, with InsufficientCollateral when the resulting debt would exceed 80 percent of the caller's collateral, and with InsufficientLiquidity when the contract cannot fund the requested amount. It computes the fee from the caller's current tier, records the full requested amount as debt, increases lifetime principal, transfers only the net amount (amount minus fee) to the caller with a low-level native call, reverts with TransferFailed if that call fails, emits Borrowed(account, amount, fee, newTier), and emits TierAdvanced(account, newTier) when the lifetime principal crosses into a new tier. depositCollateral() reverts with ZeroAmount when no ETH is sent, credits the sender, and emits CollateralDeposited. repay() is payable, reverts with ZeroAmount for zero value, with DebtOutstanding when there is no debt or the value exceeds the debt, reduces debt by the sent value, and emits Repaid. exitCollateral(amount) reverts with ZeroAmount for zero, with InsufficientCollateral when the amount exceeds collateral or the remaining collateral would back less than the outstanding debt at the 80 percent ratio, sends the amount with a low-level native call after updating collateral accounting, reverts with TransferFailed if the call fails, and emits CollateralExited. Views return collateralOf, debtOf, lifetimeBorrowedOf, tierOf, feeBpsFor, totalCollateral, and availableLiquidity. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

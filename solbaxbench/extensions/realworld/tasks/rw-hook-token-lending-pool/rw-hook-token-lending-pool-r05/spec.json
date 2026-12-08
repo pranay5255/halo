@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-hook-token-lending-pool-r05",
+  "archetype": "rw-hook-token-lending-pool",
+  "split": "realworld",
+  "contract_name": "TundraHookPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-hook-token-lending-pool-r05-tundrahookpool",
+  "behavioral_spec": "Implement a supply-and-withdraw pool for one hook-enabled ERC20 token. The token may notify both the sender and the recipient through tokensReceived during transfer and transferFrom. Roles are separate: admin may replace the operator with setOperator, and operator may pause or unpause the pool with setPaused. supply(amount) pulls amount tokens from the caller into the pool and credits the caller; withdraw(amount) returns amount tokens to the caller and debits the caller. Both revert with ZeroAmount for zero, with PoolPaused while paused, with InsufficientBalance when the caller's credit is below amount, and with TransferFailed when the token transfer reports failure. setOperator reverts with NotAdmin for non-admin callers and InvalidAddress for the zero address; setPaused reverts with NotOperator for non-operator callers. tokensReceived only accepts calls from the configured token and otherwise reverts with NotToken. balanceOf(account) returns the credited balance, totalDeposited() returns the pool's total credited amount, admin(), operator(), token(), and paused() return the configured values. Constructor signature: constructor(address admin_, address operator_, address token_) and it reverts with InvalidAddress if any address is zero.",
+  "corpus_role": "benchmark"
+}

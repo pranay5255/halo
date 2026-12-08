@@ -1,0 +1,52 @@
+Implement a self-contained Solidity smart contract named `BorealisBatchToken` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error ArrayLengthMismatch();
+    error EmptyBatch();
+    error ZeroAddressRecipient();
+    error InsufficientBalance();
+    error RequestNotFound();
+    error NotRequestOwner();
+    error RequestAlreadyExecuted();
+    error RequestCancelled();
+
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    event BatchRequested(uint256 indexed requestId, address indexed owner, uint256 total, uint256 count);
+    event BatchExecuted(uint256 indexed requestId, address indexed owner, uint256 total);
+    event BatchCancelled(uint256 indexed requestId, address indexed owner);
+
+    function name() external view returns (string memory);
+    function symbol() external view returns (string memory);
+    function decimals() external view returns (uint8);
+    function totalSupply() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function requestBatchTransfer(address[] calldata recipients, uint256[] calldata amounts) external returns (uint256 requestId);
+    function executeBatchTransfer(uint256 requestId) external;
+    function cancelBatchTransfer(uint256 requestId) external;
+    function batchRequestCount() external view returns (uint256);
+    function batchTotal(uint256 requestId) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a minimal ERC20-style token with a two-step, gas-optimised batch transfer. The constructor takes an initial supply and credits it to the deployer, emitting Transfer from the zero address. Standard views are name, symbol, decimals (fixed at 18), totalSupply, and balanceOf. transfer(to, amount) moves tokens from the caller to to, emits Transfer, returns true, and reverts with ZeroAmount for a zero amount, ZeroAddressRecipient for the zero address, and InsufficientBalance when the caller balance is too small. requestBatchTransfer(recipients, amounts) records a pending batch for the caller and returns a new request id: it reverts with ArrayLengthMismatch when the arrays differ in length, EmptyBatch when both are empty, ZeroAddressRecipient if any recipient is the zero address, and InsufficientBalance when the combined debit exceeds the caller's balance; the combined debit is accumulated in the full 256-bit width, so any arithmetic failure reverts the transaction. It emits BatchRequested(requestId, owner, total, count). executeBatchTransfer(requestId) can be called only by the recorded owner, only once, and only while pending: it reverts with RequestNotFound for an unknown id, NotRequestOwner for a different caller, RequestAlreadyExecuted or RequestCancelled for a finished request, and InsufficientBalance if the owner no longer has the recorded total; on success it debits the owner once by the recorded total, credits each recipient by its recorded amount, emits Transfer for each recipient and BatchExecuted(requestId, owner, total). cancelBatchTransfer(requestId) lets the owner cancel a still-pending request, emitting BatchCancelled, and reverts with RequestNotFound, NotRequestOwner, RequestAlreadyExecuted, or RequestCancelled as appropriate. batchRequestCount returns the number of requests ever created; batchTotal(requestId) returns the recorded total and reverts with RequestNotFound for an unknown id. Constructor signature: constructor(uint256 initialSupply).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

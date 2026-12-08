@@ -1,0 +1,56 @@
+Implement a self-contained Solidity smart contract named `BrackenHookPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IHookToken {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error UnknownRequest();
+    error RequestAlreadyExecuted();
+    error DelayNotElapsed();
+    error InsufficientBalance();
+    error NotToken();
+    error TransferFailed();
+
+    event SupplyRequested(bytes32 indexed id, address indexed user, uint256 amount, uint256 unlockAt);
+    event SupplyExecuted(bytes32 indexed id, address indexed user, uint256 amount);
+    event WithdrawRequested(bytes32 indexed id, address indexed user, uint256 amount, uint256 unlockAt);
+    event WithdrawExecuted(bytes32 indexed id, address indexed user, uint256 amount);
+
+    function token() external view returns (address);
+    function delay() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function totalDeposited() external view returns (uint256);
+    function supplyRequest(bytes32 id) external view returns (uint256 amount, uint256 unlockAt, bool executed);
+    function withdrawRequest(bytes32 id) external view returns (uint256 amount, uint256 unlockAt, bool executed);
+    function requestSupply(uint256 amount) external returns (bytes32 id);
+    function requestWithdraw(uint256 amount) external returns (bytes32 id);
+    function executeSupply(bytes32 id) external;
+    function executeWithdraw(bytes32 id) external;
+    function onHookTransfer(address from, address to, uint256 amount) external returns (bytes4);
+}
+```
+
+Functional Specification:
+Implement a delayed supply-and-withdraw pool for one callback-enabled token. The pool is constructed with the token address and a delay in seconds. requestSupply(amount) records a pending supply request for the caller, returns a request id, and emits SupplyRequested; it reverts with ZeroAmount for a zero amount. requestWithdraw(amount) records a pending withdrawal request for the caller, returns a request id, and emits WithdrawRequested; it reverts with ZeroAmount for a zero amount and with InsufficientBalance when the caller's recorded pool balance is below amount. executeSupply(id) can be called by the requester only after the request's unlock time; it reverts with UnknownRequest for an unknown id, RequestAlreadyExecuted when already executed, DelayNotElapsed before the unlock time, and TransferFailed when the token transferFrom into the pool does not succeed; on success it credits the caller's pool balance, increases totalDeposited, emits SupplyExecuted, and pulls amount tokens from the caller into the pool. executeWithdraw(id) follows the same id, execution, and delay rules, additionally reverts with InsufficientBalance when the caller's recorded pool balance is below the requested amount or the pool token balance is insufficient, and on success it debits the caller's pool balance, decreases totalDeposited, emits WithdrawExecuted, and sends amount tokens to the caller; it reverts with TransferFailed when the token transfer does not succeed. The token may notify the pool through onHookTransfer(from, to, amount) during transfers involving the pool; only the configured token may call it, otherwise NotToken is reverted, and it returns the callback selector. balanceOf(account) returns the recorded pool balance, totalDeposited() returns the sum of recorded balances, token() returns the configured token address, delay() returns the configured delay, and supplyRequest(id)/withdrawRequest(id) return the stored amount, unlockAt, and executed flag. Constructor signature: constructor(address token_, uint256 delay_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

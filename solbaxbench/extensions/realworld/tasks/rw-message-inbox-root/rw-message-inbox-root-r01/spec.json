@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-message-inbox-root-r01",
+  "archetype": "rw-message-inbox-root",
+  "split": "realworld",
+  "contract_name": "SorrelRootInbox",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unprotected Initializer or Storage Collision"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-message-inbox-root-r01-sorrelrootinbox",
+  "behavioral_spec": "Implement a message inbox that accepts value-carrying messages proven against a committed Merkle root and dispatches native ETH transfers; the root is committed at construction and can be replaced by a designated updater. constructor(bytes32 root, address updater, uint256 capPerAccount) commits the initial root, sets the updater, sets the per-account contribution cap, marks the contract as initialized, and emits Initialized; it reverts with ZeroRoot when root is the zero value. initialize(bytes32 root, address updater) commits a root and an updater; it reverts with AlreadyInitialized when the contract has already been initialized and with ZeroRoot when root is the zero value, otherwise it stores both, marks the contract initialized, and emits Initialized. updateRoot(bytes32 newRoot) replaces the committed root; it reverts with NotUpdater when the caller is not the updater and with ZeroRoot for the zero value, otherwise it stores the new root and emits RootUpdated with the old and new roots. submit(bytes32[] proof, address recipient, uint256 amount) verifies that keccak256(abi.encode(recipient, amount)) is a leaf of the committed root under the supplied proof, reverting with InvalidProof otherwise; it reverts with ZeroAmount for a zero amount and with CapExceeded when the sender's accumulated dispatched total plus amount would exceed the per-account cap. On success it records the contribution, increments the message counter, transfers amount wei of native ETH to recipient (reverting with TransferFailed when the transfer does not succeed), emits MessageDispatched with the message id, sender, recipient, and amount, and returns the message id. Views: root() returns the committed root, updater() returns the updater address, capPerAccount() returns the cap, contributed(account) returns the account's accumulated dispatched total, and messageCount() returns the number of dispatched messages. The contract holds the native ETH used for dispatches and has no receive() fallback, so ETH can only enter via externally funded balances.",
+  "corpus_role": "benchmark"
+}

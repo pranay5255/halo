@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `SorrelMilestoneEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error ContributionCapExceeded();
+    error NotClient();
+    error MilestoneNotFound();
+    error MilestoneAlreadyApproved();
+    error MilestoneNotApproved();
+    error MilestoneAlreadyReleased();
+    error NothingToRefund();
+    error TransferFailed();
+
+    event ContributionReceived(address indexed contributor, uint256 amount);
+    event MilestoneAdded(uint256 indexed milestoneId, uint256 amount);
+    event MilestoneApproved(uint256 indexed milestoneId);
+    event MilestoneReleased(uint256 indexed milestoneId, address indexed payee, uint256 amount);
+    event Refunded(address indexed client, uint256 amount);
+
+    function contribute() external payable;
+    function addMilestone(uint256 amount) external returns (uint256 milestoneId);
+    function approveMilestone(uint256 milestoneId) external;
+    function releaseMilestone(uint256 milestoneId) external;
+    function refund() external;
+    function client() external view returns (address);
+    function payee() external view returns (address);
+    function contributionCap() external view returns (uint256);
+    function contributedOf(address account) external view returns (uint256);
+    function milestoneCount() external view returns (uint256);
+    function milestoneAmount(uint256 milestoneId) external view returns (uint256);
+    function milestoneApproved(uint256 milestoneId) external view returns (bool);
+    function milestoneReleased(uint256 milestoneId) external view returns (bool);
+    function totalContributed() external view returns (uint256);
+    function totalReleased() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a milestone escrow for native-asset payments. The deployer becomes the client and designates a payee in the constructor; the payee must not be the zero address, otherwise construction reverts with ZeroAddress. Anyone may contribute native ETH via contribute(); each account's cumulative contributions are capped at contributionCap() (10 ether), and a contribution that would push the sender's cumulative total above the cap reverts with ContributionCapExceeded; a zero-value contribution reverts with ZeroAmount. Each accepted contribution emits ContributionReceived and increases totalContributed(). The client alone may call addMilestone(amount), which appends a milestone with the given payout amount, emits MilestoneAdded, and returns the new milestone id; it reverts with NotClient for any other caller and with ZeroAmount for a zero amount. The client alone may call approveMilestone(id), which marks an existing milestone as approved and emits MilestoneApproved; it reverts with NotClient, with MilestoneNotFound for an unknown id, and with MilestoneAlreadyApproved if the milestone is already approved. releaseMilestone(id) may be called by anyone once the milestone is approved: it pays the milestone amount in native ETH to the payee, marks the milestone as released, increases totalReleased(), emits MilestoneReleased, and reverts with MilestoneNotFound for an unknown id, MilestoneNotApproved if the milestone is not yet approved, MilestoneAlreadyReleased if it was already paid out, and TransferFailed if the native transfer to the payee does not succeed. refund() may be called only by the client: it sends the unreleased balance (totalContributed minus totalReleased) in native ETH to the client, resets both tallies to zero, emits Refunded, and reverts with NotClient for any other caller and with NothingToRefund when no unreleased balance remains. View functions expose client(), payee(), contributionCap(), contributedOf(account), milestoneCount(), milestoneAmount(id), milestoneApproved(id), milestoneReleased(id), totalContributed(), and totalReleased(). Constructor signature: constructor(address payee).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

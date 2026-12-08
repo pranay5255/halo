@@ -1,0 +1,42 @@
+Implement a self-contained Solidity smart contract named `BrambleFeeBatchToken` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error ZeroAddress();
+    error EmptyBatch();
+    error LengthMismatch();
+    error ZeroAddressRecipient();
+    error InsufficientBalance();
+
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    event BatchTransfer(address indexed sender, uint256 recipientCount, uint256 totalAmount, uint256 fee);
+
+    function totalSupply() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function batchTransfer(address[] calldata recipients, uint256[] calldata amounts) external returns (uint256 totalAmount, uint256 fee);
+    function feeQuote(uint256 volume) external view returns (uint256 fee, uint8 tier);
+    function feeCollector() external view returns (address);
+}
+```
+
+Functional Specification:
+Implement a fixed-supply token with a gas-optimised batch transfer that computes the total debit once and applies a volume-tiered fee. The constructor takes a fee collector address, rejects the zero address with ZeroAddress, and mints the entire fixed supply of 10^30 * 10^18 base units to the deployer, emitting Transfer from the zero address. totalSupply() returns the fixed supply, balanceOf(account) returns the account's balance, and feeCollector() returns the fee collector address. transfer(to, amount) moves amount from the caller to to and emits Transfer; it reverts with ZeroAddressRecipient when to is the zero address, with ZeroAmount for a zero amount, and with InsufficientBalance when the caller's balance is below amount. batchTransfer(recipients, amounts) transfers amounts[i] to recipients[i] for every index in a single call: it reverts with EmptyBatch when the arrays are empty, with LengthMismatch when their lengths differ, and with ZeroAddressRecipient when any recipient is the zero address. It sums all amounts into totalAmount using checked arithmetic, determines the fee tier from totalAmount, computes fee = totalAmount * tierBps / 10000, and requires the caller's balance to cover totalAmount + fee, reverting with InsufficientBalance otherwise. The caller is debited totalAmount + fee, each recipient is credited amounts[i], and the fee collector is credited fee. It emits BatchTransfer(sender, recipientCount, totalAmount, fee) and returns (totalAmount, fee). Fee tiers are based on the whole-token volume, meaning totalAmount divided by 10^18: tier 0 below 10000 whole tokens with 0 bps, tier 1 from 10000 up to below 1000000 whole tokens with 25 bps, and tier 2 at or above 1000000 whole tokens with 100 bps. Any volume whose whole-token count exceeds the largest value representable in 64 bits is always tier 2. feeQuote(volume) returns the (fee, tier) pair that batchTransfer would apply to a batch totalling volume.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

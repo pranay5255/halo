@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `TansyHookTierPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IHookERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IHookReceiver {
+    function onTokenTransfer(address from, address to, uint256 amount) external;
+}
+
+interface IContract is IHookReceiver {
+    error ZeroAmount();
+    error InsufficientBalance();
+    error TransferFailed();
+    error NotToken();
+
+    event Supplied(address indexed account, uint256 gross, uint256 fee, uint256 net);
+    event Withdrawn(address indexed account, uint256 gross, uint256 fee, uint256 net);
+    event TierChanged(address indexed account, uint8 newTier);
+
+    function token() external view returns (IHookERC20);
+    function supply(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function balanceOf(address account) external view returns (uint256);
+    function totalSupplied() external view returns (uint256);
+    function feesAccrued() external view returns (uint256);
+    function lifetimeVolume(address account) external view returns (uint256);
+    function tierOf(address account) external view returns (uint8);
+    function feeBpsFor(address account) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a single-token supply-and-withdraw pool for a token whose transfers notify the sender and recipient through IHookReceiver.onTokenTransfer. Constructor signature: constructor(IHookERC20 token_) storing the token. supply(amount) pulls amount tokens from the caller with transferFrom, computes a tiered fee from the caller's current lifetime volume, credits the caller with net = amount - fee, adds fee to feesAccrued, increases lifetimeVolume by the gross amount, and emits Supplied(caller, amount, fee, net). withdraw(amount) redeems amount of the caller's credited balance: it reverts with ZeroAmount for zero, with InsufficientBalance when amount exceeds balanceOf(caller), computes fee from current lifetime volume, pays net = amount - fee to the caller with transfer, decreases the caller balance by amount, decreases totalSupplied by amount, adds fee to feesAccrued, increases lifetimeVolume by amount, and emits Withdrawn(caller, amount, fee, net); it reverts with TransferFailed if the token transfer returns false. The tier schedule is based on lifetimeVolume(account): below 1000e18 tier 0 with 30 bps, below 10000e18 tier 1 with 20 bps, below 100000e18 tier 2 with 10 bps, otherwise tier 3 with 5 bps; fee is floor(amount * bps / 10000). tierOf and feeBpsFor are views over lifetimeVolume. If the tier changes during supply or withdraw, emit TierChanged(account, newTier). balanceOf returns credited net balance, totalSupplied returns the sum of credited balances, feesAccrued returns accumulated fees, token returns the stored token. onTokenTransfer is the receiver callback and reverts with NotToken unless msg.sender is the stored token; when called by the token it performs no state change. The pool token balance equals totalSupplied plus feesAccrued after successful operations.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

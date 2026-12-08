@@ -1,0 +1,68 @@
+Implement a self-contained Solidity smart contract named `TundraMilestoneEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error SameParties();
+    error OnlyClient();
+    error OnlyPayee();
+    error ZeroAmount();
+    error InsufficientEscrow();
+    error MilestoneNotFound();
+    error AlreadyApproved();
+    error NotApproved();
+    error AlreadyReleased();
+    error AlreadyRequested();
+    error ReleaseNotRequested();
+    error RefundNotRequested();
+    error TimelockNotElapsed();
+    error NothingToRefund();
+    error TransferFailed();
+
+    event Deposited(address indexed client, uint256 amount);
+    event MilestoneAdded(uint256 indexed id, uint256 amount);
+    event MilestoneApproved(uint256 indexed id);
+    event ReleaseRequested(uint256 indexed id, uint256 readyAt);
+    event MilestoneReleased(uint256 indexed id, address indexed payee, uint256 amount);
+    event RefundRequested(uint256 readyAt);
+    event Refunded(address indexed client, uint256 amount);
+
+    function deposit() external payable;
+    function addMilestone(uint256 amount) external;
+    function approveMilestone(uint256 id) external;
+    function requestRelease(uint256 id) external;
+    function executeRelease(uint256 id) external;
+    function requestRefund() external;
+    function executeRefund() external;
+    function client() external view returns (address);
+    function payee() external view returns (address);
+    function timelock() external view returns (uint256);
+    function deposited() external view returns (uint256);
+    function reserved() external view returns (uint256);
+    function refundable() external view returns (uint256);
+    function milestoneCount() external view returns (uint256);
+    function milestoneInfo(uint256 id) external view returns (uint256 amount, bool approved, bool released);
+    function releaseReadyAt(uint256 id) external view returns (uint256);
+    function refundReadyAt() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native-asset milestone escrow between one client and one payee. The constructor takes client and payee addresses and reverts with ZeroAddress for a zero address or SameParties when both are equal. deposit() is payable and only callable by the client; it reverts with ZeroAmount when no native asset is sent, otherwise credits the escrow and emits Deposited. addMilestone(amount) is only callable by the client, reverts with ZeroAmount for zero and InsufficientEscrow when the amount exceeds the still-unallocated deposited balance, stores a new milestone with the next id, and emits MilestoneAdded. approveMilestone(id) is only callable by the client and reverts with MilestoneNotFound for an unknown id, AlreadyApproved when already approved, or AlreadyReleased when already paid; it marks the milestone approved, adds its amount to the reserved total, and emits MilestoneApproved. requestRelease(id) is only callable by the payee and reverts with MilestoneNotFound, NotApproved when the milestone is not approved, AlreadyReleased when already paid, or AlreadyRequested when a release request already exists; it records a release-ready timestamp equal to block.timestamp plus the timelock and emits ReleaseRequested. executeRelease(id) is callable by anyone once the timelock has elapsed; it reverts with MilestoneNotFound, NotApproved, AlreadyReleased, ReleaseNotRequested, or TimelockNotElapsed as applicable, pays the milestone amount of native asset to the payee, marks the milestone released, reduces deposited and reserved balances, clears the request timestamp, and emits MilestoneReleased; it reverts with TransferFailed if the native transfer fails. requestRefund() is only callable by the client, reverts with AlreadyRequested if a refund request is pending, records a refund-ready timestamp equal to block.timestamp plus the timelock, and emits RefundRequested. executeRefund() is only callable by the client after the timelock; it reverts with ReleaseNotRequested-style pending checks via RefundNotRequested and TimelockNotElapsed, and with NothingToRefund when the refundable amount is zero; it sends the refundable amount, defined as deposited minus reserved for approved-but-unreleased milestones, to the client, clears deposited and the pending request, and emits Refunded; it reverts with TransferFailed if the native transfer fails. View functions expose client, payee, timelock, deposited, reserved, refundable, milestoneCount, milestoneInfo(id), releaseReadyAt(id), and refundReadyAt. The contract holds real native asset and has no receive or fallback, so native asset can only enter through deposit().
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

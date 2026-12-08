@@ -1,0 +1,59 @@
+Implement a self-contained Solidity smart contract named `CobbleSpotLender` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface ISpotPriceOracle {
+    function latestPrice() external view returns (uint256 price, uint256 updatedAt);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientCollateral();
+    error ExcessiveRepayment();
+    error TransferFailed();
+    error InvalidPrice();
+    error StalePrice();
+    error PriceDeviation();
+    event Deposited(address indexed account, uint256 amount);
+    event Borrowed(address indexed account, uint256 amount, uint256 fee);
+    event Repaid(address indexed account, uint256 amount);
+    event CollateralWithdrawn(address indexed account, uint256 amount);
+    function collateralToken() external view returns (address);
+    function debtToken() external view returns (address);
+    function oracle() external view returns (address);
+    function maxPriceAge() external view returns (uint256);
+    function collateralOf(address account) external view returns (uint256);
+    function debtOf(address account) external view returns (uint256);
+    function lifetimeBorrowedOf(address account) external view returns (uint256);
+    function tierOf(address account) external view returns (uint256);
+    function deposit(uint256 amount) external;
+    function borrow(uint256 amount) external;
+    function repay(uint256 amount) external;
+    function withdrawCollateral(uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a collateralized lending desk that values a deposited ERC20 collateral token against a borrowed ERC20 debt token using a spot price oracle. The oracle reports the instantaneous price of one whole collateral token denominated in debt-token units, scaled by 1e18, together with the quote timestamp. The constructor takes the collateral token address, the debt token address, and the oracle address, exposed via collateralToken(), debtToken(), and oracle(). maxPriceAge() returns 3600 seconds (1 hour), the maximum accepted age of a quote. A quote with a zero price reverts with InvalidPrice; a quote whose timestamp is zero, later than the current block timestamp, or older than maxPriceAge reverts with StalePrice. The desk also tracks the last accepted quote and rejects any new quote that deviates from it by more than 2500 basis points (25 percent) with PriceDeviation, updating the tracked quote after every accepted read. The desk applies a tiered fee schedule on new borrows based on the account's lifetime borrowed principal: tier 0 below 1000e18 of lifetime principal charges 0 basis points, tier 1 below 10000e18 charges 50 basis points, tier 2 at or above 10000e18 charges 100 basis points; tierOf(account) returns the current tier index 0, 1, or 2 and lifetimeBorrowedOf(account) returns the lifetime principal. deposit(amount) pulls amount collateral tokens from the caller with transferFrom and credits the caller's collateral, emitting Deposited; a zero amount reverts with ZeroAmount and a failed token transfer reverts with TransferFailed. borrow(amount) values the caller's collateral at the current quote, permits total debt (existing debt plus amount plus the tier fee) up to 8000 basis points of the valued collateral, transfers amount debt tokens to the caller, records the debt including the fee, adds amount to the lifetime principal, and emits Borrowed(account, amount, fee); it reverts with ZeroAmount, InvalidPrice, StalePrice, PriceDeviation, InsufficientCollateral, or TransferFailed as applicable, leaving debt, lifetime principal, and collateral unchanged on every rejection. repay(amount) pulls amount debt tokens from the caller and reduces the caller's debt, emitting Repaid; it reverts with ZeroAmount for zero, ExcessiveRepayment when amount exceeds the debt, and TransferFailed on a failed transfer, leaving debt unchanged on every rejection. withdrawCollateral(amount) sends amount collateral tokens held for the caller back to the caller and reduces the recorded collateral, emitting CollateralWithdrawn; it reverts with ZeroAmount for zero, with InsufficientCollateral when amount exceeds the recorded collateral or when the collateral left after the withdrawal would no longer cover the outstanding debt at 8000 basis points of the valued collateral, and with TransferFailed when the token transfer returns false; when the caller has no outstanding debt the withdrawal needs no quote. collateralOf(account) and debtOf(account) return the recorded collateral and debt. Constructor signature: constructor(address collateralToken_, address debtToken_, address oracle_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

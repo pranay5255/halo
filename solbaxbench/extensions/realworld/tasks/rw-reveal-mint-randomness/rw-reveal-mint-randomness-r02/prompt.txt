@@ -1,0 +1,42 @@
+Implement a self-contained Solidity smart contract named `SolsticeRareMintDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroCommitment();
+    error RequestNotFound();
+    error RequestAlreadyExecuted();
+    error NotRequestOwner();
+    error CommitmentMismatch();
+
+    event MintRequested(uint256 indexed requestId, address indexed minter, bytes32 commitment);
+    event MintExecuted(uint256 indexed requestId, address indexed minter, uint8 tier);
+
+    function requestMint(bytes32 commitment) external returns (uint256 requestId);
+    function executeMint(uint256 requestId, uint256 salt) external returns (uint8 tier);
+    function previewTier(uint256 requestId, uint256 salt) external view returns (uint8 tier);
+    function pendingCommitment(uint256 requestId) external view returns (bytes32);
+    function isExecuted(uint256 requestId) external view returns (bool);
+    function mintedTier(uint256 requestId) external view returns (uint8);
+    function nextRequestId() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a two-step reveal mint desk that assigns a rarity tier from a committed value at execution time. A minter first calls requestMint(commitment), where commitment is a non-zero bytes32 value binding the minter to a secret salt; the desk records the request and returns a fresh requestId, emitting MintRequested. Later the same minter calls executeMint(requestId, salt), revealing the salt; the desk verifies that the request exists, is not yet executed, belongs to the caller, and that keccak256(abi.encodePacked(caller, salt)) equals the recorded commitment. On success it marks the request executed, assigns a tier in the inclusive range 0 through 3, stores it, emits MintExecuted, and returns the tier. previewTier(requestId, salt) is a view that applies the same validation and returns the tier that executeMint would assign without changing state. Getters expose pendingCommitment(requestId), isExecuted(requestId), mintedTier(requestId), and nextRequestId(). Reverts: ZeroCommitment for a zero commitment in requestMint; RequestNotFound when requestId does not exist; RequestAlreadyExecuted when execution or preview is attempted after execution; NotRequestOwner when the caller is not the recorded minter; CommitmentMismatch when the revealed salt does not match the commitment. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

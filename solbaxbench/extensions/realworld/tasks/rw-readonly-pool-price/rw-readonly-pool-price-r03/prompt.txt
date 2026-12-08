@@ -1,0 +1,51 @@
+Implement a self-contained Solidity smart contract named `BasaltSharePool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error ZeroShares();
+    error InsufficientShares();
+    error TransferFailed();
+    error TokenTransferFailed();
+
+    event Deposited(address indexed user, uint256 shares, uint256 ethAmount, uint256 tokenAmount);
+    event Withdrawn(address indexed user, uint256 shares, uint256 ethPaid, uint256 fee, uint256 tokenAmount);
+
+    function deposit(uint256 tokenAmount) external payable;
+    function withdraw(uint256 shares) external;
+    function sharePrice() external view returns (uint256);
+    function tierOf(address account) external view returns (uint8);
+    function volumeOf(address account) external view returns (uint256);
+    function reserveEth() external view returns (uint256);
+    function reserveToken() external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function sharesOf(address account) external view returns (uint256);
+    function token() external view returns (address);
+}
+```
+
+Functional Specification:
+Implement a two-asset liquidity pool, BasaltSharePool, that accepts deposits of a designated ERC20 token together with native ETH, mints pool shares, and pays out native ETH on withdrawal. deposit(tokenAmount) is payable: it reverts with ZeroAmount unless both msg.value and tokenAmount are greater than zero; it pulls tokenAmount of the pool token from the caller via transferFrom and reverts with TokenTransferFailed if that call returns false; it then mints shares equal to msg.value + tokenAmount, credits the caller's share balance, increases the ETH reserve by msg.value, the token reserve by tokenAmount, and the total share supply by the minted amount, and emits Deposited(user, shares, ethAmount, tokenAmount). withdraw(shares) reverts with ZeroShares for a zero amount and with InsufficientShares when shares exceeds the caller's share balance; it computes the proportional gross amounts ethOut = reserveEth * shares / totalShares and tokenOut = reserveToken * shares / totalShares; it applies a tiered fee on the native portion based on the caller's cumulative withdrawn native volume (tier 0 below 5 ether of volume charges 200 bps, tier 1 below 50 ether charges 100 bps, tier 2 at or above 50 ether charges 50 bps), so fee = ethOut * bps / 10000 and the native payout is ethOut - fee while the fee remains inside the pool; it burns the caller's shares, decreases the reserves (the ETH reserve by the payout only, keeping the fee) and the supply, adds ethOut to the caller's cumulative volume, sends the payout to the caller with a low-level native value call and reverts with TransferFailed if that call does not succeed, transfers tokenOut of the pool token to the caller and reverts with TokenTransferFailed on a false return, and emits Withdrawn(user, shares, ethPaid, fee, tokenAmount). sharePrice() returns the native wei value of one pool share scaled by 1e18, computed as (reserveEth + reserveToken) * 1e18 / totalShares, and returns 0 when the supply is zero. tierOf(account) returns the account's current tier as 0, 1, or 2; volumeOf(account) returns the account's cumulative withdrawn native volume; reserveEth(), reserveToken(), totalShares(), and sharesOf(account) expose the corresponding state; token() returns the pool's ERC20 token address. Constructor signature: constructor(address token).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

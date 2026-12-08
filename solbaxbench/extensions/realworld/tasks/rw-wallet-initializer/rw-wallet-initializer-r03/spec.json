@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-wallet-initializer-r03",
+  "archetype": "rw-wallet-initializer",
+  "split": "realworld",
+  "contract_name": "ThistledownTierWallet",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unprotected Initializer or Storage Collision"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-wallet-initializer-r03-thistledowntierwallet",
+  "behavioral_spec": "Implement a multi-owner native-ETH wallet intended to sit behind a proxy. initialize(owners_, threshold_, volumeThresholds_, feeBps_) configures the wallet exactly once: it stores the owner set and threshold, stores a strictly increasing volume tier schedule whose first threshold is zero, stores one fee rate in basis points per tier with each rate at most 10000, marks the wallet initialized, and emits Initialized. It reverts with EmptyOwners for an empty owner list, ZeroAddress if any owner is the zero address, BadThreshold if threshold_ is zero or greater than the owner count, and BadTierSchedule if the tier arrays are empty, mismatched, not strictly increasing, do not start at zero, or contain a rate above 10000. Calling initialize again after successful initialization reverts with AlreadyInitialized. fund() accepts native ETH and emits Funded. execute(to, value, data) may be called only by a current owner; it reverts with NotOwner for non-owners, ZeroAddress for a zero destination, and InsufficientBalance if value exceeds the wallet balance, then increases totalVolume by value, performs the low-level call to to with value and data, reverts with TransferFailed if that call fails, and emits Executed with the caller, destination, value, and new totalVolume. isOwner(account) reports membership, ownerCount() and threshold() return the configured values, getOwners() returns the owner array, totalVolume() returns cumulative executed value, feeBpsForVolume(volume) returns the fee rate of the highest tier whose threshold is less than or equal to volume, and quoteFee(amount) returns amount times feeBpsForVolume(totalVolume + amount) divided by 10000, rounded down. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

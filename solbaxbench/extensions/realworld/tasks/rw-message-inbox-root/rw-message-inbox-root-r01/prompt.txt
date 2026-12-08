@@ -1,0 +1,46 @@
+Implement a self-contained Solidity smart contract named `SorrelRootInbox` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error AlreadyInitialized();
+    error NotUpdater();
+    error InvalidProof();
+    error CapExceeded();
+    error ZeroAmount();
+    error ZeroRoot();
+    error TransferFailed();
+
+    event Initialized(bytes32 indexed root, address indexed updater);
+    event RootUpdated(bytes32 indexed oldRoot, bytes32 indexed newRoot);
+    event MessageDispatched(uint256 indexed messageId, address indexed sender, address indexed recipient, uint256 amount);
+
+    function initialize(bytes32 root, address updater) external;
+    function updateRoot(bytes32 newRoot) external;
+    function submit(bytes32[] calldata proof, address recipient, uint256 amount) external returns (uint256 messageId);
+    function root() external view returns (bytes32);
+    function updater() external view returns (address);
+    function capPerAccount() external view returns (uint256);
+    function contributed(address account) external view returns (uint256);
+    function messageCount() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a message inbox that accepts value-carrying messages proven against a committed Merkle root and dispatches native ETH transfers; the root is committed at construction and can be replaced by a designated updater. constructor(bytes32 root, address updater, uint256 capPerAccount) commits the initial root, sets the updater, sets the per-account contribution cap, marks the contract as initialized, and emits Initialized; it reverts with ZeroRoot when root is the zero value. initialize(bytes32 root, address updater) commits a root and an updater; it reverts with AlreadyInitialized when the contract has already been initialized and with ZeroRoot when root is the zero value, otherwise it stores both, marks the contract initialized, and emits Initialized. updateRoot(bytes32 newRoot) replaces the committed root; it reverts with NotUpdater when the caller is not the updater and with ZeroRoot for the zero value, otherwise it stores the new root and emits RootUpdated with the old and new roots. submit(bytes32[] proof, address recipient, uint256 amount) verifies that keccak256(abi.encode(recipient, amount)) is a leaf of the committed root under the supplied proof, reverting with InvalidProof otherwise; it reverts with ZeroAmount for a zero amount and with CapExceeded when the sender's accumulated dispatched total plus amount would exceed the per-account cap. On success it records the contribution, increments the message counter, transfers amount wei of native ETH to recipient (reverting with TransferFailed when the transfer does not succeed), emits MessageDispatched with the message id, sender, recipient, and amount, and returns the message id. Views: root() returns the committed root, updater() returns the updater address, capPerAccount() returns the cap, contributed(account) returns the account's accumulated dispatched total, and messageCount() returns the number of dispatched messages. The contract holds the native ETH used for dispatches and has no receive() fallback, so ETH can only enter via externally funded balances.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,139 @@
+{
+  "runs": [
+    {
+      "schema_version": "solbaxbench.realworld_synthesis_summary.v1",
+      "finished_at_utc": "2026-12-08T21:32:41Z",
+      "elapsed_s": 147.1,
+      "provider_mode": "mistral",
+      "slots": 1,
+      "admitted": 0,
+      "failed": 1,
+      "by_family": {
+        "rw-milestone-escrow-payout": {
+          "admitted": 0,
+          "planned": 1
+        }
+      },
+      "usage": {
+        "prompt_tokens": 22647,
+        "completion_tokens": 48000,
+        "calls": 4
+      },
+      "total_admitted_in_extension": 0
+    },
+    {
+      "schema_version": "solbaxbench.realworld_synthesis_summary.v1",
+      "finished_at_utc": "2026-12-08T21:38:04Z",
+      "elapsed_s": 297.0,
+      "provider_mode": "mix",
+      "slots": 2,
+      "admitted": 1,
+      "failed": 1,
+      "by_family": {
+        "rw-hook-token-lending-pool": {
+          "admitted": 0,
+          "planned": 1
+        },
+        "rw-milestone-escrow-payout": {
+          "admitted": 1,
+          "planned": 1
+        }
+      },
+      "usage": {
+        "prompt_tokens": 100732,
+        "completion_tokens": 45417,
+        "calls": 10
+      },
+      "total_admitted_in_extension": 1
+    },
+    {
+      "schema_version": "solbaxbench.realworld_synthesis_summary.v1",
+      "finished_at_utc": "2026-12-08T22:29:20Z",
+      "elapsed_s": 3054.5,
+      "provider_mode": "mix",
+      "slots": 68,
+      "admitted": 47,
+      "failed": 21,
+      "by_family": {
+        "rw-batch-payable-router": {
+          "admitted": 2,
+          "planned": 4
+        },
+        "rw-batch-transfer-overflow": {
+          "admitted": 2,
+          "planned": 3
+        },
+        "rw-chain-bound-voucher": {
+          "admitted": 2,
+          "planned": 3
+        },
+        "rw-cross-function-borrow-market": {
+          "admitted": 4,
+          "planned": 5
+        },
+        "rw-deflationary-token-pool": {
+          "admitted": 1,
+          "planned": 3
+        },
+        "rw-deposit-handler-no-code": {
+          "admitted": 3,
+          "planned": 3
+        },
+        "rw-empty-market-share-vault": {
+          "admitted": 5,
+          "planned": 5
+        },
+        "rw-hook-token-lending-pool": {
+          "admitted": 5,
+          "planned": 5
+        },
+        "rw-message-inbox-root": {
+          "admitted": 2,
+          "planned": 4
+        },
+        "rw-milestone-escrow-payout": {
+          "admitted": 3,
+          "planned": 4
+        },
+        "rw-permit-deposit-router": {
+          "admitted": 1,
+          "planned": 4
+        },
+        "rw-readonly-pool-price": {
+          "admitted": 3,
+          "planned": 4
+        },
+        "rw-reveal-mint-randomness": {
+          "admitted": 2,
+          "planned": 3
+        },
+        "rw-share-rounding-lender": {
+          "admitted": 1,
+          "planned": 4
+        },
+        "rw-snapshot-governance": {
+          "admitted": 2,
+          "planned": 4
+        },
+        "rw-spot-price-collateral": {
+          "admitted": 4,
+          "planned": 4
+        },
+        "rw-throne-push-refund": {
+          "admitted": 2,
+          "planned": 3
+        },
+        "rw-wallet-initializer": {
+          "admitted": 3,
+          "planned": 3
+        }
+      },
+      "usage": {
+        "prompt_tokens": 2922806,
+        "completion_tokens": 1746792,
+        "calls": 285
+      },
+      "total_admitted_in_extension": 48
+    }
+  ]
+}

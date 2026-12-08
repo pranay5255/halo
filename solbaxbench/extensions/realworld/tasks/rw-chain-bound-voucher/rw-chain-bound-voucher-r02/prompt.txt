@@ -1,0 +1,47 @@
+Implement a self-contained Solidity smart contract named `BrindleVoucherDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error Expired();
+    error NonceMismatch();
+    error RequestAlreadyPending();
+    error UnknownRequest();
+    error InvalidSignature();
+    error InsufficientContractBalance();
+    error TransferFailed();
+
+    event PayoutRequested(bytes32 indexed requestId, address indexed recipient, uint256 amount, uint256 nonce, uint256 deadline);
+    event PayoutExecuted(bytes32 indexed requestId, address indexed recipient, uint256 amount, uint256 nonce);
+
+    function issuer() external view returns (address);
+    function nextNonce(address account) external view returns (uint256);
+    function pendingExists(bytes32 requestId) external view returns (bool);
+    function pendingRecipient(bytes32 requestId) external view returns (address);
+    function pendingAmount(bytes32 requestId) external view returns (uint256);
+    function pendingNonce(bytes32 requestId) external view returns (uint256);
+    function pendingDeadline(bytes32 requestId) external view returns (uint256);
+    function fund() external payable;
+    function requestPayout(address recipient, uint256 amount, uint256 nonce, uint256 deadline) external returns (bytes32 requestId);
+    function executePayout(bytes32 requestId, bytes calldata signature) external;
+}
+```
+
+Functional Specification:
+Implement a two-step payout desk that releases native ETH against an off-chain authorization from a fixed issuer. The constructor takes the issuer account and issuer() returns it. fund() accepts native ETH sent with the call. requestPayout(recipient, amount, nonce, deadline) records an intermediate request and returns requestId equal to keccak256(abi.encode(recipient, amount, nonce, deadline)); it reverts with Expired when block.timestamp is greater than deadline, with NonceMismatch when nonce does not equal nextNonce(recipient), and with RequestAlreadyPending when the same requestId is already recorded; on success it stores the request fields and emits PayoutRequested. The pendingExists, pendingRecipient, pendingAmount, pendingNonce, and pendingDeadline views expose the stored fields. executePayout(requestId, signature) looks up the recorded request and reverts with UnknownRequest when absent or Expired when the deadline has passed; it accepts only a 65-byte signature whose v is 27 or 28 and whose s is at most half of the secp256k1 curve order, recovers the signer with ecrecover over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), requestId, recipient, amount, nonce, deadline)), and reverts with InvalidSignature when the recovered signer is zero or not the issuer; it reverts with InsufficientContractBalance when the contract balance is below amount, otherwise clears the recorded request, advances nextNonce(recipient) to nonce + 1, transfers amount wei to recipient, reverts with TransferFailed if the transfer fails, and emits PayoutExecuted. nextNonce(account) returns the next unused nonce for account. Constructor signature: constructor(address issuer_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,42 @@
+Implement a self-contained Solidity smart contract named `ZephyrCometMint` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NoCommitment();
+    error CommitmentMismatch();
+    error InsufficientFee(uint256 required, uint256 provided);
+    error InvalidTier(uint8 tier);
+    error TransferFailed();
+
+    event Committed(address indexed minter, bytes32 commitment);
+    event Minted(address indexed minter, uint256 indexed tokenId, uint8 tier, uint256 feePaid);
+
+    function commit(bytes32 commitment) external;
+    function reveal(bytes32 salt) external payable;
+    function feeForTier(uint8 tier) external view returns (uint256);
+    function tierOf(uint256 tokenId) external view returns (uint8);
+    function ownerOf(uint256 tokenId) external view returns (address);
+    function totalMinted() external view returns (uint256);
+    function commitmentOf(address minter) external view returns (bytes32);
+}
+```
+
+Functional Specification:
+Implement a tiered collectible mint with a commit-then-reveal flow and a tier-dependent fee schedule. A minter first calls commit(bytes32 commitment) with commitment equal to keccak256(abi.encode(salt, minter address)); the contract records the commitment together with the current block number and emits Committed(minter, commitment). Later, the same minter calls reveal(bytes32 salt) payable: the contract reverts with NoCommitment when no commitment is stored for the caller, and with CommitmentMismatch when keccak256(abi.encode(salt, msg.sender)) does not equal the stored commitment. Otherwise it derives a rarity tier from the revealed salt combined with the hash of the block in which the commitment was recorded, looks up the mint fee for that tier, and reverts with InsufficientFee(required, provided) when msg.value is below the required fee. On success it clears the stored commitment, mints a token with the next sequential id owned by the caller, refunds any excess payment (reverting with TransferFailed when the refund transfer fails), and emits Minted(minter, tokenId, tier, feePaid). Tiers come from a roll value taken modulo 100: 0-49 is Common (tier 0), 50-79 is Uncommon (tier 1), 80-94 is Rare (tier 2), and 95-99 is Legendary (tier 3). feeForTier returns 0.01 ether for tier 0, 0.02 ether for tier 1, 0.05 ether for tier 2, and 0.10 ether for tier 3, and reverts with InvalidTier(tier) for any tier above 3. View functions: tierOf(tokenId) returns the tier of a minted token, ownerOf(tokenId) returns its owner, totalMinted() returns the number of tokens minted, and commitmentOf(minter) returns the minter's currently stored commitment. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

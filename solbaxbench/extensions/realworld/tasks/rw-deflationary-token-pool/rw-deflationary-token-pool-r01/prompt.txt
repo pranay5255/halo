@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `CragWeightedPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error UnknownToken();
+    error CapExceeded();
+    error InsufficientBalance();
+    error TransferFailed();
+
+    event Deposited(address indexed account, address indexed token, uint256 requested, uint256 credited);
+    event Swapped(address indexed account, address indexed tokenIn, address indexed tokenOut, uint256 amount);
+    event Withdrawn(address indexed account, address indexed token, uint256 amount);
+
+    function tokenA() external view returns (address);
+    function tokenB() external view returns (address);
+    function capPerAccount() external view returns (uint256);
+    function balanceOf(address account, address token) external view returns (uint256);
+    function contributed(address account) external view returns (uint256);
+    function deposit(address token, uint256 amount) external;
+    function swap(address tokenIn, uint256 amount) external;
+    function withdraw(address token, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a two-token pool that custodies two ERC20 assets and tracks each account's internal balance per asset whenever the account deposits or swaps. The constructor takes the two asset addresses and a per-account contribution cap, exposed through tokenA(), tokenB() and capPerAccount(). deposit(token, amount) accepts only one of the two pool assets: it reverts with ZeroAmount for a zero amount, UnknownToken for any other address, and CapExceeded when the caller's recorded contribution plus the requested amount would exceed capPerAccount; it then pulls amount tokens from the caller with transferFrom, reverting TransferFailed when the token call returns false, and credits the caller's internal balance for that asset with the number of tokens the pool actually received (the change in the pool's own token balance across the transfer), adds the same number to the caller's contribution counter, and emits Deposited(account, token, requested, credited). swap(tokenIn, amount) reverts with ZeroAmount for zero, UnknownToken for an asset outside the pool, and InsufficientBalance when the caller's internal balance of tokenIn is below amount; otherwise it subtracts amount from the caller's balance of tokenIn, adds amount to the caller's balance of the other pool asset, and emits Swapped(account, tokenIn, tokenOut, amount). withdraw(token, amount) reverts with ZeroAmount, UnknownToken and InsufficientBalance under the same conditions, then subtracts amount from the caller's internal balance of token and sends amount tokens to the caller with transfer, reverting TransferFailed when the token call returns false, and emits Withdrawn(account, token, amount). balanceOf(account, token) returns the internal balance of account for token and contributed(account) returns the contribution counter of account. Constructor signature: constructor(address tokenA_, address tokenB_, uint256 cap_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

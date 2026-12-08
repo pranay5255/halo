@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-batch-payable-router-r03",
+  "archetype": "rw-batch-payable-router",
+  "split": "realworld",
+  "contract_name": "QuillBatchRouter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-batch-payable-router-r03-quillbatchrouter",
+  "behavioral_spec": "Implement a payable batch router that fills a list of purchase orders in a single call. Each order names a recipient and a price denominated in the native asset; the caller funds the whole batch with one msg.value payment. The constructor takes the address of an ERC20 fee token, exposed via feeToken(). executeBatch(orders) first validates the batch: it reverts with ZeroOrders when the array is empty and with ZeroPrice when any order has a zero price, and it reverts with UnderfundedBatch(required, provided) when msg.value is below the sum of all order prices. It then computes a tiered fee schedule from the batch total value: totals below 1 ether use tier 0 at 25 basis points, totals below 10 ether use tier 1 at 75 basis points, and larger totals use tier 2 at 150 basis points; tierBps(totalValue) returns the tier and the rate for any input. The fee is pulled from the caller in the fee token with transferFrom for the requested amount, and because the token may deduct a portion on each transfer the router measures the real change in its own token balance with balanceOf before and after the call and credits only the amount actually received to feeCollectedTotal(), emitting FeeCollected with the requested and collected amounts; it reverts with FeeTransferFailed when the token transfer returns false. The router then forwards each order's price in native asset to its recipient in array order, emitting OrderFilled with the index, recipient and price for each, and reverts with TransferFailed when a native transfer fails. Any native asset left over after all orders are paid is returned to the caller. Finally it emits BatchFilled with the payer, order count, total value, collected fee and tier. Constructor signature: constructor(address feeToken_).",
+  "corpus_role": "benchmark"
+}

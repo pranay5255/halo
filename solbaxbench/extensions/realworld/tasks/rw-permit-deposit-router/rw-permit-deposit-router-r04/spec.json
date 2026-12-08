@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-permit-deposit-router-r04",
+  "archetype": "rw-permit-deposit-router",
+  "split": "realworld",
+  "contract_name": "QuartzPermitDepositRouter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-permit-deposit-router-r04-quartzpermitdepositrouter",
+  "behavioral_spec": "Implement a permit deposit router with a built-in token vault and a timelock delay between request and execution. requestDeposit(user, token, amount, deadline, v, r, s) records a pending deposit for user and returns a sequential requestId; it reverts with ZeroAddress when user or token is the zero address and with ZeroAmount when amount is zero. The request becomes executable only after DELAY() seconds have passed since it was created, and it emits DepositRequested with the requestId, user, token, amount, and executeAfter timestamp. executeDeposit(requestId) reverts with UnknownRequest for an unknown id, with AlreadyExecuted if the request was already executed, and with NotReady while block.timestamp is earlier than the stored executeAfter. Once ready, it marks the request executed, obtains the user's token allowance through the token's permit(owner, spender, value, deadline, v, r, s) call for this router, pulls amount tokens from user into the router with transferFrom, credits the internal vault ledger for that token and user, and emits DepositExecuted. It reverts with PermitFailed when the permit call does not succeed or does not return true, and with TransferFailed when the transferFrom call does not succeed or returns false. balanceOf(token, user) returns the vault credit for that token and user, totalDeposited(token) returns the total vault credit for that token, and getRequest(requestId) returns the stored user, token, amount, deadline, executeAfter, and executed flag. DELAY() returns the fixed delay in seconds. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

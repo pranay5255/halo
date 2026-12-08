@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-wallet-initializer-r02",
+  "archetype": "rw-wallet-initializer",
+  "split": "realworld",
+  "contract_name": "AlderQuorumWallet",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unprotected Initializer or Storage Collision"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-wallet-initializer-r02-alderquorumwallet",
+  "behavioral_spec": "Implement a multi-owner wallet intended to be deployed behind a proxy and configured through initialize. initialize(owners_, threshold_) records the supplied owner set and approval threshold, rejects an empty owner list, a zero threshold, a threshold larger than the owner count, duplicate owners, or the zero address, and emits Initialized. It may be completed only one time; later calls revert with AlreadyInitialized. deposit() accepts native ETH sent with the call and emits Deposited. isOwner(account) reports membership, getOwners() returns the owner list, threshold() returns the configured threshold. The wallet supports a two-step request-then-execute flow: an owner calls requestExecution(target, value, data), which records a pending request with the target, value, calldata, requester, and an unexecuted flag, emits ExecutionRequested, and returns the one-based request id; pendingCount() returns the number of recorded requests and pendingRequest(id) returns the stored request. Any owner may call executeRequest(id), which rejects non-owners with NotOwner, unknown ids with UnknownRequest, and already executed ids with AlreadyExecuted; otherwise it marks the request executed, performs the low-level call to target with value and data, reverts with CallFailed if the call does not succeed, and emits Executed on success. requestExecution rejects non-owners with NotOwner and the zero target with InvalidTarget. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

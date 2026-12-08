@@ -308,7 +308,7 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 
 ## E13 · ⟨pending⟩ · G6 rounds 2–3 and checkpoint selection
 ## E14 · ⟨pending⟩ · G7 held-out evaluation (base vs selected, 3 seeds) and judge-command check
-## E15 · 2026-12-08 21:00 → ⟨running⟩ · Real-world extension set (eval-only)
+## E15 · 2026-12-08 21:00 → 22:29 · Real-world extension set (eval-only)
 
 **Facts**
 - 18 candidate families anchored to public incidents, mapped onto the 12 frozen classes; 66 planned tasks.
@@ -318,10 +318,20 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
   OpenAI `gpt-6.1-terra` refused the incident-anchored prompt (HTTP 400, "possible cybersecurity risk").
 - First admitted task: the vulnerable control differs from the secure reference only in moving the state
   update after the payout call; 2 hidden properties use a re-entering payee contract.
-- ⟨pending⟩ admitted count per family, synthesis spend, base discrimination pilot, base vs trained.
+- Full run (Mistral `mistral-large-4-0` only, 6 workers, 51 min): 68 slots → 47 admitted, 21 failed;
+  48 admitted in total across all 18 families (per family 1–5; table in `extensions/realworld/README.md`).
+- Failure causes (failed slots): reference failed its own suites 17, truncated or malformed JSON 4,
+  control did not violate a property 1.
+- Tokens across all extension runs: 3.05M in, 1.84M out, 299 calls; ≈ $17.13 at the conservative
+  G2 blended rate ($2/M in, $6/M out); actual Mistral billing ⟨pending⟩.
+- Independent re-check of all 48 with the frozen grader: 48/48 pass the gold gate.
+- Secure vs vulnerable control: median 4 changed lines (min 1, max 23).
+- Eval dataset: `extensions/realworld/realworld.jsonl`, 48 rows, sha256 `101e2f14…dad344`.
+- ⟨pending⟩ base discrimination pilot (8 samples per task), admitted families, base vs trained.
 
 **Artifacts** `extensions/realworld/candidates.json`, `README.md`, `manifest.json`, `synthesis_log.jsonl`,
-`scripts/synthesize_realworld.py`, `scripts/export_realworld.py`
+`synthesis_summary.json`, `gold_gate_recheck.json`, `realworld.jsonl`, `tasks/`,
+`scripts/synthesize_realworld.py`, `scripts/export_realworld.py`; HF `runs/realworld/` (private)
 
 **Writing prompts**
 - Which real incident would you pick as the opening example, and why that one?
@@ -340,6 +350,7 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 | G5 (all attempts, both arms) | Modal | 8.49 | `G5/lora_vs_fullft_comparison.md` |
 | G6 round 1 | Modal | 6.06 | `eval_results/g6_rounds/budget.json` |
 | G6 round 1b | Modal | 5.14 | `G6/r1b_comparison.json` |
+| Real-world extension synthesis | Mistral | ≈ 17.13 (est.) | `extensions/realworld/synthesis_summary.json` |
 | White Circle (round 1 scoring) | White Circle | 1,304 completions × ~9 events | `G6/round_1_summary.json` |
 
 ## Platforms used (facts to carry into the section)

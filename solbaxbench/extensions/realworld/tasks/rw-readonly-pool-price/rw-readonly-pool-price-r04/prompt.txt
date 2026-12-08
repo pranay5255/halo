@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `BasaltTimelockPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientShares();
+    error AlreadyPending();
+    error NoPendingWithdrawal();
+    error WithdrawalNotReady();
+    error TransferFailed();
+    error TokenTransferFailed();
+
+    event LiquidityAdded(address indexed provider, uint256 ethAmount, uint256 tokenAmount, uint256 shares);
+    event WithdrawalRequested(address indexed account, uint256 shares, uint256 readyAt);
+    event WithdrawalExecuted(address indexed account, uint256 shares, uint256 payout);
+
+    function addLiquidity(uint256 tokenAmount) external payable;
+    function requestWithdraw(uint256 shares) external;
+    function executeWithdrawal() external;
+    function shareValue() external view returns (uint256);
+    function shareBalance(address account) external view returns (uint256);
+    function pendingWithdrawal(address account) external view returns (uint256 shares, uint256 readyAt);
+    function totalShares() external view returns (uint256);
+    function ethReserve() external view returns (uint256);
+    function tokenReserve() external view returns (uint256);
+    function withdrawDelay() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a two-asset liquidity pool that holds native ETH and an ERC20 token and pays out native ETH when a withdrawal is executed. Liquidity providers call addLiquidity(tokenAmount) with native ETH attached; the pool pulls tokenAmount of the ERC20 token from the caller, credits the caller with pool shares equal to the native amount sent, increases both reserves, and emits LiquidityAdded. A withdrawal is split into two steps separated by a timelock: requestWithdraw(shares) records a pending withdrawal for the caller with a ready time of block.timestamp plus withdrawDelay(), and emits WithdrawalRequested; executeWithdrawal() can only be called after that ready time, burns the pending shares, reduces the pool reserves proportionally, deletes the pending record, sends the native payout to the caller with a low-level call, and emits WithdrawalExecuted. shareValue() is a view that quotes the native wei value of one pool share as ethReserve divided by totalShares, returning 0 when there are no shares. View functions expose shareBalance, pendingWithdrawal, totalShares, ethReserve, tokenReserve, and withdrawDelay. Revert behavior: addLiquidity reverts with ZeroAmount when either amount is zero and with TokenTransferFailed when the ERC20 transfer fails; requestWithdraw reverts with ZeroAmount for zero shares, InsufficientShares when the caller owns fewer shares, and AlreadyPending when a pending withdrawal already exists; executeWithdrawal reverts with NoPendingWithdrawal when there is no pending record, WithdrawalNotReady before the timelock expires, and TransferFailed when the native transfer does not succeed. Constructor signature: constructor(IERC20 token).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

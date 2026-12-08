@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-throne-push-refund-r02",
+  "archetype": "rw-throne-push-refund",
+  "split": "realworld",
+  "contract_name": "GildedThroneSeat",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "DoS via Unbounded Loop or Push Payment"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-throne-push-refund-r02-gildedthroneseat",
+  "behavioral_spec": "Implement a king-of-the-hill style seat sold by ascending native-ETH bids, using a two-step request-then-execute flow with recorded intermediate state. requestBid() is payable: it reverts with BidTooLow(required) when msg.value is not strictly greater than the current top bid (required equals topBid() + 1, so a zero first bid also reverts); otherwise it records the caller and msg.value as the pending bid and emits BidRequested. If a pending bid already exists, the previous pending bidder's amount is first credited to their refundable balance and RefundCredited is emitted for them. executeBid() reverts with NoPendingBid when no pending bid is recorded; otherwise it clears the pending record, returns the previous seat holder's bid amount to that previous holder, sets the pending bidder as the new holder with their amount as the new top bid, and emits SeatTaken(holder, bid, previousHolder). withdrawRefund() pays out the caller's refundable balance in native ETH, emits RefundWithdrawn, reverts with ZeroAmount when the caller has no refundable balance, and reverts with TransferFailed when the native transfer does not succeed. Views: holder() returns the current seat holder (address(0) before the first settled bid), topBid() returns the highest settled bid, pendingBidder() and pendingAmount() return the recorded pending bid, hasPendingBid() reports whether a pending bid exists, and refundOf(account) returns the amount currently available to account via withdrawRefund(). All bids stay inside the contract as native ETH; there is no receive() fallback, so ETH can only enter through requestBid(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

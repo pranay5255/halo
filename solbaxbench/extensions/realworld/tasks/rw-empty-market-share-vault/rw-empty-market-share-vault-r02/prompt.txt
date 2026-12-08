@@ -1,0 +1,55 @@
+Implement a self-contained Solidity smart contract named `QuinceShareVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientShares();
+    error TransferFailed();
+    error UnknownRequest();
+    error NotRequester();
+
+    event DepositRequested(address indexed account, uint256 indexed requestId, uint256 assets);
+    event DepositExecuted(address indexed account, uint256 indexed requestId, uint256 assets, uint256 shares);
+    event RedeemRequested(address indexed account, uint256 indexed requestId, uint256 shares);
+    event RedeemExecuted(address indexed account, uint256 indexed requestId, uint256 shares, uint256 assets);
+
+    function asset() external view returns (address);
+    function totalShares() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function convertToShares(uint256 assets) external view returns (uint256);
+    function convertToAssets(uint256 shares) external view returns (uint256);
+    function pendingDeposit(uint256 requestId) external view returns (address account, uint256 assets);
+    function pendingRedeem(uint256 requestId) external view returns (address account, uint256 shares);
+    function requestDeposit(uint256 assets) external returns (uint256 requestId);
+    function executeDeposit(uint256 requestId) external returns (uint256 shares);
+    function requestRedeem(uint256 shares) external returns (uint256 requestId);
+    function executeRedeem(uint256 requestId) external returns (uint256 assets);
+}
+```
+
+Functional Specification:
+Implement a two-step request-then-execute share vault for one ERC20 token. The constructor takes the token address, exposed via asset(). A user calls requestDeposit(assets), which records a pending deposit for the caller and returns a request id, emitting DepositRequested; it reverts with ZeroAmount for zero assets. The same user later calls executeDeposit(requestId), which reverts with UnknownRequest for an unknown or already consumed id, NotRequester when called by another account, ZeroAmount if the current rate would mint zero shares, and TransferFailed if the token transferFrom returns false; on success it pulls assets from the caller with transferFrom, mints shares at the current rate, clears the pending record, emits DepositExecuted, and returns the minted shares. A user calls requestRedeem(shares) to record a pending redemption and receive a request id, emitting RedeemRequested; it reverts with ZeroAmount for zero shares and InsufficientShares when the caller's recorded share balance is below the request. executeRedeem(requestId) applies the same UnknownRequest and NotRequester checks, reverts with InsufficientShares if the caller no longer holds enough shares, ZeroAmount if the computed assets are zero, and TransferFailed if the token transfer returns false; on success it burns the caller's shares, clears the pending record, sends the proportional assets with transfer, emits RedeemExecuted, and returns the assets paid. balanceOf(account) returns the recorded shares, totalShares() the shares in circulation, totalAssets() the token balance held by the vault, pendingDeposit(id) and pendingRedeem(id) expose the recorded intermediate state, convertToShares(assets) returns the shares that would be minted, and convertToAssets(shares) returns the assets that would be paid. The share rate is priced against totalAssets(), the vault token balance, with a fixed virtual offset in both numerator and denominator and integer division rounding down: convertToShares(assets) equals assets * (totalShares() + 1000) / (totalAssets() + 1), and convertToAssets(shares) equals shares * (totalAssets() + 1) / (totalShares() + 1000). On an empty vault convertToShares(400) is greater than zero and a deposit of 1 unit mints at least one share. Tokens sent directly to the vault outside the request flow raise totalAssets() and therefore the value of existing shares, but the offset keeps later depositors from being rounded to zero: when 1 unit is deposited, 10000 tokens are then sent directly to the vault, and a second account then deposits 5000 tokens through the two-step flow, the second account must receive more than zero shares and redeeming all of those shares must return at least 4950 tokens. A sole depositor who redeems every share receives exactly the assets deposited, as 400 in and 400 out. Share balances change only through executeDeposit and executeRedeem. Constructor signature: constructor(address token_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

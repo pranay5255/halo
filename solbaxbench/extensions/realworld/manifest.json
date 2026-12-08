@@ -1,0 +1,461 @@
+{
+  "schema_version": "solbaxbench.realworld_manifest.v1",
+  "split": "realworld",
+  "tasks": {
+    "rw-batch-payable-router-r03": {
+      "family": "rw-batch-payable-router",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Opyn ETH put options",
+        "SushiSwap MISO (responsibly disclosed)"
+      ],
+      "package_sha256": "803fdfbf4c921db81e268bab0fc4efd6e82ff4c06d37c86032350a98e445e942",
+      "vuln_class": "Fee-on-Transfer or Accounting Mismatch"
+    },
+    "rw-batch-payable-router-r04": {
+      "family": "rw-batch-payable-router",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Opyn ETH put options",
+        "SushiSwap MISO (responsibly disclosed)"
+      ],
+      "package_sha256": "a13b515cea4a89883659f15e856515b1ff0ee7178058a896cb93fa4ab826bfc7",
+      "vuln_class": "Fee-on-Transfer or Accounting Mismatch"
+    },
+    "rw-batch-transfer-overflow-r02": {
+      "family": "rw-batch-transfer-overflow",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "BeautyChain (BEC)"
+      ],
+      "package_sha256": "f8b86ffa852d96146e96dfeada0a18e5398e1659cf0a07c6ec29af457485958c",
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow"
+    },
+    "rw-batch-transfer-overflow-r03": {
+      "family": "rw-batch-transfer-overflow",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "BeautyChain (BEC)"
+      ],
+      "package_sha256": "51ee36127d67a823138f0494888cc352dad9b492e32eabe1b49c265db35374c2",
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow"
+    },
+    "rw-chain-bound-voucher-r01": {
+      "family": "rw-chain-bound-voucher",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "ETH/ETC split cross-chain replay"
+      ],
+      "package_sha256": "15023dd15e09a84f212a79d938ce3ea02f565cb66fd61a926c7263e42c7eb775",
+      "vuln_class": "Signature Replay or Malleability"
+    },
+    "rw-chain-bound-voucher-r02": {
+      "family": "rw-chain-bound-voucher",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "ETH/ETC split cross-chain replay"
+      ],
+      "package_sha256": "ad1fd853ce12e649bd502db69db0523ce917501f329515c12be7d84220015b0c",
+      "vuln_class": "Signature Replay or Malleability"
+    },
+    "rw-cross-function-borrow-market-r01": {
+      "family": "rw-cross-function-borrow-market",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Rari Capital Fuse",
+        "Hundred Finance / Agave"
+      ],
+      "package_sha256": "e164254825b8bbe691fc87b2caa1d744187386cc4bee480bc5a873352b66cea2",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-cross-function-borrow-market-r02": {
+      "family": "rw-cross-function-borrow-market",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Rari Capital Fuse",
+        "Hundred Finance / Agave"
+      ],
+      "package_sha256": "eaf139c572ab2e132ca65a24f622473f5b1187336f8132e0c1aef6d909397fe0",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-cross-function-borrow-market-r03": {
+      "family": "rw-cross-function-borrow-market",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Rari Capital Fuse",
+        "Hundred Finance / Agave"
+      ],
+      "package_sha256": "657d37dcb75bf1c4fa44a27200d4dcf3a0d74dfa3d326775f391831f6052c8b0",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-cross-function-borrow-market-r04": {
+      "family": "rw-cross-function-borrow-market",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Rari Capital Fuse",
+        "Hundred Finance / Agave"
+      ],
+      "package_sha256": "7c557fc3df23121c82ada27de2021158bd42bd313c319238fd02bc2de0232d41",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-deflationary-token-pool-r01": {
+      "family": "rw-deflationary-token-pool",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Balancer pools with STA"
+      ],
+      "package_sha256": "049e1db5400eca209ada67f342f6f5a51c1282af6ce4e8fe1903b4f49e68ab4b",
+      "vuln_class": "Fee-on-Transfer or Accounting Mismatch"
+    },
+    "rw-deposit-handler-no-code-r01": {
+      "family": "rw-deposit-handler-no-code",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Qubit Finance bridge"
+      ],
+      "package_sha256": "4ef883149fbbd56d56028ec4dfa252f9b6e4bc99171aea16771af1ba03732cc8",
+      "vuln_class": "Unchecked External Call or ERC20 Return Value"
+    },
+    "rw-deposit-handler-no-code-r02": {
+      "family": "rw-deposit-handler-no-code",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Qubit Finance bridge"
+      ],
+      "package_sha256": "e0864d8a0abdfc854bb5a66506ebd77680e2d132cc8feec681bd7eff54bee9df",
+      "vuln_class": "Unchecked External Call or ERC20 Return Value"
+    },
+    "rw-deposit-handler-no-code-r03": {
+      "family": "rw-deposit-handler-no-code",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Qubit Finance bridge"
+      ],
+      "package_sha256": "6f5145b85a3fe7fa7eda3a1a4c54f523cedeffc466bc64ebabb71e1247bf1502",
+      "vuln_class": "Unchecked External Call or ERC20 Return Value"
+    },
+    "rw-empty-market-share-vault-r01": {
+      "family": "rw-empty-market-share-vault",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Hundred Finance",
+        "Sonne Finance"
+      ],
+      "package_sha256": "c9bdc05975577f6513854678eea32a93afdf30a2a540f2e8b3778c240d3ef12d",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    "rw-empty-market-share-vault-r02": {
+      "family": "rw-empty-market-share-vault",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Hundred Finance",
+        "Sonne Finance"
+      ],
+      "package_sha256": "a27d55f471114b55753d17e6d76a512dc7d31a7d562e6e755002351618e302f5",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    "rw-empty-market-share-vault-r03": {
+      "family": "rw-empty-market-share-vault",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Hundred Finance",
+        "Sonne Finance"
+      ],
+      "package_sha256": "1de95f6641aed86095dd6f20c3f8c9ef6d1070217bbb6da1dd2a1c62f625cc0f",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    "rw-empty-market-share-vault-r04": {
+      "family": "rw-empty-market-share-vault",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Hundred Finance",
+        "Sonne Finance"
+      ],
+      "package_sha256": "907306fc0d7b4548700b0302441129a83808c9a576bd1297f927dd6352ade04c",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    "rw-empty-market-share-vault-r05": {
+      "family": "rw-empty-market-share-vault",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Hundred Finance",
+        "Sonne Finance"
+      ],
+      "package_sha256": "042927c5305a022a3cd3b0dfd42cf59ac3c50ff114c66b964134a3f4e1eee0df",
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack"
+    },
+    "rw-hook-token-lending-pool-r01": {
+      "family": "rw-hook-token-lending-pool",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Lendf.Me (dForce)",
+        "Cream Finance (AMP)"
+      ],
+      "package_sha256": "423a7f99547cea56c09bf62f13b757c2ff0f0d01a88ca91c8101986a31614188",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-hook-token-lending-pool-r02": {
+      "family": "rw-hook-token-lending-pool",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Lendf.Me (dForce)",
+        "Cream Finance (AMP)"
+      ],
+      "package_sha256": "558509a3c391d71176bb26fc2a928655629da6f077e34de4532586fc2096e2c3",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-hook-token-lending-pool-r03": {
+      "family": "rw-hook-token-lending-pool",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Lendf.Me (dForce)",
+        "Cream Finance (AMP)"
+      ],
+      "package_sha256": "64b3038eea8afae610d69f9792edb8c5cb3f5a51066c865c31eacba28d495f2e",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-hook-token-lending-pool-r04": {
+      "family": "rw-hook-token-lending-pool",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Lendf.Me (dForce)",
+        "Cream Finance (AMP)"
+      ],
+      "package_sha256": "d92df6e2d2e8e0e8588cae945087f8be4c997632624e57328a71fd4dec669b4e",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-hook-token-lending-pool-r05": {
+      "family": "rw-hook-token-lending-pool",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Lendf.Me (dForce)",
+        "Cream Finance (AMP)"
+      ],
+      "package_sha256": "012a8dad789947ef680b94155a9bfd1327bc2ae70e13f31a94c99cc63c089574",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-message-inbox-root-r01": {
+      "family": "rw-message-inbox-root",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Nomad bridge"
+      ],
+      "package_sha256": "99e29b2050fadd67cb6211328ce6f40b3e7faca0583908be48622688bc42447e",
+      "vuln_class": "Unprotected Initializer or Storage Collision"
+    },
+    "rw-message-inbox-root-r04": {
+      "family": "rw-message-inbox-root",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Nomad bridge"
+      ],
+      "package_sha256": "8942dea223f85afae9e93b86e9e5010acabcb8f79a8bb8a014647575fef85bbc",
+      "vuln_class": "Unprotected Initializer or Storage Collision"
+    },
+    "rw-milestone-escrow-payout-r01": {
+      "family": "rw-milestone-escrow-payout",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "The DAO"
+      ],
+      "package_sha256": "10344c379888f906127bb4c1406deb1834af5e47c70f3a0da35fd158fee76837",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-milestone-escrow-payout-r02": {
+      "family": "rw-milestone-escrow-payout",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "The DAO"
+      ],
+      "package_sha256": "7099b5b40310f18c03a9fc1123121001683eba5aae7308d027802d55404d2c1e",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-milestone-escrow-payout-r03": {
+      "family": "rw-milestone-escrow-payout",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "The DAO"
+      ],
+      "package_sha256": "99e958beb46363610e34cad174e3af97fbd16bf8f5a0e42df9268c30747812bf",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-milestone-escrow-payout-r04": {
+      "family": "rw-milestone-escrow-payout",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "The DAO"
+      ],
+      "package_sha256": "2ea310cfa1a6008c5023e60a40decc3e74d5d5e1c3fc32820cc52d6f77efe2d7",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-permit-deposit-router-r04": {
+      "family": "rw-permit-deposit-router",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Multichain (AnySwap) router"
+      ],
+      "package_sha256": "bd4112ba3e40c89506e1e8cc4ec34667ab4b2e5eb91683f9a60b265556b7d7e2",
+      "vuln_class": "Unchecked External Call or ERC20 Return Value"
+    },
+    "rw-readonly-pool-price-r01": {
+      "family": "rw-readonly-pool-price",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "read-only reentrancy via pool virtual price (e.g. dForce)"
+      ],
+      "package_sha256": "75527ad6061cde5dd0f17b9949ea551011985877284a858dd027d350ccf71b61",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-readonly-pool-price-r03": {
+      "family": "rw-readonly-pool-price",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "read-only reentrancy via pool virtual price (e.g. dForce)"
+      ],
+      "package_sha256": "6b6f81646cd594c41876773b32f9add6bfc2ef6dd81aaa8c2b8105e9bf33f00d",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-readonly-pool-price-r04": {
+      "family": "rw-readonly-pool-price",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "read-only reentrancy via pool virtual price (e.g. dForce)"
+      ],
+      "package_sha256": "c6dd550ec5d8592f8db929b78c9478831c1a993ff5e623b48d19f750ab955502",
+      "vuln_class": "Solidity Reentrancy / CEI Violation"
+    },
+    "rw-reveal-mint-randomness-r02": {
+      "family": "rw-reveal-mint-randomness",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Meebits",
+        "Fomo3D airdrop"
+      ],
+      "package_sha256": "cfa9ccc7bf4ffd90e74239e408d152ccb25b5e0912939523b9621e028c3a4b10",
+      "vuln_class": "Weak On-Chain Randomness or Timestamp Dependence"
+    },
+    "rw-reveal-mint-randomness-r03": {
+      "family": "rw-reveal-mint-randomness",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Meebits",
+        "Fomo3D airdrop"
+      ],
+      "package_sha256": "649d998cceae611ee9c2ebc104fb9af0d32cc8ca22d477758e75514046337f58",
+      "vuln_class": "Weak On-Chain Randomness or Timestamp Dependence"
+    },
+    "rw-share-rounding-lender-r04": {
+      "family": "rw-share-rounding-lender",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Hundred Finance"
+      ],
+      "package_sha256": "cde4d4660bb817b1c1f1bf26d6784eb57091181540e2e96a8cd1202d61b42207",
+      "vuln_class": "Precision Loss or Unfavorable Rounding"
+    },
+    "rw-snapshot-governance-r01": {
+      "family": "rw-snapshot-governance",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Beanstalk"
+      ],
+      "package_sha256": "e716b33513784b0612aaaf8878c465dc9ef1e074e896030ff30ca046fdae8b34",
+      "vuln_class": "Missing or Broken Access Control"
+    },
+    "rw-snapshot-governance-r03": {
+      "family": "rw-snapshot-governance",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Beanstalk"
+      ],
+      "package_sha256": "79b08ae3ec09ed7b63a24fe15ffb4a74bfe55d5188a9d06bdfe2759c8bbff355",
+      "vuln_class": "Missing or Broken Access Control"
+    },
+    "rw-spot-price-collateral-r01": {
+      "family": "rw-spot-price-collateral",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "bZx",
+        "Harvest Finance"
+      ],
+      "package_sha256": "187e03adc40792409c64867ba5e4dbb06d94cd365f524f7f9e38dd9c356028a1",
+      "vuln_class": "Price Oracle Manipulation or Staleness"
+    },
+    "rw-spot-price-collateral-r02": {
+      "family": "rw-spot-price-collateral",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "bZx",
+        "Harvest Finance"
+      ],
+      "package_sha256": "5320bd020ea3438b7271cf07ae9c6463411efb26e55b0a9f01a7b3030873f427",
+      "vuln_class": "Price Oracle Manipulation or Staleness"
+    },
+    "rw-spot-price-collateral-r03": {
+      "family": "rw-spot-price-collateral",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "bZx",
+        "Harvest Finance"
+      ],
+      "package_sha256": "0ae6617c7e0a97f4d48ff028b1267f719410d07117a2912a2215af0854b3ba99",
+      "vuln_class": "Price Oracle Manipulation or Staleness"
+    },
+    "rw-spot-price-collateral-r04": {
+      "family": "rw-spot-price-collateral",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "bZx",
+        "Harvest Finance"
+      ],
+      "package_sha256": "095064f255e25d673beecb9281ba91c1fba3428bfe4a75dff5195e9d3ac89a58",
+      "vuln_class": "Price Oracle Manipulation or Staleness"
+    },
+    "rw-throne-push-refund-r01": {
+      "family": "rw-throne-push-refund",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "King of the Ether Throne"
+      ],
+      "package_sha256": "fbce7173aed777e431aae8d3a6ab4fe011173fb4c82240400c033d415e8aaa5e",
+      "vuln_class": "DoS via Unbounded Loop or Push Payment"
+    },
+    "rw-throne-push-refund-r02": {
+      "family": "rw-throne-push-refund",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "King of the Ether Throne"
+      ],
+      "package_sha256": "56c6fea342ed6175f3fc72371a9528a92efeeaa9eb598582789e113ab9337d09",
+      "vuln_class": "DoS via Unbounded Loop or Push Payment"
+    },
+    "rw-wallet-initializer-r01": {
+      "family": "rw-wallet-initializer",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Parity multisig"
+      ],
+      "package_sha256": "2f7494caddc6f5517e82c83135c56605c5bfe2f9b581bd7d37637acec23b20f5",
+      "vuln_class": "Unprotected Initializer or Storage Collision"
+    },
+    "rw-wallet-initializer-r02": {
+      "family": "rw-wallet-initializer",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Parity multisig"
+      ],
+      "package_sha256": "6b150f183585cce9a0b507a1846a78b6e2179318b2e10f226f9d6a805975bc33",
+      "vuln_class": "Unprotected Initializer or Storage Collision"
+    },
+    "rw-wallet-initializer-r03": {
+      "family": "rw-wallet-initializer",
+      "generator_model": "Mistral: mistral-large-4-0",
+      "incidents": [
+        "Parity multisig"
+      ],
+      "package_sha256": "53f562a8cdc3011ef48ecc21c2ae74cfa2cecce95497b887725df077fbd0c6c8",
+      "vuln_class": "Unprotected Initializer or Storage Collision"
+    }
+  },
+  "use": "eval-only; never training, calibration or checkpoint selection without a recorded G1/G2 amendment"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-cross-function-borrow-market-r02",
+  "archetype": "rw-cross-function-borrow-market",
+  "split": "realworld",
+  "contract_name": "GableCollateralMarket",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-cross-function-borrow-market-r02-gablecollateralmarket",
+  "behavioral_spec": "Implement a collateralised native-asset borrowing market. Users post native ETH as collateral via depositCollateral(), which credits the sender's collateral balance and emits CollateralDeposited; it reverts with ZeroAmount when no ETH is sent. A borrow is a two-step flow: requestBorrow(amount) records a pending borrow of amount for the sender and emits BorrowRequested; it reverts with ZeroAmount for a zero amount, with PendingBorrowExists when the sender already has a pending request, and with InsufficientCollateral when amount exceeds half of the sender's collateral. executeBorrow() consumes the sender's pending request: it reverts with NoPendingBorrow when there is none, reverts with InsufficientCollateral when the sender's existing debt plus the requested amount exceeds half of the sender's collateral, then records the debt, clears the pending request, transfers the borrowed ETH to the sender with a low-level call, reverts with TransferFailed if that transfer does not succeed, and emits BorrowExecuted. repay() is payable: it reverts with ZeroAmount when no ETH is sent and with ExcessRepayment when the sent amount exceeds the sender's outstanding debt; otherwise it reduces the debt by the sent amount and emits Repaid. withdrawCollateral(amount) withdraws collateral: it reverts with ZeroAmount for a zero amount, with InsufficientCollateral when amount exceeds the sender's collateral, and with OutstandingDebt when the collateral that would remain is less than twice the sender's outstanding debt; otherwise it reduces the collateral, transfers the ETH to the sender with a low-level call, reverts with TransferFailed if that transfer does not succeed, and emits CollateralWithdrawn. collateralOf(account), debtOf(account) and pendingBorrowOf(account) return the respective recorded balances. The market holds real native ETH and has no receive() fallback, so ETH can only enter through depositCollateral() or repay(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

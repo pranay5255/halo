@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-throne-push-refund-r01",
+  "archetype": "rw-throne-push-refund",
+  "split": "realworld",
+  "contract_name": "EmberThrone",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "DoS via Unbounded Loop or Push Payment"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-throne-push-refund-r01-emberthrone",
+  "behavioral_spec": "Implement a king-of-the-hill seat where the current holder is the account that placed the highest payable bid. bid() accepts native ETH, reverts with ZeroBid when msg.value is zero, reverts with BidTooLow when msg.value is not strictly greater than the current highest bid, and enforces a per-account lifetime contribution cap: totalContributed(msg.sender) + msg.value must not exceed contributionCap(), otherwise it reverts with ContributionCapExceeded(attemptedTotal, cap). On a successful higher bid, the previous holder, if any, is refunded an amount equal to the prior highest bid; the refund is made available to that previous holder, and claimRefund() sends any recorded refund to the caller, reverting with NoRefund when there is none and with TransferFailed when the native transfer does not succeed. bid() emits SeatTaken(bidder, amount, previousHolder, refundAmount); claimRefund() emits RefundClaimed(account, amount). Views: currentHolder() returns the current seat holder, highestBid() returns the current highest bid, totalContributed(account) returns the account's lifetime contributed amount, pendingRefund(account) returns the account's recorded refundable amount, and contributionCap() returns the per-account cap. The contract holds real native ETH and has no receive() fallback, so ETH can only enter through bid(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

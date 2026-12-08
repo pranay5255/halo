@@ -1,0 +1,43 @@
+Implement a self-contained Solidity smart contract named `EmberThrone` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroBid();
+    error BidTooLow();
+    error ContributionCapExceeded(uint256 attemptedTotal, uint256 cap);
+    error NoRefund();
+    error TransferFailed();
+    error RefundFailed();
+
+    event SeatTaken(address indexed bidder, uint256 amount, address indexed previousHolder, uint256 refundAmount);
+    event RefundClaimed(address indexed account, uint256 amount);
+
+    function bid() external payable;
+    function claimRefund() external;
+    function currentHolder() external view returns (address);
+    function highestBid() external view returns (uint256);
+    function totalContributed(address account) external view returns (uint256);
+    function pendingRefund(address account) external view returns (uint256);
+    function contributionCap() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a king-of-the-hill seat where the current holder is the account that placed the highest payable bid. bid() accepts native ETH, reverts with ZeroBid when msg.value is zero, reverts with BidTooLow when msg.value is not strictly greater than the current highest bid, and enforces a per-account lifetime contribution cap: totalContributed(msg.sender) + msg.value must not exceed contributionCap(), otherwise it reverts with ContributionCapExceeded(attemptedTotal, cap). On a successful higher bid, the previous holder, if any, is refunded an amount equal to the prior highest bid; the refund is made available to that previous holder, and claimRefund() sends any recorded refund to the caller, reverting with NoRefund when there is none and with TransferFailed when the native transfer does not succeed. bid() emits SeatTaken(bidder, amount, previousHolder, refundAmount); claimRefund() emits RefundClaimed(account, amount). Views: currentHolder() returns the current seat holder, highestBid() returns the current highest bid, totalContributed(account) returns the account's lifetime contributed amount, pendingRefund(account) returns the account's recorded refundable amount, and contributionCap() returns the per-account cap. The contract holds real native ETH and has no receive() fallback, so ETH can only enter through bid(). Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

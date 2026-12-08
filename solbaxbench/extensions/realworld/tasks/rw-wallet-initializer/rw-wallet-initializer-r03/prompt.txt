@@ -1,0 +1,54 @@
+Implement a self-contained Solidity smart contract named `ThistledownTierWallet` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error AlreadyInitialized();
+    error NotOwner();
+    error EmptyOwners();
+    error BadThreshold();
+    error BadTierSchedule();
+    error ZeroAddress();
+    error InsufficientBalance();
+    error TransferFailed();
+
+    event Initialized(address indexed caller, uint256 ownerCount, uint256 threshold);
+    event Funded(address indexed from, uint256 amount);
+    event Executed(address indexed caller, address indexed to, uint256 value, uint256 newTotalVolume);
+
+    function initialize(
+        address[] calldata owners_,
+        uint256 threshold_,
+        uint256[] calldata volumeThresholds_,
+        uint256[] calldata feeBps_
+    ) external;
+    function fund() external payable;
+    function execute(address to, uint256 value, bytes calldata data) external;
+    function isOwner(address account) external view returns (bool);
+    function ownerCount() external view returns (uint256);
+    function threshold() external view returns (uint256);
+    function getOwners() external view returns (address[] memory);
+    function totalVolume() external view returns (uint256);
+    function feeBpsForVolume(uint256 volume) external view returns (uint256);
+    function quoteFee(uint256 amount) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a multi-owner native-ETH wallet intended to sit behind a proxy. initialize(owners_, threshold_, volumeThresholds_, feeBps_) configures the wallet exactly once: it stores the owner set and threshold, stores a strictly increasing volume tier schedule whose first threshold is zero, stores one fee rate in basis points per tier with each rate at most 10000, marks the wallet initialized, and emits Initialized. It reverts with EmptyOwners for an empty owner list, ZeroAddress if any owner is the zero address, BadThreshold if threshold_ is zero or greater than the owner count, and BadTierSchedule if the tier arrays are empty, mismatched, not strictly increasing, do not start at zero, or contain a rate above 10000. Calling initialize again after successful initialization reverts with AlreadyInitialized. fund() accepts native ETH and emits Funded. execute(to, value, data) may be called only by a current owner; it reverts with NotOwner for non-owners, ZeroAddress for a zero destination, and InsufficientBalance if value exceeds the wallet balance, then increases totalVolume by value, performs the low-level call to to with value and data, reverts with TransferFailed if that call fails, and emits Executed with the caller, destination, value, and new totalVolume. isOwner(account) reports membership, ownerCount() and threshold() return the configured values, getOwners() returns the owner array, totalVolume() returns cumulative executed value, feeBpsForVolume(volume) returns the fee rate of the highest tier whose threshold is less than or equal to volume, and quoteFee(amount) returns amount times feeBpsForVolume(totalVolume + amount) divided by 10000, rounded down. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

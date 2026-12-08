@@ -1,0 +1,59 @@
+Implement a self-contained Solidity smart contract named `ThorneBatchPayRouter` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotAdmin();
+    error NotOperator();
+    error ZeroAddress();
+    error ZeroPrice();
+    error UnpricedOrder();
+    error AlreadyFilled();
+    error Underfunded();
+    error InsufficientBalance();
+    error InsufficientTokenBalance();
+    error TransferFailed();
+    error TokenTransferFailed();
+
+    event OperatorSet(address indexed previous, address indexed current);
+    event OrderPriced(uint256 indexed orderId, uint256 price);
+    event Filled(address indexed buyer, uint256 indexed orderId, uint256 price);
+    event Withdrawn(address indexed to, uint256 amount);
+    event TokenRescued(address indexed token, address indexed to, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function setOperator(address newOperator) external;
+    function setPrice(uint256 orderId, uint256 price) external;
+    function priceOf(uint256 orderId) external view returns (uint256);
+    function isFilled(uint256 orderId) external view returns (bool);
+    function fillBatch(uint256[] calldata orderIds) external payable;
+    function withdraw(address to, uint256 amount) external;
+    function rescueToken(address token, address to, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a payable batch router that fills a list of purchase orders in a single call, each order priced in the native asset. The contract has two roles: an admin fixed at construction and an operator appointed by the admin. admin() and operator() return the current role holders. setOperator(newOperator) may only be called by the admin; it reverts with NotAdmin for any other caller and ZeroAddress for the zero address, stores the new operator, and emits OperatorSet with the previous and the new operator. setPrice(orderId, price) may only be called by the operator; it reverts with NotOperator for any other caller and ZeroPrice for a zero price, stores the price for that order, and emits OrderPriced. priceOf(orderId) returns the stored price (zero when unset) and isFilled(orderId) returns whether the order has already been filled. fillBatch(orderIds) is payable and callable by anyone: it reverts with UnpricedOrder if any listed order has no price, AlreadyFilled if any listed order was already filled, and Underfunded when the value sent with the call does not equal the sum of the prices of all orders in the batch; otherwise it marks every listed order as filled and emits Filled(buyer, orderId, price) once per order. withdraw(to, amount) may only be called by the admin; it reverts with NotAdmin for any other caller, InsufficientBalance when amount exceeds the contract's native balance, and TransferFailed when the native transfer to to fails; on success it sends amount to to and emits Withdrawn. rescueToken(token, to, amount) may only be called by the admin; it reverts with NotAdmin for any other caller, InsufficientTokenBalance when the contract's balance of token (read via balanceOf) is below amount, and TokenTransferFailed when the token transfer returns false; on success it transfers amount of token to to and emits TokenRescued. The constructor takes no arguments and makes the deployer the admin.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

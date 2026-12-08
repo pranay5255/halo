@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-snapshot-governance-r01",
+  "archetype": "rw-snapshot-governance",
+  "split": "realworld",
+  "contract_name": "TulipCouncilTreasury",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-snapshot-governance-r01-tulipcounciltreasury",
+  "behavioral_spec": "Implement a token-weighted governance treasury. The deployer is the owner. The contract references one governance token that exposes current and historical balance and supply queries, and one ERC20 asset held as treasury funds. fund(amount) pulls amount of the asset from the caller into the contract and emits Funded; a zero amount reverts with ZeroAmount and a failed transfer reverts with TransferFailed. setQuorumBps(bps) updates the quorum in basis points and emits QuorumUpdated; only the owner may call it, any other caller reverts with NotOwner, and a value above 10000 reverts with QuorumOutOfRange. propose(recipient, amount, votingPeriod) records a new proposal with the current block as startBlock, snapshotBlock, and endBlock equal to startBlock plus votingPeriod, increments proposalCount, returns the new id, and emits Proposed; a zero recipient reverts with InvalidRecipient, a zero amount reverts with ZeroAmount, and a zero period reverts with InvalidPeriod. castVote(id, support) lets an account vote once while block.number is between startBlock and endBlock inclusive; the voting power is the account's governance-token balance recorded at the proposal snapshotBlock, a zero power reverts with NoVotingPower, a second vote reverts with AlreadyVoted, an unknown id reverts with ProposalNotFound, and voting outside the window reverts with VotingNotActive; it emits Voted. execute(id) can be called only after endBlock, only once, and only when forVotes strictly exceeds againstVotes and meets the quorum measured against the governance-token total supply recorded at snapshotBlock; otherwise it reverts with ProposalNotEnded, AlreadyExecuted, or ProposalFailed. On success it marks the proposal executed, checks the treasury asset balance, transfers amount of the asset to the proposal recipient, emits Executed, and reverts with InsufficientTreasury when funds are short or TransferFailed when the asset transfer fails. View functions expose owner, governanceToken, asset, quorumBps, proposalCount, getProposal, and hasVoted. Constructor signature: constructor(address token, address asset, uint256 quorumBps).",
+  "corpus_role": "benchmark"
+}

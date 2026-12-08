@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-message-inbox-root-r04",
+  "archetype": "rw-message-inbox-root",
+  "split": "realworld",
+  "contract_name": "YarrowRootInbox",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unprotected Initializer or Storage Collision"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-message-inbox-root-r04-yarrowrootinbox",
+  "behavioral_spec": "Implement a native-ETH message inbox that accepts value-carrying messages proven against a committed Merkle root and dispatches the attached ETH to a recipient. The inbox is deployed empty and then configured once through initialize(root, updater): it stores the initial Merkle root and the updater account, rejects a zero root or zero updater, and emits Initialized. Only the deployer may initialize, and only once; later calls revert with Unauthorized or AlreadyInitialized. The updater may request a new root with requestRootUpdate(newRoot); this stores the pending root and an execution time equal to block.timestamp plus delay(), emits RootUpdateRequested, and reverts with NotUpdater for other callers or ZeroRoot for a zero root. executeRootUpdate() commits the pending root only after the delay has elapsed, clears the pending values, emits RootActivated, and reverts with NoPendingUpdate when nothing is pending or DelayNotElapsed when called too early. submitMessage(leaf, proof, recipient, amount) is payable and consumes a message exactly once: it reverts with ZeroAmount for a zero amount, ValueMismatch when msg.value differs from amount, LeafAlreadyClaimed when the leaf was already consumed, and InvalidProof when the Merkle proof does not recompute to the committed root; on success it marks the leaf claimed, transfers amount wei of native ETH to recipient, reverts with TransferFailed if that transfer fails, and emits MessageDispatched. Views expose root(), updater(), pendingRoot(), pendingEta(), isClaimed(leaf), and delay(). Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

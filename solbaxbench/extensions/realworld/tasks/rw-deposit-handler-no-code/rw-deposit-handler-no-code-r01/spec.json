@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-deposit-handler-no-code-r01",
+  "archetype": "rw-deposit-handler-no-code",
+  "split": "realworld",
+  "contract_name": "IrisCappedDeposit",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-deposit-handler-no-code-r01-iriscappeddeposit",
+  "behavioral_spec": "Implement a capped deposit handler for one whitelisted ERC20 token. The constructor signature is constructor(address token, uint256 perAccountCap): it fixes the deposit token and the maximum amount any single account may contribute. deposit(amount) pulls amount tokens from the caller into the contract with an ERC20 transferFrom call, credits the caller's deposited balance, increases totalDeposited, and emits Deposited; it reverts with ZeroAmount for amount 0, with CapExceeded when the caller's resulting balance would exceed perAccountCap, with NoTokenCode when the configured token address holds no contract code, and with TransferFailed when the token transfer does not report success. balanceOf(account) returns the credited deposit of account, totalDeposited() returns the sum of all credited deposits, depositToken() returns the configured token address, and perAccountCap() returns the configured per-account maximum. The contract holds real tokens and has no native receive fallback.",
+  "corpus_role": "benchmark"
+}

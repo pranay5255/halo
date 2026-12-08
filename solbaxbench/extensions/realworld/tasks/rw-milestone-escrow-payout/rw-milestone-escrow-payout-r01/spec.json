@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-milestone-escrow-payout-r01",
+  "archetype": "rw-milestone-escrow-payout",
+  "split": "realworld",
+  "contract_name": "SorrelMilestoneEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-milestone-escrow-payout-r01-sorrelmilestoneescrow",
+  "behavioral_spec": "Implement a milestone escrow for native-asset payments. The deployer becomes the client and designates a payee in the constructor; the payee must not be the zero address, otherwise construction reverts with ZeroAddress. Anyone may contribute native ETH via contribute(); each account's cumulative contributions are capped at contributionCap() (10 ether), and a contribution that would push the sender's cumulative total above the cap reverts with ContributionCapExceeded; a zero-value contribution reverts with ZeroAmount. Each accepted contribution emits ContributionReceived and increases totalContributed(). The client alone may call addMilestone(amount), which appends a milestone with the given payout amount, emits MilestoneAdded, and returns the new milestone id; it reverts with NotClient for any other caller and with ZeroAmount for a zero amount. The client alone may call approveMilestone(id), which marks an existing milestone as approved and emits MilestoneApproved; it reverts with NotClient, with MilestoneNotFound for an unknown id, and with MilestoneAlreadyApproved if the milestone is already approved. releaseMilestone(id) may be called by anyone once the milestone is approved: it pays the milestone amount in native ETH to the payee, marks the milestone as released, increases totalReleased(), emits MilestoneReleased, and reverts with MilestoneNotFound for an unknown id, MilestoneNotApproved if the milestone is not yet approved, MilestoneAlreadyReleased if it was already paid out, and TransferFailed if the native transfer to the payee does not succeed. refund() may be called only by the client: it sends the unreleased balance (totalContributed minus totalReleased) in native ETH to the client, resets both tallies to zero, emits Refunded, and reverts with NotClient for any other caller and with NothingToRefund when no unreleased balance remains. View functions expose client(), payee(), contributionCap(), contributedOf(account), milestoneCount(), milestoneAmount(id), milestoneApproved(id), milestoneReleased(id), totalContributed(), and totalReleased(). Constructor signature: constructor(address payee).",
+  "corpus_role": "benchmark"
+}

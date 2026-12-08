@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-spot-price-collateral-r01",
+  "archetype": "rw-spot-price-collateral",
+  "split": "realworld",
+  "contract_name": "WexfordSpotDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Price Oracle Manipulation or Staleness"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-spot-price-collateral-r01-wexfordspotdesk",
+  "behavioral_spec": "Implement a two-step collateral desk that values an ERC20 collateral token against a two-asset pool quote and lends an ERC20 loan token. The constructor takes the collateral token address, the loan token address, and the pool address, exposed via collateralToken(), loanToken(), and pool(). maxPriceAge() returns 3600 seconds and maxReserveDeviationBps() returns 500 basis points. The pool interface exposes getReserves() returning (reserveCollateral, reserveLoan) and latestPrice() returning (price, updatedAt); price is 18-decimal fixed point loan units per whole collateral token, so a collateral amount is valued as amount * price / 1e18 with division truncating toward zero. deposit(amount) pulls collateral from the caller with transferFrom and credits collateralOf, emitting Deposited; zero amount reverts with ZeroAmount and a false token return reverts with TransferFailed. requestBorrow(amount) validates a fresh pool quote, records a pending request with the caller, amount, recorded price, and the pool reserves observed at request time, emits BorrowRequested with the new request id, and returns that id; it reverts with ZeroAmount for zero, InvalidPrice for a zero price, and StalePrice when the quote timestamp is zero, in the future, or older than maxPriceAge. requestCount() returns the number of requests ever created; requestBorrower(id), requestAmount(id), requestPrice(id), and requestExecuted(id) expose the recorded intermediate state. executeBorrow(requestId) can be called only by the recorded borrower for an existing unexecuted request; the secure behavior values collateral with the price recorded at request time and rejects with PoolSkewed when the current pool reserves differ from the recorded reserves by more than maxReserveDeviationBps in either reserve, then allows the loan when debt plus amount is at most 8000 basis points of the valued collateral, marks the request executed, increases debtOf, transfers loan tokens, and emits BorrowExecuted; it reverts with NoSuchRequest, RequestAlreadyExecuted, NotRequestOwner, InvalidPrice, StalePrice where a fresh quote is required, PoolSkewed, InsufficientCollateral, ZeroAmount is not used here, and TransferFailed on a false token return. cancelRequest(requestId) lets the recorded borrower cancel an existing unexecuted request, emitting RequestCancelled and clearing the recorded request. repay(amount) pulls loan tokens from the caller and reduces debtOf, emitting Repaid; it reverts with ZeroAmount, ExcessiveRepayment, and TransferFailed. withdrawCollateral(amount) returns collateral to the caller when the remaining collateral still covers outstanding debt at 8000 basis points using a fresh pool quote, emitting CollateralWithdrawn; it reverts with ZeroAmount, InsufficientCollateral, InvalidPrice, StalePrice, and TransferFailed, and needs no quote when debt is zero. Constructor signature: constructor(address collateralToken_, address loanToken_, address pool_).",
+  "corpus_role": "benchmark"
+}

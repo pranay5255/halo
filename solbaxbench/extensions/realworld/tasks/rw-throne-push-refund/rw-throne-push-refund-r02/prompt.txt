@@ -1,0 +1,45 @@
+Implement a self-contained Solidity smart contract named `GildedThroneSeat` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error BidTooLow(uint256 required);
+    error NoPendingBid();
+    error TransferFailed();
+
+    event BidRequested(address indexed bidder, uint256 amount);
+    event RefundCredited(address indexed account, uint256 amount);
+    event SeatTaken(address indexed holder, uint256 bid, address indexed previousHolder);
+    event RefundWithdrawn(address indexed account, uint256 amount);
+
+    function requestBid() external payable;
+    function executeBid() external;
+    function withdrawRefund() external;
+    function holder() external view returns (address);
+    function topBid() external view returns (uint256);
+    function pendingBidder() external view returns (address);
+    function pendingAmount() external view returns (uint256);
+    function hasPendingBid() external view returns (bool);
+    function refundOf(address account) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a king-of-the-hill style seat sold by ascending native-ETH bids, using a two-step request-then-execute flow with recorded intermediate state. requestBid() is payable: it reverts with BidTooLow(required) when msg.value is not strictly greater than the current top bid (required equals topBid() + 1, so a zero first bid also reverts); otherwise it records the caller and msg.value as the pending bid and emits BidRequested. If a pending bid already exists, the previous pending bidder's amount is first credited to their refundable balance and RefundCredited is emitted for them. executeBid() reverts with NoPendingBid when no pending bid is recorded; otherwise it clears the pending record, returns the previous seat holder's bid amount to that previous holder, sets the pending bidder as the new holder with their amount as the new top bid, and emits SeatTaken(holder, bid, previousHolder). withdrawRefund() pays out the caller's refundable balance in native ETH, emits RefundWithdrawn, reverts with ZeroAmount when the caller has no refundable balance, and reverts with TransferFailed when the native transfer does not succeed. Views: holder() returns the current seat holder (address(0) before the first settled bid), topBid() returns the highest settled bid, pendingBidder() and pendingAmount() return the recorded pending bid, hasPendingBid() reports whether a pending bid exists, and refundOf(account) returns the amount currently available to account via withdrawRefund(). All bids stay inside the contract as native ETH; there is no receive() fallback, so ETH can only enter through requestBid(). Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

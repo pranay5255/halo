@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-empty-market-share-vault-r03",
+  "archetype": "rw-empty-market-share-vault",
+  "split": "realworld",
+  "contract_name": "NectarTierShareVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Vault Share Inflation or First-Depositor Attack"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-empty-market-share-vault-r03-nectartiersharevault",
+  "behavioral_spec": "Implement a minimal single-asset share vault for an ERC20 token with a tiered deposit fee schedule based on deposit size. Constructor takes token_ and feeSink_; it reverts ZeroAddress if either is the zero address. asset() returns token, feeSink() returns feeSink. feeBps(assets) returns 0 for assets below 1000, 10 for assets from 1000 up to below 1000000, and 25 for assets at least 1000000. totalAssets() returns the vault's token balance. totalShares() returns shares in circulation. balanceOf(account) returns account shares. convertToShares(assets) returns shares that would be minted for net assets after the tier fee at the current rate. deposit(assets) reverts ZeroAmount for zero assets, computes fee = assets * feeBps(assets) / 10000, net = assets - fee, pulls assets from the caller with transferFrom and reverts TransferFailed if it returns false, sends fee to feeSink and reverts TransferFailed if that transfer returns false, mints shares for the caller based on net, emits Deposited(account, assets, fee, shares), and returns minted shares; it reverts ZeroAmount if the computed minted shares are zero. redeem(shares) reverts ZeroAmount for zero shares and InsufficientShares when shares exceed the caller balance, computes assets at the current rate, reverts ZeroAmount if computed assets are zero, burns the caller shares, sends assets with transfer and reverts TransferFailed if false, emits Redeemed(account, shares, assets), and returns assets. The conversion uses a virtual share and asset offset so an empty vault gives convertToShares(400) greater than zero and a deposit of 1 unit mints at least one share. Integer division rounds down in both directions, and a sole depositor who redeems every share receives exactly the net assets deposited. Tokens sent directly to the vault outside deposit raise totalAssets and the value of existing shares; after 1 unit is deposited, 10000 tokens are sent directly to the vault, and a second account deposits 500 tokens, the second account must receive more than zero shares and redeeming all of those shares must return at least 98 percent of the 500 tokens. No share balance changes except through deposit and redeem. Constructor signature: constructor(address token_, address feeSink_).",
+  "corpus_role": "benchmark"
+}

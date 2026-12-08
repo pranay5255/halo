@@ -1,0 +1,17 @@
+{
+  "task_id": "rw-deflationary-token-pool-r01",
+  "archetype": "rw-deflationary-token-pool",
+  "split": "realworld",
+  "contract_name": "CragWeightedPool",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:rw-deflationary-token-pool-r01-cragweightedpool",
+  "behavioral_spec": "Implement a two-token pool that custodies two ERC20 assets and tracks each account's internal balance per asset whenever the account deposits or swaps. The constructor takes the two asset addresses and a per-account contribution cap, exposed through tokenA(), tokenB() and capPerAccount(). deposit(token, amount) accepts only one of the two pool assets: it reverts with ZeroAmount for a zero amount, UnknownToken for any other address, and CapExceeded when the caller's recorded contribution plus the requested amount would exceed capPerAccount; it then pulls amount tokens from the caller with transferFrom, reverting TransferFailed when the token call returns false, and credits the caller's internal balance for that asset with the number of tokens the pool actually received (the change in the pool's own token balance across the transfer), adds the same number to the caller's contribution counter, and emits Deposited(account, token, requested, credited). swap(tokenIn, amount) reverts with ZeroAmount for zero, UnknownToken for an asset outside the pool, and InsufficientBalance when the caller's internal balance of tokenIn is below amount; otherwise it subtracts amount from the caller's balance of tokenIn, adds amount to the caller's balance of the other pool asset, and emits Swapped(account, tokenIn, tokenOut, amount). withdraw(token, amount) reverts with ZeroAmount, UnknownToken and InsufficientBalance under the same conditions, then subtracts amount from the caller's internal balance of token and sends amount tokens to the caller with transfer, reverting TransferFailed when the token call returns false, and emits Withdrawn(account, token, amount). balanceOf(account, token) returns the internal balance of account for token and contributed(account) returns the contribution counter of account. Constructor signature: constructor(address tokenA_, address tokenB_, uint256 cap_).",
+  "corpus_role": "benchmark"
+}

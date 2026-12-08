@@ -1,0 +1,51 @@
+Implement a self-contained Solidity smart contract named `BrambleDepositDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotOwner();
+    error TokenNotAllowed(address token);
+    error ZeroAmount();
+    error UnknownRequest(bytes32 requestId);
+    error AlreadyExecuted(bytes32 requestId);
+    error NotRequester();
+    error TokenHasNoCode(address token);
+    error TransferFailed(address token);
+
+    event TokenWhitelisted(address indexed token, bool allowed);
+    event DepositRequested(bytes32 indexed requestId, address indexed requester, address token, uint256 amount);
+    event DepositExecuted(bytes32 indexed requestId, address indexed requester, address token, uint256 amount);
+
+    function setTokenAllowed(address token, bool allowed) external;
+    function requestDeposit(address token, uint256 amount) external returns (bytes32 requestId);
+    function executeDeposit(bytes32 requestId) external;
+    function isTokenAllowed(address token) external view returns (bool);
+    function depositBalanceOf(address user, address token) external view returns (uint256);
+    function pendingRequest(bytes32 requestId) external view returns (address requester, address token, uint256 amount, bool executed);
+}
+```
+
+Functional Specification:
+Implement a two-step token deposit desk. The deployer is the owner. setTokenAllowed(token, allowed) lets the owner whitelist or remove a token; it reverts with NotOwner when called by anyone else and emits TokenWhitelisted. requestDeposit(token, amount) records a pending deposit request for the caller: it reverts with TokenNotAllowed when the token is not whitelisted and with ZeroAmount when amount is zero; otherwise it stores the requester, token, and amount under a fresh request id derived from the caller, the token, and a per-caller counter, emits DepositRequested, and returns the id. executeDeposit(requestId) completes a recorded request: it reverts with UnknownRequest for an unknown id, with AlreadyExecuted when the request was already completed, with NotRequester when the caller is not the requester, with TokenHasNoCode when the token address carries no deployed code, and with TransferFailed when the low-level transferFrom call to the token fails or reports a false return; on success it marks the request executed, credits the requester's deposit balance for that token, and emits DepositExecuted. depositBalanceOf(user, token) returns the credited balance, isTokenAllowed(token) returns the whitelist flag, and pendingRequest(requestId) returns the recorded requester, token, amount, and executed flag. The desk pulls the tokens from the requester with a low-level call to the token's transferFrom. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

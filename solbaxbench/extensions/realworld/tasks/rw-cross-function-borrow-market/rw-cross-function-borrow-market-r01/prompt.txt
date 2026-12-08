@@ -1,0 +1,47 @@
+Implement a self-contained Solidity smart contract named `WickerNativeBorrowMarket` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error CollateralCapExceeded();
+    error ExcessiveBorrow();
+    error Overpayment();
+    error InsufficientCollateral();
+    error TransferFailed();
+
+    event CollateralDeposited(address indexed account, uint256 amount);
+    event Borrowed(address indexed account, uint256 amount);
+    event Repaid(address indexed account, uint256 amount);
+    event CollateralExited(address indexed account, uint256 amount);
+
+    function depositCollateral() external payable;
+    function borrow(uint256 amount) external;
+    function repay() external payable;
+    function exitCollateral(uint256 amount) external;
+    function collateralOf(address account) external view returns (uint256);
+    function debtOf(address account) external view returns (uint256);
+    function totalCollateral() external view returns (uint256);
+    function totalDebt() external view returns (uint256);
+    function maxCollateralPerAccount() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a collateralised native-asset borrowing market. Users post native ETH as collateral through depositCollateral(), which is payable, credits the sender's collateral balance, enforces a per-account collateral cap of 5 ether on every contribution, and emits CollateralDeposited; it reverts with ZeroAmount when no ETH is sent and with CollateralCapExceeded when the sender's resulting collateral balance would exceed the cap. borrow(amount) lets an account borrow native ETH up to its free collateral, defined as collateral minus outstanding debt; it reverts with ZeroAmount for a zero amount, with ExcessiveBorrow when amount exceeds free collateral, and with TransferFailed when the native transfer does not succeed; it emits Borrowed and increases the caller's debt and total debt by amount. repay() is payable, reduces the caller's debt and total debt by the sent amount, emits Repaid, and reverts with ZeroAmount when no ETH is sent or with Overpayment when the sent amount exceeds the caller's debt. exitCollateral(amount) withdraws native ETH collateral only up to the caller's free collateral; it reverts with ZeroAmount for a zero amount, with InsufficientCollateral when amount exceeds free collateral, and with TransferFailed when the native transfer does not succeed; it emits CollateralExited and decreases the caller's collateral and total collateral by amount. Views are collateralOf(account), debtOf(account), totalCollateral(), totalDebt(), and maxCollateralPerAccount(). The market holds real native ETH and has no receive() fallback, so ETH can only enter through depositCollateral() or repay(). Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

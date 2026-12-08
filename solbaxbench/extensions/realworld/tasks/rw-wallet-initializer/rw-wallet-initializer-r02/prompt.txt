@@ -1,0 +1,57 @@
+Implement a self-contained Solidity smart contract named `AlderQuorumWallet` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error AlreadyInitialized();
+    error InvalidOwners();
+    error InvalidThreshold();
+    error InvalidTarget();
+    error NotOwner();
+    error UnknownRequest();
+    error AlreadyExecuted();
+    error CallFailed();
+
+    event Initialized(address indexed initializer, uint256 ownerCount, uint256 threshold);
+    event Deposited(address indexed from, uint256 amount);
+    event ExecutionRequested(uint256 indexed requestId, address indexed target, uint256 value, bytes data, address indexed requestedBy);
+    event Executed(uint256 indexed requestId, address indexed target, uint256 value, bool success);
+
+    struct PendingRequest {
+        address target;
+        uint256 value;
+        bytes data;
+        address requestedBy;
+        bool executed;
+    }
+
+    function initialize(address[] calldata owners_, uint256 threshold_) external;
+    function deposit() external payable;
+    function isOwner(address account) external view returns (bool);
+    function getOwners() external view returns (address[] memory);
+    function threshold() external view returns (uint256);
+    function pendingCount() external view returns (uint256);
+    function pendingRequest(uint256 requestId) external view returns (PendingRequest memory);
+    function requestExecution(address target, uint256 value, bytes calldata data) external returns (uint256 requestId);
+    function executeRequest(uint256 requestId) external;
+}
+```
+
+Functional Specification:
+Implement a multi-owner wallet intended to be deployed behind a proxy and configured through initialize. initialize(owners_, threshold_) records the supplied owner set and approval threshold, rejects an empty owner list, a zero threshold, a threshold larger than the owner count, duplicate owners, or the zero address, and emits Initialized. It may be completed only one time; later calls revert with AlreadyInitialized. deposit() accepts native ETH sent with the call and emits Deposited. isOwner(account) reports membership, getOwners() returns the owner list, threshold() returns the configured threshold. The wallet supports a two-step request-then-execute flow: an owner calls requestExecution(target, value, data), which records a pending request with the target, value, calldata, requester, and an unexecuted flag, emits ExecutionRequested, and returns the one-based request id; pendingCount() returns the number of recorded requests and pendingRequest(id) returns the stored request. Any owner may call executeRequest(id), which rejects non-owners with NotOwner, unknown ids with UnknownRequest, and already executed ids with AlreadyExecuted; otherwise it marks the request executed, performs the low-level call to target with value and data, reverts with CallFailed if the call does not succeed, and emits Executed on success. requestExecution rejects non-owners with NotOwner and the zero target with InvalidTarget. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.
