@@ -261,5 +261,50 @@ class ConfigCheckEvidenceTest(unittest.TestCase):
             self.assertEqual(entry["unknown_keys"], [], mode_name)
 
 
+class G4InferenceReconciliationTest(unittest.TestCase):
+    """``configs/g4_inference.json`` describes serving; every pin it shares must match the single source of truth."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.settings = runtime.load_raw()
+        cls.serving = json.loads((ROOT / "configs" / "g4_inference.json").read_text(encoding="utf-8"))
+
+    def test_it_defers_to_the_shared_runtime_settings(self):
+        self.assertEqual(self.serving["single_source_of_truth"], "configs/runtime_settings.json")
+
+    def test_model_pins_agree(self):
+        self.assertEqual(self.serving["model"]["hf_id"], self.settings["model"]["model_name_or_path"])
+        self.assertEqual(self.serving["model"]["revision"], self.settings["model"]["model_revision"])
+        self.assertEqual(self.serving["server"]["image"], self.settings["model"]["vllm_image"])
+
+    def test_chat_template_agrees(self):
+        self.assertEqual(
+            self.serving["server"]["chat_template"], self.settings["template"]["vendored_chat_template"]
+        )
+        self.assertEqual(self.serving["server"]["chat_template_sha256"], self.settings["template"]["sha256"])
+
+    def test_thinking_modes_agree_on_budget_and_switch(self):
+        mapped = self.serving["mode_names"]
+        self.assertEqual(mapped, {"off": "thinking_off", "on_4096": "thinking_on_capped"})
+        for serving_name, mode_name in mapped.items():
+            mode = self.settings["modes"][mode_name]
+            served = self.serving["thinking_modes"][serving_name]
+            self.assertEqual(served["max_tokens"], mode["max_completion_length"], serving_name)
+            self.assertEqual(served["thinking_token_budget"], mode["thinking_token_budget"], serving_name)
+            self.assertEqual(
+                served["chat_template_kwargs"], {"enable_thinking": mode["enable_thinking"]}, serving_name
+            )
+
+    def test_sampling_agrees(self):
+        self.assertEqual(self.serving["sampling"]["pilot"]["top_p"], self.settings["rollout"]["top_p"])
+        self.assertEqual(self.serving["sampling"]["pilot"]["temperature"], self.settings["rollout"]["temperature"])
+        self.assertEqual(self.serving["sampling"]["pilot"]["n"], self.settings["rollout"]["num_generations"])
+        self.assertEqual(self.serving["sampling"]["eval"]["top_p"], self.settings["evaluation"]["top_p"])
+        self.assertEqual(
+            self.serving["sampling"]["eval"]["temperature"], self.settings["evaluation"]["temperature"]
+        )
+        self.assertEqual(self.serving["sampling"]["eval"]["seeds"], self.settings["evaluation"]["seeds"])
+
+
 if __name__ == "__main__":
     unittest.main()

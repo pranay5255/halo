@@ -1307,7 +1307,13 @@
         "server_token_ids": "return_token_ids (with logprobs: true, top_logprobs: 0)",
         "note": "Halo spells these in halo/environments/rollouts/engine_wire.py; the review note's \"return_tokens_as_token_ids\" is not a vLLM field and was not used."
       },
-      "trainer_render_limit": "halo/data/conversation.py chat_template_kwargs() passes only tools, reasoning_effort and clear_thinking to the offline render, so enable_thinking reaches vLLM at generation and the evaluator, but not the trainer render: thinking_on_capped stores reasoning_content to reproduce the thought block, and thinking_off is exact only for rollout/eval until G4 records the render delta as accepted."
+      "trainer_render_limit": "halo/data/conversation.py chat_template_kwargs() passes only tools, reasoning_effort and clear_thinking to the offline render, so enable_thinking reaches vLLM at generation and the evaluator, but not the trainer render: thinking_on_capped stores reasoning_content to reproduce the thought block, and thinking_off is exact only for rollout/eval until G4 records the render delta as accepted.",
+      "serving_settings_file": {
+        "path": "configs/g4_inference.json",
+        "role": "serving and infrastructure only (image, vLLM args, max_model_len, cost); defers to configs/runtime_settings.json for model pins, the two thinking modes and sampling",
+        "consistency_test": "tests/test_offline_grpo_config.py::G4InferenceReconciliationTest fails on drift",
+        "reconciled_values": "pilot top_p 0.95 (was 1.0), mode name map off->thinking_off / on_4096->thinking_on_capped"
+      }
     }
   }
 }

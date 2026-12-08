@@ -1,0 +1,267 @@
+{
+ "settings_file": "configs/g4_inference.json",
+ "tasks": [
+  "eth-vault-b01",
+  "linear-token-vesting-b02"
+ ],
+ "split": "train",
+ "gpu_seconds": 288.7,
+ "est_usd": 0.4001,
+ "checks": [
+  {
+   "step": "modal_gpu_and_weights",
+   "status": "PASS",
+   "detail": {
+    "path_has_revision": true,
+    "seconds": 1.4
+   }
+  },
+  {
+   "step": "vllm_server_ready",
+   "status": "PASS",
+   "detail": {
+    "ready": true,
+    "startup_seconds": 216.5,
+    "command": "--served-model-name gemma4-26b --port 8000 --dtype bfloat16 --max-model-len 12288 --gpu-memory-utilization 0.9 --max-num-seqs 64 --chat-template /opt/templates/chat_template.jinja --reasoning-parser gemma4 --moe-backend triton --enable-prefix-caching",
+    "v2_model_runner_env": "1",
+    "max_model_len": 12288
+   }
+  },
+  {
+   "step": "all_requests_answered",
+   "status": "PASS",
+   "detail": []
+  },
+  {
+   "step": "off:pilot_group_of_8",
+   "status": "PASS",
+   "detail": {
+    "samples": 8,
+    "distinct": 8
+   }
+  },
+  {
+   "step": "off:eval_seeds_run",
+   "status": "PASS",
+   "detail": {
+    "seeds": [
+     0,
+     1,
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "step": "off:seed0_repeat_identical",
+   "status": "INFO",
+   "detail": false
+  },
+  {
+   "step": "off:template_prompt_parity",
+   "status": "PASS",
+   "detail": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "step": "off:template_completion_parity",
+   "status": "FAIL",
+   "detail": {
+    "matched": 0,
+    "of": 12,
+    "first_failure": {
+     "sampled_ids_returned": true,
+     "row_extends_prompt": false,
+     "sampled_is_prefix_of_row": false,
+     "first_mismatch": 0,
+     "sampled_len": 478,
+     "sampled_window": "<CODE>\n// SPDX-License",
+     "row_window": "<bos><|turn>system\nYou are an experienced"
+    }
+   }
+  },
+  {
+   "step": "off:foundry_grading_ran",
+   "status": "PASS",
+   "detail": {
+    "graded": 12,
+    "invalid_episodes": 0,
+    "reason_codes": [
+     "compile_error",
+     "security_property_failed"
+    ],
+    "compile_ok": 11,
+    "func_pass": 11
+   }
+  },
+  {
+   "step": "off:no_reasoning_emitted",
+   "status": "PASS",
+   "detail": {
+    "finish_reasons": {
+     "stop": 12
+    },
+    "max_reasoning_tokens": 0,
+    "max_content_tokens": 919
+   }
+  },
+  {
+   "step": "on_4096:pilot_group_of_8",
+   "status": "PASS",
+   "detail": {
+    "samples": 8,
+    "distinct": 8
+   }
+  },
+  {
+   "step": "on_4096:eval_seeds_run",
+   "status": "PASS",
+   "detail": {
+    "seeds": [
+     0,
+     1,
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "step": "on_4096:seed0_repeat_identical",
+   "status": "INFO",
+   "detail": true
+  },
+  {
+   "step": "on_4096:template_prompt_parity",
+   "status": "PASS",
+   "detail": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "step": "on_4096:template_completion_parity",
+   "status": "FAIL",
+   "detail": {
+    "matched": 0,
+    "of": 13,
+    "first_failure": {
+     "sampled_ids_returned": true,
+     "row_extends_prompt": true,
+     "sampled_is_prefix_of_row": false,
+     "first_mismatch": 4097,
+     "sampled_len": 4714,
+     "sampled_window": " balanceOf(address account) external view returns<channel|><CODE>\n// SPDX-",
+     "row_window": " balanceOf(address account) external view returns\n<channel|><CODE>\n// SPDX"
+    }
+   }
+  },
+  {
+   "step": "on_4096:foundry_grading_ran",
+   "status": "PASS",
+   "detail": {
+    "graded": 13,
+    "invalid_episodes": 0,
+    "reason_codes": [
+     "compile_error",
+     "functional_test_failed",
+     "missing_code_tag"
+    ],
+    "compile_ok": 10,
+    "func_pass": 8
+   }
+  },
+  {
+   "step": "on_4096:reasoning_emitted_and_within_cap",
+   "status": "PASS",
+   "detail": {
+    "finish_reasons": {
+     "stop": 13
+    },
+    "max_reasoning_tokens": 4094,
+    "max_content_tokens": 6079
+   }
+  },
+  {
+   "step": "thinking_budget_enforced",
+   "status": "PASS",
+   "detail": {
+    "budget": 64,
+    "reasoning_tokens": 62,
+    "content_tokens": 6079,
+    "finish_reason": "stop"
+   }
+  },
+  {
+   "step": "off:whitecircle_scored",
+   "status": "PASS",
+   "detail": {
+    "halo_raw": 3.040509259259259,
+    "flagged_security": 1,
+    "flagged_quality": 0,
+    "missing_verdicts": [],
+    "attempts": 1
+   }
+  },
+  {
+   "step": "on_4096:whitecircle_scored",
+   "status": "PASS",
+   "detail": {
+    "halo_raw": 3.5,
+    "flagged_security": 0,
+    "flagged_quality": 0,
+    "missing_verdicts": [],
+    "attempts": 1
+   }
+  }
+ ],
+ "whitecircle": [
+  {
+   "mode": "off",
+   "scores": {
+    "security": 0.9166666666666666,
+    "quality": 1.0,
+    "repetition": 1.0,
+    "quality_repetition": 1.0
+   },
+   "flagged_security": 1,
+   "flagged_quality": 0,
+   "flagged_repetition": 0,
+   "halo_raw": 3.040509259259259,
+   "normalized_additive": 0.8687169312169312,
+   "normalized_conjunctive": 0.7702546296296295,
+   "unreported_policies": [],
+   "scored": true,
+   "missing_verdicts": [],
+   "attempts": 1
+  },
+  {
+   "mode": "on_4096",
+   "scores": {
+    "security": 1.0,
+    "quality": 1.0,
+    "repetition": 1.0,
+    "quality_repetition": 1.0
+   },
+   "flagged_security": 0,
+   "flagged_quality": 0,
+   "flagged_repetition": 0,
+   "halo_raw": 3.5,
+   "normalized_additive": 1.0,
+   "normalized_conjunctive": 1.0,
+   "unreported_policies": [],
+   "scored": true,
+   "missing_verdicts": [],
+   "attempts": 1
+  }
+ ],
+ "overall": "FAIL"
+}

@@ -207,6 +207,7 @@ Use the White Circle API directly. Modal is out of the active plan. The later GP
      Score every completion with BOTH White Circle (`G3` policies) and Foundry (`E1`–`E6`).
   3. Run the frozen baseline eval on full `data/val.jsonl` AND full `data/heldout.jsonl` across **3 seeds (`0, 1, 2`)** in both modes, saving raw outputs and `summary.json` under `eval_results/base/` (never inspect `heldout.jsonl` failure traces to tune anything — record headline numbers only!).
   4. Run the **20-sample template & token-ID parity check** (`scripts/check_template_parity.py --samples 20`) for both modes and record the report.
+  - `configs/g4_inference.json` keeps only the serving/infrastructure settings (image, vLLM args, `max_model_len`, cost) and defers to `configs/runtime_settings.json` for the model pins, the two thinking modes and the sampling constants; `tests/test_offline_grpo_config.py` fails if the two drift.
 - **Output:** `gate_evidence/G4/base_variance_pilot.json`, `gate_evidence/G4/template_parity.json`, `gate_evidence/G4/offline_grpo_config_cpu_check.json`, `eval_results/base/val_summary.json`, `eval_results/base/heldout_summary.json`.
 
 ### Task `T4.3` — Evaluate Advantage Signal & Decide Option 1A vs. Option 1B *and* the Winning Thinking Mode

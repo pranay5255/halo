@@ -324,7 +324,7 @@ class HarnessExclusionTest(unittest.TestCase):
         self.assertTrue(breakdown.dropped)
         self.assertEqual(breakdown.harness_failure, "whitecircle_unscored")
 
-    def test_harness_failed_completions_leave_the_group_uncored(self):
+    def test_harness_failed_completions_leave_the_group_unscored(self):
         target = group(self.task, 8)
         # Six valid completions with real spread (three pass every functional test, three pass none), two harness
         # faults: the faults must vanish from the group, and nothing must be scored 0.0 in their place.

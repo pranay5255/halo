@@ -1,6 +1,6 @@
 {
   "schema_version": "solbaxbench.g4_inference.v1",
-  "purpose": "One source of truth for every G4+ generation: the infra smoke, the T4.2 pilot and baseline, TI-1 rollouts and eval_solbaxbench.py read these values instead of carrying their own.",
+  "purpose": "Serving and infrastructure settings for the G4 smoke, the T4.2 pilot and the TI-1 rollouts. Model pins, the two pinned thinking modes and the sampling constants live in configs/runtime_settings.json, the single source of truth: this file must agree with it, and tests/test_offline_grpo_config.py fails when they drift.",
   "model": {
     "hf_id": "google/gemma-4-26B-A4B-it",
     "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
@@ -15,19 +15,31 @@
     "chat_template": "configs/templates/gemma4-reasoning-effort.jinja",
     "chat_template_sha256": "f798c1d688e85e062db91c7111f19c0e0eaeff57d2310a4da7f0d5b64ef5a798",
     "chat_template_source": "halo-private jinja-templates/gemma4/gemma4-reasoning-effort.jinja (Halo's Gemma 4 RL template, the file Halo's trainer renders with)",
-    "vllm_args": ["--reasoning-parser", "gemma4", "--moe-backend", "triton", "--enable-prefix-caching"],
+    "vllm_args": [
+      "--reasoning-parser",
+      "gemma4",
+      "--moe-backend",
+      "triton",
+      "--enable-prefix-caching"
+    ],
     "max_num_seqs": 64,
     "gpu_memory_utilization": 0.9,
-    "env": {"VLLM_SERVER_DEV_MODE": "0"}
+    "env": {
+      "VLLM_SERVER_DEV_MODE": "0"
+    }
   },
   "thinking_modes": {
     "off": {
-      "chat_template_kwargs": {"enable_thinking": false},
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
       "thinking_token_budget": null,
       "max_tokens": 6144
     },
     "on_4096": {
-      "chat_template_kwargs": {"enable_thinking": true},
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      },
       "thinking_token_budget": 4096,
       "max_tokens": 8192
     }
@@ -35,10 +47,52 @@
   "selected_thinking_mode": null,
   "selected_thinking_mode_note": "Chosen in G4 T4.3 from the pilot and then frozen for G5-G8 rollouts, training renders and eval_command alike.",
   "sampling": {
-    "pilot": {"temperature": 1.0, "top_p": 1.0, "n": 8, "note": "GRPO sampling; TI-1 lists top_p 0.95, reconcile before G5"},
-    "eval": {"temperature": 0.6, "top_p": 0.95, "seeds": [0, 1, 2]}
+    "pilot": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "n": 8,
+      "note": "GRPO sampling; aligned with TI-1 and configs/runtime_settings.json rollout_top_p 0.95"
+    },
+    "eval": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "note": "pilot top_p must equal rollout.top_p and eval must equal evaluation in configs/runtime_settings.json"
   },
-  "parser": {"module": "scripts/prompt_contract.py", "function": "extract_submission", "allowed_imports": ["./IContract.sol"]},
-  "grader": {"module": "scripts/foundry_grader.py", "solc": "0.8.24"},
-  "whitecircle": {"send": "final answer content only, never the reasoning", "policy_ids": "gate_evidence/G3/policy_ids.json"}
+  "parser": {
+    "module": "scripts/prompt_contract.py",
+    "function": "extract_submission",
+    "allowed_imports": [
+      "./IContract.sol"
+    ]
+  },
+  "grader": {
+    "module": "scripts/foundry_grader.py",
+    "solc": "0.8.24"
+  },
+  "whitecircle": {
+    "send": "final answer content only, never the reasoning",
+    "policy_ids": "gate_evidence/G3/policy_ids.json"
+  },
+  "single_source_of_truth": "configs/runtime_settings.json",
+  "mode_names": {
+    "off": "thinking_off",
+    "on_4096": "thinking_on_capped"
+  },
+  "pins_from": {
+    "model.hf_id": "model.model_name_or_path",
+    "model.revision": "model.model_revision",
+    "server.image": "model.vllm_image",
+    "server.chat_template": "template.vendored_chat_template",
+    "server.chat_template_sha256": "template.sha256",
+    "thinking_modes.off": "modes.thinking_off",
+    "thinking_modes.on_4096": "modes.thinking_on_capped",
+    "sampling.pilot": "rollout (temperature, top_p, num_generations)",
+    "sampling.eval": "evaluation (temperature, top_p, seeds)"
+  }
 }
