@@ -22,3 +22,12 @@ checkpoint-*/
 *.safetensors
 *.parquet
 *.tar.gz
+
+# Large raw rollout / token-ID dumps (keep compact summaries & manifests in git; stay well below Halo's 10 MB/file & 100 MB/repo limits)
+eval_results/**/*_raw.jsonl
+eval_results/**/parity_fixtures_*.jsonl
+eval_results/base/val/
+eval_results/base/heldout/
+eval_results/base/*_graded.jsonl
+data/offline_grpo_*.jsonl
+

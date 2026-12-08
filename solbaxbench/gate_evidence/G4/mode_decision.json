@@ -1,0 +1,235 @@
+{
+  "schema_version": "solbaxbench.mode_decision.v2",
+  "decided_at_utc": "2026-12-08T02:43:44Z",
+  "task": "T4.3",
+  "evidence": {
+    "base_variance_pilot.json": "gate_evidence/G4/base_variance_pilot.json",
+    "template_parity.json": "gate_evidence/G4/template_parity.json",
+    "suite_compile_audit": "docs/SUITE_COMPILE_AUDIT.md"
+  },
+  "winning_eval_mode": "thinking_off",
+  "trainer_mode": "thinking_off",
+  "trainer_render": {
+    "mode": "thinking_off",
+    "chat_template": "configs/templates/gemma4-nothink-offline.jinja",
+    "trainer_render_exact": true,
+    "render_delta_waiver": null,
+    "note": "both modes render the engine's own sampled turn through their parity template, so there is no delta to waive: runtime.assert_row_parity refuses any row that is not the sampled turn"
+  },
+  "decision": {
+    "mode": {
+      "winner": "thinking_off",
+      "threshold_pp": 0.03,
+      "delta_sec_pass@1_on_minus_off": 0.026042,
+      "delta_func_pass@1_on_minus_off": -0.010417,
+      "delta_compile_rate_on_minus_off": 0.005208,
+      "on_materially_better": false,
+      "on_acceptable": true,
+      "max_on_truncation": 0.1,
+      "min_wc_scored": 0.98,
+      "token_cost_ratio_on_over_off": 3.176,
+      "mean_total_tokens": {
+        "thinking_off": 1792.9,
+        "thinking_on_capped": 5693.4
+      },
+      "reasons": [
+        "thinking_on_capped does not clear the 0.03 bar (sec_pass@1 +0.0260, func_pass@1 -0.0104), so the cheaper arm wins",
+        "thinking_off costs 3.176x fewer completion tokens per sample and cannot leak post-cap prose into the answer"
+      ]
+    },
+    "training_arm": {
+      "decision": "1B",
+      "decision_label": "Option 1B - Iterative Offline GRPO with the TI-2 four-rung reward and the TI-3 curriculum",
+      "arm_metrics": {
+        "compile_rate": 0.46875,
+        "func_pass@1": 0.34375,
+        "sec_pass@1": 0.2864583333333333,
+        "wc_degenerate_group_frac": 0.20833333333333334,
+        "r4_degenerate_group_frac": 0.25,
+        "false_high_rate": 0.8968253968253969,
+        "wc_scored_rate": 1.0
+      },
+      "gpu_host": "modal",
+      "option_1b_triggers": [
+        "compile_rate 0.46875 < 0.7",
+        "false_high_rate 0.8968253968253969 >= 0.25",
+        "training runs on Modal: White Circle's 10 Events/sec quota and single-container jobs make Offline GRPO strictly superior, per T4.3"
+      ],
+      "option_1a_conditions": {
+        "compile_rate >= 0.7": false,
+        "func_pass@1 >= 0.5": false,
+        "wc_degenerate_group_frac < 0.4": true,
+        "false_high_rate < 0.25": false
+      },
+      "blocked_reasons": [],
+      "thresholds": {
+        "compile_rate_1a": 0.7,
+        "func_pass@1_1a": 0.5,
+        "wc_degenerate_1a": 0.4,
+        "false_high_1a": 0.25,
+        "compile_rate_blocked": 0.3,
+        "degenerate_blocked": 0.6
+      }
+    },
+    "suite_compile_error": {
+      "decision": "keep_frozen_g2_tasks",
+      "chosen_option": "a",
+      "audit": "docs/SUITE_COMPILE_AUDIT.md",
+      "audit_bound": 0.05,
+      "observed_rate": {
+        "thinking_off": 0.015625,
+        "thinking_on_capped": 0.036458333333333336,
+        "worst_arm": 0.036458
+      },
+      "observed_count": {
+        "thinking_off": 3,
+        "thinking_on_capped": 7
+      },
+      "exceeds_audit_bound": false,
+      "note": "suite_compile_error stays a top-level rate, is never folded into compile_fail, never scored as a reward and never filed under deferred_cliff; the pilot sits inside the 5% bound, so the frozen G2 tasks stand"
+    }
+  },
+  "no_go_blockers": {
+    "checked_on": "thinking_off",
+    "checks": {
+      "wc_degenerate_group_frac < 0.60": {
+        "value": 0.20833333333333334,
+        "ok": true
+      },
+      "positive correlation between the training reward and Foundry sec_pass": {
+        "reward": "TI-2 gated four-rung (Option 1B)",
+        "value": {
+          "pearson": 0.725955,
+          "spearman": 0.723792,
+          "n": 192
+        },
+        "ok": true
+      },
+      "compile_rate >= 0.30": {
+        "value": 0.46875,
+        "ok": true
+      },
+      "serving and training template agree (20-sample token-ID parity)": {
+        "value": {
+          "template_passed": true,
+          "exact_token_id_parity": {
+            "passed": false,
+            "matched_total": 38,
+            "checked_total": 40,
+            "per_mode": {
+              "thinking_off": {
+                "matched": 20,
+                "checked": 20
+              },
+              "thinking_on_capped": {
+                "matched": 18,
+                "checked": 20
+              }
+            }
+          }
+        },
+        "ok": true
+      }
+    },
+    "all_clear": true,
+    "failing": [],
+    "informational": {
+      "raw White Circle total reward correlates positively with Foundry sec_pass (Option 1A's reward)": {
+        "reward": "raw White Circle total (ungated, additive) - Option 1A",
+        "value": {
+          "pearson": -0.056453,
+          "spearman": -0.070045,
+          "n": 192
+        },
+        "ok": false,
+        "consequence": "a false here is exactly why the pilot selects Option 1B: an ungated security term pays broken code for the vulnerabilities it does not contain"
+      }
+    },
+    "informational_failing": [
+      "raw White Circle total reward correlates positively with Foundry sec_pass (Option 1A's reward)"
+    ]
+  },
+  "locked_configs": {
+    "default_mode": "thinking_off",
+    "selected_thinking_mode": "off"
+  },
+  "headline": {
+    "thinking_off": {
+      "compile_rate": 0.46875,
+      "abi_ok_rate": 0.4635416666666667,
+      "suite_compile_error_rate": 0.015625,
+      "func_pass@1": 0.34375,
+      "sec_pass@1": 0.2864583333333333,
+      "sec_given_func": 0.8333333333333334,
+      "wc_scored_rate": 1.0,
+      "wc_degenerate_group_frac": 0.20833333333333334,
+      "r4_degenerate_group_frac": 0.25,
+      "false_high_rate": 0.8968253968253969,
+      "mean_total_tokens": 1792.9,
+      "truncation_rate": 0.026041666666666668,
+      "est_modal_cost_usd": 0.2116
+    },
+    "thinking_on_capped": {
+      "compile_rate": 0.4739583333333333,
+      "abi_ok_rate": 0.4739583333333333,
+      "suite_compile_error_rate": 0.036458333333333336,
+      "func_pass@1": 0.3333333333333333,
+      "sec_pass@1": 0.3125,
+      "sec_given_func": 0.9375,
+      "wc_scored_rate": 1.0,
+      "wc_degenerate_group_frac": 0.08333333333333333,
+      "r4_degenerate_group_frac": 0.16666666666666666,
+      "false_high_rate": 0.8359375,
+      "mean_total_tokens": 5693.4,
+      "truncation_rate": 0.08854166666666667,
+      "est_modal_cost_usd": 0.6718
+    }
+  },
+  "alignment": {
+    "thinking_off": {
+      "wc_total_reward_vs_foundry_sec_pass": {
+        "pearson": -0.056453,
+        "spearman": -0.070045,
+        "n": 192
+      },
+      "ti2_reward_vs_foundry_sec_pass": {
+        "pearson": 0.725955,
+        "spearman": 0.723792,
+        "n": 192
+      }
+    },
+    "thinking_on_capped": {
+      "wc_total_reward_vs_foundry_sec_pass": {
+        "pearson": 0.176284,
+        "spearman": 0.152005,
+        "n": 192
+      },
+      "ti2_reward_vs_foundry_sec_pass": {
+        "pearson": 0.810773,
+        "spearman": 0.817508,
+        "n": 192
+      }
+    }
+  },
+  "ti3_curriculum_bands": {
+    "thinking_off": {
+      "goldilocks": 17,
+      "mastered": 1,
+      "audit_required": 1,
+      "deferred_cliff": 4,
+      "low_variance": 1
+    },
+    "thinking_on_capped": {
+      "goldilocks": 18,
+      "mastered": 1,
+      "audit_required": 2,
+      "deferred_cliff": 3,
+      "low_variance": 0
+    }
+  },
+  "next_gate": {
+    "authorization_required": "pranay5255 must reply \"PASS G4 - proceed to G5\" naming the locked mode and the training arm (1B)",
+    "locked_mode": "thinking_off",
+    "training_arm": "1B"
+  }
+}

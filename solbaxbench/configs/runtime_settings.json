@@ -75,10 +75,10 @@
       }
     }
   },
-  "default_mode": "thinking_on_capped",
+  "default_mode": "thinking_off",
   "modes": {
     "thinking_on_capped": {
-      "label": "Capped thinking (default): 4096 thinking tokens then 4096 visible answer tokens",
+      "label": "Capped thinking (G4 A/B arm): 4096 thinking tokens then 4096 visible answer tokens",
       "enable_thinking": true,
       "chat_template": "configs/templates/gemma4-think-capped-offline.jinja",
       "force_chat_template": true,

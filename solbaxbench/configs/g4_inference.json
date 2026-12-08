@@ -59,8 +59,8 @@
       "chat_template": "configs/templates/gemma4-think-capped-offline.jinja"
     }
   },
-  "selected_thinking_mode": null,
-  "selected_thinking_mode_note": "Chosen in G4 T4.3 from the pilot and then frozen for G5-G8 rollouts, training renders and eval_command alike.",
+  "selected_thinking_mode": "off",
+  "selected_thinking_mode_note": "thinking_off won the G4 24x8 A/B pilot (gate_evidence/G4/mode_decision.json) and is frozen for G5-G8 rollouts, training renders and eval_command alike. A single-arm deployment serves configs/templates/gemma4-nothink-offline.jinja.",
   "sampling": {
     "pilot": {
       "temperature": 1.0,
