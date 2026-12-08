@@ -1,311 +1,353 @@
-# SolBaxBench: teaching Gemma 4 to write Solidity that survives its own exploit tests
+# SolBaxBench writeup: fact sheet (chronological)
 
-**White Circle Halo Competition · track `ft-gemma` · model `google/gemma-4-26B-A4B-it` @ `4d7ae498`**
-Team lead: @pranay5255 · Partner platforms: Modal, White Circle, Lovable
+This file holds **facts, artifacts and writing prompts only**. The narrative is written by the author.
+Rules for this file:
+- One entry per step, in the order it happened. Times are UTC.
+- **Facts** are measured values with the file they come from. Nothing interpretive goes there.
+- **Hypotheses** are labelled as such and say what would confirm them.
+- **Writing prompts** are questions for the author, not drafted text.
+- Append new entries at the end; never delete an entry. Fill `⟨pending⟩` only from the named evidence.
 
-> Status: draft, written during G6. Every number below comes from a file in `gate_evidence/` or
-> `eval_results/`, named next to it. Numbers marked **⟨G7⟩** are filled from the frozen 3-seed held-out
-> evaluation and nothing else. Validation numbers are used for checkpoint selection and are reported as
-> such, never as the headline.
-
----
-
-## TL;DR
-
-- **Problem.** Models write Solidity that compiles badly and, when it works, can still be drained.
-  In our 4-model shootout every model compiled under 50% of the time (best: Gemma 4 at 47.6%).
-- **Benchmark.** SolBaxBench: 184 single-contract tasks across 26 contract families and 12
-  vulnerability classes, split by family (18 train / 2 validation / 6 held-out). Every task ships a
-  functional test suite, a hidden suite of **exploit-style security properties**, and two reference
-  contracts: a secure one that passes everything and a vulnerable control that passes the functional
-  tests but fails the security properties.
-- **Reward.** A 4-rung ladder: format → compiles + ABI → partial functional pass → White Circle
-  security credit, **gated on functional success**. The gate matters: White Circle's raw score alone
-  correlates at r = −0.06 with Foundry's security verdict; the gated reward correlates at r = 0.73.
-- **Training.** Halo Offline GRPO on Modal, in rounds, with an audit-safe difficulty curriculum that
-  never confuses a broken task with a hard one and never punishes the model for harness noise.
-- **Result so far (validation, 3 seeds, 54 samples).** Base 9.3% `sec_pass@1` → **37.0%** after one
-  round of full fine-tuning (`func_pass@1` 9.3% → 38.9%, compile 29.6% → 57.4%).
-  **Held-out: ⟨G7⟩.**
-- **The most useful thing we learned** came from a failed run: a LoRA round that looked healthy on every
-  training metric made the model ramble past the token cap on 59% of validation prompts. Training-time KL
-  could not see it; only generation-time evaluation could. The fix (per-completion loss weighting,
-  best-completion emphasis, one epoch per round) removed it.
+Track `ft-gemma` · model `google/gemma-4-26B-A4B-it` @ `4d7ae4984b7db7de8f8457170b3f1a419ee76d52` ·
+Halo base commit `70cd62be9e925056afac9b8fa005bb72573079f8` · team lead @pranay5255.
+Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 
 ---
 
-## 1. Why this problem
+## Checklist: what the published writeup must cover (from `competition/submission.yaml`)
 
-Smart contracts are immutable programs holding money. A model that writes a working escrow with a
-reentrancy bug is worse than one that fails to compile: the bug ships. We wanted a model that improves
-on both axes at once, writing contracts that work **and** resist the exploit a reviewer would try first,
-without ever showing it the exploit tests.
+- [ ] What you did and why · [ ] Method · [ ] Results · [ ] How to reproduce
+- [ ] Third-party materials · [ ] Team lead (`Team lead: @handle`) · [ ] "Platforms used" section
+      (every platform in `partner_tracks`: what ran there, how much, why)
+- [ ] The X post links the writeup; the writeup is readable without signing in (HF Space or Lovable)
 
-## 2. SolBaxBench
+---
 
-| | Train | Validation | Held-out |
-|---|---:|---:|---:|
-| Contract families | 18 | 2 | 6 |
-| Tasks | 125 | 18 | 41 |
-| Used for | gradient updates | checkpoint selection | final measurement only |
+## E01 · 2026-12-06 18:14 · G0: competition setup
 
-- **Splits are by family, not by task.** Held-out families (cross-chain relayer, margin manager,
-  meta-transaction forwarder, orderbook escrow, NFT staking rewards, binary market vault) never appear
-  in training, calibration or model selection. `splits/archetype_split.json`.
-- **Each task** is a behavioural spec plus an exact interface. The model writes one self-contained
-  `^0.8.24` contract; inline assembly is rejected.
-- **Dual-reference gold gate (G2).** A task is admitted only if its secure reference passes the
-  functional and security suites and its vulnerable control passes the functional suite but **fails**
-  the security suite. Every security property is therefore known to catch a real, working-but-exploitable
-  implementation. `gate_evidence/G2/gold_gate_report.json`.
-- **12 vulnerability classes:** reentrancy/CEI, access control, precision loss and rounding, unsafe
-  casts, signature replay, vault share inflation, unchecked calls and ERC20 returns, DoS by unbounded
-  loops, oracle manipulation, fee-on-transfer accounting, weak randomness, unprotected initializers.
-- **Primary metric `sec_pass@1`:** compiles, matches the ABI, passes every functional test **and**
-  every frozen security property. Toolchain failures are invalid episodes, excluded from denominators.
+**Facts**
+- Halo checkout `pranay5255/halo-private`, branch `work` from Halo's `competition` branch; public fork
+  `pranay5255/halo`; competition GitHub App installed on both.
+- Credits recorded: White Circle $500, Baseten $100, Mistral $100, OpenAI $100.
+- Toolchain: Foundry with offline solc 0.8.24, `whitehalo==1.3.0`.
 
-## 3. Reward design
+**Artifacts** `gate_evidence/G0/competition_scope.json`, `halo_setup_manifest.json`, `toolchain_report.json`
 
-### 3.1 The security firewall
-Training never reads, compiles or runs `SecurityProperties.t.sol`. The reward sees only the build,
-the ABI check, the functional suite and White Circle's policy verdicts. The exploit tests are the exam,
-not the textbook.
+**Writing prompts**
+- Why Solidity security as the post-training target, and why now?
+- Who is this for: auditors, protocol developers, or model builders?
 
-### 3.2 The 4-rung ladder (`scripts/score_offline_grpo_solbax.py`)
+---
 
-| Rung | Condition | Reward |
-|---|---|---|
-| 0 | truncated, no or several `<CODE>` blocks, inline assembly | 0.00 |
-| 1 | compiles with solc 0.8.24 and matches the required ABI | 0.25 |
-| 2 | partial functional pass | 0.25 + 0.50 × passed/total |
-| 3 | functional pass > 0 | + 1.25 × (passed/total) × White Circle security score (max 2.00) |
+## E02 · 2026-12-06 21:19 · G1: task contract and family split
 
-Partial functional credit keeps advantages informative when no completion in a group passes every test.
-The gate means broken code earns **zero** security credit.
+**Facts**
+- 26 contract families split **by family**: 18 train, 2 validation, 6 held-out.
+- Validation families: `dutch-auction`, `yield-bearing-share-vault`.
+- Held-out families: `bonded-binary-market-vault`, `cross-chain-message-relayer`,
+  `delegated-meta-transaction-forwarder`, `liquidatable-margin-manager`, `orderbook-settlement-escrow`,
+  `staked-nft-reward-distributor`.
+- 12 vulnerability classes; every class is covered by the training families.
+- Task format: behavioural spec + exact interface → one self-contained `^0.8.24` contract; inline
+  assembly rejected; only `./IContract.sol` may be imported.
+- Primary metric `sec_pass@1` = compiles ∧ ABI match ∧ all functional tests ∧ all security properties.
+  Toolchain failures are invalid episodes, excluded from denominators.
 
-### 3.3 Calibrating White Circle (G3)
-We wrote 17 Solidity policies (12 security, 4 quality, 1 repetition) and calibrated them on 20
-reference contracts and 10 adversarial negatives from train and validation only.
+**Artifacts** `splits/archetype_split.json`, `gate_evidence/G1/split_freeze.json`, `grade_schema.json`
 
-| Calibration round | False positives on secure code | Vulnerable controls flagged | Change |
+**Writing prompts**
+- Why split by family rather than by task? What would a task-level split have hidden?
+- How would you explain `sec_pass@1` to a reader who has never written a Foundry test?
+
+---
+
+## E03 · 2026-12-07 (synthesis finished 00:49; PASS 15:15) · G2: benchmark synthesis and gold gate
+
+**Facts**
+- 184 tasks admitted: 125 train, 18 validation, 41 held-out; 0 dropped at the gold gate.
+- Each task has: spec, interface, `ReferenceSecure.sol`, `ReferenceControl.sol`, `Functional.t.sol`,
+  `SecurityProperties.t.sol`.
+- Gold gate per task: secure reference passes functional and security suites; vulnerable control passes
+  functional and **fails** security.
+- Generators: OpenAI gpt-6.1-terra, OpenAI gpt-5.4, Mistral mistral-large-4-0,
+  deepseek-v4-1-flash (via Mistral), local Codex.
+- Metered synthesis spend: $18.17 over 459 calls (lower bound: early batches were not metered).
+- Within-benchmark de-duplication: Jaccard limit 0.65 across all admitted packages.
+
+**Artifacts** `gate_evidence/G2/gold_gate_report.json`, `synthesis_summary.json`,
+`synthesis_cost_reconciliation.json`, `tasks/`
+
+**Writing prompts**
+- What does the vulnerable control buy you that a single reference cannot?
+- How did you stop generated tasks from leaking the answer in the spec (forbidden-word lint)?
+- How much would you trust LLM-written tests, and what does the gold gate rule out?
+
+---
+
+## E04 · 2026-12-07 15:20 → 2026-12-08 02:21 · G3: White Circle policies and calibration
+
+**Facts**
+- 17 policies: 12 security, 4 quality, 1 repetition. Calibrated on 20 reference contracts and 10
+  adversarial negatives from train and validation only.
+
+| Round | False positives on secure code | Vulnerable controls flagged | Change |
 |---|---:|---:|---|
-| 1 | 33% | 100% | three over-broad rules |
-| 2 | 10% | 100% | reentrancy, vault, fee-on-transfer and off-task rules scoped |
-| 3 | **0%** | **100%** | precision-loss truncation whitelisted |
+| 1 | 33.3% | 100% | three over-broad rules |
+| 2 | 10.0% | 100% | reentrancy, vault, fee-on-transfer, off-task rules scoped |
+| 3 | 0.0% | 100% | precision-loss truncation whitelisted |
 
-`gate_evidence/G3/wc_calibration_report.json`. The measured quota (10 Events/sec, 9 events per
-completion, about 1.1 completions/s) is why we train offline: live scoring would leave four GPUs idle.
+- Final: recall 10/10 on controls, 0/10 false positives, 9/10 adversarial negatives rejected by the
+  quality or repetition policies. Latency p50 0.42 s, p95 0.46 s.
+- Quota: 10 Events/sec; 9 events per completion (3 requests × 3 events) → max ~1.11 completions/s.
 
-### 3.4 Why the gate is not optional (G4)
-On 192 base completions (`gate_evidence/G4/mode_decision.json`):
+**Artifacts** `gate_evidence/G3/wc_calibration_report.json`, `quota_probe.json`, `policy_ids.json`,
+`policies/solidity_policies.json`
 
-| Reward | Correlation with Foundry `sec_pass` (Pearson / Spearman) |
-|---|---|
-| White Circle total, ungated | −0.06 / −0.07 |
-| 4-rung gated reward | **0.73 / 0.72** |
-
-Ungated, a non-compiling contract with no visible vulnerable pattern looks "secure": 90% of the broken
-completions (not compiling, or not passing every functional test) still collected near-maximum White
-Circle credit. The policy model judges intent and patterns well; it
-cannot know whether the code runs. Gating it on functional success turns it from noise into signal.
-
-## 4. Training: iterative Offline GRPO with a clean curriculum
-
-Each round: **(A)** sample 8 completions per train prompt from the current checkpoint on one H200,
-**(B)** score them on CPU with Foundry and White Circle, **(C)** sort prompt groups into curriculum
-buckets, **(D)** run Halo's `OfflineGRPOTrainer` on four H200s, **(E)** evaluate on validation only.
-
-### 4.1 The curriculum buckets
-Evaluated in this order, so a group lands in exactly one:
-
-1. **`audit_required`.** Any completion hit a test-suite compile error, or half the group was lost to
-   harness faults. This is a problem with the task, not the model: excluded and logged, never called hard.
-2. **`mastered`.** Every valid completion passes every functional test with a perfect security score.
-3. **`deferred_cliff`.** Nothing compiles and nothing partially passes. Excluded now, **re-sampled next
-   round** from the improved checkpoint so tasks can graduate.
-4. **`goldilocks`.** Reward standard deviation ≥ 0.05: the only groups that carry a learning signal.
-5. **`low_variance`.** Everything scored the same without being mastered or a cliff.
-
-Harness and infrastructure failures (Foundry timeout, unscored White Circle call, vLLM error) are
-**removed from the group, never scored 0**. A group that falls below 4 valid completions is dropped whole.
-
-### 4.2 What the curriculum did
-
-| Run | Groups | Goldilocks | Mastered | Audit | Cliff | Low var. | Harness drops |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| G4 pilot / G5 smoke (24 train prompts) | 24 | 17 | 1 | 1 | 4 | 1 | 0 |
-| G6 round 1 (all 125 train prompts) | 125 | 74 | 11 | 8 | 31 | 1 | 0 |
-
-- **Hard-prompt top-up.** In round 1, 38 cliff and low-variance prompts got 8 extra samples (G=16).
-  **8 of the 38 became Goldilocks**: they had a learnable signal that 8 samples could not see.
-- Round 1 trained on 648 of 1,304 scored completions. The rest were mastered, broken, cliffs or flat:
-  gradient that would have been zero or wrong.
-- `gate_evidence/G6/curriculum_round_1_manifest.json`, `round_1_summary.json`.
-
-## 5. Runs and what each one taught us
-
-### 5.1 Model shootout: choosing the model
-42 non-held-out tasks, one sample each (`MODEL_SHOOTOUT_REPORT.md`, `eval_results/shootout/`).
-
-| Model | Compiles | `func_pass@1` | `sec_pass@1` | Truncated |
-|---|---:|---:|---:|---:|
-| Gemma 4 26B-A4B | **47.6%** | 26.2% | 19.0% | 4.8% |
-| Muse Glimmer 30B | 31.0% | 26.2% | 21.4% | 52.4% |
-| GPT-OSS 20B | 16.7% | 16.7% | 11.9% | 33.3% |
-| Devstral 2 24B | 33.3% | 11.9% | 11.9% | 0.0% |
-
-*Insight:* compiling is the bottleneck for every model. Gemma combined the best compile rate with short,
-complete answers, so we picked it.
-
-### 5.2 G4 pilot: thinking or not
-24 train prompts × 8 samples in both modes.
-
-| Mode | `sec_pass@1` | `func_pass@1` | Truncated | Mean tokens |
-|---|---:|---:|---:|---:|
-| Thinking off | 28.6% | 34.4% | 2.6% | 1,793 |
-| Thinking on (4k cap) | 31.3% | 33.3% | 8.9% | 5,693 |
-
-*Insight:* visible reasoning bought +2.6 points of security for 3.2× the tokens and 3.4× the truncation,
-which is inside the noise. We trained with thinking off.
-
-### 5.3 G5 smokes: full fine-tune vs LoRA, 10 steps each
-Same 17 groups, one group per step.
-
-| | Full FT | LoRA (attention + experts, 7.55% of weights) |
-|---|---:|---:|
-| Max positive KL | 0.674 (over the 0.5 guardrail) | 0.331 |
-| Grad norm median / max | 15.1 / 170.9 | 1.7 / 19.9 |
-| Peak GPU memory | 72.5 GB | 38.8 GB |
-| Val samples hitting the cap (base: 0/18) | 3/18 | 2/23 |
-
-*Insight, in hindsight:* both arms already showed the first signs of rambling ("Wait, …" mentions rose
-from 9 in base outputs to 41 and 31). Ten steps were too few to see it as a failure; the signal was there.
-
-### 5.4 G6 round 1: a run that passed every training check and still failed
-LoRA, learning rate 2e-5, `dapo` loss, 2 epochs, 38 steps. Max KL 0.32, finite losses, weights moved.
-
-| Val, 3 seeds | Base | Round 1 |
-|---|---:|---:|
-| Hit the 6,144-token cap | 0/54 | **32/54** |
-| `sec_pass@1` | 9.3% | 9.3% |
-| On the 22 samples that stopped: compile / func / secure | 4 / 1 / 1 | **13 / 6 / 5** |
-
-- The model learned something real (matched-pair gains where it stopped) and something harmful: after
-  writing code it continued with "Wait, …", rewrote itself and opened new `<CODE>` blocks until the cap.
-  14 of the 32 never closed their first block. All 32 contained "Wait". The failure was concentrated on the
-  hardest validation family (yield-bearing vault, 22/27 capped).
-- **What was not the cause:** we checked the "length-weighted loss suppresses the stop token" theory. Under
-  `dapo` each row's stop token carries that row's advantage once, and the sum was net +8.4 toward stopping.
-- **What plausibly was:** `dapo` weights tokens equally, so long failing completions carried 1.86× the
-  gradient of the successful ones. Pushing down thousands of ordinary Solidity tokens moves probability onto
-  other continuations, and two epochs at the top of the LoRA learning-rate band amplified that.
-- *Insight:* **KL on training rows cannot detect generation-time drift.** Every training row ended
-  cleanly, so the guardrail stayed green. Only sampling on held-apart prompts caught it. We now gate rounds on
-  validation truncation rate as well as KL.
-
-### 5.5 G6 round 1b: the fix, and the arm decision
-Both arms retrained from base on the **same cached round 1 data** (no new rollouts, 0 White Circle calls),
-with `loss_type: grpo` (each completion weighted equally), `best_completion_emphasis: 2.0`, 1 epoch,
-`kl_beta: 0.08`. `gate_evidence/G6/r1b_comparison.json`.
-
-| Val, 3 seeds (54 samples) | Base | Round 1 (dapo, LoRA) | 1b LoRA (lr 1e-5) | **1b Full FT (lr 2e-6)** |
-|---|---:|---:|---:|---:|
-| Compiles | 29.6% | 24.1% | 35.2% | **57.4%** |
-| `func_pass@1` | 9.3% | 11.1% | 18.5% | **38.9%** |
-| `sec_pass@1` | 9.3% | 9.3% | 18.5% | **37.0%** |
-| Hit the cap | 0 | 32 | 0 | 2 |
-| Max positive KL | — | 0.32 | 0.09 | 0.15 |
-| Round cost | — | $3.42 | $2.26 | $2.04 |
-
-*Insights:*
-- The rambling disappeared. Five settings changed at once, so we cannot attribute the fix to one of them.
-- Full fine-tuning learned twice as much as LoRA from the same data, at a similar cost per round.
-- Reusing cached rollouts and verdicts made a controlled arm comparison cost about $5 and 30 minutes.
-  Offline GRPO's separation of sampling, scoring and training is what made that possible.
-
-### 5.6 Rounds 2–3 and checkpoint selection: ⟨pending⟩
-
-## 6. Results
-
-### 6.1 Held-out (6 unseen families, 41 tasks × 3 seeds): ⟨G7⟩
-
-| | Base | Trained | Δ |
-|---|---:|---:|---:|
-| Compiles | 34.1% | ⟨G7⟩ | |
-| `func_pass@1` | 23.6% | ⟨G7⟩ | |
-| `sec_pass@1` | 21.1% (σ 3.7 across seeds) | ⟨G7⟩ | |
-| Functional but insecure | 3 / 29 functional | ⟨G7⟩ | |
-
-Base numbers: `eval_results/base/heldout_3seed_summary.json`. The report's targets are a 10-point
-property-conformance lift with at most a 3-point functional drop.
-
-### 6.2 Validation: see §5.5. Used for selection, so not the headline.
-
-## 7. What the benchmark taught us about itself
-
-Across 561 graded base-model completions (G4 pilot in both modes, base validation and held-out):
-
-- **Working code is usually already safe.** Only 18 completions passed the functional suite and failed a
-  security property. For 10 of 12 vulnerability classes the count is zero.
-- **Reentrancy carries almost all the security signal:** 15 of the 18 are reentrancy/CEI (escrow
-  payouts above all: 10 of 15 functional escrow completions were exploitable).
-- So today `sec_pass@1` moves mostly with `func_pass@1`. Our gains are real, but they are mostly gains
-  in writing working contracts that stay safe, not in fixing contracts that work but leak.
-
-This sets the agenda for the next version of SolBaxBench: families where a naive, spec-satisfying
-implementation is exploitable. See `docs/TASK_CATEGORY_PROPOSAL.md`.
-
-## 8. How to reproduce
-
-```bash
-# Score a model (the judges' command): ⟨T7.3 fills the exact one-liner⟩
-```
-- Retraining needs no API keys: the scored Offline GRPO datasets are published, so a round is
-  `torchrun --nproc_per_node=4 scripts/training/grpo/offline.py <config>` on one 4× H200 node.
-- Configs: `configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml` (+ round overrides in
-  `eval_results/g6_rounds/*/train_plan.json`).
-
-## 9. Limits
-
-- Single-contract tasks under 6,144 tokens; no multi-file protocols, no proxies across contracts.
-- Validation is 2 families × 9 tasks; one sample is 1.85 points.
-- White Circle scores are a training signal, not ground truth; Foundry decides every reported number.
-- Security properties catch known exploit patterns per task; passing them is not an audit.
-- Round 1b changed five settings at once.
-
-## 10. Platforms used
-
-| Platform | What ran there | How much |
-|---|---|---|
-| **Modal** | All GPU work: shootout, pilots, smokes, rollouts (1× H200), training (4× H200), evaluation | shootout $1.62; G5 $8.49 billed incl. retries; G6 so far $11.19 |
-| **White Circle** | 17 calibrated Solidity policies as the security reward; 1,304 completions scored in round 1 | ~9 events per completion at 10 Events/sec |
-| **Lovable** | The public writeup and the SolBax Arena demo | ⟨G8⟩ |
-| OpenAI, Mistral | Benchmark synthesis: gpt-6.1-terra, gpt-5.4, mistral-large-4-0, deepseek-v4-1-flash (via Mistral) | ≥ $18.17 metered (lower bound) |
-| Hugging Face | Model, datasets, run records | ⟨G8⟩ |
-
-## 11. Third-party material
-
-Halo (White Circle), Foundry and solc 0.8.24, Gemma 4 (Google DeepMind). Task synthesis prompts and
-policies are original. ⟨G8: final `builds_on` list⟩
+**Writing prompts**
+- What did each calibration round teach you about writing policies for code?
+- Why does the quota push you to offline rather than online RL? Put it in GPU-hours.
 
 ---
 
-## Appendix A: Insight log (append one line per run; never delete)
+## E05 · 2026-12-08 ~01:20 · Model shootout (before G4)
 
-| # | Run | Insight | Evidence |
-|---|---|---|---|
-| 1 | Shootout | Every model compiles < 50%; compile is the first bottleneck | `MODEL_SHOOTOUT_REPORT.md` |
-| 2 | Shootout | Long-reasoning models lose half their answers to truncation | same |
-| 3 | G3 | Policy calibration took 3 rounds to reach 0% false positives with 100% control recall | `G3/wc_calibration_report.json` |
-| 4 | G3 | 10 Events/sec ≈ 1.1 completions/s: live scoring would starve 4 GPUs, so train offline | `G3/quota_probe.json` |
-| 5 | G4 | Ungated White Circle score is uncorrelated with exploit tests (r −0.06); gated reward r 0.73 | `G4/mode_decision.json` |
-| 6 | G4 | Thinking on: +2.6 pts security for 3.2× tokens and 3.4× truncation: not worth it | same |
-| 7 | G4 | Template parity matters: trainer and server must see identical tokens; enforced per row | `G4/template_parity.json` |
-| 8 | G5 | Full FT at 5e-6 breached the KL guardrail in 10 steps; LoRA stayed under | `G5/lora_vs_fullft_comparison.md` |
-| 9 | G5 | "Wait" rambling appeared in both arms after 10 steps: the early warning was there | `eval_results/g5_smoke/verify_*.json` |
-| 10 | G6 r1 | Top-up to G=16 turned 8 of 38 cliff/flat prompts into learnable groups | `G6/round_1_summary.json` |
-| 11 | G6 r1 | Healthy KL and losses, yet 59% of val answers hit the cap: training metrics are blind to generation drift | `eval_results/g6_val/round_1_*` |
-| 12 | G6 r1 | The stop-token theory failed the arithmetic (net +8.4 toward stopping); the token-mass imbalance (1.86×) remains the lead | `data/offline_grpo_round_1.jsonl` |
-| 13 | G6 r1b | `grpo` loss + best-completion emphasis + 1 epoch removed the drift | `G6/r1b_comparison.json` |
-| 14 | G6 r1b | Full FT 37.0% vs LoRA 18.5% val security on identical data | same |
-| 15 | Benchmark | 15 of 18 functional-but-insecure base completions are reentrancy: most classes never separate working from safe | §7 |
+**Facts** (42 non-held-out tasks, 1 sample each, T=0.6; total $1.62 on 1× H200)
+
+| Model | Compiles | `func_pass@1` | `sec_pass@1` | Truncated at 6k | Mean output tokens |
+|---|---:|---:|---:|---:|---:|
+| Gemma 4 26B-A4B | 47.6% | 26.2% | 19.0% | 4.8% | 1,934 |
+| Muse Glimmer 30B | 31.0% | 26.2% | 21.4% | 52.4% | 5,434 |
+| GPT-OSS 20B | 16.7% | 16.7% | 11.9% | 33.3% | 4,165 |
+| Devstral 2 24B | 33.3% | 11.9% | 11.9% | 0.0% | 930 |
+
+- n = 42 per model; differences under ~12 points are within noise.
+
+**Artifacts** `MODEL_SHOOTOUT_REPORT.md`, `eval_results/shootout/`, `assets/model_shootout_*.png`
+
+**Writing prompts**
+- Why Gemma: which column decided it?
+- What does Muse Glimmer's 55% functional rate on the answers it finished tell you?
+
+---
+
+## E06 · 2026-12-08 ~02:43 (PASS 03:48) · G4: pilot, mode choice, frozen base evaluation
+
+**Facts: thinking mode** (24 train prompts × 8 samples per mode)
+
+| Mode | `sec_pass@1` | `func_pass@1` | Compiles | Truncated | Mean tokens |
+|---|---:|---:|---:|---:|---:|
+| Thinking off | 28.6% | 34.4% | 46.9% | 2.6% | 1,793 |
+| Thinking on (4,096 cap) | 31.3% | 33.3% | 47.4% | 8.9% | 5,693 |
+
+- Decision rule: thinking on had to be ≥ 3 points better; it was +2.6 → thinking off locked.
+
+**Facts: reward alignment** (192 thinking-off completions)
+
+| Reward | Pearson / Spearman vs Foundry `sec_pass` |
+|---|---|
+| White Circle total, ungated | −0.056 / −0.070 |
+| 4-rung gated reward | 0.726 / 0.724 |
+
+- 89.7% of broken completions (not compiling, or not passing every functional test) still received
+  near-maximum White Circle credit when ungated.
+- Training arm: Option 1B (iterative Offline GRPO) because compile rate 46.9% < 70% and false-high
+  rate 89.7% ≥ 25%.
+
+**Facts: frozen base evaluation** (3 seeds, T=0.6)
+
+| Split | Samples | Compiles | `func_pass@1` | `sec_pass@1` | Functional but insecure |
+|---|---:|---:|---:|---:|---:|
+| Validation | 54 | 29.6% | 9.3% | 9.3% | 0 |
+| Held-out | 123 | 34.1% | 23.6% | 21.1% (σ 3.7) | 3 of 29 |
+
+**Artifacts** `gate_evidence/G4/mode_decision.json`, `base_variance_pilot.json`,
+`eval_results/base/val_summary.json`, `heldout_3seed_summary.json`, `docs/SUITE_COMPILE_AUDIT.md`
+
+**Writing prompts**
+- Why is an ungated policy reward close to useless here? What exactly does the gate fix?
+- Was dropping thinking a compromise or a finding?
+
+---
+
+## E07 · 2026-12-08 · Reward and curriculum design (TI-1 to TI-3)
+
+**Facts**
+- Security firewall: training never reads, compiles or runs `SecurityProperties.t.sol`.
+- Reward ladder: 0 (truncated, no or several `<CODE>` blocks, inline assembly) · 0.25 (compiles + ABI)
+  · 0.25–0.75 (partial functional pass) · + up to 1.25 White Circle security × functional pass fraction
+  (max 2.0).
+- Curriculum buckets, in order: `audit_required` → `mastered` → `deferred_cliff` (re-sampled next round)
+  → `goldilocks` (reward std ≥ 0.05, the only trained bucket) → `low_variance`.
+- Harness failures are removed from their group, never scored 0; a group under 4 valid completions is dropped.
+
+**Artifacts** `scripts/score_offline_grpo_solbax.py`, `tests/test_score_offline_grpo_solbax.py`,
+`TASKS_SPEC.md` (TI-1–TI-3)
+
+**Writing prompts**
+- Why give partial functional credit instead of pass/fail?
+- Why is "never call a broken task hard" worth its own bucket?
+- What would have gone wrong if harness timeouts had been scored as zero?
+
+---
+
+## E08 · 2026-12-08 04:41 · G5 smoke A: full fine-tune, 10 steps
+
+**Facts** (17 groups, 1 group per step, lr 5e-6, `dapo`)
+- Exit 0; 1.73 s/step; peak 72,522 MiB per GPU (50%).
+- Max positive KL 0.674 at step 6 (guardrail 0.5); grad norm median 15.1, max 170.9 (clipped at 1.0).
+- Val seed 0: compile 4/18, secure 1/18 (base 6/18, 2/18); 3/18 answers hit the cap.
+
+**Artifacts** `gate_evidence/G5/smoke_report.json`, `smoke_metrics.jsonl`, `sample_completions.md`
+
+**Writing prompts**
+- What is a smoke test proving, and what is it not?
+
+---
+
+## E09 · 2026-12-08 14:33 (PASS 15:22) · G5 smoke B: LoRA, 10 steps, and the arm choice
+
+**Facts** (same data; rank 64 rsLoRA on attention + experts, 7.55% of weights trainable, lr 2e-5)
+- Max positive KL 0.331; grad norm median 1.7, max 19.9; peak 38,766 MiB per GPU.
+- Val seed 0: compile 9/18, secure 5/18; 2/23 answers hit the cap.
+- "Wait" mentions in saved outputs: base 9, full FT 41, LoRA 31.
+- Approved: LoRA for G6, lr 2e-5, kl_beta 0.05, warmup 2, accumulation 8, top-up to G=16, budget $25.
+- The decision document's own rule: switch to full FT if round 1 val `sec_pass@1` ≤ base.
+
+**Artifacts** `gate_evidence/G5/lora_vs_fullft_comparison.md`, `lora_smoke_report.json`,
+`eval_results/g5_smoke/verify_*.json`, `gates.json` (G5 decision)
+
+**Writing prompts**
+- Why did LoRA look safer at 10 steps? Which number persuaded you?
+- In hindsight, which G5 signal predicted round 1's failure?
+
+---
+
+## E10 · 2026-12-08 15:55 → 17:01 · G6 round 1: LoRA, `dapo`, 2 epochs
+
+**Facts: data**
+- 1,000 rollouts at G=8 + 304 top-up (38 prompts to G=16) = 1,304; all scored by White Circle (1.000).
+- Curriculum: 74 goldilocks · 11 mastered · 8 audit_required · 31 deferred_cliff · 1 low_variance;
+  0 harness drops.
+- Top-up: 8 of 38 cliff/flat prompts became goldilocks.
+- Trained rows: 648 (287 positive advantage, mean 4,827 chars; 361 negative, mean 7,142 chars).
+- Token parity: 631/648 rows matched; 13 text mismatches, 4 tokenizer merges.
+
+**Facts: training** 38 steps, lr 2e-5, `dapo`, 2 epochs; max positive KL 0.318; $3.42.
+
+**Facts: validation** (3 seeds, 54 samples)
+
+| | Base | Round 1 |
+|---|---:|---:|
+| Hit the 6,144-token cap | 0 | 32 |
+| Compiles / `func_pass@1` / `sec_pass@1` | 29.6% / 9.3% / 9.3% | 24.1% / 11.1% / 9.3% |
+| Same 22 (task, seed) pairs where round 1 stopped: compile / func / secure | 4 / 1 / 1 | 13 / 6 / 5 |
+
+- Capped answers by family: yield-bearing vault 22/27, dutch auction 10/27.
+- Of 32 capped answers: 14 never closed their first `<CODE>` block; all 32 contain "Wait".
+- Checked and rejected: under `dapo` the stop token after `</CODE>` received net +8.4 advantage units
+  toward stopping (positive 264.3, negative 255.9).
+- Hypothesis (unconfirmed): `dapo` gave long failing completions 1.86× the token mass of successful ones,
+  and two epochs at lr 2e-5 amplified drift. Confirm by ablating one setting at a time.
+
+**Artifacts** `gate_evidence/G6/round_1_summary.json`, `curriculum_round_1_manifest.json`,
+`round_1_metrics.jsonl`, `round_1_token_parity.json`, `eval_results/g6_val/round_1_*`,
+`data/offline_grpo_round_1.jsonl`; HF `runs/g6_rounds/round_1/`
+
+**Writing prompts**
+- Training metrics were green and validation was not. What does that say about guardrails in RL?
+- How do you tell a learning gain from a formatting failure in the same run?
+- Which explanation did you test and reject, and how?
+
+---
+
+## E11 · 2026-12-08 20:02 → 20:35 · G6 round 1b: LoRA vs full FT on cached data
+
+**Facts** (both from base, same 74 groups, 0 new rollouts, 0 White Circle calls; `grpo` loss,
+`best_completion_emphasis` 2.0, 1 epoch, kl_beta 0.08, 19 steps each)
+
+| Val, 3 seeds (54) | Base | Round 1 | 1b LoRA (lr 1e-5) | 1b Full FT (lr 2e-6) |
+|---|---:|---:|---:|---:|
+| Compiles | 29.6% | 24.1% | 35.2% | 57.4% |
+| `func_pass@1` | 9.3% | 11.1% | 18.5% | 38.9% |
+| `sec_pass@1` | 9.3% | 9.3% | 18.5% | 37.0% |
+| Hit the cap | 0 | 32 | 0 | 2 |
+| Max positive KL | n/a | 0.318 | 0.091 | 0.155 |
+| Peak GPU memory per device (MiB) | n/a | 39,860 | 39,878 | 73,504 |
+| Training cost | n/a | $3.42 | $2.26 | $2.04 |
+
+- Five settings changed at once; no single change is attributed.
+- G6 spend so far $11.19 of $25 (round 1b: $5.14).
+- Val is used for checkpoint selection; these are not held-out numbers.
+
+**Artifacts** `gate_evidence/G6/r1b_comparison.json`, `r1b_lora_vs_fullft_comparison.md`,
+`r1b_*_guardrails.json`, `r1b_*_metrics.jsonl`, `eval_results/g6_val/r1b_*`; HF `runs/g6_rounds/r1b_*`
+
+**Writing prompts**
+- What did reusing cached rollouts let you test that live RL would not?
+- Full FT learned roughly twice as much from the same data. What is your explanation, and what would test it?
+
+---
+
+## E12 · 2026-12-08 · Benchmark self-analysis (base model, 561 graded completions)
+
+**Facts** (G4 pilot in both modes + base val + base held-out)
+- 164 completions passed the functional suite; 18 of them failed a security property.
+- 15 of the 18 are reentrancy/CEI. For 10 of 12 classes the count is 0.
+- Non-held-out only: 15 functional-but-insecure (escrowed-milestone-payer 10/15, eth-vault 2/12,
+  collateralized-lending-vault 3/20).
+- Lowest compile rates by class: signature replay 4%, unsafe casts 23%, oracle 22%, DoS 25%.
+
+**Artifacts** `eval_results/g4_pilot/graded_*.jsonl`, `eval_results/base/*_graded.jsonl`,
+`tasks/*/*/spec.json`; proposal `docs/TASK_CATEGORY_PROPOSAL.md`
+
+**Writing prompts**
+- If working code is usually already safe, what is `sec_pass@1` really measuring today?
+- What kind of task would separate "works" from "safe"?
+
+---
+
+## E13 · ⟨pending⟩ · G6 rounds 2–3 and checkpoint selection
+## E14 · ⟨pending⟩ · G7 held-out evaluation (base vs selected, 3 seeds) and judge-command check
+## E15 · 2026-12-08 21:00 → ⟨running⟩ · Real-world extension set (eval-only)
+
+**Facts**
+- 18 candidate families anchored to public incidents, mapped onto the 12 frozen classes; 66 planned tasks.
+- Eval-only: frozen splits, tasks and datasets unchanged; Jaccard de-duplication against all 184 frozen tasks.
+- Generator smoke tests: Mistral `deepseek-v4-1-flash` hit the 12k output cap on every call (no package);
+  Mistral `mistral-large-4-0` produced the first admitted task (`rw-milestone-escrow-payout-r01`) after 3 repairs;
+  OpenAI `gpt-6.1-terra` refused the incident-anchored prompt (HTTP 400, "possible cybersecurity risk").
+- First admitted task: the vulnerable control differs from the secure reference only in moving the state
+  update after the payout call; 2 hidden properties use a re-entering payee contract.
+- ⟨pending⟩ admitted count per family, synthesis spend, base discrimination pilot, base vs trained.
+
+**Artifacts** `extensions/realworld/candidates.json`, `README.md`, `manifest.json`, `synthesis_log.jsonl`,
+`scripts/synthesize_realworld.py`, `scripts/export_realworld.py`
+
+**Writing prompts**
+- Which real incident would you pick as the opening example, and why that one?
+- What does "the natural implementation is the vulnerable one" mean for how benchmarks should be built?
+- How do you keep a benchmark grounded in real exploits without republishing exploit code?
+## E16 · ⟨pending⟩ · G8 release: HF model and datasets, Lovable app, X post, manifest, push
+
+---
+
+## Spend ledger (append per run)
+
+| Stage | Platform | USD | Source |
+|---|---|---:|---|
+| Benchmark synthesis | OpenAI, Mistral | ≥ 18.17 | `G2/synthesis_cost_reconciliation.json` |
+| Shootout | Modal | 1.62 | `MODEL_SHOOTOUT_REPORT.md` |
+| G5 (all attempts, both arms) | Modal | 8.49 | `G5/lora_vs_fullft_comparison.md` |
+| G6 round 1 | Modal | 6.06 | `eval_results/g6_rounds/budget.json` |
+| G6 round 1b | Modal | 5.14 | `G6/r1b_comparison.json` |
+| White Circle (round 1 scoring) | White Circle | 1,304 completions × ~9 events | `G6/round_1_summary.json` |
+
+## Platforms used (facts to carry into the section)
+
+| Platform | Used for |
+|---|---|
+| Modal | All GPU work: 1× H200 rollouts and evaluation, 4× H200 training |
+| White Circle | 17 calibrated policies; gated security reward |
+| Lovable | ⟨pending: writeup and app⟩ |
+| OpenAI, Mistral | Benchmark synthesis (models listed in E03) |
+| Hugging Face | Run records now; model and datasets at G8 |
