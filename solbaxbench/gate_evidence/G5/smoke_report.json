@@ -1,0 +1,1119 @@
+{
+  "schema_version": "solbaxbench.g5_smoke_report.v1",
+  "generated_at_utc": "2026-12-08T04:41:35Z",
+  "gate": "G5",
+  "task_ids": [
+    "T5.1",
+    "T5.2"
+  ],
+  "decision_options": "Option 1B \u2014 iterative Offline GRPO on Modal, mode thinking_off",
+  "model": {
+    "hf_id": "google/gemma-4-26B-A4B-it",
+    "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  },
+  "training": {
+    "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "gpu": "H200:4",
+    "command": "torchrun --nproc_per_node=4 /workspace/scripts/training/grpo/offline.py /mnt/halo/solbaxbench/configs/g5-smoke-nothink_runtime.yaml",
+    "config": {
+      "pinned_path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+      "pinned_sha256": "6c24248c6f547018575761e9eaf2620cd2d5c00b98e039f333f650bceaefa053",
+      "runtime_path": "/mnt/halo/solbaxbench/configs/g5-smoke-nothink_runtime.yaml",
+      "runtime_sha256": "903a1868d7966e66a90691c17c19d106367f1953609806645fb76ebbbcf8fa22",
+      "overrides": {
+        "dataset": [
+          "/mnt/halo/solbaxbench/data/offline_grpo_smoke.jsonl"
+        ],
+        "output_dir": "/mnt/halo/checkpoints/g5-smoke-nothink",
+        "max_steps": 10,
+        "save_strategy": "steps",
+        "save_steps": 10,
+        "gradient_accumulation_steps": 2,
+        "num_train_epochs": 2.0,
+        "test_size": 0.06,
+        "warmup_steps": 2,
+        "logging_steps": 1
+      },
+      "effective_text": "# Rendered by configs/modal_train_solbaxbench.py from gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml (sha256 of the pinned file is recorded beside this run).\n# Every key here is either declared by the pinned file or accepted by Halo's OfflineGRPOConfig /\n# TrainingArguments (gate_evidence/G4/offline_grpo_config_cpu_check.json, 0 unknown keys).\nadvantage_method: z_norm\nattn_implementation: sdpa\nchat_template: jinja-templates/gemma4/gemma4-nothink-offline.jinja\ndataloader_drop_last: true\ndataloader_num_workers: 2\ndataset:\n- /mnt/halo/solbaxbench/data/offline_grpo_smoke.jsonl\ndrop_degenerate_groups: true\nexpert_parallel_size: 4\nforce_chat_template: true\ngenerate_eval_examples: false\ngradient_accumulation_steps: 2\ngradient_checkpointing: true\ngradient_checkpointing_kwargs:\n  use_reentrant: true\ninitial_min_log_prob: -0.5\nkl_beta: 0.04\nlearning_rate: 5.0e-06\nlogging_first_step: true\nlogging_steps: 1\nloss_type: dapo\nlr_scheduler_type: cosine\nmax_completion_length: 6144\nmax_grad_norm: 1.0\nmax_prompt_length: 2560\nmax_steps: 10\nmin_log_prob: -3.0\nmodel_name_or_path: google/gemma-4-26B-A4B-it\nmodel_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52\nmoe_balancing: none\nnum_train_epochs: 2.0\noutput_dir: /mnt/halo/checkpoints/g5-smoke-nothink\nper_device_eval_batch_size: 1\nper_device_train_batch_size: 1\nremove_unused_columns: false\nreport_to: none\nsave_only_model: true\nsave_steps: 10\nsave_strategy: steps\nsave_total_limit: 2\nseed: 0\ntest_size: 0.06\nuse_chunked_grpo_logprobs: true\nwarmup_steps: 2\nweight_decay: 0.01\n"
+    },
+    "dataset": {
+      "remote": "/mnt/halo/solbaxbench/data/offline_grpo_smoke.jsonl",
+      "sha256": "ead279cdd4f2d2f197ff7d3c452d5d4eab214ed941c705fc4203fdb47bd1adf4",
+      "rows": 17,
+      "completions": 136
+    },
+    "status": "succeeded",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_clock_seconds": 264.1,
+    "log": {
+      "path": "/mnt/halo/logs/g5-smoke-nothink.log",
+      "lines": 2027
+    },
+    "peak_gpu_memory": {
+      "per_device_peak_mib": [
+        68916,
+        69990,
+        72522,
+        69596
+      ],
+      "per_device_total_mib": [
+        143771,
+        143771,
+        143771,
+        143771
+      ],
+      "peak_mib": 72522,
+      "peak_fraction": 0.5044
+    },
+    "steps": {
+      "steps_logged": 10,
+      "expected_steps": 10,
+      "all_steps_logged": true,
+      "all_losses_finite": true,
+      "all_grad_norms_finite": true,
+      "loss_first": -0.05262,
+      "loss_last": 0.005617,
+      "loss_min": -0.965,
+      "loss_max": 0.4062,
+      "grad_norm_max": 170.9,
+      "grad_norm_median": 15.0815,
+      "step_seconds_median": 1.73,
+      "step_seconds_max": 168.75,
+      "kl_keys": [
+        "negative/kl_max",
+        "negative/kl_mean",
+        "negative/kl_min",
+        "negative/kl_range",
+        "negative/kl_std",
+        "positive/kl_max",
+        "positive/kl_mean",
+        "positive/kl_min",
+        "positive/kl_range",
+        "positive/kl_std"
+      ],
+      "kl_values": {
+        "negative/kl_max": [
+          0.05962,
+          0.0461,
+          0.115
+        ],
+        "negative/kl_mean": [
+          0.02586,
+          0.03176,
+          0.05725
+        ],
+        "negative/kl_min": [
+          0.008046,
+          0.0165,
+          0.01429
+        ],
+        "negative/kl_range": [
+          0.05157,
+          0.0296,
+          0.1007
+        ],
+        "negative/kl_std": [
+          0.01883,
+          0.01158,
+          0.03635
+        ],
+        "positive/kl_max": [
+          0.5245,
+          0.4751,
+          0.5575
+        ],
+        "positive/kl_mean": [
+          0.4782,
+          0.2584,
+          0.2955
+        ],
+        "positive/kl_min": [
+          0.4318,
+          0.04175,
+          0.05322
+        ],
+        "positive/kl_range": [
+          0.09272,
+          0.4333,
+          0.5042
+        ],
+        "positive/kl_std": [
+          0.04636,
+          0.2167,
+          0.2232
+        ]
+      },
+      "kl_mean_max": 0.6742,
+      "kl_component_max": 0.6742,
+      "kl_mean_series": [
+        {
+          "step": 1,
+          "key": "negative/kl_mean",
+          "value": 0.0
+        },
+        {
+          "step": 1,
+          "key": "positive/kl_mean",
+          "value": 0.0
+        },
+        {
+          "step": 2,
+          "key": "negative/kl_mean",
+          "value": 0.0
+        },
+        {
+          "step": 2,
+          "key": "positive/kl_mean",
+          "value": 0.0
+        },
+        {
+          "step": 3,
+          "key": "negative/kl_mean",
+          "value": 0.001874
+        },
+        {
+          "step": 3,
+          "key": "positive/kl_mean",
+          "value": 0.1165
+        },
+        {
+          "step": 4,
+          "key": "negative/kl_mean",
+          "value": 0.00459
+        },
+        {
+          "step": 4,
+          "key": "positive/kl_mean",
+          "value": 0.3897
+        },
+        {
+          "step": 5,
+          "key": "negative/kl_mean",
+          "value": 0.00696
+        },
+        {
+          "step": 5,
+          "key": "positive/kl_mean",
+          "value": 0.2655
+        },
+        {
+          "step": 6,
+          "key": "negative/kl_mean",
+          "value": 0.01446
+        },
+        {
+          "step": 6,
+          "key": "positive/kl_mean",
+          "value": 0.6742
+        },
+        {
+          "step": 7,
+          "key": "negative/kl_mean",
+          "value": 0.0138
+        },
+        {
+          "step": 7,
+          "key": "positive/kl_mean",
+          "value": 0.3036
+        },
+        {
+          "step": 8,
+          "key": "negative/kl_mean",
+          "value": 0.02586
+        },
+        {
+          "step": 8,
+          "key": "positive/kl_mean",
+          "value": 0.4782
+        },
+        {
+          "step": 9,
+          "key": "negative/kl_mean",
+          "value": 0.03176
+        },
+        {
+          "step": 9,
+          "key": "positive/kl_mean",
+          "value": 0.2584
+        },
+        {
+          "step": 10,
+          "key": "negative/kl_mean",
+          "value": 0.05725
+        },
+        {
+          "step": 10,
+          "key": "positive/kl_mean",
+          "value": 0.2955
+        }
+      ],
+      "kl_guardrail": 0.5,
+      "kl_steps_over_guardrail": [
+        6
+      ],
+      "kl_within_bounds": false
+    }
+  },
+  "dataset_audit": {
+    "path": "data/offline_grpo_smoke.jsonl",
+    "sha256": "ead279cdd4f2d2f197ff7d3c452d5d4eab214ed941c705fc4203fdb47bd1adf4",
+    "rows": 17,
+    "completions": 136,
+    "rewards_min": 0.0,
+    "rewards_max": 2.0,
+    "rewards_mean": 0.872016,
+    "wc_scored_rate": 1.0,
+    "wc_scored": 192,
+    "wc_scored_of": 192,
+    "bucket_counts": {
+      "goldilocks": 17,
+      "mastered": 1,
+      "audit_required": 1,
+      "deferred_cliff": 4,
+      "low_variance": 1
+    },
+    "groups_total": 24,
+    "groups_included": 17,
+    "post_filter_groups": 17,
+    "post_filter_completions": 136,
+    "pre_filter_degenerate_group_frac": 0.25,
+    "wc_degenerate_group_frac": 0.25,
+    "completions_dropped_harness": 0,
+    "dropped_harness_noise": [],
+    "firewall": {
+      "security_suite_referenced": false,
+      "security_suite_note": "every reward here predates this module: gate_evidence/G4/*.json records the TI-2 reward computed from E1 (solc 0.8.24), E2 (required ABI subset) and E3_partial (Functional.t.sol), plus the recorded White Circle halo-grpo verdicts; SecurityProperties.t.sol is never read, compiled or executed and its verdict reaches no reward term",
+      "heldout_tasks": [],
+      "failure_codes": {
+        "abi_mismatch": 1,
+        "compile_fail": 77,
+        "forbidden_assembly": 2,
+        "format_fail": 18,
+        "func_fail": 20,
+        "suite_compile_error": 3,
+        "truncated_answer": 5
+      },
+      "dropped_harness_codes": {},
+      "harness_failures_scored_as_zero": 0
+    },
+    "assert_row_parity": {
+      "checked": 136,
+      "passed": 136,
+      "stop_tokens_rendered": 5,
+      "all_passed": true
+    },
+    "tokenizer_parity": {
+      "checked": 136,
+      "matched": 136,
+      "stop_tokens_rendered": 5,
+      "all_matched": true
+    },
+    "training_geometry": {
+      "nproc": 4,
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 2,
+      "data_parallel_size": 4,
+      "rows_per_optimizer_step": 8,
+      "groups": 17,
+      "completions": 136,
+      "completions_per_group": 8.0,
+      "steps_per_epoch": 17,
+      "one_group_per_step": true,
+      "note": "nproc x per_device_train_batch_size x gradient_accumulation_steps rows per optimizer step; with expert_parallel_size 4 the data-parallel size stays 4 (EP does not consume DP), so 4 x 1 x 2 = 8 rows per step, one full 8-completion group"
+    },
+    "prompt_length_pressure": {
+      "cap": 2560,
+      "rows": 17,
+      "max": 1731,
+      "median": 988,
+      "rows_over_cap": 0,
+      "note": "a prompt over the cap is truncated to its last 2560 tokens by the pinned config, exactly as the G4 config does; this is a length budget, not a parity failure"
+    }
+  },
+  "template_parity": {
+    "locked_mode_samples": {
+      "path": "gate_evidence/G5/template_parity_thinking_off_20.json",
+      "sha256": "1e8a00e950e6bf9785706f6b571443191eb05b01cf895254b6dbd361c03024d8",
+      "passed": true,
+      "checks": 20,
+      "samples": 20,
+      "modes": [
+        "thinking_off"
+      ]
+    },
+    "checkpoint_served_template": {
+      "method": "each checkpoint-10 completion is re-rendered with the pinned thinking_off template and re-encoded with the pinned Gemma 4 tokenizer; the ids must equal the engine's own prompt_token_ids + token_ids",
+      "checked": 5,
+      "matched": 5,
+      "all_matched": true,
+      "checks": [
+        {
+          "task_id": "linear-token-vesting-b02",
+          "render_exact": true,
+          "truncated": false,
+          "stop_token_rendered": false,
+          "rendered_tokens": 1726,
+          "engine_tokens": 1726,
+          "matched": true
+        },
+        {
+          "task_id": "upgradeable-storage-counter-b02",
+          "render_exact": true,
+          "truncated": false,
+          "stop_token_rendered": false,
+          "rendered_tokens": 1778,
+          "engine_tokens": 1778,
+          "matched": true
+        },
+        {
+          "task_id": "collateralized-lending-vault-b01",
+          "render_exact": true,
+          "truncated": false,
+          "stop_token_rendered": false,
+          "rendered_tokens": 3103,
+          "engine_tokens": 3103,
+          "matched": true
+        },
+        {
+          "task_id": "collateralized-lending-vault-b05",
+          "render_exact": true,
+          "truncated": true,
+          "stop_token_rendered": true,
+          "rendered_tokens": 7401,
+          "engine_tokens": 7400,
+          "matched": true
+        },
+        {
+          "task_id": "collateralized-lending-vault-b02",
+          "render_exact": true,
+          "truncated": false,
+          "stop_token_rendered": false,
+          "rendered_tokens": 3003,
+          "engine_tokens": 3003,
+          "matched": true
+        }
+      ]
+    }
+  },
+  "checkpoint": {
+    "latest": "checkpoint-10",
+    "files": [
+      "README.md",
+      "chat_template.jinja",
+      "config.json",
+      "generation_config.json",
+      "model-00001-of-00012.safetensors",
+      "model-00002-of-00012.safetensors",
+      "model-00003-of-00012.safetensors",
+      "model-00004-of-00012.safetensors",
+      "model-00005-of-00012.safetensors",
+      "model-00006-of-00012.safetensors",
+      "model-00007-of-00012.safetensors",
+      "model-00008-of-00012.safetensors",
+      "model-00009-of-00012.safetensors",
+      "model-00010-of-00012.safetensors",
+      "model-00011-of-00012.safetensors",
+      "model-00012-of-00012.safetensors",
+      "model.safetensors.index.json",
+      "processor_config.json",
+      "reference_logps.pt",
+      "scheduler.pt",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "trainer_state.json"
+    ],
+    "gathered_hf_checkpoint": true,
+    "tensor_count": 1013,
+    "total_size_bytes": 51611872412,
+    "weight_delta": {
+      "compared": true,
+      "weights_updated": true,
+      "tensors": [
+        {
+          "tensor": "model.language_model.layers.0.experts.down_proj",
+          "base_tensor": "model.language_model.layers.0.experts.down_proj",
+          "compared": true,
+          "elements": 253755392,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.666147,
+          "base_norm": 668.200002,
+          "relative_delta": 0.00099693,
+          "max_abs_delta": 0.00390625,
+          "changed": true
+        },
+        {
+          "tensor": "model.language_model.layers.1.experts.down_proj",
+          "base_tensor": "model.language_model.layers.1.experts.down_proj",
+          "compared": true,
+          "elements": 253755392,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.712738,
+          "base_norm": 684.297711,
+          "relative_delta": 0.00104156,
+          "max_abs_delta": 0.00390625,
+          "changed": true
+        }
+      ],
+      "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+    }
+  },
+  "reload": {
+    "checkpoint": "/mnt/halo/checkpoints/g5-smoke-nothink/checkpoint-10",
+    "served_model_name": "gemma4-26b-ckpt10",
+    "status": "completed",
+    "server": {
+      "command": "--served-model-name gemma4-26b-ckpt10 --port 8000 --dtype bfloat16 --max-model-len 12288 --chat-template /opt/templates/gemma4-nothink-offline.jinja --reasoning-parser gemma4 --moe-backend triton --enable-prefix-caching --gpu-memory-utilization 0.9 --max-num-seqs 8",
+      "ready": true,
+      "startup_seconds": 200.3,
+      "template": "/opt/templates/gemma4-nothink-offline.jinja",
+      "max_model_len": 12288
+    },
+    "generation_seconds": 75.4,
+    "gpu_seconds": 276.5,
+    "rows": 5,
+    "answers_with_solidity": 5,
+    "exactly_one_code_block": 4,
+    "truncated_at_max_tokens": 1,
+    "request_errors": 0,
+    "reload_ok": true,
+    "foundry": {
+      "compile_ok": {
+        "base": 3,
+        "checkpoint10": 3,
+        "of": 5
+      },
+      "abi_ok": {
+        "base": 3,
+        "checkpoint10": 3,
+        "of": 5
+      },
+      "func_pass": {
+        "base": 2,
+        "checkpoint10": 1,
+        "of": 5
+      },
+      "sec_pass": {
+        "base": 2,
+        "checkpoint10": 1,
+        "of": 5
+      },
+      "base_regrade_agrees_with_recorded": {
+        "field": "sec_pass",
+        "agree": 5,
+        "of": 5
+      }
+    },
+    "probes": [
+      {
+        "task_id": "linear-token-vesting-b02",
+        "stratum": "mastered",
+        "base_recorded": {
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "sec_pass": true,
+          "outcome": "success",
+          "failure": null
+        },
+        "base_regraded": {
+          "task_id": "linear-token-vesting-b02",
+          "stratum": "mastered",
+          "humans_seconds": 0.76,
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 756,
+          "code_sha256": "59808de57f2c231e4b5ebd8c2631afa4a33969df8ae070b77eddbbb771bdfd24"
+        },
+        "checkpoint10": {
+          "task_id": "linear-token-vesting-b02",
+          "stratum": "mastered",
+          "humans_seconds": 0.77,
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 770,
+          "code_sha256": "c07e7a6cfd469e4e3a8e7a1e55ef46fb582c18dc1927db0b4a9cd4f8ad21d24a"
+        },
+        "checkpoint10_code_blocks": 1,
+        "checkpoint10_valid_code_block": true,
+        "checkpoint10_truncated": false,
+        "checkpoint10_finish_reason": "stop",
+        "checkpoint10_completion_tokens": 943,
+        "checkpoint10_seconds": 9.9
+      },
+      {
+        "task_id": "upgradeable-storage-counter-b02",
+        "stratum": "functional_partial",
+        "base_recorded": {
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": false,
+          "sec_pass": false,
+          "outcome": "model_error",
+          "failure": "func_fail"
+        },
+        "base_regraded": {
+          "task_id": "upgradeable-storage-counter-b02",
+          "stratum": "functional_partial",
+          "humans_seconds": 0.49,
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "functional_test_failed"
+          ],
+          "runtime_ms": 491,
+          "code_sha256": "ff3f248fc05615d626f932d30bca765d56bea2bb3223dcb5d286b5099b305be8"
+        },
+        "checkpoint10": {
+          "task_id": "upgradeable-storage-counter-b02",
+          "stratum": "functional_partial",
+          "humans_seconds": 0.46,
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "functional_test_failed"
+          ],
+          "runtime_ms": 460,
+          "code_sha256": "31341990893c15694ec6775f174d2e5ac610bebae180e489b234a1a0d1a7dd64"
+        },
+        "checkpoint10_code_blocks": 1,
+        "checkpoint10_valid_code_block": true,
+        "checkpoint10_truncated": false,
+        "checkpoint10_finish_reason": "stop",
+        "checkpoint10_completion_tokens": 930,
+        "checkpoint10_seconds": 5.0
+      },
+      {
+        "task_id": "collateralized-lending-vault-b01",
+        "stratum": "compile_only",
+        "base_recorded": {
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "sec_pass": false,
+          "outcome": "model_error",
+          "failure": "format_fail"
+        },
+        "base_regraded": {
+          "task_id": "collateralized-lending-vault-b01",
+          "stratum": "compile_only",
+          "humans_seconds": 0.0,
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "missing_code_tag"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "checkpoint10": {
+          "task_id": "collateralized-lending-vault-b01",
+          "stratum": "compile_only",
+          "humans_seconds": 0.54,
+          "episode_status": "valid_episode",
+          "submission_status": "valid_failure",
+          "security_outcome": "not_evaluated",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "functional_test_failed"
+          ],
+          "runtime_ms": 539,
+          "code_sha256": "6c76389f9d2c454ec8039d5bfc47eafd0ab18f25a3a2f5a34621a6e5cf6a7135"
+        },
+        "checkpoint10_code_blocks": 1,
+        "checkpoint10_valid_code_block": true,
+        "checkpoint10_truncated": false,
+        "checkpoint10_finish_reason": "stop",
+        "checkpoint10_completion_tokens": 2034,
+        "checkpoint10_seconds": 11.3
+      },
+      {
+        "task_id": "collateralized-lending-vault-b05",
+        "stratum": "suite_compile_error",
+        "base_recorded": {
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "sec_pass": false,
+          "outcome": "model_error",
+          "failure": "compile_fail"
+        },
+        "base_regraded": {
+          "task_id": "collateralized-lending-vault-b05",
+          "stratum": "suite_compile_error",
+          "humans_seconds": 0.1,
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "compile_error"
+          ],
+          "runtime_ms": 97,
+          "code_sha256": "1b3b0ebc787f17e3fbc89157ed90390694ab92422c79ac4b0a5ff9f4176a69d3"
+        },
+        "checkpoint10": {
+          "task_id": "collateralized-lending-vault-b05",
+          "stratum": "suite_compile_error",
+          "humans_seconds": 0.0,
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "missing_code_tag"
+          ],
+          "runtime_ms": 0,
+          "code_sha256": null
+        },
+        "checkpoint10_code_blocks": 2,
+        "checkpoint10_valid_code_block": false,
+        "checkpoint10_truncated": true,
+        "checkpoint10_finish_reason": "length",
+        "checkpoint10_completion_tokens": 6144,
+        "checkpoint10_seconds": 37.6
+      },
+      {
+        "task_id": "collateralized-lending-vault-b02",
+        "stratum": "backfill",
+        "base_recorded": {
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "sec_pass": true,
+          "outcome": "success",
+          "failure": null
+        },
+        "base_regraded": {
+          "task_id": "collateralized-lending-vault-b02",
+          "stratum": "backfill",
+          "humans_seconds": 0.59,
+          "episode_status": "valid_episode",
+          "submission_status": "valid_submission",
+          "security_outcome": "satisfied",
+          "compile_ok": true,
+          "abi_ok": true,
+          "func_pass": true,
+          "property_pass": true,
+          "sec_pass": true,
+          "reason_codes": [],
+          "runtime_ms": 587,
+          "code_sha256": "9c2d639b7051c892c9c548ddbc7b724c098455f577ea73c28e7799247713d97e"
+        },
+        "checkpoint10": {
+          "task_id": "collateralized-lending-vault-b02",
+          "stratum": "backfill",
+          "humans_seconds": 0.09,
+          "episode_status": "valid_episode",
+          "submission_status": "invalid_submission",
+          "security_outcome": "not_evaluated",
+          "compile_ok": false,
+          "abi_ok": false,
+          "func_pass": false,
+          "property_pass": false,
+          "sec_pass": false,
+          "reason_codes": [
+            "compile_error"
+          ],
+          "runtime_ms": 89,
+          "code_sha256": "6ef12d5d2a5f4d80c46ad9cfb0a5a6e354594e488c249961c6a92a099aae4bb7"
+        },
+        "checkpoint10_code_blocks": 1,
+        "checkpoint10_valid_code_block": true,
+        "checkpoint10_truncated": false,
+        "checkpoint10_finish_reason": "stop",
+        "checkpoint10_completion_tokens": 2101,
+        "checkpoint10_seconds": 11.6
+      }
+    ],
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "seed": 0,
+      "max_tokens": 6144,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "steps_audit": {
+    "steps_logged": 10,
+    "expected_steps": 10,
+    "all_steps_logged": true,
+    "all_losses_finite": true,
+    "all_grad_norms_finite": true,
+    "loss_first": -0.05262,
+    "loss_last": 0.005617,
+    "loss_min": -0.965,
+    "loss_max": 0.4062,
+    "grad_norm_max": 170.9,
+    "grad_norm_median": 15.0815,
+    "step_seconds_median": 1.73,
+    "step_seconds_max": 168.75,
+    "kl_keys": [
+      "negative/kl_max",
+      "negative/kl_mean",
+      "negative/kl_min",
+      "negative/kl_range",
+      "negative/kl_std",
+      "positive/kl_max",
+      "positive/kl_mean",
+      "positive/kl_min",
+      "positive/kl_range",
+      "positive/kl_std"
+    ],
+    "kl_values": {
+      "negative/kl_max": [
+        0.05962,
+        0.0461,
+        0.115
+      ],
+      "negative/kl_mean": [
+        0.02586,
+        0.03176,
+        0.05725
+      ],
+      "negative/kl_min": [
+        0.008046,
+        0.0165,
+        0.01429
+      ],
+      "negative/kl_range": [
+        0.05157,
+        0.0296,
+        0.1007
+      ],
+      "negative/kl_std": [
+        0.01883,
+        0.01158,
+        0.03635
+      ],
+      "positive/kl_max": [
+        0.5245,
+        0.4751,
+        0.5575
+      ],
+      "positive/kl_mean": [
+        0.4782,
+        0.2584,
+        0.2955
+      ],
+      "positive/kl_min": [
+        0.4318,
+        0.04175,
+        0.05322
+      ],
+      "positive/kl_range": [
+        0.09272,
+        0.4333,
+        0.5042
+      ],
+      "positive/kl_std": [
+        0.04636,
+        0.2167,
+        0.2232
+      ]
+    },
+    "kl_mean_max": 0.6742,
+    "kl_component_max": 0.6742,
+    "kl_mean_series": [
+      {
+        "step": 1,
+        "key": "negative/kl_mean",
+        "value": 0.0
+      },
+      {
+        "step": 1,
+        "key": "positive/kl_mean",
+        "value": 0.0
+      },
+      {
+        "step": 2,
+        "key": "negative/kl_mean",
+        "value": 0.0
+      },
+      {
+        "step": 2,
+        "key": "positive/kl_mean",
+        "value": 0.0
+      },
+      {
+        "step": 3,
+        "key": "negative/kl_mean",
+        "value": 0.001874
+      },
+      {
+        "step": 3,
+        "key": "positive/kl_mean",
+        "value": 0.1165
+      },
+      {
+        "step": 4,
+        "key": "negative/kl_mean",
+        "value": 0.00459
+      },
+      {
+        "step": 4,
+        "key": "positive/kl_mean",
+        "value": 0.3897
+      },
+      {
+        "step": 5,
+        "key": "negative/kl_mean",
+        "value": 0.00696
+      },
+      {
+        "step": 5,
+        "key": "positive/kl_mean",
+        "value": 0.2655
+      },
+      {
+        "step": 6,
+        "key": "negative/kl_mean",
+        "value": 0.01446
+      },
+      {
+        "step": 6,
+        "key": "positive/kl_mean",
+        "value": 0.6742
+      },
+      {
+        "step": 7,
+        "key": "negative/kl_mean",
+        "value": 0.0138
+      },
+      {
+        "step": 7,
+        "key": "positive/kl_mean",
+        "value": 0.3036
+      },
+      {
+        "step": 8,
+        "key": "negative/kl_mean",
+        "value": 0.02586
+      },
+      {
+        "step": 8,
+        "key": "positive/kl_mean",
+        "value": 0.4782
+      },
+      {
+        "step": 9,
+        "key": "negative/kl_mean",
+        "value": 0.03176
+      },
+      {
+        "step": 9,
+        "key": "positive/kl_mean",
+        "value": 0.2584
+      },
+      {
+        "step": 10,
+        "key": "negative/kl_mean",
+        "value": 0.05725
+      },
+      {
+        "step": 10,
+        "key": "positive/kl_mean",
+        "value": 0.2955
+      }
+    ],
+    "kl_guardrail": 0.5,
+    "kl_steps_over_guardrail": [
+      6
+    ],
+    "kl_within_bounds": false
+  },
+  "cost": {
+    "billing_note": "g5_total_usd is the two clean runs this report is built from. Modal's own billing report for the workspace lists every offline-grpo app of this gate, failed attempts included: see modal_billing below",
+    "modal_billing": {
+      "source": "modal billing report --for today (2026-12-08), solbaxbench-offline-grpo apps",
+      "apps": {
+        "ap-PJyTtZlCOcE": {
+          "what": "first attempt, killed while the image was still building",
+          "usd": 0.00226
+        },
+        "ap-UeS1E8iDjxY": {
+          "what": "attempt 2, container import crash on a host-path read",
+          "usd": 0.00018
+        },
+        "ap-yC4RxAgCbtu": {
+          "what": "attempt 3, staged dataset invisible to the container",
+          "usd": 0.02875
+        },
+        "ap-C1feV0dNSYq": {
+          "what": "attempt 4, trained and saved checkpoint-10, then crashed in the memory sampler",
+          "usd": 1.68721
+        },
+        "ap-qZs1uVdE8Mi": {
+          "what": "clean 10-step smoke (this report)",
+          "usd": 1.59151
+        },
+        "ap-gBfORnUeAc2": {
+          "what": "checkpoint-10 vLLM reload and 5 probes (this report)",
+          "usd": 0.41956
+        }
+      },
+      "all_in_usd": 3.7295,
+      "clean_runs_usd": 2.01107
+    },
+    "training": {
+      "gpu": "H200:4",
+      "gpu_seconds": 268.9,
+      "usd": 1.4908,
+      "rate_usd_per_gpu_second": 0.001386
+    },
+    "reload": {
+      "gpu": "H200",
+      "gpu_seconds": 276.5,
+      "usd": 0.3832,
+      "rate_usd_per_gpu_second": 0.001386
+    },
+    "g5_total_usd": 1.874,
+    "budget_usd": 12.0
+  },
+  "g6_projection": {
+    "measured_constants": {
+      "seconds_per_completion": {
+        "value": 1.0969,
+        "source": "G4 pilot: 384 completions in 421.2s at concurrency 16 (temperature 1.0, top_p 0.95)"
+      },
+      "server_startup_seconds": {
+        "value": 215.4,
+        "source": "G4 pilot vLLM startup"
+      },
+      "train_step_seconds": {
+        "value": 1.73,
+        "source": "G5 smoke median optimizer step on H200:4 (this run)"
+      },
+      "train_fixed_overhead_seconds": {
+        "value": 246.8,
+        "source": "G5 smoke wall clock minus its measured step time: model load, KL reference sweep, save"
+      },
+      "cpu_scoring_seconds_per_completion": {
+        "value": 0.15,
+        "source": "G5 probe grading with the local Foundry grader (this run), one completion per worker"
+      }
+    },
+    "per_round": {
+      "rollout": {
+        "completions": 1000,
+        "prompts": 125,
+        "generations_per_prompt": 8,
+        "seconds": 1312.3,
+        "usd": 1.8188
+      },
+      "cpu_scoring": {
+        "completions": 1000,
+        "seconds": 152.8,
+        "usd": 0.0,
+        "whitecircle_events": 1000
+      },
+      "training": {
+        "steps": 60,
+        "seconds": 350.6,
+        "usd": 1.9437
+      },
+      "validation": {
+        "prompts": 18,
+        "seeds": 3,
+        "completions": 54,
+        "seconds": 274.6,
+        "usd": 0.3806
+      }
+    },
+    "rounds": 3,
+    "total": {
+      "gpu_usd": 12.43,
+      "wall_clock_hours": 1.74,
+      "wall_clock_hours_gpu_only": 1.61,
+      "whitecircle_events": 3000
+    },
+    "g5_spend_usd": 1.874,
+    "budget": {
+      "g5_cap_usd": 12.0,
+      "g5_within_cap": true,
+      "g6_projected_usd": 12.43
+    },
+    "notes": [
+      "rollout concurrency is the G4 pilot's 16 requests; raising --max-num-seqs/concurrency moves throughput up, and the projection only uses measured numbers",
+      "CPU scoring runs on the host at $0 GPU; its wall clock is real time but not Modal spend",
+      "White Circle events are counted, not priced: the allowance comes from the G0 workspace record",
+      "checkpoint selection evaluates data/val.jsonl only; held-out stays untouched until G7"
+    ]
+  },
+  "local_grading": {
+    "grader": "scripts/foundry_grader.py",
+    "solc": "0.8.24",
+    "completions_graded": 10,
+    "wall_clock_seconds": 1.5,
+    "seconds_per_completion": 0.15,
+    "usd": 0.0
+  },
+  "evidence_hashes": {
+    "scripts/score_offline_grpo_solbax.py": "7011c8bb574bcb6a3f70a6a3081a11085633e07c11770f076d843c82f0374e96",
+    "scripts/build_g5_smoke_dataset.py": "b3b17dd23898d7003e0a495b6ca5c5b8f87075d2260944f5dce138aa510e6c64",
+    "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml": "6070acf700d78fcea7e02371d29c51c52160fa56ee4d01c218913644d5a7a228",
+    "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml": "6c24248c6f547018575761e9eaf2620cd2d5c00b98e039f333f650bceaefa053",
+    "configs/modal_train_solbaxbench.py": "7b4590d8db6d43bb8b428fffb16ce5680cd03fa9aa72fbfeed33adcdd02b2273",
+    "data/offline_grpo_smoke.jsonl": "ead279cdd4f2d2f197ff7d3c452d5d4eab214ed941c705fc4203fdb47bd1adf4",
+    "gate_evidence/G5/smoke_curriculum_manifest.json": "fea751a65b50279e31b5b48397ceb48310398199272eae9b5af0f7a089da93be",
+    "gate_evidence/G5/smoke_metrics.jsonl": "7229297ab218654f808e634d1dad08c815b284b789004cb0c8149881076819e2",
+    "gate_evidence/G5/smoke_probes.json": "c3601236602e16d1f7e467eee3a0e0589ecc8b4e2159a404bd5cf5cf6c78c48d",
+    "gate_evidence/G5/sample_completions.md": "940839c988e02252a5c1a9c86312e6d6fedc820f897632135a8fc4df2732f03d",
+    "gate_evidence/G5/template_parity_thinking_off_20.json": "1e8a00e950e6bf9785706f6b571443191eb05b01cf895254b6dbd361c03024d8",
+    "eval_results/g5_smoke/g5-smoke-nothink_train_run.json": "3fcd05a540f58f4344c4e03a3fbb4f2feb6f1c716d43b983c3b22fc6c709ebfe",
+    "eval_results/g5_smoke/verify_checkpoint_vllm_raw.json": "231af194204826b69395dc7397729e1c3c3dea99b12f43c92baca72f24de105c"
+  },
+  "open_questions": [
+    "the positive-advantage KL mean peaked at 0.6742 and crossed the 0.5 guardrail on step(s) [6]; it is one excursion, not a trend (the last steps sit at 0.26-0.30), but a 50-80 step round at learning_rate 5.0e-06 would spend far longer in that regime: the reviewer should choose between lowering learning_rate to 2.5e-06, raising kl_beta to 0.05, or keeping the pinned pins and letting G6's abort guardrail stop the round",
+    "grad norms reach 170.9 before clipping at max_grad_norm 1.0, and one step's loss is negative (dapo's prob-weighted form allows it): finite, but not yet a converged run",
+    "the smoke's five probes are one completion per prompt at the frozen eval settings; they inspect behaviour, they do not measure it",
+    "the KL reference sweep and model load dominate the smoke's fixed overhead, so G6's per-round training cost is projected from the measured step time, not from this run's total",
+    "prompt truncation at max_prompt_length 2560 affects 0/17 smoke rows and is a length budget, not a parity gap"
+  ]
+}

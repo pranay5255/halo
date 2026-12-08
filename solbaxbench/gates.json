@@ -375,7 +375,7 @@
       "gate_id": "G4",
       "stage_order": 4,
       "name": "Base Model Zero-Shot Pilot & Reward-Variance Gate",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "G3"
       ],
@@ -474,12 +474,15 @@
         "Chat template mismatch between inference server and Halo training config."
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-08T03:48:35Z",
+        "verbal_permission_note": "PASS G4 \u2014 proceed to G5 with Option 1B, mode thinking_off",
+        "evidence_bundle_sha256": "a68724b993549dab72078de9452531f3cea71186c27ac4b4cca201fdde0e6c31",
+        "selected_option": "1B",
+        "selected_mode": "thinking_off",
+        "suite_compile_error_option": "a",
+        "next_gate_authorized": "G5"
       },
       "summary": {
         "pilot_ab": {
@@ -952,7 +955,7 @@
       "gate_id": "G5",
       "stage_order": 5,
       "name": "Halo GRPO Integration & 10-Step Smoke Test",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "G4"
       ],
@@ -974,23 +977,55 @@
       "required_evidence": [
         {
           "path": "scripts/score_offline_grpo_solbax.py",
-          "sha256": null
+          "sha256": "7011c8bb574bcb6a3f70a6a3081a11085633e07c11770f076d843c82f0374e96"
         },
         {
           "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
-          "sha256": null
+          "sha256": "6070acf700d78fcea7e02371d29c51c52160fa56ee4d01c218913644d5a7a228"
+        },
+        {
+          "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+          "sha256": "6c24248c6f547018575761e9eaf2620cd2d5c00b98e039f333f650bceaefa053"
         },
         {
           "path": "configs/modal_train_solbaxbench.py",
-          "sha256": null
+          "sha256": "7b4590d8db6d43bb8b428fffb16ce5680cd03fa9aa72fbfeed33adcdd02b2273"
+        },
+        {
+          "path": "scripts/build_g5_smoke_dataset.py",
+          "sha256": "b3b17dd23898d7003e0a495b6ca5c5b8f87075d2260944f5dce138aa510e6c64"
         },
         {
           "path": "gate_evidence/G5/smoke_report.json",
-          "sha256": null
+          "sha256": "2e21008fdecccaebfb8102a8f6dc3625d31eda58413bde603fe4f2863d7b14bc"
+        },
+        {
+          "path": "gate_evidence/G5/smoke_metrics.jsonl",
+          "sha256": "7229297ab218654f808e634d1dad08c815b284b789004cb0c8149881076819e2"
         },
         {
           "path": "gate_evidence/G5/sample_completions.md",
-          "sha256": null
+          "sha256": "940839c988e02252a5c1a9c86312e6d6fedc820f897632135a8fc4df2732f03d"
+        },
+        {
+          "path": "gate_evidence/G5/smoke_curriculum_manifest.json",
+          "sha256": "fea751a65b50279e31b5b48397ceb48310398199272eae9b5af0f7a089da93be"
+        },
+        {
+          "path": "gate_evidence/G5/smoke_probes.json",
+          "sha256": "c3601236602e16d1f7e467eee3a0e0589ecc8b4e2159a404bd5cf5cf6c78c48d"
+        },
+        {
+          "path": "gate_evidence/G5/template_parity_thinking_off_20.json",
+          "sha256": "1e8a00e950e6bf9785706f6b571443191eb05b01cf895254b6dbd361c03024d8"
+        },
+        {
+          "path": "eval_results/g5_smoke/g5-smoke-nothink_train_run.json",
+          "sha256": "3fcd05a540f58f4344c4e03a3fbb4f2feb6f1c716d43b983c3b22fc6c709ebfe"
+        },
+        {
+          "path": "eval_results/g5_smoke/verify_checkpoint_vllm_raw.json",
+          "sha256": "231af194204826b69395dc7397729e1c3c3dea99b12f43c92baca72f24de105c"
         }
       ],
       "pass_criteria": [
@@ -1014,8 +1049,137 @@
         "approved_by": null,
         "approved_at_utc": null,
         "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "evidence_bundle_sha256": "b354e56d57ca174b8c29d47745b7c4f0a52ce5bc92fb01b36559e473af5eaca6",
+        "next_gate_authorized": null,
+        "pending_reviewer": "pranay5255",
+        "requested_decision": "PASS G5 \u2014 proceed to G6 (budget approved for N rounds / steps), or CONDITIONAL with the learning-rate / kl_beta change the reviewer wants before G6"
+      },
+      "evidence_bundle_method": "sha256 over the sorted '<path>:<sha256>\\n' lines of this gate's required_evidence, so the bundle hash changes if any listed file or its content changes",
+      "evidence_bundle_sha256": "b354e56d57ca174b8c29d47745b7c4f0a52ce5bc92fb01b36559e473af5eaca6",
+      "summary": {
+        "mode": "thinking_off",
+        "training_arm": "1B",
+        "dataset": {
+          "path": "data/offline_grpo_smoke.jsonl",
+          "rows": 17,
+          "completions": 136,
+          "sha256": "ead279cdd4f2d2f197ff7d3c452d5d4eab214ed941c705fc4203fdb47bd1adf4",
+          "wc_scored_rate": 1.0,
+          "bucket_counts": {
+            "goldilocks": 17,
+            "mastered": 1,
+            "audit_required": 1,
+            "deferred_cliff": 4,
+            "low_variance": 1
+          },
+          "pre_filter_degenerate_group_frac": 0.25,
+          "completions_dropped_harness": 0,
+          "assert_row_parity": {
+            "checked": 136,
+            "passed": 136,
+            "stop_tokens_rendered": 5,
+            "all_passed": true
+          },
+          "tokenizer_parity": {
+            "checked": 136,
+            "matched": 136,
+            "stop_tokens_rendered": 5,
+            "all_matched": true
+          },
+          "rows_per_optimizer_step": 8,
+          "rows_over_prompt_cap": 0
+        },
+        "smoke": {
+          "steps_logged": 10,
+          "loss_first": -0.05262,
+          "loss_last": 0.005617,
+          "all_losses_finite": true,
+          "all_grad_norms_finite": true,
+          "grad_norm_max": 170.9,
+          "grad_norm_median": 15.0815,
+          "step_seconds_median": 1.73,
+          "kl_mean_max": 0.6742,
+          "kl_steps_over_guardrail": [
+            6
+          ],
+          "kl_within_bounds": false,
+          "wall_clock_seconds": 264.1,
+          "exit_code": 0,
+          "timed_out": false,
+          "peak_gpu_memory_mib": 72522,
+          "peak_gpu_memory_fraction": 0.5044
+        },
+        "checkpoint": {
+          "latest": "checkpoint-10",
+          "gathered_hf_checkpoint": true,
+          "tensor_count": 1013,
+          "total_size_bytes": 51611872412,
+          "weights_updated": true,
+          "weight_delta_tensors": [
+            {
+              "tensor": "model.language_model.layers.0.experts.down_proj",
+              "delta_norm": 0.666147,
+              "base_norm": 668.200002,
+              "relative_delta": 0.00099693
+            },
+            {
+              "tensor": "model.language_model.layers.1.experts.down_proj",
+              "delta_norm": 0.712738,
+              "base_norm": 684.297711,
+              "relative_delta": 0.00104156
+            }
+          ]
+        },
+        "reload": {
+          "status": "completed",
+          "reload_ok": true,
+          "server_startup_seconds": 200.3,
+          "answers_with_solidity": 5,
+          "exactly_one_code_block": 4,
+          "truncated_at_max_tokens": 1,
+          "probe_parity": 5,
+          "foundry": {
+            "compile_ok": {
+              "base": 3,
+              "checkpoint10": 3,
+              "of": 5
+            },
+            "abi_ok": {
+              "base": 3,
+              "checkpoint10": 3,
+              "of": 5
+            },
+            "func_pass": {
+              "base": 2,
+              "checkpoint10": 1,
+              "of": 5
+            },
+            "sec_pass": {
+              "base": 2,
+              "checkpoint10": 1,
+              "of": 5
+            }
+          }
+        },
+        "template_parity": {
+          "thinking_off_20_samples_passed": true,
+          "checkpoint_served_template_checked": 5,
+          "checkpoint_served_template_matched": 5
+        },
+        "spend_usd": 1.874,
+        "spend_breakdown_usd": {
+          "training_h200_4": 1.4908,
+          "reload_h200": 0.3832
+        },
+        "spend_usd_all_in": 3.7295,
+        "spend_all_in_note": "gates.json carries Modal's own billing figure for all six offline-grpo apps of this gate (four attempts, two of them failed before or after a successful run); the clean two runs alone are spend_usd",
+        "g6_projection": {
+          "rounds": 3,
+          "steps_per_round": 60,
+          "gpu_usd": 12.43,
+          "wall_clock_hours": 1.74,
+          "whitecircle_events": 3000
+        }
       }
     },
     {
@@ -1420,15 +1584,17 @@
       "gate_id": "G5",
       "title": "Implement 4-rung Offline GRPO scorer (E1-E3_partial + gated WC + active curriculum), pinned Halo Offline GRPO YAML, and Modal launcher",
       "owner": "agent",
-      "status": "TODO",
+      "status": "DONE",
       "est_hours": 1.0,
       "outputs": [
-        "scripts/score_offline_grpo_solbax.py",
-        "tests/test_score_offline_grpo_solbax.py",
-        "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
         "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+        "configs/gemma4-26b-a4b-solbaxbench-offline-grpo.yaml",
+        "configs/modal_train_solbaxbench.py",
+        "scripts/build_g5_smoke_dataset.py",
+        "scripts/modal_train_solbaxbench.py",
+        "scripts/score_offline_grpo_solbax.py",
         "tests/test_offline_grpo_config.py",
-        "scripts/modal_train_solbaxbench.py"
+        "tests/test_score_offline_grpo_solbax.py"
       ],
       "training_insights": [
         "TI-1",
@@ -1441,12 +1607,14 @@
       "gate_id": "G5",
       "title": "Run the 10-step Offline GRPO smoke test on Modal H200:4 (scored>=0.98, template parity, KL/grad stability, checkpoint-10 vLLM reload)",
       "owner": "agent",
-      "status": "TODO",
+      "status": "DONE",
       "est_hours": 1.0,
       "outputs": [
-        "gate_evidence/G5/smoke_report.json",
+        "gate_evidence/G5/sample_completions.md",
+        "gate_evidence/G5/smoke_curriculum_manifest.json",
         "gate_evidence/G5/smoke_metrics.jsonl",
-        "gate_evidence/G5/sample_completions.md"
+        "gate_evidence/G5/smoke_probes.json",
+        "gate_evidence/G5/smoke_report.json"
       ],
       "training_insights": [
         "TI-1",
@@ -1588,7 +1756,7 @@
       ]
     }
   ],
-  "updated_at_utc": "2026-12-08T02:52:21Z",
+  "updated_at_utc": "2026-12-08T04:41:38Z",
   "training_insights": {
     "amended_at_utc": "2026-12-08T01:13:45Z",
     "approved_by": "pranay5255",

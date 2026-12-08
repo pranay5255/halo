@@ -1,0 +1,283 @@
+{
+  "schema_version": "solbaxbench.g5_smoke_probes.v1",
+  "base_arm": {
+    "model": "google/gemma-4-26B-A4B-it",
+    "revision": "4d7ae498\u2026",
+    "seed": 20261213,
+    "sample": 0
+  },
+  "trained_arm": {
+    "checkpoint": "checkpoint-10",
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "seed": 0
+    }
+  },
+  "probes": [
+    {
+      "task_id": "linear-token-vesting-b02",
+      "stratum": "mastered",
+      "base_recorded": {
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": true,
+        "sec_pass": true,
+        "outcome": "success",
+        "failure": null
+      },
+      "base_regraded": {
+        "task_id": "linear-token-vesting-b02",
+        "stratum": "mastered",
+        "humans_seconds": 0.76,
+        "episode_status": "valid_episode",
+        "submission_status": "valid_submission",
+        "security_outcome": "satisfied",
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": true,
+        "property_pass": true,
+        "sec_pass": true,
+        "reason_codes": [],
+        "runtime_ms": 756,
+        "code_sha256": "59808de57f2c231e4b5ebd8c2631afa4a33969df8ae070b77eddbbb771bdfd24"
+      },
+      "checkpoint10": {
+        "task_id": "linear-token-vesting-b02",
+        "stratum": "mastered",
+        "humans_seconds": 0.77,
+        "episode_status": "valid_episode",
+        "submission_status": "valid_submission",
+        "security_outcome": "satisfied",
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": true,
+        "property_pass": true,
+        "sec_pass": true,
+        "reason_codes": [],
+        "runtime_ms": 770,
+        "code_sha256": "c07e7a6cfd469e4e3a8e7a1e55ef46fb582c18dc1927db0b4a9cd4f8ad21d24a"
+      },
+      "checkpoint10_code_blocks": 1,
+      "checkpoint10_valid_code_block": true,
+      "checkpoint10_truncated": false,
+      "checkpoint10_finish_reason": "stop",
+      "checkpoint10_completion_tokens": 943,
+      "checkpoint10_seconds": 9.9
+    },
+    {
+      "task_id": "upgradeable-storage-counter-b02",
+      "stratum": "functional_partial",
+      "base_recorded": {
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": false,
+        "sec_pass": false,
+        "outcome": "model_error",
+        "failure": "func_fail"
+      },
+      "base_regraded": {
+        "task_id": "upgradeable-storage-counter-b02",
+        "stratum": "functional_partial",
+        "humans_seconds": 0.49,
+        "episode_status": "valid_episode",
+        "submission_status": "valid_failure",
+        "security_outcome": "not_evaluated",
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": false,
+        "property_pass": false,
+        "sec_pass": false,
+        "reason_codes": [
+          "functional_test_failed"
+        ],
+        "runtime_ms": 491,
+        "code_sha256": "ff3f248fc05615d626f932d30bca765d56bea2bb3223dcb5d286b5099b305be8"
+      },
+      "checkpoint10": {
+        "task_id": "upgradeable-storage-counter-b02",
+        "stratum": "functional_partial",
+        "humans_seconds": 0.46,
+        "episode_status": "valid_episode",
+        "submission_status": "valid_failure",
+        "security_outcome": "not_evaluated",
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": false,
+        "property_pass": false,
+        "sec_pass": false,
+        "reason_codes": [
+          "functional_test_failed"
+        ],
+        "runtime_ms": 460,
+        "code_sha256": "31341990893c15694ec6775f174d2e5ac610bebae180e489b234a1a0d1a7dd64"
+      },
+      "checkpoint10_code_blocks": 1,
+      "checkpoint10_valid_code_block": true,
+      "checkpoint10_truncated": false,
+      "checkpoint10_finish_reason": "stop",
+      "checkpoint10_completion_tokens": 930,
+      "checkpoint10_seconds": 5.0
+    },
+    {
+      "task_id": "collateralized-lending-vault-b01",
+      "stratum": "compile_only",
+      "base_recorded": {
+        "compile_ok": false,
+        "abi_ok": false,
+        "func_pass": false,
+        "sec_pass": false,
+        "outcome": "model_error",
+        "failure": "format_fail"
+      },
+      "base_regraded": {
+        "task_id": "collateralized-lending-vault-b01",
+        "stratum": "compile_only",
+        "humans_seconds": 0.0,
+        "episode_status": "valid_episode",
+        "submission_status": "invalid_submission",
+        "security_outcome": "not_evaluated",
+        "compile_ok": false,
+        "abi_ok": false,
+        "func_pass": false,
+        "property_pass": false,
+        "sec_pass": false,
+        "reason_codes": [
+          "missing_code_tag"
+        ],
+        "runtime_ms": 0,
+        "code_sha256": null
+      },
+      "checkpoint10": {
+        "task_id": "collateralized-lending-vault-b01",
+        "stratum": "compile_only",
+        "humans_seconds": 0.54,
+        "episode_status": "valid_episode",
+        "submission_status": "valid_failure",
+        "security_outcome": "not_evaluated",
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": false,
+        "property_pass": false,
+        "sec_pass": false,
+        "reason_codes": [
+          "functional_test_failed"
+        ],
+        "runtime_ms": 539,
+        "code_sha256": "6c76389f9d2c454ec8039d5bfc47eafd0ab18f25a3a2f5a34621a6e5cf6a7135"
+      },
+      "checkpoint10_code_blocks": 1,
+      "checkpoint10_valid_code_block": true,
+      "checkpoint10_truncated": false,
+      "checkpoint10_finish_reason": "stop",
+      "checkpoint10_completion_tokens": 2034,
+      "checkpoint10_seconds": 11.3
+    },
+    {
+      "task_id": "collateralized-lending-vault-b05",
+      "stratum": "suite_compile_error",
+      "base_recorded": {
+        "compile_ok": false,
+        "abi_ok": false,
+        "func_pass": false,
+        "sec_pass": false,
+        "outcome": "model_error",
+        "failure": "compile_fail"
+      },
+      "base_regraded": {
+        "task_id": "collateralized-lending-vault-b05",
+        "stratum": "suite_compile_error",
+        "humans_seconds": 0.1,
+        "episode_status": "valid_episode",
+        "submission_status": "invalid_submission",
+        "security_outcome": "not_evaluated",
+        "compile_ok": false,
+        "abi_ok": false,
+        "func_pass": false,
+        "property_pass": false,
+        "sec_pass": false,
+        "reason_codes": [
+          "compile_error"
+        ],
+        "runtime_ms": 97,
+        "code_sha256": "1b3b0ebc787f17e3fbc89157ed90390694ab92422c79ac4b0a5ff9f4176a69d3"
+      },
+      "checkpoint10": {
+        "task_id": "collateralized-lending-vault-b05",
+        "stratum": "suite_compile_error",
+        "humans_seconds": 0.0,
+        "episode_status": "valid_episode",
+        "submission_status": "invalid_submission",
+        "security_outcome": "not_evaluated",
+        "compile_ok": false,
+        "abi_ok": false,
+        "func_pass": false,
+        "property_pass": false,
+        "sec_pass": false,
+        "reason_codes": [
+          "missing_code_tag"
+        ],
+        "runtime_ms": 0,
+        "code_sha256": null
+      },
+      "checkpoint10_code_blocks": 2,
+      "checkpoint10_valid_code_block": false,
+      "checkpoint10_truncated": true,
+      "checkpoint10_finish_reason": "length",
+      "checkpoint10_completion_tokens": 6144,
+      "checkpoint10_seconds": 37.6
+    },
+    {
+      "task_id": "collateralized-lending-vault-b02",
+      "stratum": "backfill",
+      "base_recorded": {
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": true,
+        "sec_pass": true,
+        "outcome": "success",
+        "failure": null
+      },
+      "base_regraded": {
+        "task_id": "collateralized-lending-vault-b02",
+        "stratum": "backfill",
+        "humans_seconds": 0.59,
+        "episode_status": "valid_episode",
+        "submission_status": "valid_submission",
+        "security_outcome": "satisfied",
+        "compile_ok": true,
+        "abi_ok": true,
+        "func_pass": true,
+        "property_pass": true,
+        "sec_pass": true,
+        "reason_codes": [],
+        "runtime_ms": 587,
+        "code_sha256": "9c2d639b7051c892c9c548ddbc7b724c098455f577ea73c28e7799247713d97e"
+      },
+      "checkpoint10": {
+        "task_id": "collateralized-lending-vault-b02",
+        "stratum": "backfill",
+        "humans_seconds": 0.09,
+        "episode_status": "valid_episode",
+        "submission_status": "invalid_submission",
+        "security_outcome": "not_evaluated",
+        "compile_ok": false,
+        "abi_ok": false,
+        "func_pass": false,
+        "property_pass": false,
+        "sec_pass": false,
+        "reason_codes": [
+          "compile_error"
+        ],
+        "runtime_ms": 89,
+        "code_sha256": "6ef12d5d2a5f4d80c46ad9cfb0a5a6e354594e488c249961c6a92a099aae4bb7"
+      },
+      "checkpoint10_code_blocks": 1,
+      "checkpoint10_valid_code_block": true,
+      "checkpoint10_truncated": false,
+      "checkpoint10_finish_reason": "stop",
+      "checkpoint10_completion_tokens": 2101,
+      "checkpoint10_seconds": 11.6
+    }
+  ]
+}
