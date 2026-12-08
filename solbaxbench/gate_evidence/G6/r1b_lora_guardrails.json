@@ -1,0 +1,75 @@
+{
+  "steps_logged": 19,
+  "loss_first": -0.3102,
+  "loss_last": -0.4275,
+  "losses_finite": true,
+  "grad_norms_finite": true,
+  "grad_norm_median": 2.114,
+  "grad_norm_max": 8.371,
+  "positive_kl_mean_max": 0.09111,
+  "negative_kl_mean_max": 0.01549,
+  "kl_mean_max_allowed": 0.5,
+  "mean_completion_tokens": 1607.76,
+  "min_mean_completion_tokens": 200,
+  "kl_within_bounds": true,
+  "completion_length_ok": true,
+  "ok": true,
+  "arm": "r1b_lora",
+  "title": "R1b-LoRA",
+  "label": "g6-r1b-lora",
+  "round": "1b",
+  "exit_code": 0,
+  "timed_out": false,
+  "wall_clock_seconds": 404.1,
+  "peak_gpu_mib": 39878,
+  "peak_gpu_fraction": 0.2774,
+  "step_seconds": {
+    "count": 17,
+    "median": 6.97,
+    "max": 8.11
+  },
+  "mean_completion_tokens_source": "eval_results/g6_rounds/round_1/rollout_combined.jsonl",
+  "checkpoint": {
+    "latest": "/mnt/halo/checkpoints/g6-r1b-lora/checkpoint-19",
+    "gathered_hf_checkpoint": true,
+    "checkpoints_saved": [
+      "checkpoint-19"
+    ],
+    "weight_delta_compared": true,
+    "weights_updated": true,
+    "attention_changed": true,
+    "expert_changed": true,
+    "delta_tensors": [
+      {
+        "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+        "delta_norm": 0.049694,
+        "relative_delta": 0.00048968,
+        "changed": true
+      },
+      {
+        "tensor": "model.language_model.layers.0.experts.down_proj",
+        "delta_norm": 0.531282,
+        "relative_delta": 0.00079509,
+        "changed": true
+      }
+    ],
+    "attention_delta_positive": true,
+    "expert_delta_positive": true,
+    "adapter": {
+      "peft_type": "LORA_WITH_EP_EXPERT_LORA",
+      "tensors": 350,
+      "trainable_parameters": 1949122560,
+      "trainable_fraction": 0.07553001,
+      "trainable_by_half": {
+        "attention": 45957120,
+        "expert": 1903165440
+      }
+    },
+    "ok": true
+  },
+  "est_usd": 2.2647,
+  "gpu_seconds": 408.5,
+  "dataset_sha256": "20c0a30b3d6e078c5fb2a98d26159c0b9c5863b8e0490d2fb130452d83e5a8ba",
+  "recorded_at_utc": "2026-12-08T20:02:43Z",
+  "delta_ok": true
+}

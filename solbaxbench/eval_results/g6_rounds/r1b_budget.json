@@ -1,0 +1,40 @@
+{
+  "schema_version": "solbaxbench.g6_r1b_budget.v1",
+  "cumulative_cap_usd": 15.0,
+  "gate_cap_usd": 25.0,
+  "prior_g6_usd": 6.0553,
+  "entries": [
+    {
+      "arm": "r1b_lora",
+      "stage": "train",
+      "label": "g6-r1b-lora",
+      "est_usd": 2.2647,
+      "gpu_seconds": 408.5,
+      "recorded_at_utc": "2026-12-08T20:02:42Z"
+    },
+    {
+      "arm": "r1b_lora",
+      "stage": "val",
+      "label": "g6-r1b-lora-val-3seed",
+      "est_usd": 0.4024,
+      "gpu_seconds": 290.3,
+      "recorded_at_utc": "2026-12-08T20:07:50Z"
+    },
+    {
+      "arm": "r1b_fullft",
+      "stage": "train",
+      "label": "g6-r1b-fullft",
+      "est_usd": 2.0407,
+      "gpu_seconds": 368.1,
+      "recorded_at_utc": "2026-12-08T20:30:11Z"
+    },
+    {
+      "arm": "r1b_fullft",
+      "stage": "val",
+      "label": "g6-r1b-fullft-val-3seed",
+      "est_usd": 0.4305,
+      "gpu_seconds": 310.6,
+      "recorded_at_utc": "2026-12-08T20:35:30Z"
+    }
+  ]
+}

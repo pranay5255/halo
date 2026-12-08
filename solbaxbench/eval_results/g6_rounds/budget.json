@@ -1,0 +1,46 @@
+{
+  "schema_version": "solbaxbench.g6_budget.v1",
+  "cap_usd": 25.0,
+  "entries": [
+    {
+      "round": 1,
+      "stage": "A",
+      "label": "g6-smoke-2x2 (pipeline validation)",
+      "est_usd": 0.3268,
+      "gpu_seconds": 235.8,
+      "recorded_at_utc": "2026-12-08T15:55:21Z"
+    },
+    {
+      "round": 1,
+      "stage": "A",
+      "label": "g6-round-1-g8-a1",
+      "est_usd": 1.1364,
+      "gpu_seconds": 819.9,
+      "recorded_at_utc": "2026-12-08T16:09:21Z"
+    },
+    {
+      "round": 1,
+      "stage": "C",
+      "label": "g6-round-1-topup",
+      "est_usd": 0.6306,
+      "gpu_seconds": 455.0,
+      "recorded_at_utc": "2026-12-08T16:18:20Z"
+    },
+    {
+      "round": 1,
+      "stage": "F",
+      "label": "g6-lora-round-1",
+      "est_usd": 3.4168,
+      "gpu_seconds": 616.3,
+      "recorded_at_utc": "2026-12-08T16:47:33Z"
+    },
+    {
+      "round": 1,
+      "stage": "G",
+      "label": "g6-round-1-val-3seed",
+      "est_usd": 0.5447,
+      "gpu_seconds": 393.0,
+      "recorded_at_utc": "2026-12-08T17:01:50Z"
+    }
+  ]
+}

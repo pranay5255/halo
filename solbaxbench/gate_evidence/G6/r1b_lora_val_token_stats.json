@@ -1,0 +1,45 @@
+{
+  "arm": "r1b_lora",
+  "title": "R1b-LoRA",
+  "checkpoint": "/mnt/halo/checkpoints/g6-r1b-lora/checkpoint-19",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95
+  },
+  "token_stats": {
+    "rows": 54,
+    "mean_ctok": 1602.37,
+    "median_ctok": 1409.0,
+    "min_ctok": 806,
+    "max_ctok": 4201,
+    "stop": 54,
+    "length": 0,
+    "other_finish_reasons": {},
+    "stop_pct": 100.0,
+    "truncated_pct": 0.0,
+    "multi_close_code_rows": 6,
+    "close_code_occurrences": 63,
+    "empty_rows": 0
+  },
+  "truncation_guardrail": {
+    "truncated_answer": 0,
+    "samples": 54,
+    "limit": 8,
+    "pct": 0.0,
+    "limit_pct": 15.0,
+    "ok": true
+  },
+  "failure_counts": {
+    "abi_mismatch": 1,
+    "compile_fail": 29,
+    "format_fail": 6,
+    "func_fail": 5,
+    "suite_compile_error": 3
+  },
+  "recorded_at_utc": "2026-12-08T20:07:54Z"
+}

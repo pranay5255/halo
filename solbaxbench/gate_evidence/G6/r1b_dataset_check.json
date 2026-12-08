@@ -1,0 +1,19 @@
+{
+  "stage": "dataset",
+  "local": "data/offline_grpo_round_1.jsonl",
+  "local_sha256": "20c0a30b3d6e078c5fb2a98d26159c0b9c5863b8e0490d2fb130452d83e5a8ba",
+  "approved_sha256": "20c0a30b3d6e078c5fb2a98d26159c0b9c5863b8e0490d2fb130452d83e5a8ba",
+  "remote": "/mnt/halo/solbaxbench/data/offline_grpo_round_1.jsonl",
+  "remote_sha256": "20c0a30b3d6e078c5fb2a98d26159c0b9c5863b8e0490d2fb130452d83e5a8ba",
+  "remote_bytes": 4439468,
+  "groups": 74,
+  "completions": 648,
+  "goldilocks_groups": 74,
+  "whitecircle_verdicts_reused": 1304,
+  "rollouts_generated": 0,
+  "whitecircle_events_this_stage": 0,
+  "train_split_sampled": false,
+  "heldout_opened": false,
+  "staged_by_this_stage": null,
+  "recorded_at_utc": "2026-12-08T20:23:45Z"
+}

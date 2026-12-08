@@ -1,0 +1,52 @@
+{
+  "label": "g6-r1b-fullft-val-3seed",
+  "kind": "val_eval",
+  "model": {
+    "kind": "volume",
+    "path": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+    "served_name": "gemma4-26b-r1b_fullft"
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "max_tokens": 6144,
+    "enable_thinking": false
+  },
+  "template_file": "gemma4-nothink-offline.jinja",
+  "steps": {
+    "weights": {
+      "source": "volume",
+      "path": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19"
+    },
+    "server": {
+      "ready": true,
+      "startup_seconds": 220.1,
+      "command": "--served-model-name gemma4-26b-r1b_fullft --port 8000 --dtype bfloat16 --max-model-len 12288 --gpu-memory-utilization 0.9 --max-num-seqs 64 --chat-template /opt/templates/gemma4-nothink-offline.jinja --reasoning-parser gemma4 --moe-backend triton --enable-prefix-caching",
+      "template_file": "gemma4-nothink-offline.jinja",
+      "max_model_len": 12288
+    },
+    "generation": {
+      "seconds": 88.9,
+      "jobs": 54,
+      "skipped_already_done": 0,
+      "concurrency": 24
+    }
+  },
+  "status": "succeeded",
+  "gpu_seconds": 310.6,
+  "est_usd": 0.4305,
+  "log_tail": "(APIServer pid=4) INFO 12-08 20:35:28 [core_client.py:775] [shutdown] MPClient: cleaning up background resources\n(APIServer pid=4) INFO 12-08 20:35:28 [core_client.py:777] [shutdown] MPClient: complete\n(APIServer pid=4) INFO 12-08 20:35:28 [launcher.py:279] [shutdown] API server: engine client stopped\n(APIServer pid=4) INFO 12-08 20:35:28 [launcher.py:282] [shutdown] API server: signalling HTTP server shutdown\n(APIServer pid=4) INFO 12-08 20:35:28 [launcher.py:304] [shutdown] API server: shutting down FastAPI HTTP server\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\n/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown\n  warnings.warn('resource_tracker: There appear to be %d '",
+  "capture": {
+    "label": "g6-r1b-fullft-val-3seed",
+    "rows": 54,
+    "request_errors": 0,
+    "prompt_token_ids": 54,
+    "token_ids": 54,
+    "token_strings": 54,
+    "stop": 52,
+    "length": 2,
+    "empty_content": 0,
+    "all_rows_carry_token_ids": true,
+    "total_completion_tokens": 95035
+  }
+}

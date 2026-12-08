@@ -1,0 +1,72 @@
+{
+  "steps_logged": 19,
+  "loss_first": -0.3102,
+  "loss_last": -0.4265,
+  "losses_finite": true,
+  "grad_norms_finite": true,
+  "grad_norm_median": 13.07,
+  "grad_norm_max": 76.85,
+  "positive_kl_mean_max": 0.1546,
+  "negative_kl_mean_max": 0.02486,
+  "kl_mean_max_allowed": 0.5,
+  "mean_completion_tokens": 1607.76,
+  "min_mean_completion_tokens": 200,
+  "kl_within_bounds": true,
+  "completion_length_ok": true,
+  "ok": true,
+  "arm": "r1b_fullft",
+  "title": "R1b-FullFT",
+  "label": "g6-r1b-fullft",
+  "round": "1b",
+  "exit_code": 0,
+  "timed_out": false,
+  "wall_clock_seconds": 364.1,
+  "peak_gpu_mib": 73504,
+  "peak_gpu_fraction": 0.5113,
+  "step_seconds": {
+    "count": 17,
+    "median": 5.2,
+    "max": 6.28
+  },
+  "mean_completion_tokens_source": "eval_results/g6_rounds/round_1/rollout_combined.jsonl",
+  "checkpoint": {
+    "latest": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+    "gathered_hf_checkpoint": true,
+    "checkpoints_saved": [
+      "checkpoint-19"
+    ],
+    "weight_delta_compared": true,
+    "weights_updated": true,
+    "attention_changed": true,
+    "expert_changed": true,
+    "delta_tensors": [
+      {
+        "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+        "delta_norm": 0.102936,
+        "relative_delta": 0.00101431,
+        "changed": true
+      },
+      {
+        "tensor": "model.language_model.layers.0.experts.down_proj",
+        "delta_norm": 0.523704,
+        "relative_delta": 0.00078375,
+        "changed": true
+      }
+    ],
+    "attention_delta_positive": true,
+    "expert_delta_positive": true,
+    "adapter": {
+      "peft_type": null,
+      "tensors": null,
+      "trainable_parameters": null,
+      "trainable_fraction": null,
+      "trainable_by_half": null
+    },
+    "ok": true
+  },
+  "est_usd": 2.0407,
+  "gpu_seconds": 368.1,
+  "dataset_sha256": "20c0a30b3d6e078c5fb2a98d26159c0b9c5863b8e0490d2fb130452d83e5a8ba",
+  "recorded_at_utc": "2026-12-08T20:30:12Z",
+  "delta_ok": true
+}

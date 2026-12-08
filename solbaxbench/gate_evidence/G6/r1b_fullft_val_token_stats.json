@@ -1,0 +1,46 @@
+{
+  "arm": "r1b_fullft",
+  "title": "R1b-FullFT",
+  "checkpoint": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95
+  },
+  "token_stats": {
+    "rows": 54,
+    "mean_ctok": 1759.91,
+    "median_ctok": 1381.0,
+    "min_ctok": 840,
+    "max_ctok": 6144,
+    "stop": 52,
+    "length": 2,
+    "other_finish_reasons": {},
+    "stop_pct": 96.3,
+    "truncated_pct": 3.7,
+    "multi_close_code_rows": 6,
+    "close_code_occurrences": 64,
+    "empty_rows": 0
+  },
+  "truncation_guardrail": {
+    "truncated_answer": 2,
+    "samples": 54,
+    "limit": 8,
+    "pct": 3.7,
+    "limit_pct": 15.0,
+    "ok": true
+  },
+  "failure_counts": {
+    "compile_fail": 16,
+    "format_fail": 5,
+    "func_fail": 7,
+    "sec_fail_given_func": 1,
+    "suite_compile_error": 3,
+    "truncated_answer": 2
+  },
+  "recorded_at_utc": "2026-12-08T20:35:40Z"
+}

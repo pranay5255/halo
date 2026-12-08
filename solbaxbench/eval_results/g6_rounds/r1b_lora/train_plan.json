@@ -1,0 +1,323 @@
+{
+  "schema_version": "solbaxbench.g6_r1b_train_plan.v1",
+  "arm": "r1b_lora",
+  "plan": {
+    "label": "g6-r1b-lora",
+    "round": 0,
+    "mode": "thinking_off",
+    "model": {
+      "kind": "hub",
+      "path": "google/gemma-4-26B-A4B-it",
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "served_name": "gemma4-26b-r1b_lora"
+    },
+    "dataset_remote": "/mnt/halo/solbaxbench/data/offline_grpo_round_1.jsonl",
+    "dataset_sha256": "20c0a30b3d6e078c5fb2a98d26159c0b9c5863b8e0490d2fb130452d83e5a8ba",
+    "output_dir_remote": "/mnt/halo/checkpoints/g6-r1b-lora",
+    "runtime_config_path": "/mnt/halo/solbaxbench/configs/g6-r1b-lora_runtime.yaml",
+    "runtime_config_text": null,
+    "runtime_config_overrides": {
+      "loss_type": "grpo",
+      "best_completion_emphasis": 2.0,
+      "num_train_epochs": 1.0,
+      "gradient_accumulation_steps": 8,
+      "warmup_steps": 2,
+      "kl_beta": 0.08,
+      "test_size": 0.05,
+      "seed": 0,
+      "save_strategy": "epoch",
+      "save_steps": 500,
+      "save_total_limit": 1,
+      "logging_steps": 1,
+      "learning_rate": 1e-05,
+      "dataset": [
+        "/mnt/halo/solbaxbench/data/offline_grpo_round_1.jsonl"
+      ],
+      "output_dir": "/mnt/halo/checkpoints/g6-r1b-lora"
+    },
+    "config_pinned": {
+      "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml",
+      "sha256": "729f6e5b9b22738eb08785e1c99ff97a92cc15d7a05d01adaa7bafddfc42bbf6",
+      "in_image": "/opt/solbaxbench/offline-grpo-nothink-lora.yaml"
+    },
+    "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "log_remote": "/mnt/halo/logs/g6-r1b-lora.log",
+    "nproc": 4,
+    "wall_clock_seconds": 2700,
+    "fresh": true
+  },
+  "runtime_config_sha256": "3a6d7d6e56fe68f1916c82a8382aab215af4a39bc69c37cd969eafd0a4f5b0bc",
+  "runtime_config_effective": {
+    "model_name_or_path": "google/gemma-4-26B-A4B-it",
+    "model_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "attn_implementation": "sdpa",
+    "moe_balancing": "none",
+    "chat_template": "jinja-templates/gemma4/gemma4-nothink-offline.jinja",
+    "force_chat_template": true,
+    "expert_parallel_size": 4,
+    "dataset": [
+      "/mnt/halo/solbaxbench/data/offline_grpo_round_1.jsonl"
+    ],
+    "test_size": 0.05,
+    "max_prompt_length": 2560,
+    "max_completion_length": 6144,
+    "advantage_method": "z_norm",
+    "loss_type": "grpo",
+    "kl_beta": 0.08,
+    "initial_min_log_prob": -0.5,
+    "min_log_prob": -3.0,
+    "drop_degenerate_groups": true,
+    "use_chunked_grpo_logprobs": true,
+    "use_peft": true,
+    "lora_r": 64,
+    "lora_alpha": 64,
+    "use_rslora": true,
+    "lora_dropout": 0.0,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "merge_expert_lora_on_save": true,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "num_train_epochs": 1.0,
+    "learning_rate": 1e-05,
+    "weight_decay": 0.01,
+    "lr_scheduler_type": "cosine",
+    "warmup_steps": 2,
+    "max_grad_norm": 1.0,
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_kwargs": {
+      "use_reentrant": true
+    },
+    "output_dir": "/mnt/halo/checkpoints/g6-r1b-lora",
+    "save_strategy": "epoch",
+    "save_steps": 500,
+    "save_total_limit": 1,
+    "save_only_model": true,
+    "logging_steps": 1,
+    "logging_first_step": true,
+    "report_to": "none",
+    "generate_eval_examples": false,
+    "dataloader_num_workers": 2,
+    "dataloader_drop_last": true,
+    "remove_unused_columns": false,
+    "seed": 0,
+    "best_completion_emphasis": 2.0
+  },
+  "config_audit": {
+    "path": "/tmp/tmpk3m1_j9o/r1b_lora_runtime.yaml",
+    "sha256": "3a6d7d6e56fe68f1916c82a8382aab215af4a39bc69c37cd969eafd0a4f5b0bc",
+    "key_count": 50,
+    "unknown_keys": [],
+    "keys": {
+      "advantage_method": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "attn_implementation": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "best_completion_emphasis": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "chat_template": {
+        "source": "halo",
+        "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+      },
+      "dataloader_drop_last": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "dataloader_num_workers": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "dataset": {
+        "source": "halo",
+        "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+      },
+      "drop_degenerate_groups": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "expert_parallel_size": {
+        "source": "halo",
+        "declared_in": "halo.configs.parallelism_arguments.ParallelismArguments"
+      },
+      "force_chat_template": {
+        "source": "halo",
+        "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+      },
+      "generate_eval_examples": {
+        "source": "halo",
+        "declared_in": "halo.configs.script_arguments.GenerationEvalArguments"
+      },
+      "gradient_accumulation_steps": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "gradient_checkpointing": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "gradient_checkpointing_kwargs": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "initial_min_log_prob": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "kl_beta": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "learning_rate": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "logging_first_step": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "logging_steps": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "lora_alpha": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "lora_dropout": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "lora_r": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "lora_target_modules": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "loss_type": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "lr_scheduler_type": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "max_completion_length": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "max_grad_norm": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "max_prompt_length": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "merge_expert_lora_on_save": {
+        "source": "halo",
+        "declared_in": "halo.configs.parallelism_arguments.ParallelismArguments"
+      },
+      "min_log_prob": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo_offline.OfflineGRPOConfig"
+      },
+      "model_name_or_path": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "model_revision": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "moe_balancing": {
+        "source": "halo",
+        "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+      },
+      "num_train_epochs": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "output_dir": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "per_device_eval_batch_size": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "per_device_train_batch_size": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "remove_unused_columns": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "report_to": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "save_only_model": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "save_steps": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "save_strategy": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "save_total_limit": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "seed": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "test_size": {
+        "source": "halo",
+        "declared_in": "halo.configs.script_arguments.CommonScriptArguments"
+      },
+      "use_chunked_grpo_logprobs": {
+        "source": "halo",
+        "declared_in": "halo.configs.grpo.ChunkedLogprobsArguments"
+      },
+      "use_peft": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "use_rslora": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "warmup_steps": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      },
+      "weight_decay": {
+        "source": "external",
+        "declared_in": "TrainingArguments/ModelConfig"
+      }
+    },
+    "accepted_key_count": 200
+  }
+}
