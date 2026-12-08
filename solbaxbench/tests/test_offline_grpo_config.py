@@ -19,6 +19,7 @@ from scripts import runtime_settings as runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "gate_evidence" / "G4" / "offline_grpo_config_cpu_check.json"
+LORA_CONFIG = ROOT / "configs" / "gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml"
 
 
 class _NoDuplicatesLoader(yaml.SafeLoader):
@@ -323,13 +324,25 @@ class RuntimeSettingsTest(unittest.TestCase):
 class ConfigCheckEvidenceTest(unittest.TestCase):
     """The CPU audit artifact stays in sync with the resolver's own answer."""
 
-    def test_evidence_file_matches_the_current_schema(self):
+    def test_evidence_file_agrees_with_the_schema(self):
+        """The G4 artifact is hash-pinned in the ledger, so it is compared, never rewritten.
+
+        It was generated before the G5 Option 2 LoRA config existed, and the one key that config added to the pinned
+        external snapshot is TRL's own ``lora_r``. Everything the artifact recorded for the halo surface must still
+        match exactly; the external surface may only have grown, by that one documented key.
+        """
         self.assertTrue(EVIDENCE.is_file(), f"missing {EVIDENCE}; run scripts/halo_config_schema.py --output")
         recorded = json.loads(EVIDENCE.read_text(encoding="utf-8"))
         current = schema.build_report()
-        self.assertEqual(recorded["accepted_key_count"], current["accepted_key_count"])
         self.assertEqual(recorded["accepted_halo_keys"], current["accepted_halo_keys"])
         self.assertEqual(recorded["rejected_keys"], current["rejected_keys"])
+        self.assertEqual(
+            set(current["accepted_external_keys"]) - set(recorded["accepted_external_keys"]), {"lora_r"}
+        )
+        self.assertEqual(
+            set(recorded["accepted_external_keys"]) - set(current["accepted_external_keys"]), set()
+        )
+        self.assertEqual(current["accepted_key_count"], recorded["accepted_key_count"] + 1)
         self.assertIn("max_length", recorded["rejected_keys"])
         self.assertIn("accepted_external_keys", recorded)
 
@@ -340,6 +353,122 @@ class ConfigCheckEvidenceTest(unittest.TestCase):
         self.assertEqual(sorted(configs), sorted(runtime.MODES))
         for mode_name, entry in configs.items():
             self.assertEqual(entry["unknown_keys"], [], mode_name)
+
+
+class LoraConfigTest(unittest.TestCase):
+    """G5 Option 2: attention PEFT plus native grouped expert LoRA, key by key against Halo's own surface.
+
+    The LoRA arm is a second training arm, not a serving mode, so it is not in ``configs/runtime_settings.json`` and
+    the pinned G4 artifact cannot carry it: ``gate_evidence/G5/lora_config_cpu_check.json`` does, by the same
+    resolver, and this class holds that artifact and the file it describes together.
+    """
+
+    EVIDENCE = ROOT / "gate_evidence" / "G5" / "lora_config_cpu_check.json"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.resolved = schema.resolve()
+        cls.accepted = set(cls.resolved["accepted_keys"]) | set(cls.resolved["external_keys"])
+        cls.lora = load_yaml(LORA_CONFIG)
+        cls.fullft = load_yaml(ROOT / runtime.load_raw()["modes"][runtime.THINKING_OFF]["halo_config"])
+
+    def test_zero_unknown_keys(self):
+        self.assertEqual(sorted(set(self.lora) - self.accepted), [])
+
+    def test_the_evidence_artifact_matches_the_file(self):
+        self.assertTrue(self.EVIDENCE.is_file(), "run scripts/g5_lora_report.py --stage config")
+        recorded = json.loads(self.EVIDENCE.read_text(encoding="utf-8"))
+        self.assertEqual(recorded["config"]["unknown_keys"], [])
+        self.assertEqual(recorded["config"]["sha256"], hashlib.sha256(LORA_CONFIG.read_bytes()).hexdigest())
+        self.assertEqual(recorded["verdict"], "PASS")
+
+    def test_the_review_fixes_are_pinned(self):
+        self.assertAlmostEqual(self.lora["kl_beta"], 0.05)
+        self.assertEqual(self.lora["warmup_steps"], 2)
+        self.assertEqual(self.lora["gradient_accumulation_steps"], 8)
+        self.assertAlmostEqual(self.lora["learning_rate"], 2.0e-05)
+
+    def test_the_model_template_and_objective_pins_match_the_full_ft_arm(self):
+        for key in (
+            "model_name_or_path",
+            "model_revision",
+            "attn_implementation",
+            "moe_balancing",
+            "chat_template",
+            "force_chat_template",
+            "expert_parallel_size",
+            "max_prompt_length",
+            "max_completion_length",
+            "advantage_method",
+            "loss_type",
+            "initial_min_log_prob",
+            "min_log_prob",
+            "drop_degenerate_groups",
+            "use_chunked_grpo_logprobs",
+            "per_device_train_batch_size",
+            "per_device_eval_batch_size",
+            "save_only_model",
+            "report_to",
+            "seed",
+        ):
+            self.assertEqual(self.lora[key], self.fullft[key], key)
+        self.assertEqual(self.lora["model_revision"], runtime.load_raw()["model"]["model_revision"])
+
+    def test_the_lora_block_is_the_review_verified_one(self):
+        self.assertIs(self.lora["use_peft"], True)
+        self.assertEqual(self.lora["lora_r"], 64)
+        self.assertEqual(self.lora["lora_r"] % 8, 0, "the grouped expert GEMM needs a rank that is a multiple of 8")
+        self.assertEqual(self.lora["lora_alpha"], self.lora["lora_r"], "alpha = rank is the conservative choice")
+        self.assertIs(self.lora["use_rslora"], True)
+        self.assertEqual(self.lora["lora_dropout"], 0.0)
+        self.assertNotIn("use_dora", self.lora, "DoRA is refused beside expert projections")
+        self.assertAlmostEqual(self.lora["lora_alpha"] / self.lora["lora_r"] ** 0.5, 8.0)
+
+    def test_the_targets_cover_both_halves(self):
+        targets = set(self.lora["lora_target_modules"])
+        self.assertEqual(targets, {"q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"})
+        self.assertEqual(targets & {"gate_proj", "up_proj", "down_proj"}, {"gate_proj", "up_proj", "down_proj"})
+
+    def test_merge_on_save_is_on_so_the_checkpoint_is_directly_servable(self):
+        self.assertIs(self.lora["merge_expert_lora_on_save"], True)
+        self.assertEqual(
+            self.resolved["accepted_keys"]["merge_expert_lora_on_save"],
+            "halo.configs.parallelism_arguments.ParallelismArguments",
+        )
+
+    def test_the_g6_geometry_is_four_groups_per_optimizer_step(self):
+        rows_per_step = (
+            4 * self.lora["gradient_accumulation_steps"] * self.lora["per_device_train_batch_size"]
+        )
+        self.assertEqual(rows_per_step, 32)
+        self.assertEqual(rows_per_step // 8, 4)
+
+    def test_the_smoke_overrides_keep_one_group_per_step(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "modal_train_solbaxbench", ROOT / "configs" / "modal_train_solbaxbench.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        text, _ = module.runtime_config(
+            LORA_CONFIG.read_text(encoding="utf-8"),
+            module.smoke_overrides(
+                dataset_remote="/mnt/halo/solbaxbench/data/offline_grpo_smoke.jsonl",
+                output_dir_remote="/mnt/halo/checkpoints/g5-smoke-nothink-lora",
+                kl_beta=0.05,
+            ),
+            source_name=LORA_CONFIG.name,
+        )
+        effective = yaml.safe_load(text)
+        self.assertEqual(sorted(set(effective) - self.accepted), [])
+        self.assertEqual(sorted(set(effective) - set(self.lora)), ["max_steps"])
+        self.assertEqual(effective["gradient_accumulation_steps"], 2)
+        self.assertEqual(effective["max_steps"], 10)
+        self.assertAlmostEqual(effective["kl_beta"], 0.05)
+        self.assertIs(effective["use_peft"], True)
+        self.assertEqual(effective["lora_r"], 64)
+        self.assertEqual(effective["lora_target_modules"], self.lora["lora_target_modules"])
 
 
 class G4InferenceReconciliationTest(unittest.TestCase):

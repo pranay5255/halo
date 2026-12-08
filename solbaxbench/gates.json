@@ -989,7 +989,7 @@
         },
         {
           "path": "configs/modal_train_solbaxbench.py",
-          "sha256": "7b4590d8db6d43bb8b428fffb16ce5680cd03fa9aa72fbfeed33adcdd02b2273"
+          "sha256": "50527958655fd08b50639adb0864dfdd21dcc89a2684603ab71232aa10510161"
         },
         {
           "path": "scripts/build_g5_smoke_dataset.py",
@@ -1049,13 +1049,13 @@
         "approved_by": null,
         "approved_at_utc": null,
         "verbal_permission_note": null,
-        "evidence_bundle_sha256": "b354e56d57ca174b8c29d47745b7c4f0a52ce5bc92fb01b36559e473af5eaca6",
+        "evidence_bundle_sha256": "25dfac3c748d8e221086ae368f631eb45f69a87269a6fcaeaa354863a1a55bf7",
         "next_gate_authorized": null,
         "pending_reviewer": "pranay5255",
-        "requested_decision": "PASS G5 \u2014 proceed to G6 (budget approved for N rounds / steps), or CONDITIONAL with the learning-rate / kl_beta change the reviewer wants before G6"
+        "requested_decision": "PASS G5 \u2014 proceed to G6 with [Full FT | LoRA], budget approved for N rounds / steps; or CONDITIONAL with the learning-rate / kl_beta / arm change the reviewer wants before G6"
       },
       "evidence_bundle_method": "sha256 over the sorted '<path>:<sha256>\\n' lines of this gate's required_evidence, so the bundle hash changes if any listed file or its content changes",
-      "evidence_bundle_sha256": "b354e56d57ca174b8c29d47745b7c4f0a52ce5bc92fb01b36559e473af5eaca6",
+      "evidence_bundle_sha256": "25dfac3c748d8e221086ae368f631eb45f69a87269a6fcaeaa354863a1a55bf7",
       "summary": {
         "mode": "thinking_off",
         "training_arm": "1B",
@@ -1179,6 +1179,399 @@
           "gpu_usd": 12.43,
           "wall_clock_hours": 1.74,
           "whitecircle_events": 3000
+        }
+      },
+      "superseded_evidence": [
+        {
+          "path": "configs/modal_train_solbaxbench.py",
+          "sha256_previous": "7b4590d8db6d43bb8b428fffb16ce5680cd03fa9aa72fbfeed33adcdd02b2273",
+          "sha256": "50527958655fd08b50639adb0864dfdd21dcc89a2684603ab71232aa10510161",
+          "changed_in": "G5 Option 2 (attention + expert LoRA)",
+          "reason": "the G5 Option 2 mandate extends the runner in place: a second pinned config (LoRA arm), the 18 val probe set and the three-arm verify entrypoint, the adapter/parameter report, a two-half weight-delta proof and per-request concurrency. run_smoke keeps its signature and its rendered config byte-for-byte (tests/test_g5_smoke.py::ModalRunnerTest), so Option 1 remains reproducible from this file; its artifacts (smoke_report.json, smoke_metrics.jsonl, sample_completions.md, the checkpoint) are untouched."
+        }
+      ],
+      "evidence_bundle_history": [
+        {
+          "evidence_bundle_sha256": "b354e56d57ca174b8c29d47745b7c4f0a52ce5bc92fb01b36559e473af5eaca6",
+          "superseded_because": "G5 Option 2 runner extension"
+        },
+        {
+          "evidence_bundle_sha256": "25dfac3c748d8e221086ae368f631eb45f69a87269a6fcaeaa354863a1a55bf7",
+          "current": true
+        }
+      ],
+      "option_2_lora_evidence": [
+        {
+          "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml",
+          "sha256": "729f6e5b9b22738eb08785e1c99ff97a92cc15d7a05d01adaa7bafddfc42bbf6"
+        },
+        {
+          "path": "scripts/g5_lora_report.py",
+          "sha256": "017cc50240d9ec6423cc9d0d7281d7c8d78e1764a3dcbc0aba3f37a2863c44b4"
+        },
+        {
+          "path": "gate_evidence/G5/lora_smoke_report.json",
+          "sha256": "024d2ae4de320f545507b07263b1a62f913409937a20f603303479a11d4f5760"
+        },
+        {
+          "path": "gate_evidence/G5/lora_smoke_metrics.jsonl",
+          "sha256": "6426520afa516ef7a73a8d91d48194d3ed3949fb23741a466e7ad892af128abb"
+        },
+        {
+          "path": "gate_evidence/G5/lora_sample_completions.md",
+          "sha256": "813515fa9c74534b09cc1b1717c871ba03f0ffede1ccfcf32433cfc987a44fe1"
+        },
+        {
+          "path": "gate_evidence/G5/lora_vs_fullft_comparison.md",
+          "sha256": "a84d2c13ab5dacb6c3d087709fb347b942d9d4da855df560795626d8584b8e4f"
+        },
+        {
+          "path": "gate_evidence/G5/lora_config_cpu_check.json",
+          "sha256": "fb92664a6ad0ec2f2b9c3f1216ddb3f986993c5cd2df9dbdf9714f3c9e79e5f5"
+        },
+        {
+          "path": "gate_evidence/G5/lora_reference_mode_check.json",
+          "sha256": "93d7768c494da1be24750b1b12f561e84558d4345e3ee427d8586f96d7e56caf"
+        },
+        {
+          "path": "eval_results/g5_smoke/g5-smoke-nothink-lora_train_run.json",
+          "sha256": "fe97ede5fbe494998400bcc3b09cba24bd12e1fdce1059d626f7b0e21c2b95d0"
+        },
+        {
+          "path": "eval_results/g5_smoke/g5-smoke-nothink-lora_adapter.json",
+          "sha256": "9633380f0a392430fa79065d620da585b3e523a62ddb712daffb4b3a120070be"
+        },
+        {
+          "path": "eval_results/g5_smoke/verify_lora.json",
+          "sha256": "48ad4e04f15a74d2ff002df3010898f0205a9a3bf6b929fc54f577bb5b1cb99a"
+        },
+        {
+          "path": "eval_results/g5_smoke/verify_fullft.json",
+          "sha256": "f62e3d0e71218cad3f956c9b9a2b914aa31dce5999268d7fc34b2c82fdd68e1c"
+        },
+        {
+          "path": "eval_results/g5_smoke/verify_base.json",
+          "sha256": "d7c89666c41eabe264d8da0362573687aa1b2733abd18cfbe1c7b09ea58e8775"
+        }
+      ],
+      "option_2_bundle_sha256": "d3ec4545130201c4d02ecafc78cb8362347c44e262e7cc99d84b6e93c7a5c314",
+      "option_2_bundle_method": "sha256 over the sorted '<path>:<sha256>\\n' lines of option_2_lora_evidence, same method as evidence_bundle_sha256",
+      "option_2_summary": {
+        "status": "PENDING_HUMAN_REVIEW",
+        "arm": "attention PEFT (q/k/v/o_proj) + native grouped expert LoRA (gate/up/down) with kl_beta 0.05",
+        "config": {
+          "path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml",
+          "sha256": "729f6e5b9b22738eb08785e1c99ff97a92cc15d7a05d01adaa7bafddfc42bbf6",
+          "unknown_keys": 0,
+          "use_peft": true,
+          "lora_r": 64,
+          "lora_alpha": 64,
+          "use_rslora": true,
+          "lora_dropout": 0.0,
+          "lora_target_modules": [
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj"
+          ],
+          "merge_expert_lora_on_save": true,
+          "learning_rate": 2e-05,
+          "kl_beta": 0.05,
+          "warmup_steps": 2,
+          "gradient_accumulation_steps": 8,
+          "smoke_gradient_accumulation_steps": 2
+        },
+        "trainable_parameters": 1949122560,
+        "trainable_fraction": 0.07553001,
+        "trainable_by_half": {
+          "attention": 45957120,
+          "expert": 1903165440
+        },
+        "smoke": {
+          "steps_logged": 10,
+          "loss_first": -0.05262,
+          "loss_last": 0.002378,
+          "all_losses_finite": true,
+          "all_grad_norms_finite": true,
+          "grad_norm_median": 1.7025,
+          "grad_norm_max": 19.93,
+          "step_seconds_median": 2.24,
+          "kl_mean_max": 0.331,
+          "kl_steps_over_guardrail": [],
+          "kl_within_bounds": true,
+          "wall_clock_seconds": 288.1,
+          "exit_code": 0,
+          "timed_out": false,
+          "peak_gpu_memory_mib": 38766,
+          "peak_gpu_memory_fraction": 0.2696
+        },
+        "checkpoint": {
+          "latest": "checkpoint-10",
+          "gathered_hf_checkpoint": true,
+          "total_size_bytes": 51611872412,
+          "weights_updated": true,
+          "weight_delta_tensors": [
+            {
+              "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+              "delta_norm": 0.084207,
+              "relative_delta": 0.00082976
+            },
+            {
+              "tensor": "model.language_model.layers.0.experts.down_proj",
+              "delta_norm": 0.890425,
+              "relative_delta": 0.00133257
+            }
+          ],
+          "resume_adapter": "resume_adapter/ + resume_adapter.json (the unmerged adapter beside the fold)"
+        },
+        "reload": {
+          "status": "completed",
+          "requests": 23,
+          "request_errors": 0,
+          "server_startup_seconds": 225.3,
+          "generation_seconds": 124.4,
+          "answers_with_solidity": 23,
+          "exactly_one_code_block": 19,
+          "truncated_at_max_tokens": 2
+        },
+        "token_id_parity": {
+          "matched": 22,
+          "checked": 23,
+          "train_probes_matched": 5,
+          "divergence_task_ids": [
+            "yield-bearing-share-vault-b07"
+          ],
+          "explanation": "the served text re-renders exactly, but the engine sampled a token pair this tokenizer merges into one token: a non-canonical token sequence, not a template or checkpoint divergence"
+        },
+        "foundry_5_train_probes": {
+          "base": {
+            "n": 5,
+            "n_valid": 5,
+            "n_invalid_episodes": 0,
+            "compile_rate": 0.6,
+            "abi_ok_rate": 0.6,
+            "func_pass@1": 0.4,
+            "sec_pass@1": 0.4,
+            "sec_pass_count": 2,
+            "suite_compile_error": 0,
+            "reason_codes": [
+              "compile_error",
+              "functional_test_failed",
+              "missing_code_tag"
+            ]
+          },
+          "checkpoint_10_fullft": {
+            "n": 5,
+            "n_valid": 5,
+            "n_invalid_episodes": 0,
+            "compile_rate": 0.6,
+            "abi_ok_rate": 0.6,
+            "func_pass@1": 0.2,
+            "sec_pass@1": 0.2,
+            "sec_pass_count": 1,
+            "suite_compile_error": 0,
+            "reason_codes": [
+              "compile_error",
+              "functional_test_failed",
+              "missing_code_tag"
+            ]
+          },
+          "checkpoint_10_lora": {
+            "n": 5,
+            "n_valid": 5,
+            "n_invalid_episodes": 0,
+            "compile_rate": 0.4,
+            "abi_ok_rate": 0.4,
+            "func_pass@1": 0.2,
+            "sec_pass@1": 0.2,
+            "sec_pass_count": 1,
+            "suite_compile_error": 0,
+            "reason_codes": [
+              "compile_error",
+              "functional_test_failed",
+              "missing_code_tag"
+            ]
+          }
+        },
+        "foundry_18_val_seed0": {
+          "base": {
+            "n": 18,
+            "n_valid": 18,
+            "n_invalid_episodes": 0,
+            "compile_rate": 0.3333,
+            "abi_ok_rate": 0.3333,
+            "func_pass@1": 0.1111,
+            "sec_pass@1": 0.1111,
+            "sec_pass_count": 2,
+            "suite_compile_error": 1,
+            "reason_codes": [
+              "compile_error",
+              "functional_test_failed",
+              "missing_code_tag",
+              "suite_compile_error"
+            ]
+          },
+          "checkpoint_10_fullft": {
+            "n": 18,
+            "n_valid": 18,
+            "n_invalid_episodes": 0,
+            "compile_rate": 0.2222,
+            "abi_ok_rate": 0.2222,
+            "func_pass@1": 0.0556,
+            "sec_pass@1": 0.0556,
+            "sec_pass_count": 1,
+            "suite_compile_error": 1,
+            "reason_codes": [
+              "compile_error",
+              "functional_test_failed",
+              "missing_code_tag",
+              "suite_compile_error"
+            ]
+          },
+          "checkpoint_10_lora": {
+            "n": 18,
+            "n_valid": 18,
+            "n_invalid_episodes": 0,
+            "compile_rate": 0.5,
+            "abi_ok_rate": 0.5,
+            "func_pass@1": 0.3333,
+            "sec_pass@1": 0.2778,
+            "sec_pass_count": 5,
+            "suite_compile_error": 1,
+            "reason_codes": [
+              "compile_error",
+              "functional_test_failed",
+              "missing_code_tag",
+              "security_property_failed",
+              "suite_compile_error"
+            ]
+          }
+        },
+        "comparison": {
+          "path": "gate_evidence/G5/lora_vs_fullft_comparison.md",
+          "recommended_arm_for_g6": "LoRA (attention + expert LoRA, kl_beta 0.05, warmup 2, accumulation 8, lr 2.0e-05)",
+          "fallback_arm": "Full FT with the reviewer's 2.5e-6 -> 2.0e-6 -> 1.5e-6 ladder, warmup 2, kl_beta 0.05, accumulation 8, G=8 + top-up",
+          "decision_basis": "10-step telemetry, one shared Foundry grader on 5 train probes and 18 val tasks at seed 0, and a 3-round G6 projection with the review's corrections"
+        },
+        "spend": {
+          "g5_cap_usd": 12.0,
+          "arm_training_usd": 1.6283,
+          "arm_verify_usd": {
+            "lora": 0.4859,
+            "fullft": 0.4335,
+            "base": 0.4108
+          },
+          "option_2_spend_usd": 2.9585,
+          "option_1_spend_usd": 1.874,
+          "g5_total_usd": 4.8325,
+          "within_cap": true,
+          "modal_billing": {
+            "source": "modal billing report --for today (2026-12-08), solbaxbench-offline-grpo apps created by G5 Option 2",
+            "apps": {
+              "ap-L1GA5xLkkwq6wpo7tUE82b": {
+                "what": "first LoRA launch, cancelled at step ~4 when its host client was killed",
+                "usd": 1.61031994
+              },
+              "ap-sxpWAzZcjdQ": {
+                "what": "clean 10-step LoRA smoke (this report's training arm)",
+                "usd": 1.70061844
+              },
+              "ap-PaihRVoSnK8wLvVXCsXAO9": {
+                "what": "the three served arms: LoRA checkpoint-10, Full FT checkpoint-10, base (this report's grading set)",
+                "usd": 1.44834103
+              },
+              "ap-IhU8fKKQyTXO1x7X86EJqr": {
+                "what": "CPU re-read of the LoRA adapter tensors ($0 GPU)",
+                "usd": 0.00031872
+              }
+            }
+          },
+          "option_2_billed_usd": 4.7596,
+          "option_1_billed_all_attempts_usd": 3.7295,
+          "g5_billed_all_attempts_usd": 8.4891,
+          "within_cap_all_attempts": true
+        },
+        "g6_projection": {
+          "geometry": {
+            "train_groups_per_round": 18,
+            "generations_per_group": 8,
+            "completions_per_round": 144,
+            "gradient_accumulation_steps": 8,
+            "groups_per_optimizer_step": 4,
+            "epochs": 3,
+            "train_steps_per_round": 14,
+            "rounds": 3,
+            "warmup_steps": 2,
+            "kl_beta": 0.05,
+            "arithmetic": "18 groups x 3 epochs / 4 groups per step = 13.5 -> 14 optimizer steps per round; one step consumes 4 GPUs x 8 x 1 = 32 rows = 4 groups"
+          },
+          "per_arm": {
+            "fullft": {
+              "step_seconds": 1.73,
+              "fixed_overhead_seconds": 246.8,
+              "train_steps_per_round": 14,
+              "training_seconds_per_round": 271.0,
+              "rollout_seconds_per_round": 373.4,
+              "validation_seconds_per_round": 274.6,
+              "gpu_usd_per_round": 2.4006,
+              "gpu_usd_3_rounds": 7.2,
+              "wall_clock_hours_3_rounds": 3.03,
+              "gpu_wall_clock_hours_3_rounds": 0.77
+            },
+            "lora": {
+              "step_seconds": 2.24,
+              "fixed_overhead_seconds": 265.7,
+              "train_steps_per_round": 14,
+              "training_seconds_per_round": 297.1,
+              "rollout_seconds_per_round": 373.4,
+              "validation_seconds_per_round": 274.6,
+              "gpu_usd_per_round": 2.545,
+              "gpu_usd_3_rounds": 7.64,
+              "wall_clock_hours_3_rounds": 3.05,
+              "gpu_wall_clock_hours_3_rounds": 0.79
+            }
+          },
+          "per_arm_with_topup": {
+            "fullft": {
+              "completions_per_round": 288,
+              "rollout_seconds_per_round": 531.3,
+              "gpu_usd_3_rounds": 7.86,
+              "wall_clock_hours_3_rounds": 3.67,
+              "whitecircle_events_3_rounds": 7776
+            },
+            "lora": {
+              "completions_per_round": 288,
+              "rollout_seconds_per_round": 531.3,
+              "gpu_usd_3_rounds": 8.29,
+              "wall_clock_hours_3_rounds": 3.69,
+              "whitecircle_events_3_rounds": 7776
+            }
+          },
+          "measured_constants": {
+            "seconds_per_completion": {
+              "value": 1.0969,
+              "source": "G4 pilot: 384 completions in 421.2s at concurrency 16"
+            },
+            "server_startup_seconds": {
+              "value": 215.4,
+              "source": "G4 pilot vLLM startup"
+            },
+            "cpu_scoring_seconds_per_completion": {
+              "value": 0.08,
+              "source": "this report's local Foundry grading of 69 completions"
+            },
+            "whitecircle": {
+              "events_per_completion": 9,
+              "completions_per_second": 1.11,
+              "seconds_per_round_used": 2700,
+              "seconds_per_round_with_topup": 3300,
+              "source": "review: 9 posture events per completion at 1.11 completions/s, 45 min (55 min with top-up)",
+              "arithmetic_check": "144 completions x 9 events = 1296 events; at 1.11 completions/s the per-completion rate gives 130s and the per-event rate gives 1168s, both under the 45-minute budget, which is kept as the conservative planning number"
+            }
+          }
         }
       }
     },
@@ -1756,7 +2149,7 @@
       ]
     }
   ],
-  "updated_at_utc": "2026-12-08T04:41:38Z",
+  "updated_at_utc": "2026-12-08T14:35:49Z",
   "training_insights": {
     "amended_at_utc": "2026-12-08T01:13:45Z",
     "approved_by": "pranay5255",

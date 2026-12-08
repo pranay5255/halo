@@ -1,0 +1,52 @@
+{
+  "schema_version": "solbaxbench.g5_lora_reference_mode_check.v1",
+  "generated_at_utc": "2026-12-08T00:00:00Z",
+  "purpose": "Pre-launch CPU check of the one combination that could have been rejected before spending H200 time: attention PEFT (PeftModel) + native grouped expert LoRA + kl_beta > 0 in Halo 1.3.0 Offline GRPO on 4 H200s.",
+  "verdict": "supported out of the box: no config key, flag or code change is required; the combined run takes ReferenceMode.ADAPTERS_OFF and installs the EP-aware disable_adapter, so the KL reference is the true frozen base (attention adapters off, expert adapters off).",
+  "halo_root": "/root/experiments/halo-private",
+  "sources": [
+    {
+      "path": "halo/trainers/grpo/offline/reference.py",
+      "symbols": [
+        "ReferenceMode",
+        "OfflineGRPOReferenceMixin._reference_mode",
+        "OfflineGRPOReferenceMixin._holds_kl_reference",
+        "OfflineGRPOReferenceMixin.sweeps_run_start_reference",
+        "OfflineGRPOReferenceMixin.requires_ref_model",
+        "OfflineGRPOReferenceMixin._kl_reference"
+      ],
+      "reading": "peft_config is not None (attention targets survive the expert peel) is tested FIRST in _reference_mode, so a mixed attention+expert run resolves to ADAPTERS_OFF, not LIVE_BASE. _holds_kl_reference then returns False (ADAPTERS_OFF is excluded), so requires_ref_model is False and scripts/training/grpo/offline.py loads no frozen ref_model for this run: nothing to reject, no second resident 26B copy."
+    },
+    {
+      "path": "halo/trainers/distributed_trainer.py",
+      "symbols": ["DistributedTrainer._configure_wrapped_model", "install_ep_aware_disable_adapter"],
+      "reading": "Right after the FSDP2/EP wrap, a PeftModel beside model_has_expert_lora(...) True gets install_ep_aware_disable_adapter(peft_model): PeftModel.disable_adapter() is wrapped to also flip _expert_adapters_enabled off on every EP layer (disable_expert_adapters in halo/distributed/expert_parallel/moe_layer/expert_lora.py). The reference pass therefore scores the frozen base for both adapter halves, which is exactly what peft.md's 'Reference model handling' section documents for non-CP Offline GRPO."
+    },
+    {
+      "path": "halo/trainers/grpo/offline/offline_rules.py",
+      "symbols": ["reject_offline_pp_options", "reject_unsupported_reference_input"],
+      "reading": "No refusal covers adapters or expert LoRA. reject_unsupported_reference_input is gated on sweeps_run_start_reference(peft=wraps_in_peft_model(...)), which is False for a PEFT policy, so the smoke dataset's already-tokenizable rows are accepted as before. reject_offline_pp_options only fires under pipeline parallelism, which is not used."
+    },
+    {
+      "path": "halo/model_loading/parallel/peft_setup.py",
+      "symbols": ["configure_adapter_training", "split_expert_lora_targets", "build_peft_config", "wraps_in_peft_model"],
+      "reading": "configure_adapter_training freezes every base parameter, re-enables the native expert adapters (apply_expert_lora_trainability) and returns the PEFT config for the peeled attention targets. split_expert_lora_targets moves gate_proj/up_proj/down_proj to ExpertLoraSpec(r=lora_r, alpha=lora_alpha, dropout, use_rslora) and leaves q_proj/k_proj/v_proj/o_proj on stock PEFT. use_dora would be refused with expert projections; this config sets no use_dora. Each adapter's rank must be a multiple of 8 (GROUPED_MM_STRIDE_ALIGNMENT_BYTES): lora_r 64 is."
+    }
+  ],
+  "config_keys_verified": {
+    "use_peft": true,
+    "lora_r": 64,
+    "lora_alpha": 64,
+    "use_rslora": true,
+    "lora_dropout": 0.0,
+    "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+    "merge_expert_lora_on_save": true,
+    "kl_beta": 0.05,
+    "expert_parallel_size": 4,
+    "note": "merge_expert_lora_on_save folds the attention adapters out of place and the grouped expert deltas inside gather_expert_state_dict, writing a servable gathered HF checkpoint plus resume_adapter/ beside it. It is refused only under accelerate-managed FSDP, with save_sharded_ep: true, or over frozen_quantized_experts, none of which this run uses (torchrun + mixin-managed FSDP2, save_sharded_ep false, plain bf16 experts)."
+  },
+  "expected_run_time_signals": [
+    "log line 'Preparing run-start KL reference ...' must NOT appear: a PEFT run has no sweep, and its absence is the fingerprint that ADAPTERS_OFF (not RUN_START) is active.",
+    "positive/kl_mean and negative/kl_mean are scored live each step against the adapter-disabled base; the first step's KL is exactly 0.0 because the adapters start at B=0."
+  ]
+}

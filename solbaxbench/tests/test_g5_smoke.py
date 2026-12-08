@@ -10,6 +10,7 @@ data it describes.
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 import importlib.util
 import json
 import tempfile
@@ -471,6 +472,140 @@ class ModalRunnerTest(unittest.TestCase):
         self.assertFalse(sampler.is_alive())
         self.assertIn("peak_mib", report)
         self.assertTrue(callable(threading.Thread._stop))
+
+
+class LedgerTest(unittest.TestCase):
+    """The ledger still describes the files it pins, and the gate states are the ones the mandate fixed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ledger = json.loads((ROOT / "gates.json").read_text(encoding="utf-8"))
+        cls.g5 = next(gate for gate in cls.ledger["gates"] if gate["gate_id"] == "G5")
+
+    def test_the_gate_states_are_unchanged(self):
+        statuses = {gate["gate_id"]: gate["status"] for gate in self.ledger["gates"]}
+        self.assertEqual(statuses["G5"], "PENDING_HUMAN_REVIEW")
+        for gate_id in ("G6", "G7", "G8"):
+            self.assertEqual(statuses[gate_id], "LOCKED", gate_id)
+
+    def test_every_pinned_evidence_file_still_hashes_to_its_record(self):
+        for key in ("required_evidence", "option_2_lora_evidence"):
+            for entry in self.g5.get(key) or []:
+                if not entry.get("sha256"):  # a locked gate's placeholder
+                    continue
+                path = ROOT / entry["path"]
+                with self.subTest(path=entry["path"]):
+                    self.assertTrue(path.is_file(), entry["path"])
+                    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), entry["sha256"])
+
+    def test_the_option_2_bundle_hash_recomputes(self):
+        lines = "".join(
+            f"{entry['path']}:{entry['sha256']}\n"
+            for entry in sorted(self.g5["option_2_lora_evidence"], key=lambda entry: entry["path"])
+        )
+        self.assertEqual(hashlib.sha256(lines.encode()).hexdigest(), self.g5["option_2_bundle_sha256"])
+
+    def test_the_option_1_evidence_is_still_listed_beside_it(self):
+        paths = {entry["path"] for entry in self.g5["required_evidence"]}
+        for path in (
+            "gate_evidence/G5/smoke_report.json",
+            "gate_evidence/G5/smoke_metrics.jsonl",
+            "gate_evidence/G5/sample_completions.md",
+            "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+        ):
+            self.assertIn(path, paths)
+
+    def test_the_option_2_summary_records_the_measured_run(self):
+        summary = self.g5["option_2_summary"]
+        self.assertEqual(summary["smoke"]["steps_logged"], 10)
+        self.assertTrue(summary["smoke"]["kl_within_bounds"])
+        self.assertIsNone(summary["smoke"]["kl_steps_over_guardrail"] or None)
+        self.assertTrue(summary["checkpoint"]["weights_updated"])
+        self.assertGreater(summary["trainable_parameters"], 0)
+        self.assertAlmostEqual(summary["trainable_fraction"], 0.07553, places=5)
+        self.assertEqual(summary["reload"]["request_errors"], 0)
+        self.assertEqual(summary["token_id_parity"]["train_probes_matched"], 5)
+
+
+class LoraRunnerTest(unittest.TestCase):
+    """G5 Option 2 wiring: the LoRA config, the validation probe set, and the two-half weight-delta proof."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.runner = load_modal_runner()
+        cls.accepted = set(schema.resolve()["accepted_keys"]) | set(schema.resolve()["external_keys"])
+        cls.text, _ = cls.runner.runtime_config(
+            cls.runner.LORA_CONFIG_PATH.read_text(encoding="utf-8"),
+            cls.runner.smoke_overrides(
+                dataset_remote="/mnt/halo/solbaxbench/data/offline_grpo_smoke.jsonl",
+                output_dir_remote="/mnt/halo/checkpoints/g5-smoke-nothink-lora",
+                kl_beta=0.05,
+            ),
+            source_name=cls.runner.LORA_CONFIG_PATH.name,
+        )
+        cls.effective = yaml.safe_load(cls.text)
+        cls.pinned = yaml.safe_load(cls.runner.LORA_CONFIG_PATH.read_text(encoding="utf-8"))
+
+    def test_the_lora_smoke_config_carries_no_unknown_keys(self):
+        self.assertEqual(sorted(set(self.effective) - self.accepted), [])
+
+    def test_the_only_new_key_is_max_steps(self):
+        self.assertEqual(sorted(set(self.effective) - set(self.pinned)), ["max_steps"])
+
+    def test_the_lora_block_survives_the_overrides(self):
+        self.assertIs(self.effective["use_peft"], True)
+        self.assertEqual(self.effective["lora_r"], 64)
+        self.assertEqual(self.effective["lora_alpha"], 64)
+        self.assertIs(self.effective["use_rslora"], True)
+        self.assertEqual(self.effective["lora_dropout"], 0.0)
+        self.assertIs(self.effective["merge_expert_lora_on_save"], True)
+        self.assertEqual(
+            self.effective["lora_target_modules"],
+            ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        )
+
+    def test_the_smoke_halves_the_g6_accumulation_to_one_group_per_step(self):
+        self.assertEqual(self.pinned["gradient_accumulation_steps"], 8)
+        self.assertEqual(self.effective["gradient_accumulation_steps"], 2)
+        rows_per_step = 4 * self.effective["gradient_accumulation_steps"] * self.effective["per_device_train_batch_size"]
+        self.assertEqual(rows_per_step, 8)
+
+    def test_the_validation_probe_set_is_the_eighteen_val_tasks_and_nothing_else(self):
+        prompts = self.runner.select_val_prompts()
+        self.assertEqual(len(prompts), 18)
+        val_ids = [json.loads(line)["task_id"] for line in (ROOT / "data" / "val.jsonl").read_text().splitlines() if line.strip()]
+        self.assertEqual([entry["task_id"] for entry in prompts], val_ids)
+        self.assertTrue(all(entry["stratum"] == "val" for entry in prompts))
+        self.assertTrue(all(entry["prompt"] for entry in prompts))
+
+    def test_the_runner_never_names_the_heldout_split(self):
+        self.assertNotIn("heldout", MODAL_RUNNER.read_text(encoding="utf-8"))
+
+    def test_the_delta_proof_covers_an_attention_and_an_expert_tensor(self):
+        weight_map = {
+            "model.language_model.layers.0.self_attn.q_proj.weight": "a.safetensors",
+            "model.language_model.layers.0.experts.down_proj": "a.safetensors",
+            "model.language_model.layers.1.experts.down_proj": "a.safetensors",
+        }
+        chosen = self.runner._pick_delta_tensors(weight_map, weight_map)
+        self.assertEqual(len(chosen), 2)
+        self.assertIn("self_attn.q_proj", chosen[0])
+        self.assertIn("experts.down_proj", chosen[1])
+
+    def test_an_adapter_directory_without_tensors_is_reported_not_crashed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = Path(directory)
+            (checkpoint / "resume_adapter").mkdir()
+            report = self.runner._adapter_report(checkpoint)
+            self.assertEqual(report["tensors"], 0)
+            self.assertIn("no safetensors adapter file", report["reason"])
+            self.assertIsNone(self.runner._adapter_report(checkpoint / "checkpoint-99"))
+
+    def test_both_training_arms_pin_their_own_config(self):
+        self.assertIn("lora", self.runner.LORA_CONFIG_PATH.name)
+        self.assertNotEqual(self.runner.LORA_CONFIG_PATH, self.runner.PINNED_CONFIG_PATH)
+        self.assertNotEqual(self.runner.REMOTE_CONFIG_LORA, self.runner.REMOTE_CONFIG_PINNED)
+        self.assertEqual(self.runner.LORA_LABEL, "g5-smoke-nothink-lora")
 
 
 if __name__ == "__main__":

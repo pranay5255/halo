@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import ast
 from dataclasses import dataclass, field
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -152,6 +153,10 @@ EXTERNAL_FIELDS: dict[str, tuple[str, ...]] = {
         "lora_alpha",
         "lora_bias",
         "lora_dropout",
+        # lora_r is TRL's own rank field (default 16); Halo reads it as model_config.lora_r when it builds the
+        # LoraConfig and the ExpertLoraSpec, and never declares it itself. Added for the G5 Option 2 LoRA config,
+        # which is the first SolBaxBench config to name a rank.
+        "lora_r",
         "lora_task_type",
         "lora_target_modules",
         "model_name_or_path",
@@ -428,6 +433,43 @@ def _config_audit(accepted_halo: Mapping[str, str], external_keys: Iterable[str]
             "keys": keys,
         }
     return audit
+
+
+def audit_config_file(path: Path, *, halo_root: Path = HALO_ROOT) -> dict[str, Any]:
+    """The same per-key audit for one YAML file outside the ``configs/runtime_settings.json`` modes registry.
+
+    The G5 Option 2 LoRA config is a second arm, not a serving mode, so it is not in that registry and the pinned G4
+    artifact (``gate_evidence/G4/offline_grpo_config_cpu_check.json``, hash-pinned in the ledger) cannot carry it.
+    This function gives it the identical verdict on the identical key set.
+    """
+    import yaml
+
+    resolved = resolve(halo_root=halo_root)
+    accepted_halo = resolved["accepted_keys"]
+    accepted_external = set(resolved["external_keys"])
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    keys: dict[str, Any] = {}
+    unknown: list[str] = []
+    for key in sorted(data):
+        if key in accepted_halo:
+            keys[key] = {"source": "halo", "declared_in": accepted_halo[key]}
+        elif key in accepted_external:
+            keys[key] = {"source": "external", "declared_in": "TrainingArguments/ModelConfig"}
+        else:
+            unknown.append(key)
+            keys[key] = {"source": "undeclared", "declared_in": None}
+    try:
+        display = str(path.resolve().relative_to(ROOT))
+    except ValueError:  # pragma: no cover - an absolute path outside the workspace
+        display = str(path)
+    return {
+        "path": display,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "key_count": len(data),
+        "unknown_keys": unknown,
+        "keys": keys,
+        "accepted_key_count": resolved["accepted_key_count"],
+    }
 
 
 def build_report(halo_root: Path = HALO_ROOT) -> dict[str, Any]:

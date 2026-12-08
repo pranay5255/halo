@@ -1,0 +1,834 @@
+{
+  "schema_version": "solbaxbench.g5_lora_smoke_report.v1",
+  "generated_at_utc": "2026-12-08T14:33:32Z",
+  "gate": "G5",
+  "option": "Option 2 \u2014 attention PEFT + native grouped expert LoRA",
+  "task_ids": [
+    "T5.1",
+    "T5.2"
+  ],
+  "model": {
+    "hf_id": "google/gemma-4-26B-A4B-it",
+    "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  },
+  "training": {
+    "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "gpu": "H200:4",
+    "command": "torchrun --nproc_per_node=4 /workspace/scripts/training/grpo/offline.py /mnt/halo/solbaxbench/configs/g5-smoke-nothink-lora_runtime.yaml",
+    "config": {
+      "pinned_path": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml",
+      "pinned_sha256": "729f6e5b9b22738eb08785e1c99ff97a92cc15d7a05d01adaa7bafddfc42bbf6",
+      "runtime_path": "/mnt/halo/solbaxbench/configs/g5-smoke-nothink-lora_runtime.yaml",
+      "runtime_sha256": "6de6179366faabb5d4dac93508e672e8d545553f72b4a1ff0177ce1160b72fea",
+      "overrides": {
+        "dataset": [
+          "/mnt/halo/solbaxbench/data/offline_grpo_smoke.jsonl"
+        ],
+        "output_dir": "/mnt/halo/checkpoints/g5-smoke-nothink-lora",
+        "max_steps": 10,
+        "save_strategy": "steps",
+        "save_steps": 10,
+        "gradient_accumulation_steps": 2,
+        "num_train_epochs": 2.0,
+        "test_size": 0.06,
+        "warmup_steps": 2,
+        "logging_steps": 1,
+        "kl_beta": 0.05
+      },
+      "effective_text": "# Rendered by configs/modal_train_solbaxbench.py from gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml (sha256 of the pinned file is recorded beside this run).\n# Every key here is either declared by the pinned file or accepted by Halo's OfflineGRPOConfig /\n# TrainingArguments (gate_evidence/G4/offline_grpo_config_cpu_check.json, 0 unknown keys).\nadvantage_method: z_norm\nattn_implementation: sdpa\nchat_template: jinja-templates/gemma4/gemma4-nothink-offline.jinja\ndataloader_drop_last: true\ndataloader_num_workers: 2\ndataset:\n- /mnt/halo/solbaxbench/data/offline_grpo_smoke.jsonl\ndrop_degenerate_groups: true\nexpert_parallel_size: 4\nforce_chat_template: true\ngenerate_eval_examples: false\ngradient_accumulation_steps: 2\ngradient_checkpointing: true\ngradient_checkpointing_kwargs:\n  use_reentrant: true\ninitial_min_log_prob: -0.5\nkl_beta: 0.05\nlearning_rate: 2.0e-05\nlogging_first_step: true\nlogging_steps: 1\nlora_alpha: 64\nlora_dropout: 0.0\nlora_r: 64\nlora_target_modules:\n- q_proj\n- k_proj\n- v_proj\n- o_proj\n- gate_proj\n- up_proj\n- down_proj\nloss_type: dapo\nlr_scheduler_type: cosine\nmax_completion_length: 6144\nmax_grad_norm: 1.0\nmax_prompt_length: 2560\nmax_steps: 10\nmerge_expert_lora_on_save: true\nmin_log_prob: -3.0\nmodel_name_or_path: google/gemma-4-26B-A4B-it\nmodel_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52\nmoe_balancing: none\nnum_train_epochs: 2.0\noutput_dir: /mnt/halo/checkpoints/g5-smoke-nothink-lora\nper_device_eval_batch_size: 1\nper_device_train_batch_size: 1\nremove_unused_columns: false\nreport_to: none\nsave_only_model: true\nsave_steps: 10\nsave_strategy: steps\nsave_total_limit: 2\nseed: 0\ntest_size: 0.06\nuse_chunked_grpo_logprobs: true\nuse_peft: true\nuse_rslora: true\nwarmup_steps: 2\nweight_decay: 0.01\n"
+    },
+    "dataset": {
+      "remote": "/mnt/halo/solbaxbench/data/offline_grpo_smoke.jsonl",
+      "sha256": "ead279cdd4f2d2f197ff7d3c452d5d4eab214ed941c705fc4203fdb47bd1adf4",
+      "rows": 17,
+      "completions": 136
+    },
+    "status": "succeeded",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_clock_seconds": 288.1,
+    "peak_gpu_memory": {
+      "peak_mib": 38766,
+      "peak_fraction": 0.2696,
+      "per_device_peak_mib": [
+        34680,
+        36558,
+        38766,
+        35102
+      ]
+    },
+    "steps": {
+      "steps_logged": 10,
+      "expected_steps": 10,
+      "all_steps_logged": true,
+      "all_losses_finite": true,
+      "all_grad_norms_finite": true,
+      "loss_first": -0.05262,
+      "loss_last": 0.002378,
+      "loss_min": -0.9762,
+      "loss_max": 0.4038,
+      "grad_norm_max": 19.93,
+      "grad_norm_median": 1.7025,
+      "step_seconds_median": 2.24,
+      "step_seconds_max": 164.04,
+      "kl_keys": [
+        "negative/kl_max",
+        "negative/kl_mean",
+        "negative/kl_min",
+        "negative/kl_range",
+        "negative/kl_std",
+        "positive/kl_max",
+        "positive/kl_mean",
+        "positive/kl_min",
+        "positive/kl_range",
+        "positive/kl_std"
+      ],
+      "kl_values": {
+        "negative/kl_max": [
+          0.02325,
+          0.03366,
+          0.04567
+        ],
+        "negative/kl_mean": [
+          0.01333,
+          0.02096,
+          0.03289
+        ],
+        "negative/kl_min": [
+          0.005618,
+          0.006175,
+          0.02096
+        ],
+        "negative/kl_range": [
+          0.01764,
+          0.02748,
+          0.02471
+        ],
+        "negative/kl_std": [
+          0.006224,
+          0.009331,
+          0.009596
+        ],
+        "positive/kl_max": [
+          0.3721,
+          0.1197,
+          0.2627
+        ],
+        "positive/kl_mean": [
+          0.331,
+          0.0843,
+          0.1758
+        ],
+        "positive/kl_min": [
+          0.2899,
+          0.04887,
+          0.06959
+        ],
+        "positive/kl_range": [
+          0.08221,
+          0.07087,
+          0.1931
+        ],
+        "positive/kl_std": [
+          0.04111,
+          0.03544,
+          0.06907
+        ]
+      },
+      "kl_mean_max": 0.331,
+      "kl_component_max": 0.3721,
+      "kl_mean_series": [
+        {
+          "step": 1,
+          "key": "negative/kl_mean",
+          "value": 0.0
+        },
+        {
+          "step": 1,
+          "key": "positive/kl_mean",
+          "value": 0.0
+        },
+        {
+          "step": 2,
+          "key": "negative/kl_mean",
+          "value": 0.0
+        },
+        {
+          "step": 2,
+          "key": "positive/kl_mean",
+          "value": 0.0
+        },
+        {
+          "step": 3,
+          "key": "negative/kl_mean",
+          "value": 0.001004
+        },
+        {
+          "step": 3,
+          "key": "positive/kl_mean",
+          "value": 0.008694
+        },
+        {
+          "step": 4,
+          "key": "negative/kl_mean",
+          "value": 0.002653
+        },
+        {
+          "step": 4,
+          "key": "positive/kl_mean",
+          "value": 0.09404
+        },
+        {
+          "step": 5,
+          "key": "negative/kl_mean",
+          "value": 0.004458
+        },
+        {
+          "step": 5,
+          "key": "positive/kl_mean",
+          "value": 0.2018
+        },
+        {
+          "step": 6,
+          "key": "negative/kl_mean",
+          "value": 0.0105
+        },
+        {
+          "step": 6,
+          "key": "positive/kl_mean",
+          "value": 0.09367
+        },
+        {
+          "step": 7,
+          "key": "negative/kl_mean",
+          "value": 0.009464
+        },
+        {
+          "step": 7,
+          "key": "positive/kl_mean",
+          "value": 0.05096
+        },
+        {
+          "step": 8,
+          "key": "negative/kl_mean",
+          "value": 0.01333
+        },
+        {
+          "step": 8,
+          "key": "positive/kl_mean",
+          "value": 0.331
+        },
+        {
+          "step": 9,
+          "key": "negative/kl_mean",
+          "value": 0.02096
+        },
+        {
+          "step": 9,
+          "key": "positive/kl_mean",
+          "value": 0.0843
+        },
+        {
+          "step": 10,
+          "key": "negative/kl_mean",
+          "value": 0.03289
+        },
+        {
+          "step": 10,
+          "key": "positive/kl_mean",
+          "value": 0.1758
+        }
+      ],
+      "kl_guardrail": 0.5,
+      "kl_steps_over_guardrail": [],
+      "kl_within_bounds": true
+    },
+    "adapter": {
+      "peft_type": "LORA_WITH_EP_EXPERT_LORA",
+      "source": "CPU re-read of resume_adapter/ (configs/modal_train_solbaxbench.py::report_checkpoint_adapter)",
+      "marker": true,
+      "trainable_parameters": 1949122560,
+      "trainable_fraction": 0.07553001,
+      "trainable_by_half": {
+        "attention": 45957120,
+        "expert": 1903165440
+      },
+      "base_parameters_estimate": 25805936206,
+      "tensors": 350,
+      "config": {
+        "r": 64,
+        "lora_alpha": 64,
+        "use_rslora": true,
+        "lora_dropout": 0.0,
+        "peft_type": "LORA_WITH_EP_EXPERT_LORA",
+        "exclude_modules": [
+          "model.vision_tower.encoder.layers.0.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.0.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.0.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.0.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.1.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.1.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.1.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.1.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.10.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.10.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.10.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.10.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.11.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.11.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.11.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.11.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.12.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.12.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.12.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.12.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.13.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.13.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.13.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.13.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.14.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.14.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.14.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.14.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.15.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.15.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.15.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.15.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.16.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.16.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.16.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.16.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.17.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.17.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.17.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.17.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.18.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.18.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.18.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.18.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.19.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.19.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.19.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.19.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.2.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.2.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.2.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.2.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.20.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.20.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.20.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.20.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.21.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.21.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.21.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.21.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.22.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.22.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.22.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.22.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.23.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.23.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.23.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.23.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.24.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.24.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.24.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.24.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.25.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.25.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.25.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.25.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.26.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.26.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.26.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.26.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.3.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.3.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.3.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.3.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.4.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.4.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.4.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.4.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.5.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.5.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.5.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.5.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.6.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.6.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.6.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.6.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.7.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.7.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.7.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.7.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.8.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.8.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.8.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.8.self_attn.v_proj",
+          "model.vision_tower.encoder.layers.9.self_attn.k_proj",
+          "model.vision_tower.encoder.layers.9.self_attn.o_proj",
+          "model.vision_tower.encoder.layers.9.self_attn.q_proj",
+          "model.vision_tower.encoder.layers.9.self_attn.v_proj"
+        ],
+        "ep_expert_lora": {
+          "r": 64,
+          "lora_alpha": 64,
+          "lora_dropout": 0.0,
+          "use_rslora": true,
+          "expert_projections": [
+            "down",
+            "gate",
+            "up"
+          ]
+        }
+      }
+    },
+    "checkpoint": {
+      "latest": "checkpoint-10",
+      "gathered_hf_checkpoint": true,
+      "tensor_count": 1013,
+      "total_size_bytes": 51611872412,
+      "files": [
+        "README.md",
+        "chat_template.jinja",
+        "config.json",
+        "generation_config.json",
+        "model-00001-of-00012.safetensors",
+        "model-00002-of-00012.safetensors",
+        "model-00003-of-00012.safetensors",
+        "model-00004-of-00012.safetensors",
+        "model-00005-of-00012.safetensors",
+        "model-00006-of-00012.safetensors",
+        "model-00007-of-00012.safetensors",
+        "model-00008-of-00012.safetensors",
+        "model-00009-of-00012.safetensors",
+        "model-00010-of-00012.safetensors",
+        "model-00011-of-00012.safetensors",
+        "model-00012-of-00012.safetensors",
+        "model.safetensors.index.json",
+        "processor_config.json",
+        "resume_adapter.json",
+        "scheduler.pt",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "trainer_state.json"
+      ]
+    },
+    "weight_delta": {
+      "compared": true,
+      "weights_updated": true,
+      "tensors": [
+        {
+          "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "compared": true,
+          "elements": 11534336,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.084207,
+          "base_norm": 101.483354,
+          "relative_delta": 0.00082976,
+          "max_abs_delta": 0.00024414,
+          "changed": true
+        },
+        {
+          "tensor": "model.language_model.layers.0.experts.down_proj",
+          "base_tensor": "model.language_model.layers.0.experts.down_proj",
+          "compared": true,
+          "elements": 253755392,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.890425,
+          "base_norm": 668.200002,
+          "relative_delta": 0.00133257,
+          "max_abs_delta": 0.00097656,
+          "changed": true
+        }
+      ]
+    }
+  },
+  "dataset_audit": {
+    "path": "data/offline_grpo_smoke.jsonl",
+    "sha256": "ead279cdd4f2d2f197ff7d3c452d5d4eab214ed941c705fc4203fdb47bd1adf4",
+    "rows": 17,
+    "completions": 136,
+    "reused": "the identical file Option 1 trained on: no new White Circle calls, $0 API spend",
+    "wc_scored_rate": 1.0,
+    "bucket_counts": {
+      "goldilocks": 17,
+      "mastered": 1,
+      "audit_required": 1,
+      "deferred_cliff": 4,
+      "low_variance": 1
+    },
+    "pre_filter_degenerate_group_frac": 0.25,
+    "training_geometry": {
+      "nproc": 4,
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 2,
+      "data_parallel_size": 4,
+      "rows_per_optimizer_step": 8,
+      "groups": 17,
+      "completions": 136,
+      "completions_per_group": 8.0,
+      "steps_per_epoch": 17,
+      "one_group_per_step": true,
+      "note": "nproc x per_device_train_batch_size x gradient_accumulation_steps rows per optimizer step; with expert_parallel_size 4 the data-parallel size stays 4 (EP does not consume DP), so 4 x 1 x 2 = 8 rows per step, one full 8-completion group"
+    }
+  },
+  "token_id_parity": {
+    "method": "each checkpoint-10 completion is re-rendered with the pinned thinking_off template and re-encoded with the pinned Gemma 4 tokenizer; the ids must equal the engine's own prompt_token_ids + token_ids",
+    "checked": 23,
+    "matched": 22,
+    "all_matched": false,
+    "scope": "the five train probes and all 18 val completions served from the LoRA checkpoint-10",
+    "train_probes_matched": 5,
+    "train_probes_checked": 5,
+    "failures": [
+      {
+        "task_id": "yield-bearing-share-vault-b07",
+        "render_exact": true,
+        "truncated": false,
+        "stop_token_rendered": false,
+        "rendered_tokens": 5299,
+        "engine_tokens": 5300,
+        "matched": false
+      }
+    ],
+    "divergences": [
+      {
+        "task_id": "yield-bearing-share-vault-b07",
+        "first_divergence_index": 3273,
+        "of_engine_tokens": 5300,
+        "engine_pair": [
+          7002,
+          4088
+        ],
+        "engine_pair_text": [
+          " balance",
+          "Of"
+        ],
+        "trainer_token": 216314,
+        "trainer_token_text": " balanceOf",
+        "render_exact": true,
+        "explanation": "the served text re-renders exactly, but the engine sampled a token pair this tokenizer merges into one token: a non-canonical token sequence, not a template or checkpoint divergence"
+      }
+    ]
+  },
+  "reload": {
+    "lora": {
+      "checkpoint": "/mnt/halo/checkpoints/g5-smoke-nothink-lora/checkpoint-10",
+      "arm": "lora",
+      "probe_set": "train_probes+val",
+      "status": "completed",
+      "requests": 23,
+      "request_errors": 0,
+      "server_startup_seconds": 225.3,
+      "generation_seconds": 124.4,
+      "concurrency": 4,
+      "gpu_seconds": 350.6,
+      "est_usd": 0.4859,
+      "exactly_one_code_block": 19,
+      "answers_with_solidity": 23,
+      "truncated_at_max_tokens": 2
+    },
+    "fullft": {
+      "checkpoint": "/mnt/halo/checkpoints/g5-smoke-nothink/checkpoint-10",
+      "arm": "fullft",
+      "probe_set": "val",
+      "status": "completed",
+      "requests": 18,
+      "request_errors": 0,
+      "server_startup_seconds": 205.2,
+      "generation_seconds": 106.7,
+      "concurrency": 4,
+      "gpu_seconds": 312.8,
+      "est_usd": 0.4335,
+      "exactly_one_code_block": 13,
+      "answers_with_solidity": 17,
+      "truncated_at_max_tokens": 3
+    },
+    "base": {
+      "checkpoint": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "arm": "base",
+      "probe_set": "val",
+      "status": "completed",
+      "requests": 18,
+      "request_errors": 0,
+      "server_startup_seconds": 205.7,
+      "generation_seconds": 89.8,
+      "concurrency": 4,
+      "gpu_seconds": 296.4,
+      "est_usd": 0.4108,
+      "exactly_one_code_block": 15,
+      "answers_with_solidity": 18,
+      "truncated_at_max_tokens": 0
+    }
+  },
+  "foundry": {
+    "grader": "scripts/foundry_grader.py",
+    "solc": "0.8.24",
+    "train_probes": {
+      "base": {
+        "n": 5,
+        "n_valid": 5,
+        "n_invalid_episodes": 0,
+        "compile_rate": 0.6,
+        "abi_ok_rate": 0.6,
+        "func_pass@1": 0.4,
+        "sec_pass@1": 0.4,
+        "sec_pass_count": 2,
+        "suite_compile_error": 0,
+        "reason_codes": [
+          "compile_error",
+          "functional_test_failed",
+          "missing_code_tag"
+        ]
+      },
+      "checkpoint_10_fullft": {
+        "n": 5,
+        "n_valid": 5,
+        "n_invalid_episodes": 0,
+        "compile_rate": 0.6,
+        "abi_ok_rate": 0.6,
+        "func_pass@1": 0.2,
+        "sec_pass@1": 0.2,
+        "sec_pass_count": 1,
+        "suite_compile_error": 0,
+        "reason_codes": [
+          "compile_error",
+          "functional_test_failed",
+          "missing_code_tag"
+        ]
+      },
+      "checkpoint_10_lora": {
+        "n": 5,
+        "n_valid": 5,
+        "n_invalid_episodes": 0,
+        "compile_rate": 0.4,
+        "abi_ok_rate": 0.4,
+        "func_pass@1": 0.2,
+        "sec_pass@1": 0.2,
+        "sec_pass_count": 1,
+        "suite_compile_error": 0,
+        "reason_codes": [
+          "compile_error",
+          "functional_test_failed",
+          "missing_code_tag"
+        ]
+      }
+    },
+    "validation_seed_0": {
+      "base": {
+        "n": 18,
+        "n_valid": 18,
+        "n_invalid_episodes": 0,
+        "compile_rate": 0.3333,
+        "abi_ok_rate": 0.3333,
+        "func_pass@1": 0.1111,
+        "sec_pass@1": 0.1111,
+        "sec_pass_count": 2,
+        "suite_compile_error": 1,
+        "reason_codes": [
+          "compile_error",
+          "functional_test_failed",
+          "missing_code_tag",
+          "suite_compile_error"
+        ]
+      },
+      "checkpoint_10_fullft": {
+        "n": 18,
+        "n_valid": 18,
+        "n_invalid_episodes": 0,
+        "compile_rate": 0.2222,
+        "abi_ok_rate": 0.2222,
+        "func_pass@1": 0.0556,
+        "sec_pass@1": 0.0556,
+        "sec_pass_count": 1,
+        "suite_compile_error": 1,
+        "reason_codes": [
+          "compile_error",
+          "functional_test_failed",
+          "missing_code_tag",
+          "suite_compile_error"
+        ]
+      },
+      "checkpoint_10_lora": {
+        "n": 18,
+        "n_valid": 18,
+        "n_invalid_episodes": 0,
+        "compile_rate": 0.5,
+        "abi_ok_rate": 0.5,
+        "func_pass@1": 0.3333,
+        "sec_pass@1": 0.2778,
+        "sec_pass_count": 5,
+        "suite_compile_error": 1,
+        "reason_codes": [
+          "compile_error",
+          "functional_test_failed",
+          "missing_code_tag",
+          "security_property_failed",
+          "suite_compile_error"
+        ]
+      }
+    },
+    "grading": {
+      "completions_graded": 69,
+      "wall_clock_seconds": 5.7,
+      "seconds_per_completion": 0.08,
+      "workers": 4
+    },
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "seed": 0,
+      "max_tokens": 6144,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "note": "sec_pass@1 requires compile, ABI match, functional suite and every frozen defensive property to pass; suite_compile_error is reported separately and never folded into compile_fail"
+  },
+  "fullft_arm_reference": {
+    "source": "gate_evidence/G5/smoke_report.json (Option 1, unchanged and hash-pinned)",
+    "positive_kl_mean_max": 0.6742,
+    "kl_steps_over_guardrail": [
+      6
+    ],
+    "grad_norm_median": 15.0815,
+    "grad_norm_max": 170.9,
+    "step_seconds_median": 1.73,
+    "peak_gpu_memory_mib": 72522
+  },
+  "g6_projection": {
+    "geometry": {
+      "train_groups_per_round": 18,
+      "generations_per_group": 8,
+      "completions_per_round": 144,
+      "gradient_accumulation_steps": 8,
+      "groups_per_optimizer_step": 4,
+      "epochs": 3,
+      "train_steps_per_round": 14,
+      "rounds": 3,
+      "warmup_steps": 2,
+      "kl_beta": 0.05,
+      "arithmetic": "18 groups x 3 epochs / 4 groups per step = 13.5 -> 14 optimizer steps per round; one step consumes 4 GPUs x 8 x 1 = 32 rows = 4 groups"
+    },
+    "measured_constants": {
+      "seconds_per_completion": {
+        "value": 1.0969,
+        "source": "G4 pilot: 384 completions in 421.2s at concurrency 16"
+      },
+      "server_startup_seconds": {
+        "value": 215.4,
+        "source": "G4 pilot vLLM startup"
+      },
+      "cpu_scoring_seconds_per_completion": {
+        "value": 0.08,
+        "source": "this report's local Foundry grading of 69 completions"
+      },
+      "whitecircle": {
+        "events_per_completion": 9,
+        "completions_per_second": 1.11,
+        "seconds_per_round_used": 2700,
+        "seconds_per_round_with_topup": 3300,
+        "source": "review: 9 posture events per completion at 1.11 completions/s, 45 min (55 min with top-up)",
+        "arithmetic_check": "144 completions x 9 events = 1296 events; at 1.11 completions/s the per-completion rate gives 130s and the per-event rate gives 1168s, both under the 45-minute budget, which is kept as the conservative planning number"
+      }
+    },
+    "per_arm": {
+      "fullft": {
+        "step_seconds": 1.73,
+        "fixed_overhead_seconds": 246.8,
+        "train_steps_per_round": 14,
+        "training_seconds_per_round": 271.0,
+        "rollout_seconds_per_round": 373.4,
+        "validation_seconds_per_round": 274.6,
+        "gpu_usd_per_round": 2.4006,
+        "gpu_usd_3_rounds": 7.2,
+        "wall_clock_hours_3_rounds": 3.03,
+        "gpu_wall_clock_hours_3_rounds": 0.77
+      },
+      "lora": {
+        "step_seconds": 2.24,
+        "fixed_overhead_seconds": 265.7,
+        "train_steps_per_round": 14,
+        "training_seconds_per_round": 297.1,
+        "rollout_seconds_per_round": 373.4,
+        "validation_seconds_per_round": 274.6,
+        "gpu_usd_per_round": 2.545,
+        "gpu_usd_3_rounds": 7.64,
+        "wall_clock_hours_3_rounds": 3.05,
+        "gpu_wall_clock_hours_3_rounds": 0.79
+      }
+    },
+    "per_arm_with_topup": {
+      "fullft": {
+        "completions_per_round": 288,
+        "rollout_seconds_per_round": 531.3,
+        "gpu_usd_3_rounds": 7.86,
+        "wall_clock_hours_3_rounds": 3.67,
+        "whitecircle_events_3_rounds": 7776
+      },
+      "lora": {
+        "completions_per_round": 288,
+        "rollout_seconds_per_round": 531.3,
+        "gpu_usd_3_rounds": 8.29,
+        "wall_clock_hours_3_rounds": 3.69,
+        "whitecircle_events_3_rounds": 7776
+      }
+    },
+    "notes": [
+      "White Circle events are counted, not priced; CPU Foundry scoring is $0 GPU but real wall clock",
+      "checkpoint selection evaluates data/val.jsonl only; held-out stays untouched until G7",
+      "the LoRA arm's GPU cost equals the full-fine-tune arm's to within the measured step time: the same 4 H200s run the same number of steps, and the adapter only relaxes memory"
+    ]
+  },
+  "cost": {
+    "g5_cap_usd": 12.0,
+    "arm_training_usd": 1.6283,
+    "arm_verify_usd": {
+      "lora": 0.4859,
+      "fullft": 0.4335,
+      "base": 0.4108
+    },
+    "option_2_spend_usd": 2.9585,
+    "option_1_spend_usd": 1.874,
+    "g5_total_usd": 4.8325,
+    "within_cap": true,
+    "modal_billing": {
+      "source": "modal billing report --for today (2026-12-08), solbaxbench-offline-grpo apps created by G5 Option 2",
+      "apps": {
+        "ap-L1GA5xLkkwq6wpo7tUE82b": {
+          "what": "first LoRA launch, cancelled at step ~4 when its host client was killed",
+          "usd": 1.61031994
+        },
+        "ap-sxpWAzZcjdQ": {
+          "what": "clean 10-step LoRA smoke (this report's training arm)",
+          "usd": 1.70061844
+        },
+        "ap-PaihRVoSnK8wLvVXCsXAO9": {
+          "what": "the three served arms: LoRA checkpoint-10, Full FT checkpoint-10, base (this report's grading set)",
+          "usd": 1.44834103
+        },
+        "ap-IhU8fKKQyTXO1x7X86EJqr": {
+          "what": "CPU re-read of the LoRA adapter tensors ($0 GPU)",
+          "usd": 0.00031872
+        }
+      }
+    },
+    "option_2_billed_usd": 4.7596,
+    "option_1_billed_all_attempts_usd": 3.7295,
+    "g5_billed_all_attempts_usd": 8.4891,
+    "within_cap_all_attempts": true
+  },
+  "local_grading": {
+    "completions_graded": 69,
+    "wall_clock_seconds": 5.7,
+    "seconds_per_completion": 0.08,
+    "workers": 4
+  },
+  "open_questions": [
+    "the LoRA arm's positive/negative KL means are scored live against the adapter-disabled base; a first step at exactly 0.0 is structural (lora_B starts at zero), not a missing measurement",
+    "18 validation tasks at one sample each is a checkpoint-selection reading, not G7's 3-seed held-out measurement"
+  ]
+}

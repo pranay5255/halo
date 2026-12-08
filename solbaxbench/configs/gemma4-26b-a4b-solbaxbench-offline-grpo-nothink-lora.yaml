@@ -1,0 +1,146 @@
+# SolBaxBench — Halo Offline GRPO, mode `thinking_off`, G5 Option 2: Gemma 4 Attention PEFT + native grouped Expert LoRA.
+#
+# The G6-candidate config of the LoRA arm. It is the pinned full-fine-tune config
+# (configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml) with three review corrections applied
+# (kl_beta 0.05, warmup_steps 2, gradient_accumulation_steps 8), the LoRA block that trains 7.6% of the
+# parameters instead of 100%, and learning_rate moved into the LoRA band. The full-FT pinned file is NOT
+# edited: its SHA-256 is pinned in gates.json for G4 and G5 Option 1, so those 28 hashes stay valid.
+#
+# --- Why attention PEFT plus native expert LoRA, and not one or the other ---
+# Under Expert Parallelism (expert_parallel_size 4) stock PEFT cannot reach Gemma 4's experts: they are fused
+# 3-D `nn.Parameter` tensors, not `nn.Linear`, so `all-linear` stops at the attention projections
+# (agent-docs/optimization/peft.md#moe-models--expert-targets-and-full-trained-modules). Naming
+# gate_proj/up_proj/down_proj makes `split_expert_lora_targets` peel those entries out of the list and route
+# them to native grouped-LoRA built inside each EP layer, which is EP-sharded and gradient-synced with the
+# experts themselves; q_proj/k_proj/v_proj/o_proj stay on stock PEFT. Gemma 4 stores the fused `gate_up_proj`
+# tensor, so the gate_proj+up_proj request adapts that one tensor as a shared rank-r subspace, and down_proj
+# gets its own adapter.
+#
+# --- The KL reference under this mix (checked before any GPU was billed) ---
+# gate_evidence/G5/lora_reference_mode_check.json. `PeftModel` + native expert LoRA + kl_beta > 0 is
+# supported out of the box: OfflineGRPOConfig's reference mode tests `peft_config is not None` first, so the
+# run resolves to ReferenceMode.ADAPTERS_OFF (no run-start sweep, no second resident 26B copy), and
+# `install_ep_aware_disable_adapter` makes `disable_adapter()` drop the native expert adapters too. The
+# reference is therefore the true frozen base for BOTH adapter halves, and does not need `ref_model`.
+#
+# Launch: torchrun --nproc_per_node=4 scripts/training/grpo/offline.py <this config>
+
+# --- Model (pinned revision; see configs/runtime_settings.json) ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+attn_implementation: sdpa
+moe_balancing: none
+
+# --- Chat template (this mode's parity copy) ---
+# Byte-identical to the pinned full-FT config's file, so a full-FT and a LoRA checkpoint are served and
+# trained on the same bytes. Evidence: gate_evidence/G4/smoke_token_id_parity_verified.json.
+chat_template: jinja-templates/gemma4/gemma4-nothink-offline.jinja
+force_chat_template: true
+
+# --- Parallelism ---
+expert_parallel_size: 4
+
+# --- Dataset ---
+dataset:
+  - data/offline_grpo_round_1.jsonl
+test_size: 0.05
+
+# --- Sequence lengths (6144 = max_answer_tokens, no thinking budget) ---
+max_prompt_length: 2560
+max_completion_length: 6144
+
+# --- Offline GRPO hyperparameters ---
+advantage_method: z_norm
+loss_type: dapo
+# Review fix: 0.04 -> 0.05. Option 1's full-FT smoke crossed the 0.5 KL guardrail once (step 6, 0.674) at
+# 0.04; the LoRA arm is trained on a hotter per-unit learning rate, so the KL anchor is raised to the value
+# the Halo troubleshooting guide recommends before the run, not after.
+kl_beta: 0.05
+initial_min_log_prob: -0.5
+min_log_prob: -3.0
+drop_degenerate_groups: true
+use_chunked_grpo_logprobs: true
+
+# --- LoRA: attention via PEFT, grouped experts via native EP adapters ---
+use_peft: true
+# Rank 64: the 32-96 band for 7B-14B and the 64-384 band for 27B+ models; also a multiple of 8, which the
+# grouped expert GEMM requires (GROUPED_MM_STRIDE_ALIGNMENT_BYTES: the adapter's rank dimension is a stride
+# spanning a multiple of 16 bytes). A rank the EP layer refuses would fail at the first expert matmul.
+lora_r: 64
+# alpha = rank is the conservative choice. With use_rslora the effective scale is alpha / sqrt(r) = 8.0
+# instead of alpha / r = 1.0, which is the documented preference for rank >= 64: it keeps the delta large
+# enough to learn from 10 steps without the 64x blow-up a naive alpha = 2r would give at this rank. It
+# applies to the expert half as well (ExpertLoraSpec carries use_rslora).
+lora_alpha: 64
+use_rslora: true
+# Offline GRPO zeroes PEFT's lora_dropout anyway (TRL's disable_dropout_in_model runs under
+# disable_dropout: true, which is on here, for reference-vs-policy determinism). Stating 0.0 keeps the
+# config honest instead of relying on TRL's 0.05 default being silently zeroed.
+lora_dropout: 0.0
+# Attention projections stay on stock PEFT; gate_proj/up_proj/down_proj are peeled to native grouped expert
+# LoRA by split_expert_lora_targets. Gemma 4's vision and audio towers reuse these names inside
+# `Gemma4ClippableLinear`, which PEFT cannot adapt: build_peft_config excludes those modules by path and
+# warns, so the adapters land on the language model only.
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+# Fold both adapter halves into a directly servable gathered HF checkpoint at save time: attention deltas
+# out of place as each tensor is written, expert deltas inside each layer's gathered EP save. The unmerged
+# adapter is kept in resume_adapter/ beside it, so a resume continues from the trained adapters rather than
+# from the fold. Without this the G5 reload probe would have to load an adapter onto the base, and vLLM's
+# grouped-expert tensors have no PEFT representation at all.
+merge_expert_lora_on_save: true
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+# 4 GPUs x 8 x 1 = 32 rows per optimizer step = 4 groups of 8 at G6 (18 train groups / 4 = 4.5, so a round
+# is ~5 optimizer steps per epoch rather than 2.25 at accumulation 2). The G5 smoke overrides only this
+# back to 2 so its 10 steps stay one group per step on the 17-group smoke file, exactly as Option 1 did.
+gradient_accumulation_steps: 8
+num_train_epochs: 1.0
+# LoRA learning-rate band for GRPO is 3e-6 (the shipped code-contests LoRA recipes) to 2e-5 (the Inkling 2
+# LoRA RL recipes); full fine-tuning's band is 1e-6 - 5e-6, and this project's full-FT pin is 5e-6.
+# 2.0e-05 is 4x the full-FT pin, at the top of the documented LoRA band rather than the 6.7x-below-it
+# position 3e-6 would take for a 10-step smoke of a 26B MoE. It is honest about what it buys: an adapter
+# with 2.9% of the parameters sees ~1/35th of the per-token gradient signal, so a rate this high is the
+# documented trade for adapters, and the review's G6 override (full FT 2.5e-6 -> 2.0e-6 -> 1.5e-6 vs LoRA
+# 2.0e-5) is a like-for-like comparison only if each arm sits in its own band.
+learning_rate: 2.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+# Review fix: 10 -> 2. At G6's 5 steps per epoch / 15 steps per 3-epoch round, 10 warmup steps would spend
+# two thirds of the first round ramping and never reach the pinned rate; 2 keeps warmup at 3-5% of the round.
+warmup_steps: 2
+max_grad_norm: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Output ---
+output_dir: checkpoints/offline-grpo-solbaxbench-nothink-lora-r1
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Generation callback: off ---
+generate_eval_examples: false
+
+# --- Data loading ---
+dataloader_num_workers: 2
+dataloader_drop_last: true
+remove_unused_columns: false
+
+# --- Reproducibility ---
+seed: 0
