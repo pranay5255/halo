@@ -604,5 +604,235 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("data/offline_grpo_*.jsonl", ignored)
 
 
+class ArmSelectionTests(unittest.TestCase):
+    """Which pinned YAML a round renders, and the reviewed overrides that reach it."""
+
+    def test_round_one_stays_on_the_lora_arm(self) -> None:
+        self.assertEqual(g6.resolve_arm(None, 1), "lora")
+
+    def test_rounds_two_and_three_default_to_full_fine_tuning(self) -> None:
+        self.assertEqual(g6.resolve_arm(None, 2), "fullft")
+        self.assertEqual(g6.resolve_arm(None, 3), "fullft")
+
+    def test_an_explicit_arm_wins_over_the_round_default(self) -> None:
+        self.assertEqual(g6.resolve_arm("lora", 3), "lora")
+        self.assertEqual(g6.resolve_arm("fullft", 1), "fullft")
+
+    def test_each_arm_pins_its_own_file_image_path_and_learning_rate(self) -> None:
+        self.assertEqual(g6.ARM_CONFIGS["lora"]["config"], g6.LORA_CONFIG)
+        self.assertEqual(g6.ARM_CONFIGS["fullft"]["config"], g6.FULLFT_CONFIG)
+        self.assertEqual(g6.ARM_CONFIGS["lora"]["config_in_image"], "/opt/solbaxbench/offline-grpo-nothink-lora.yaml")
+        self.assertEqual(g6.ARM_CONFIGS["fullft"]["config_in_image"], "/opt/solbaxbench/offline-grpo-nothink.yaml")
+        self.assertEqual(g6.train_overrides_for_arm("lora")["learning_rate"], 2.0e-05)
+        self.assertEqual(g6.train_overrides_for_arm("fullft")["learning_rate"], 2.0e-06)
+
+    def test_the_round_two_and_three_losses_travel_as_overrides(self) -> None:
+        overrides = g6.train_overrides_for_arm(
+            "fullft", loss_type="grpo", best_completion_emphasis=2.0, epochs=1.0, kl_beta=0.08
+        )
+        self.assertEqual(overrides["loss_type"], "grpo")
+        self.assertEqual(overrides["best_completion_emphasis"], 2.0)
+        self.assertEqual(overrides["num_train_epochs"], 1.0)
+        self.assertEqual(overrides["kl_beta"], 0.08)
+        # Everything else is still the reviewed base, unchanged.
+        for key in ("warmup_steps", "gradient_accumulation_steps", "test_size", "seed", "save_total_limit"):
+            self.assertEqual(overrides[key], g6.APPROVED_TRAIN_OVERRIDES[key])
+
+    def test_an_emphasis_free_override_set_omits_the_key_entirely(self) -> None:
+        overrides = g6.train_overrides_for_arm("lora")
+        self.assertNotIn("best_completion_emphasis", overrides)
+        self.assertEqual(overrides["loss_type"], "dapo")
+        self.assertEqual(overrides["num_train_epochs"], g6.TRAIN_EPOCHS)
+        self.assertEqual(overrides["kl_beta"], g6.APPROVED_TRAIN_OVERRIDES["kl_beta"])
+
+    def test_both_pinned_yaml_files_still_hash_to_their_ledger_pins(self) -> None:
+        ledger = json.loads((ROOT / "gates.json").read_text(encoding="utf-8"))
+        pinned: dict[str, str] = {}
+
+        def walk(node) -> None:
+            if isinstance(node, dict):
+                if node.get("sha256") and node.get("path"):
+                    pinned[node["path"]] = node["sha256"]
+                for value in node.values():
+                    walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+
+        walk(ledger)
+        for config in (g6.LORA_CONFIG, g6.FULLFT_CONFIG):
+            relative = str(config.relative_to(ROOT))
+            with self.subTest(config=relative):
+                self.assertIn(relative, pinned, "the arm's YAML is not a pinned ledger asset")
+                self.assertEqual(g6.sha256_file(config), pinned[relative])
+
+
+class CurriculumFirewallTests(unittest.TestCase):
+    """Two datasets may be trained on, and neither is the held-out split or the eval-only extension."""
+
+    def test_the_default_curriculum_is_the_frozen_train_split(self) -> None:
+        plan = g6.train_plan()
+        self.assertEqual(plan.path, g6.TRAIN_DATASET)
+        self.assertEqual(plan.task_count, g6.TRAIN_PROMPTS)
+        self.assertEqual(plan.expected_base_rows, g6.EXPECTED_BASE_ROWS)
+        self.assertEqual(plan.tasks_roots, g6.TASK_ROOTS)
+
+    def test_the_frozen_train_split_is_still_accepted_by_path(self) -> None:
+        plan = g6.train_plan(ROOT / "data" / "train.jsonl")
+        self.assertEqual(plan.task_count, g6.TRAIN_PROMPTS)
+
+    def test_the_held_out_split_is_refused_by_name_before_it_is_opened(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "heldout.jsonl"
+            path.write_text("", encoding="utf-8")
+            with self.assertRaises(g6.HeldoutContamination):
+                g6.train_plan(path)
+
+    def test_a_dataset_inside_the_eval_extension_is_refused_by_path(self) -> None:
+        with self.assertRaises(g6.EvalExtensionContamination):
+            g6.train_plan(g6.EVAL_EXTENSION_TASKS.parent / "curriculum_probe.jsonl")
+
+    def test_a_row_from_an_eval_extension_family_is_refused_by_family_id(self) -> None:
+        families = g6.eval_extension_family_ids()
+        self.assertTrue(families, "the eval-only catalog lists no families")
+        family = sorted(families)[0]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "curriculum_probe.jsonl"
+            path.write_text(
+                json.dumps({
+                    "task_id": f"{family}-r01",
+                    "archetype": family,
+                    "prompt": [{"role": "user", "content": "x"}],
+                }) + "\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(g6.EvalExtensionContamination):
+                g6.train_plan(path)
+
+    def test_an_eval_task_package_is_refused_by_task_path(self) -> None:
+        family = sorted(g6.eval_extension_family_ids())[0]
+        packages = sorted((g6.EVAL_EXTENSION_TASKS / family).glob("*/"))
+        self.assertTrue(packages, f"{family} holds no admitted package")
+        with self.assertRaises(g6.EvalExtensionContamination):
+            g6.task_package_path(packages[0].name)
+
+    def test_a_task_id_absent_from_both_roots_is_refused(self) -> None:
+        with self.assertRaises(g6.GuardrailViolation):
+            g6.task_package_path("no-such-family-t99")
+
+
+class RoundCliPlanTests(unittest.TestCase):
+    """The exact commands Rounds 2 and 3 run with, generated rather than transcribed."""
+
+    def plan(self, round_index: int, dataset: Path) -> dict:
+        arm = g6.resolve_arm(None, round_index)
+        overrides = g6.train_overrides_for_arm(
+            arm, loss_type="grpo", best_completion_emphasis=2.0, epochs=1.0, kl_beta=0.08
+        )
+        return g6.round_cli_plan(
+            round_index=round_index,
+            arm=arm,
+            dataset=dataset,
+            base_model="/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+            overrides=overrides,
+        )
+
+    def test_round_two_trains_full_fine_tuning_on_the_tier_one_and_two_curriculum(self) -> None:
+        plan = self.plan(2, g6.CURRICULUM_R2)
+        self.assertEqual(plan["arm"], "fullft")
+        self.assertEqual(plan["config"], "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml")
+        self.assertEqual(plan["dataset"], "extensions/realworld_train/curriculum_r2_t1_t2.jsonl")
+        self.assertEqual(plan["checkpoint_dir"], "/mnt/halo/checkpoints/g6-fullft-round-2")
+        command = plan["command"]
+        for fragment in (
+            "--round 2",
+            "--arm fullft",
+            "--train-dataset extensions/realworld_train/curriculum_r2_t1_t2.jsonl",
+            "--loss-type grpo",
+            "--best-completion-emphasis 2.0",
+            "--epochs 1.0",
+            "--kl-beta 0.08",
+            "--lr 2e-06",
+            "--base-model /mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+        ):
+            self.assertIn(fragment, command)
+
+    def test_round_three_chains_from_round_two_and_uses_the_full_curriculum(self) -> None:
+        plan = self.plan(3, g6.CURRICULUM_R3)
+        self.assertEqual(plan["round"], 3)
+        self.assertEqual(plan["dataset"], "extensions/realworld_train/curriculum_r3_all.jsonl")
+        self.assertEqual(plan["checkpoint_dir"], "/mnt/halo/checkpoints/g6-fullft-round-3")
+        self.assertIn("--round 3", plan["command"])
+        self.assertEqual(plan["overrides"]["kl_beta"], 0.08)
+        self.assertEqual(plan["overrides"]["num_train_epochs"], 1.0)
+
+    def test_round_one_keeps_its_lora_file_and_learning_rate_band(self) -> None:
+        overrides = g6.train_overrides_for_arm(g6.resolve_arm(None, 1))
+        plan = g6.round_cli_plan(
+            round_index=1, arm="lora", dataset=g6.TRAIN_DATASET, base_model=None, overrides=overrides
+        )
+        self.assertEqual(plan["config"], "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml")
+        self.assertIn("--lr 2e-05", plan["command"])
+        self.assertNotIn("--base-model", plan["command"])
+        self.assertEqual(plan["base_model"], "previous round's merged checkpoint")
+
+
+class ValTruncationTests(unittest.TestCase):
+    """The reviewed end-of-turn guardrail: a checkpoint that cannot close a turn is not adopted."""
+
+    def rows(self, truncated: int, total: int = 54) -> list[dict]:
+        return [{"task_id": f"t{index}", "finish_reason": "length" if index < truncated else "stop"} for index in range(total)]
+
+    def test_the_limit_is_fifteen_percent(self) -> None:
+        self.assertEqual(g6.VAL_TRUNCATION_LIMIT, 0.15)
+
+    def test_eight_of_fifty_four_is_within_the_guardrail(self) -> None:
+        report = g6.val_truncation(self.rows(8))
+        self.assertEqual(report["truncated"], 8)
+        self.assertEqual(report["checked"], 54)
+        self.assertTrue(report["within_limit"])
+
+    def test_nine_of_fifty_four_is_refused(self) -> None:
+        report = g6.val_truncation(self.rows(9))
+        self.assertFalse(report["within_limit"])
+        self.assertEqual(report["limit"], 0.15)
+
+    def test_round_ones_rate_would_have_been_refused(self) -> None:
+        report = g6.val_truncation(self.rows(32))
+        self.assertFalse(report["within_limit"])
+        self.assertEqual(len(report["task_ids_truncated"]), 32)
+
+    def test_an_empty_sample_is_not_a_pass(self) -> None:
+        self.assertFalse(g6.val_truncation([])["within_limit"])
+
+
+class CurriculumArtifactTests(unittest.TestCase):
+    """The exported curriculum files, when this checkout has run the export."""
+
+    def test_the_exported_round_curricula_start_with_the_frozen_train_split(self) -> None:
+        for path in (g6.CURRICULUM_R2, g6.CURRICULUM_R3):
+            if not path.is_file():
+                self.skipTest(f"{path} has not been exported in this checkout")
+            with self.subTest(curriculum=path.name):
+                rows = g6.load_jsonl(path)
+                v1 = g6.load_jsonl(ROOT / "data" / "train.jsonl")
+                self.assertEqual([row["task_id"] for row in rows[: len(v1)]], [row["task_id"] for row in v1])
+                plan = g6.train_plan(path)
+                self.assertGreaterEqual(plan.task_count, len(v1))
+                self.assertEqual(plan.expected_base_rows, plan.task_count * g6.G)
+
+    def test_the_round_two_curriculum_is_a_prefix_of_the_round_three_one(self) -> None:
+        if not (g6.CURRICULUM_R2.is_file() and g6.CURRICULUM_R3.is_file()):
+            self.skipTest("the curricula have not been exported in this checkout")
+        low = {row["task_id"] for row in g6.load_jsonl(g6.CURRICULUM_R2)}
+        high = {row["task_id"] for row in g6.load_jsonl(g6.CURRICULUM_R3)}
+        self.assertTrue(low <= high)
+        self.assertTrue(all(
+            row["difficulty_tier"] in (1, 2)
+            for row in g6.load_jsonl(g6.CURRICULUM_R2)
+            if row.get("source") == "realworld_train_baseten"
+        ))
+
+
 if __name__ == "__main__":  # pragma: no cover - pytest collects this module
     unittest.main()

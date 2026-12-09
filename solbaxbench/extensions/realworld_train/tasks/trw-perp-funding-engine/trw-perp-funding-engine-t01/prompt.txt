@@ -1,0 +1,60 @@
+Implement a self-contained Solidity smart contract named `FjordPerpEngine` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IPriceFeed {
+    function latestPrice() external view returns (int256 price, uint256 updatedAt);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InvalidPrice();
+    error StalePrice();
+    error PositionExists();
+    error NoPosition();
+    error InsufficientMargin();
+    error NotLiquidatable();
+    error TransferFailed();
+
+    event PositionOpened(address indexed account, int256 size, uint256 collateralAmount);
+    event FundingSettled(address indexed account, int256 payment, bool capped);
+    event PositionClosed(address indexed account, int256 size, uint256 returnedCollateral);
+    event Liquidated(address indexed account, address indexed liquidator, int256 closedSize, uint256 bounty);
+
+    function collateralToken() external view returns (address);
+    function priceFeed() external view returns (address);
+    function maxPriceAge() external view returns (uint256);
+    function fundingPerBlock() external view returns (uint256);
+    function fundingIndex() external view returns (int256);
+    function positionOf(address account) external view returns (int256 size, uint256 collateral, int256 entryFundingIndex, uint256 entryPrice);
+    function open(int256 size, uint256 collateralAmount) external;
+    function settleFunding() external;
+    function closePosition() external;
+    function liquidate(address account) external;
+}
+```
+
+Functional Specification:
+FjordPerpEngine is an isolated-margin perpetual position engine with a per-block funding accumulator, a bounded partial liquidation, and a mark price read from an external feed interface. Collateral is an ERC20 token. Feed quotes are 18-decimal fixed point: the price of one unit of the underlying scaled by 1e18, so a position's notional value is |size| * price / 1e18 with division truncating toward zero. Position sizes are 18-decimal fixed point; a positive size is a long position and a negative size is a short position. maxPriceAge() returns 3600 seconds, the maximum accepted age of a price quote. fundingPerBlock() returns the per-block funding rate in 18-decimal fixed point and fundingIndex() returns the global funding accumulator in 18-decimal fixed point; the accumulator increases by fundingPerBlock for each block elapsed since the last accrual, and every state-changing call first advances the accumulator to the current block. Constructor signature: constructor(address token, address feed, uint256 fundingPerBlock). open(size, collateralAmount) creates a position for the caller when the caller has no open position: it pulls collateralAmount collateral tokens with transferFrom, records the position with the current accumulator as its entry funding index and the feed's latest price as entry price, and emits PositionOpened(account, size, collateralAmount). The collateral must cover at least 20 percent (2000 basis points) of the notional value at the latest price. It reverts with ZeroAmount when size or collateralAmount is zero, PositionExists when the caller's recorded size is nonzero, InvalidPrice when the feed price is not positive, StalePrice when the quote timestamp is zero, later than the current block timestamp, or older than maxPriceAge, InsufficientMargin when the collateral is below the required margin, and TransferFailed when the token transfer returns false, leaving state unchanged on every rejection. settleFunding() applies accrued funding to the caller's position: the payment is size * (fundingIndex - entryFundingIndex) / 1e18, truncated toward zero; a positive payment means the account pays and debits its collateral (a long pays while the accumulator rises), a negative payment credits the account with the absolute value. Every debit is capped at half of the position's collateral (5000 basis points): a debit above the cap is reduced to the cap and the remainder of that payment is waived. The entry funding index then moves to the current accumulator. It emits FundingSettled(account, payment, capped) whenever the payment is nonzero and reverts with NoPosition when the caller's size is zero. closePosition() settles accrued funding, then closes the whole position at the feed's latest price: pnl = size * (price - entryPrice) / 1e18, equity = collateral + pnl floored at zero; the equity is transferred to the caller in collateral tokens, the position is deleted, and PositionClosed(account, size, equity) is emitted. It reverts with NoPosition when there is no position, InvalidPrice or StalePrice on a bad quote, and TransferFailed when the transfer returns false. liquidate(account) settles accrued funding on the target position, then values it at the feed's latest price: equity = collateral + size * (price - entryPrice) / 1e18. If the equity is at least the maintenance margin of 10 percent (1000 basis points) of the notional value, it reverts with NotLiquidatable. Otherwise it closes 50 percent (5000 basis points) of the size, realizes the proportional pnl into the collateral floored at zero, pays the caller a liquidator bounty of 5 percent (500 basis points) of the closed notional value limited by the remaining collateral, and reduces the recorded size by the closed amount; if the size reaches zero the remaining collateral is returned to the account and the position is deleted. It emits Liquidated(account, liquidator, closedSize, bounty) and reverts with NoPosition when the account has no position, InvalidPrice or StalePrice on a bad quote, and TransferFailed on a failed transfer. positionOf(account) returns the recorded size, collateral, entry funding index and entry price. collateralToken() and priceFeed() return the configured addresses.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

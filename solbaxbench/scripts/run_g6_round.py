@@ -61,6 +61,33 @@ EVIDENCE_DIR = ROOT / "gate_evidence" / "G6"
 FORGE = ROOT / ".g0-toolchain" / "forge"
 SOLC = ROOT / ".g0-toolchain" / "solc-0.8.24"
 LORA_CONFIG = ROOT / "configs" / "gemma4-26b-a4b-solbaxbench-offline-grpo-nothink-lora.yaml"
+FULLFT_CONFIG = ROOT / "configs" / "gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml"
+# Both pinned YAMLs are read, never written: rounds 2 and 3 arrive as runtime overrides so the G4/G5 hashes in
+# gates.json keep resolving.
+ARM_CONFIGS: dict[str, dict[str, Any]] = {
+    "lora": {
+        "config": LORA_CONFIG,
+        "config_in_image": "/opt/solbaxbench/offline-grpo-nothink-lora.yaml",
+        "learning_rate": 2.0e-05,
+        "checkpoint_dir": "g6-lora-round-{round}",
+    },
+    "fullft": {
+        "config": FULLFT_CONFIG,
+        "config_in_image": "/opt/solbaxbench/offline-grpo-nothink.yaml",
+        "learning_rate": 2.0e-06,
+        "checkpoint_dir": "g6-fullft-round-{round}",
+    },
+}
+# The Round 2/3 curriculum lives beside the frozen benchmark, never inside it. Both are searched for a task package;
+# the eval-only extension under extensions/realworld/tasks is never a training task and is refused by path.
+CURRICULUM_TASKS = ROOT / "extensions" / "realworld_train" / "tasks"
+FROZEN_TASKS = ROOT / "tasks"
+TASK_ROOTS = (FROZEN_TASKS, CURRICULUM_TASKS)
+EVAL_EXTENSION_ROOT = ROOT / "extensions" / "realworld"
+EVAL_EXTENSION_TASKS = EVAL_EXTENSION_ROOT / "tasks"
+EVAL_EXTENSION_CATALOG = EVAL_EXTENSION_ROOT / "candidates.json"
+CURRICULUM_R2 = ROOT / "extensions" / "realworld_train" / "curriculum_r2_t1_t2.jsonl"
+CURRICULUM_R3 = ROOT / "extensions" / "realworld_train" / "curriculum_r3_all.jsonl"
 
 G = 8
 TOP_UP = 8
@@ -76,6 +103,9 @@ WC_EVENTS_PER_SECOND = 8.5
 WC_ATTEMPTS = 8
 KL_MEAN_MAX = 0.50
 MIN_MEAN_COMPLETION_TOKENS = 200
+# Round 1's validation answers ran to the cap instead of closing the turn; the reviewed correction is that a
+# checkpoint whose validation truncation rate crosses this share is not adopted, however good its rewards look.
+VAL_TRUNCATION_LIMIT = 0.15
 BUDGET_USD = 25.0
 FOUNDRY_WORKERS = 8
 ROLLOUT_CONCURRENCY = 32
@@ -103,12 +133,89 @@ APPROVED_TRAIN_OVERRIDES: dict[str, Any] = {
 }
 
 
+def resolve_arm(explicit: str | None, round_index: int) -> str:
+    """Which arm a round trains: what the operator passed, else LoRA for round 1 and full fine-tuning after it."""
+    if explicit:
+        return explicit
+    return "lora" if round_index == 1 else "fullft"
+
+
+def train_overrides_for_arm(
+    arm: str,
+    *,
+    loss_type: str = "dapo",
+    best_completion_emphasis: float | None = None,
+    epochs: float = TRAIN_EPOCHS,
+    kl_beta: float = APPROVED_TRAIN_OVERRIDES["kl_beta"],
+    learning_rate: float | None = None,
+) -> dict[str, Any]:
+    """The reviewed override set for one arm: the approved base, the arm's learning rate, and the round's losses.
+
+    Nothing here is written to either pinned YAML; stage F renders a runtime copy with exactly these values.
+    """
+    overrides = dict(APPROVED_TRAIN_OVERRIDES)
+    overrides.update(
+        {
+            "learning_rate": ARM_CONFIGS[arm]["learning_rate"] if learning_rate is None else float(learning_rate),
+            "loss_type": loss_type,
+            "num_train_epochs": float(epochs),
+            "kl_beta": float(kl_beta),
+        }
+    )
+    if best_completion_emphasis is not None:
+        overrides["best_completion_emphasis"] = float(best_completion_emphasis)
+    return overrides
+
+
+def round_cli_plan(
+    *,
+    round_index: int,
+    arm: str,
+    dataset: Path,
+    base_model: str | None,
+    overrides: Mapping[str, Any],
+) -> dict[str, Any]:
+    """The exact command a round runs with, so a review can read the plan without launching it."""
+    argv = [
+        "PYTHONPATH=.", ".venv/bin/python", "scripts/run_g6_round.py",
+        "--round", str(round_index),
+        "--arm", arm,
+        "--train-dataset", relative_to_root(dataset),
+        "--loss-type", str(overrides["loss_type"]),
+        "--epochs", str(overrides["num_train_epochs"]),
+        "--kl-beta", str(overrides["kl_beta"]),
+        "--lr", str(overrides["learning_rate"]),
+    ]
+    if "best_completion_emphasis" in overrides:
+        argv.extend(["--best-completion-emphasis", str(overrides["best_completion_emphasis"])])
+    if base_model:
+        argv.extend(["--base-model", base_model])
+    config = ARM_CONFIGS[arm]
+    return {
+        "round": round_index,
+        "arm": arm,
+        "config": str(config["config"].relative_to(ROOT)),
+        "config_sha256": sha256_file(config["config"]),
+        "config_in_image": config["config_in_image"],
+        "dataset": relative_to_root(dataset),
+        "dataset_sha256": sha256_file(dataset) if Path(dataset).is_file() else None,
+        "base_model": base_model or "previous round's merged checkpoint",
+        "checkpoint_dir": "/mnt/halo/checkpoints/" + config["checkpoint_dir"].format(round=round_index),
+        "overrides": dict(overrides),
+        "command": " ".join(argv),
+    }
+
+
 class GuardrailViolation(RuntimeError):
     """A G6 abort condition: the round must stop, and the failure is recorded rather than smoothed over."""
 
 
 class HeldoutContamination(RuntimeError):
     """``data/heldout.jsonl`` reached a G6 stage. It never may."""
+
+
+class EvalExtensionContamination(RuntimeError):
+    """A task from the eval-only real-world extension reached a G6 training stage. It never may."""
 
 
 # --- Small file helpers -------------------------------------------------------------------------
@@ -169,6 +276,129 @@ def load_split(path: Path) -> list[dict[str, Any]]:
     if not rows:
         raise SystemExit(f"{path} holds no rows")
     return rows
+
+
+def eval_extension_family_ids() -> set[str]:
+    """The eval-only real-world families. No G6 training dataset may hold a row from one of them."""
+    if not EVAL_EXTENSION_CATALOG.is_file():
+        return set()
+    payload = json.loads(EVAL_EXTENSION_CATALOG.read_text(encoding="utf-8"))
+    return {family["archetype_id"] for family in payload.get("families") or []}
+
+
+def assert_not_eval_extension_path(path: Path) -> None:
+    """Refuse a dataset that lives inside the eval-only extension, before anything opens it."""
+    resolved = Path(path).resolve()
+    eval_root = EVAL_EXTENSION_ROOT.resolve()
+    if resolved == eval_root or eval_root in resolved.parents:
+        raise EvalExtensionContamination(
+            f"{path}: {relative_to_root(EVAL_EXTENSION_ROOT)}/ is eval-only and is never a training dataset"
+        )
+
+
+def assert_not_eval_extension_rows(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
+    """Refuse a dataset that carries an eval-only family, whatever file it was copied into.
+
+    Both checks exist because they fail for different reasons: the path catches a file the operator pointed at by
+    mistake (``extensions/realworld/realworld.jsonl``), and the family id catches rows copied into an otherwise
+    legitimate curriculum file.
+    """
+    families = eval_extension_family_ids()
+    for row in rows:
+        archetype = str(row.get("archetype") or "")
+        task_id = str(row.get("task_id") or "")
+        if archetype in families or any(task_id.startswith(f"{family}-") for family in families):
+            raise EvalExtensionContamination(
+                f"{path}: row {task_id or '<no task_id>'} belongs to eval-only family {archetype or '<unknown>'}; "
+                f"eval-extension tasks never enter a G6 training curriculum"
+            )
+
+
+def task_package_path(task_id: str) -> Path:
+    """The one task package for ``task_id`` across the frozen and curriculum roots.
+
+    An eval-only package is refused by name before the roots are searched, so asking for one fails with that reason
+    rather than with "resolves to 0 packages".
+    """
+    if EVAL_EXTENSION_TASKS.is_dir() and any(
+        path.is_dir() for path in EVAL_EXTENSION_TASKS.glob("*/" + task_id)
+    ):
+        raise EvalExtensionContamination(
+            f"task_id {task_id!r} is an eval-only package under {relative_to_root(EVAL_EXTENSION_TASKS)}; "
+            f"eval-extension tasks are never training tasks"
+        )
+    matches = [
+        path
+        for root in TASK_ROOTS
+        if root.is_dir()
+        for path in sorted(root.glob("*/" + task_id))
+        if path.is_dir()
+    ]
+    if len(matches) != 1:
+        raise GuardrailViolation(
+            f"task_id {task_id!r} resolves to {len(matches)} packages under "
+            f"{[relative_to_root(root) for root in TASK_ROOTS]}"
+        )
+    return matches[0]
+
+
+@dataclass(frozen=True)
+class TrainPlan:
+    """The curriculum one round trains on: its rows, its prompts and the roots its task packages come from."""
+
+    path: Path
+    rows: tuple[dict[str, Any], ...]
+    prompts: Mapping[str, Sequence[Mapping[str, str]]]
+    archetypes: Mapping[str, str]
+    tasks_roots: tuple[Path, ...]
+
+    @property
+    def task_count(self) -> int:
+        return len(self.prompts)
+
+    @property
+    def expected_base_rows(self) -> int:
+        return self.task_count * G
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "path": relative_to_root(self.path),
+            "sha256": sha256_file(self.path),
+            "prompts": self.task_count,
+            "expected_base_rows": self.expected_base_rows,
+            "tasks_roots": [relative_to_root(root) for root in self.tasks_roots],
+        }
+
+
+def train_plan(dataset: Path | None = None) -> TrainPlan:
+    """Load the round's curriculum, after the two firewalls and before anything reads a task package.
+
+    The default is the frozen ``data/train.jsonl`` of 125 prompts. ``--train-dataset`` widens that to the tiered
+    post-training curriculum, whose rows carry ``difficulty_tier`` and whose task packages live under
+    ``extensions/realworld_train/tasks``; every row must resolve to exactly one package, and no row may belong to the
+    eval-only extension.
+    """
+    path = assert_not_heldout(Path(dataset) if dataset is not None else TRAIN_DATASET)
+    assert_not_eval_extension_path(path)
+    if not path.is_file():
+        raise SystemExit(f"{path} is missing: it is not a curriculum this checkout holds")
+    rows = load_jsonl(path)
+    if not rows:
+        raise SystemExit(f"{path} holds no rows")
+    assert_not_eval_extension_rows(path, rows)
+    prompts = prompts_of(rows)
+    if len(prompts) != len(rows):
+        raise GuardrailViolation(f"{path} holds duplicate task ids")
+    archetypes = {row["task_id"]: row.get("archetype") for row in rows}
+    for task_id in prompts:
+        task_package_path(task_id)
+    return TrainPlan(
+        path=path,
+        rows=tuple(rows),
+        prompts=prompts,
+        archetypes=archetypes,
+        tasks_roots=TASK_ROOTS,
+    )
 
 
 def prompts_of(rows: Sequence[Mapping[str, Any]]) -> dict[str, list[dict[str, str]]]:
@@ -987,16 +1217,18 @@ def _run_gpu_stage(
 def stage_a_base_rollouts(
     paths: RoundPaths,
     *,
-    prompts: Mapping[str, Sequence[Mapping[str, str]]],
+    plan: TrainPlan,
     ledger: BudgetLedger,
     base_override: str | None = None,
 ) -> dict[tuple[str, int], dict[str, Any]]:
-    """``125 x 8 = 1,000`` completions from the round's base model, resuming whatever is already on disk."""
+    """``prompts x 8`` completions from the round's base model, resuming whatever is already on disk."""
+    prompts = plan.prompts
+    expected_rows = plan.expected_base_rows
     spec = build_jobs(sorted(prompts), list(range(G)), seed_offset=BASE_SEED_OFFSET)
     have = rollout_index(load_jsonl(paths.rollout_g8))
     valid = sum(1 for row in have.values() if valid_rollout(row))
-    if valid >= EXPECTED_BASE_ROWS:
-        print(f"[A] base rollouts: {valid}/{EXPECTED_BASE_ROWS} already on disk, skipping")
+    if valid >= expected_rows:
+        print(f"[A] base rollouts: {valid}/{expected_rows} already on disk, skipping")
         return have
 
     progress_remote = f"/mnt/halo/solbaxbench/g6_rollouts/round_{paths.index}_g8.jsonl"
@@ -1038,7 +1270,8 @@ def stage_a_base_rollouts(
                 "stage": "A",
                 "round": paths.index,
                 "attempt": attempts,
-                "expected_rows": EXPECTED_BASE_ROWS,
+                "curriculum": plan.as_dict(),
+                "expected_rows": expected_rows,
                 "valid_rows": sum(1 for row in have.values() if valid_rollout(row)),
                 "capture": report.get("capture"),
                 "gpu_seconds": report.get("gpu_seconds"),
@@ -1048,8 +1281,8 @@ def stage_a_base_rollouts(
             },
         )
     valid = sum(1 for row in have.values() if valid_rollout(row))
-    if valid < EXPECTED_BASE_ROWS:
-        raise GuardrailViolation(f"stage A produced {valid} valid completions of {EXPECTED_BASE_ROWS}")
+    if valid < expected_rows:
+        raise GuardrailViolation(f"stage A produced {valid} valid completions of {expected_rows}")
     return have
 
 
@@ -1083,15 +1316,20 @@ def base_model_plan(round_index: int, override: str | None = None) -> dict[str, 
 
 
 def _task_context(task_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
+    """The task package and contract name behind each rollout row, across the frozen and curriculum roots."""
     context: dict[str, dict[str, Any]] = {}
     for task_id in sorted(set(task_ids)):
-        task_path = scoring.resolve_task_path(ROOT / "tasks", task_id)
+        task_path = task_package_path(task_id)
         context[task_id] = {"task_path": task_path, "contract_name": scoring.task_contract_name(task_path)}
     return context
 
 
 def stage_b_foundry_g8(
-    paths: RoundPaths, *, rows: Mapping[tuple[str, int], Mapping[str, Any]], workers: int = FOUNDRY_WORKERS
+    paths: RoundPaths,
+    *,
+    rows: Mapping[tuple[str, int], Mapping[str, Any]],
+    plan: TrainPlan,
+    workers: int = FOUNDRY_WORKERS,
 ) -> list[dict[str, Any]]:
     """E1/E2/E3_partial for every G=8 completion, checkpointed as it lands, never the security suite."""
     graded = load_jsonl(paths.foundry_g8)
@@ -1105,7 +1343,7 @@ def stage_b_foundry_g8(
         print(f"[B] foundry E1-E3_partial: {len(graded)} completions already graded, skipping")
         return graded
     print(f"[B] foundry E1-E3_partial: grading {len(pending)} completions on {workers} workers")
-    prompts = prompts_of(load_split(TRAIN_DATASET))
+    prompts = plan.prompts
     context = _task_context(row["task_id"] for row in pending)
     settings = scoring.RewardSettings.from_settings()
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -1366,14 +1604,60 @@ def stage_d_whitecircle(
 # --- Stage E: dataset + curriculum --------------------------------------------------------------
 
 
-def stage_e_dataset(paths: RoundPaths) -> dict[str, Any]:
+def load_curriculum_groups(path: Path) -> list[Any]:
+    """The scorer's group shape for a curriculum whose task packages span more than one root.
+
+    ``score_offline_grpo_solbax.load_groups`` resolves every ``task_id`` under a single root and is hash-pinned in
+    ``gates.json`` for G5, so it cannot grow a second one. This reads the same file with the same validation and the
+    same completion numbering -- ``Completion.from_record(completion, index)`` -- and resolves each ``task_id``
+    through ``task_package_path``, which searches the frozen root and the curriculum root and refuses an eval-only
+    package. The reward pass therefore sees exactly the rows and indexes the frozen loader would produce.
+    """
+    groups: list[Any] = []
+    with open(path, encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            task_id = record.get("task_id")
+            if not isinstance(task_id, str) or not task_id:
+                raise GuardrailViolation(f"{path}:{line_number}: row has no task_id")
+            prompt = record.get("prompt")
+            if isinstance(prompt, str):
+                prompt_messages = [{"role": "user", "content": prompt}]
+            elif isinstance(prompt, list) and prompt:
+                prompt_messages = prompt
+            else:
+                raise GuardrailViolation(f"{path}:{line_number}: row has no prompt")
+            completions = record.get("completions")
+            if not isinstance(completions, list) or not completions:
+                raise GuardrailViolation(f"{path}:{line_number}: row has no completions")
+            groups.append(
+                scoring.PromptGroup(
+                    task_id=task_id,
+                    task_path=task_package_path(task_id),
+                    prompt_messages=prompt_messages,
+                    completions=[
+                        scoring.Completion.from_record(completion, index)
+                        for index, completion in enumerate(completions)
+                    ],
+                    archetype=record.get("archetype"),
+                    split=record.get("split"),
+                )
+            )
+    if not groups:
+        raise GuardrailViolation(f"{path} holds no rollout rows")
+    return groups
+
+
+def stage_e_dataset(paths: RoundPaths, *, plan: TrainPlan) -> dict[str, Any]:
     """TI-2 rewards, TI-3 buckets, row parity and the Halo JSONL, all through the frozen scorer."""
     groups_json = load_jsonl(paths.rollout_combined)
     if not groups_json:
         raise SystemExit(f"{paths.rollout_combined} is empty; stage A/C must run first")
-    prompts = prompts_of(load_split(TRAIN_DATASET))
+    prompts = plan.prompts
     journal = WhiteCircleJournal.load(paths.whitecircle)
-    groups = scoring.load_groups(paths.rollout_combined, tasks_root=ROOT / "tasks")
+    groups = load_curriculum_groups(paths.rollout_combined)
     settings = scoring.RewardSettings.from_settings()
     mode = runtime.resolve_mode()
     with install_foundry_cache(paths.foundry_cache):
@@ -1412,6 +1696,7 @@ def stage_e_dataset(paths: RoundPaths) -> dict[str, Any]:
     meta = {
         "stage": "E",
         "round": paths.index,
+        "curriculum": plan.as_dict(),
         "dataset": str(output.relative_to(ROOT)),
         "dataset_sha256": sha256_file(output),
         "groups_written": written,
@@ -1447,13 +1732,23 @@ def stage_e_dataset(paths: RoundPaths) -> dict[str, Any]:
 
 
 def stage_f_training(
-    paths: RoundPaths, *, ledger: BudgetLedger, base_override: str | None = None
+    paths: RoundPaths,
+    *,
+    ledger: BudgetLedger,
+    base_override: str | None = None,
+    arm: str = "lora",
+    train_overrides: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Train this round on Modal ``H200:4`` from the dataset stage E wrote, then read the abort rules off the metrics."""
+    """Train this round on Modal ``H200:4`` from the dataset stage E wrote, then read the abort rules off the metrics.
+
+    ``arm`` selects which pinned YAML is rendered -- the LoRA block or the full fine-tune pin -- and which learning
+    rate the reviewed overrides carry; the file itself is only ever read.
+    """
     meta = json.loads(paths.dataset_meta.read_text(encoding="utf-8"))
     dataset_local = ROOT / meta["dataset"]
     gpu = _gpu_module()
     ledger.assert_can_spend("F", STAGE_RESERVE_USD["F"])
+    arm_config = ARM_CONFIGS[arm]
 
     dataset_remote = f"/mnt/halo/solbaxbench/data/offline_grpo_round_{paths.index}.jsonl"
     staged = gpu.upload_file(dataset_local, dataset_remote)
@@ -1461,9 +1756,9 @@ def stage_f_training(
         raise GuardrailViolation(
             f"the staged dataset hashes to {staged['sha256']}, stage E wrote {meta['dataset_sha256']}"
         )
-    output_dir = f"/mnt/halo/checkpoints/g6-lora-round-{paths.index}"
+    output_dir = "/mnt/halo/checkpoints/" + arm_config["checkpoint_dir"].format(round=paths.index)
     base_model = base_model_plan(paths.index, base_override)
-    overrides = dict(APPROVED_TRAIN_OVERRIDES)
+    overrides = dict(APPROVED_TRAIN_OVERRIDES if train_overrides is None else train_overrides)
     overrides.update({"dataset": [dataset_remote], "output_dir": output_dir})
     drop_keys: list[str] = []
     if base_model["kind"] == "volume":
@@ -1471,11 +1766,13 @@ def stage_f_training(
         # key is dropped rather than written as a null Halo would have to interpret.
         overrides["model_name_or_path"] = base_model["path"]
         drop_keys.append("model_revision")
+    config_path: Path = arm_config["config"]
     text, rendered = gpu.render_runtime_config(
-        LORA_CONFIG.read_text(encoding="utf-8"), overrides, source_name=LORA_CONFIG.name, drop_keys=drop_keys
+        config_path.read_text(encoding="utf-8"), overrides, source_name=config_path.name, drop_keys=drop_keys
     )
     plan = {
-        "label": f"g6-lora-round-{paths.index}",
+        "label": f"g6-{arm}-round-{paths.index}",
+        "arm": arm,
         "round": paths.index,
         "mode": runtime.resolve_mode().name,
         "model": base_model,
@@ -1486,15 +1783,15 @@ def stage_f_training(
         "runtime_config_text": text,
         "runtime_config_overrides": overrides,
         "config_pinned": {
-            "path": str(LORA_CONFIG.relative_to(ROOT)),
-            "sha256": sha256_file(LORA_CONFIG),
-            "in_image": "/opt/solbaxbench/offline-grpo-nothink-lora.yaml",
+            "path": str(config_path.relative_to(ROOT)),
+            "sha256": sha256_file(config_path),
+            "in_image": arm_config["config_in_image"],
         },
         "base_snapshot": (
             f"/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/"
             f"{runtime.load_raw()['model']['model_revision']}"
         ),
-        "log_remote": f"/mnt/halo/logs/g6-lora-round-{paths.index}.log",
+        "log_remote": f"/mnt/halo/logs/g6-{arm}-round-{paths.index}.log",
         "nproc": 4,
         "wall_clock_seconds": TRAIN_WALL_CLOCK_SECONDS,
         "fresh": True,
@@ -1554,6 +1851,25 @@ def val_jobs(task_ids: Sequence[str]) -> list[dict[str, Any]]:
         for seed in VAL_SEEDS
         for task_id in task_ids
     ]
+
+
+def val_truncation(rows: Sequence[Mapping[str, Any]], limit: float = VAL_TRUNCATION_LIMIT) -> dict[str, Any]:
+    """The share of validation answers that hit the token cap instead of closing the turn.
+
+    ``finish_reason`` is the engine's own verdict; a row with no recorded finish reason is counted as checked and not
+    truncated, because the cap verdict is what this guardrail reads.
+    """
+    checked = len(rows)
+    truncated = sum(1 for row in rows if str(row.get("finish_reason") or "").strip() == "length")
+    rate = round(truncated / checked, 6) if checked else None
+    return {
+        "checked": checked,
+        "truncated": truncated,
+        "rate": rate,
+        "limit": limit,
+        "within_limit": rate is not None and rate <= limit,
+        "task_ids_truncated": sorted({row["task_id"] for row in rows if str(row.get("finish_reason") or "").strip() == "length"}),
+    }
 
 
 def stage_g_val(paths: RoundPaths, *, ledger: BudgetLedger) -> dict[str, Any]:
@@ -1629,7 +1945,9 @@ def stage_g_val(paths: RoundPaths, *, ledger: BudgetLedger) -> dict[str, Any]:
             f"eval_solbaxbench.py failed ({completed.returncode}): {completed.stderr[-2000:]}"
         )
     summary = json.loads((paths.val_grade_dir / "summary.json").read_text(encoding="utf-8"))
+    truncation = val_truncation(rows)
     summary["round"] = paths.index
+    summary["truncation"] = truncation
     summary["checkpoint"] = checkpoint
     summary["rollout"] = {
         "gpu_seconds": report.get("gpu_seconds"),
@@ -1650,6 +1968,11 @@ def stage_g_val(paths: RoundPaths, *, ledger: BudgetLedger) -> dict[str, Any]:
         else None
     )
     write_json(paths.val_summary, summary)
+    if not truncation["within_limit"]:
+        raise GuardrailViolation(
+            f"validation truncated {truncation['truncated']}/{truncation['checked']} answers "
+            f"({truncation['rate']} > {truncation['limit']}): the checkpoint is not adopting a turn that does not close"
+        )
     aggregate = summary["aggregate"]
     print(
         f"[G] val 3-seed: compile {aggregate['compile_rate']['mean']}, func_pass@1 {aggregate['func_pass@1']['mean']}, "
@@ -1661,7 +1984,7 @@ def stage_g_val(paths: RoundPaths, *, ledger: BudgetLedger) -> dict[str, Any]:
 # --- Round summary ------------------------------------------------------------------------------
 
 
-def round_summary(paths: RoundPaths, *, ledger: BudgetLedger) -> dict[str, Any]:
+def round_summary(paths: RoundPaths, *, ledger: BudgetLedger, plan: TrainPlan) -> dict[str, Any]:
     """The numbers the review packet quotes, assembled from the stage artifacts rather than recomputed."""
     selection = json.loads(paths.topup_selection.read_text(encoding="utf-8")) if paths.topup_selection.is_file() else {}
     grades = load_jsonl(paths.foundry_g8)
@@ -1688,10 +2011,11 @@ def round_summary(paths: RoundPaths, *, ledger: BudgetLedger) -> dict[str, Any]:
         "schema_version": "solbaxbench.g6_round_summary.v1",
         "round": paths.index,
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "curriculum": plan.as_dict(),
         "rollouts": {
             "base_completions": len(base_rows),
             "base_valid": sum(1 for row in base_rows if valid_rollout(row)),
-            "expected_base": EXPECTED_BASE_ROWS,
+            "expected_base": plan.expected_base_rows,
             "topup_prompts_selected": selection.get("selected"),
             "topup_completions": len(load_jsonl(paths.rollout_topup)),
             "combined_completions": len(combined),
@@ -1743,15 +2067,73 @@ def main(argv: Sequence[str] | None = None) -> int:
         "round 2/3 = previous round's merged checkpoint).",
     )
     parser.add_argument("--stages", default="ABCDEFG", help="Subset of stages to run, e.g. --stages AB or --stages D.")
+    parser.add_argument(
+        "--arm",
+        choices=tuple(ARM_CONFIGS),
+        default=None,
+        help="Which pinned YAML stage F renders: 'lora' (round 1 default) or 'fullft' (rounds 2-3 default).",
+    )
+    parser.add_argument(
+        "--train-dataset",
+        default=None,
+        help="Curriculum for stages A-E (default: data/train.jsonl). Refuses the held-out split and any eval-extension "
+        "task, by path and by family id.",
+    )
+    parser.add_argument("--loss-type", default="dapo", help="Offline GRPO loss: dapo or grpo.")
+    parser.add_argument(
+        "--best-completion-emphasis",
+        type=float,
+        default=None,
+        help="Weight on the best completion in a group; omitted from the config when not given.",
+    )
+    parser.add_argument("--epochs", type=float, default=TRAIN_EPOCHS)
+    parser.add_argument("--kl-beta", type=float, default=APPROVED_TRAIN_OVERRIDES["kl_beta"])
+    parser.add_argument(
+        "--lr", type=float, default=None, help="Learning rate override (default: the arm's own band)."
+    )
+    parser.add_argument(
+        "--print-plan",
+        action="store_true",
+        help="Print the exact command and overrides this round would run with, then exit without spending.",
+    )
     parser.add_argument("--foundry-workers", type=int, default=FOUNDRY_WORKERS)
     parser.add_argument("--pacing", type=float, default=WC_EVENTS_PER_SECOND, help="White Circle events per second.")
     args = parser.parse_args(argv)
 
     state = _gate_state()
-    if state.get("G6") != "IN_PROGRESS":
-        raise SystemExit(f"G6 is {state.get('G6')!r}, not IN_PROGRESS: refuse to spend GPU on a closed gate")
-    if state.get("G7") != "LOCKED" or state.get("G8") != "LOCKED":
-        raise SystemExit(f"G7/G8 must stay LOCKED while G6 runs, got {state.get('G7')!r}/{state.get('G8')!r}")
+    if not args.print_plan:
+        if state.get("G6") != "IN_PROGRESS":
+            raise SystemExit(f"G6 is {state.get('G6')!r}, not IN_PROGRESS: refuse to spend GPU on a closed gate")
+        if state.get("G7") != "LOCKED" or state.get("G8") != "LOCKED":
+            raise SystemExit(f"G7/G8 must stay LOCKED while G6 runs, got {state.get('G7')!r}/{state.get('G8')!r}")
+
+    arm = resolve_arm(args.arm, args.round)
+    overrides = train_overrides_for_arm(
+        arm,
+        loss_type=args.loss_type,
+        best_completion_emphasis=args.best_completion_emphasis,
+        epochs=args.epochs,
+        kl_beta=args.kl_beta,
+        learning_rate=args.lr,
+    )
+    # The curriculum is resolved -- and both firewalls are applied -- before any paid stage exists.
+    plan = train_plan(Path(args.train_dataset) if args.train_dataset else None)
+    if args.print_plan:
+        print(json.dumps(
+            {
+                **round_cli_plan(
+                    round_index=args.round,
+                    arm=arm,
+                    dataset=plan.path,
+                    base_model=args.base_model,
+                    overrides=overrides,
+                ),
+                "curriculum": plan.as_dict(),
+                "gates": state,
+            },
+            indent=2,
+        ))
+        return 0
 
     paths = round_paths(args.round)
     paths.directory.mkdir(parents=True, exist_ok=True)
@@ -1762,17 +2144,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     if unknown:
         raise SystemExit(f"unknown stages {unknown}")
 
-    prompts = prompts_of(load_split(TRAIN_DATASET))
-    if len(prompts) != TRAIN_PROMPTS:
-        raise SystemExit(f"{TRAIN_DATASET} holds {len(prompts)} prompts, expected {TRAIN_PROMPTS}")
-
+    prompts = plan.prompts
     print(
-        f"G6 round {args.round}: stages {''.join(stages)}; budget ${ledger.total():.2f} of ${ledger.cap_usd:.2f} used"
+        f"G6 round {args.round}: stages {''.join(stages)}, arm {arm}, curriculum {relative_to_root(plan.path)} "
+        f"({plan.task_count} prompts, {plan.expected_base_rows} base completions); "
+        f"budget ${ledger.total():.2f} of ${ledger.cap_usd:.2f} used"
     )
     if "A" in stages:
-        stage_a_base_rollouts(paths, prompts=prompts, ledger=ledger, base_override=args.base_model)
+        stage_a_base_rollouts(paths, plan=plan, ledger=ledger, base_override=args.base_model)
     if "B" in stages:
-        stage_b_foundry_g8(paths, rows=rollout_index(load_jsonl(paths.rollout_g8)),
+        stage_b_foundry_g8(paths, rows=rollout_index(load_jsonl(paths.rollout_g8)), plan=plan,
                            workers=args.foundry_workers)
     if "C" in stages:
         stage_c_topup(
@@ -1786,7 +2167,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         everything = {(row["task_id"], int(row["sample_idx"])): dict(row)
                       for row in [*load_jsonl(paths.rollout_g8), *load_jsonl(paths.rollout_topup)]}
         completions = [row for row in everything.values() if valid_rollout(row)]
-        archetypes = {row["task_id"]: row.get("archetype") for row in load_split(TRAIN_DATASET)}
+        archetypes = dict(plan.archetypes)
         write_jsonl(
             paths.rollout_combined,
             group_rollouts(completions, prompts=prompts, archetypes=archetypes),
@@ -1796,13 +2177,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             paths, rows=flatten_groups(load_jsonl(paths.rollout_combined)), prompts=prompts, pacing=args.pacing
         )
     if "E" in stages:
-        stage_e_dataset(paths)
+        stage_e_dataset(paths, plan=plan)
     if "F" in stages:
-        stage_f_training(paths, ledger=ledger, base_override=args.base_model)
+        stage_f_training(
+            paths, ledger=ledger, base_override=args.base_model, arm=arm, train_overrides=overrides
+        )
     if "G" in stages:
         stage_g_val(paths, ledger=ledger)
 
-    summary = round_summary(paths, ledger=ledger)
+    summary = round_summary(paths, ledger=ledger, plan=plan)
     write_json(EVIDENCE_DIR / f"round_{paths.index}_summary.json", summary)
     print(
         f"G6 round {args.round}: ${summary['budget']['round_usd']:.2f} this round, "

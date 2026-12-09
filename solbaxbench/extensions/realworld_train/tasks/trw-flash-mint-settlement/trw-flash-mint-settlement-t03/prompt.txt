@@ -1,0 +1,75 @@
+Implement a self-contained Solidity smart contract named `HazelFlashMintDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IFlashMintReceiver {
+    function onFlashMint(uint256 amount, uint256 fee) external;
+}
+
+interface IContract {
+    error ZeroAmount();
+    error NotOwner();
+    error Paused();
+    error FeeTooHigh();
+    error RequestPending();
+    error NoRequest();
+    error TooEarly(uint64 executableAt);
+    error FlashBusy();
+    error TransferFailed();
+    error InsufficientRepayment(uint256 shortfall);
+
+    event FlashRequested(address indexed account, uint256 amount, uint64 executableAt);
+    event RequestCancelled(address indexed account);
+    event FlashSettled(address indexed account, uint256 amount, uint256 fee);
+    event FeesSwept(address indexed treasury, uint256 amount);
+    event PauseChanged(bool paused);
+
+    function requestFlash(uint256 amount) external;
+    function cancelRequest() external;
+    function executeFlash() external;
+    function sweepFees() external;
+    function setPaused(bool value) external;
+    function pendingRequest(address account) external view returns (uint256 amount, uint64 executableAt);
+    function flashFee(uint256 amount) external view returns (uint256);
+    function feeBalance() external view returns (uint256);
+}
+```
+
+Functional Specification:
+HazelFlashMintDesk is a flash lending desk for a single ERC20 token. It holds a reserve of that token and lends an amount to a borrower for the duration of one transaction, requiring the amount plus a fee to be back on the desk before the transaction ends. Borrowing is gated by a timelock: the borrower first calls requestFlash with an amount, which records a request that becomes executable after the configured delay, and later calls executeFlash to run the flash. A delay of zero means a request is executable immediately.
+
+requestFlash(amount): records for the caller a request of amount units executable at block.timestamp plus the configured delay, and emits FlashRequested(account, amount, executableAt). It reverts with ZeroAmount when amount is zero, with Paused when the desk is paused, and with RequestPending when the caller already has an open request.
+
+cancelRequest(): removes the caller's open request and emits RequestCancelled(account). It reverts with NoRequest when the caller has no open request.
+
+executeFlash(): runs the caller's open request. It reverts with NoRequest when the caller has no open request, with Paused when the desk is paused, with TooEarly(executableAt) when block.timestamp is below the executable time, and with FlashBusy when another flash is currently open. Otherwise it sends amount tokens to the caller, calls onFlashMint(amount, fee) on the caller where fee equals amount multiplied by the fee basis points and divided by 10000, and then requires the desk's token balance to be at least its pre-loan balance plus fee; otherwise it reverts with InsufficientRepayment(shortfall) where shortfall is the missing amount. The fee is added to an internal fee pool and FlashSettled(account, amount, fee) is emitted. The open-flash marker is set before any tokens move and before any external code runs, and it is cleared only after settlement, so no second flash can begin while one is open. Repayment is judged solely by the desk's token balance at the end of the callback, never by any signal from the borrower.
+
+sweepFees(): callable only by the owner, otherwise it reverts with NotOwner. It sends the entire fee pool to the treasury and emits FeesSwept(treasury, amount). It reverts with ZeroAmount when the pool is empty and with TransferFailed when the token transfer does not report success; on that failure the pool is kept intact.
+
+setPaused(value): callable only by the owner, otherwise it reverts with NotOwner. It sets the pause flag and emits PauseChanged(value).
+
+pendingRequest(account) returns (amount, executableAt) for the account's open request, or (0, 0) when none exists. flashFee(amount) returns amount multiplied by the fee basis points divided by 10000. feeBalance() returns the accumulated fee pool.
+
+Constructor signature: constructor(address token, address treasury, uint64 delay, uint256 feeBps)
+The deployer becomes the owner. A feeBps above 500 reverts with FeeTooHigh.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

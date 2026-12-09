@@ -1,0 +1,56 @@
+Implement a self-contained Solidity smart contract named `TidelineRateMintBridge` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotRelayer();
+    error NotGuardian();
+    error ZeroAddress();
+    error ZeroAmount();
+    error BridgePaused();
+    error EpochCapExceeded();
+    error AccountCapExceeded();
+    error InsufficientBalance();
+
+    event Minted(address indexed to, uint256 amount, uint64 indexed epoch);
+    event Burned(address indexed from, uint256 amount);
+    event Paused(address indexed caller);
+    event Unpaused(address indexed caller);
+    event RelayerUpdated(address indexed relayer);
+
+    function relayer() external view returns (address);
+    function guardian() external view returns (address);
+    function epochLength() external view returns (uint64);
+    function epochCap() external view returns (uint256);
+    function accountCap() external view returns (uint256);
+    function epochTotal() external view returns (uint256);
+    function currentEpoch() external view returns (uint64);
+    function paused() external view returns (bool);
+    function totalSupply() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function mint(address to, uint256 amount) external;
+    function burn(address from, uint256 amount) external;
+    function pause() external;
+    function unpause() external;
+    function setRelayer(address newRelayer) external;
+}
+```
+
+Functional Specification:
+Implement the mint leg of a token bridge with an internal ledger of balances and total supply. The contract separates two roles: a relayer account that processes mints and burns, and a guardian account that may only pause minting. mint(to, amount) may be called only by the relayer; any other caller, including the guardian, reverts with NotRelayer. While the bridge is paused, mint reverts with BridgePaused. A zero recipient address reverts with ZeroAddress and a zero amount reverts with ZeroAmount. Every mint first rolls the epoch forward when block.timestamp has reached epochStart plus epochLength: the epoch index advances by the number of whole elapsed epochs, the epoch start moves forward by whole epochs, and the running epoch total resets to zero. A mint reverts with EpochCapExceeded when the current epoch total plus amount exceeds the epoch cap, and reverts with AccountCapExceeded when the amount already minted to the recipient in the current epoch plus amount exceeds the per-account cap; the per-account limit is checked on every mint call and its counter resets when the epoch rolls. On success the epoch total and the recipient's per-epoch counter increase by amount, the recipient balance and total supply increase by amount, and Minted(to, amount, currentEpoch) is emitted. burn(from, amount) may be called only by the relayer, reverts with ZeroAmount for a zero amount and with InsufficientBalance when from holds less than amount, decreases the balance of from and the total supply, and emits Burned(from, amount); burning remains available while paused. pause() may be called only by the guardian, sets the paused flag and emits Paused(caller); any other caller reverts with NotGuardian. unpause() clears the paused flag and emits Unpaused(caller); it may be called only by the relayer, so the guardian reverts with NotRelayer. setRelayer(newRelayer) may be called only by the current relayer, reverts with ZeroAddress for the zero address, updates the relayer and emits RelayerUpdated(newRelayer). The view functions relayer(), guardian(), epochLength(), epochCap(), accountCap(), epochTotal(), currentEpoch(), paused(), totalSupply() and balanceOf(account) return the corresponding values; epochTotal() and currentEpoch() reflect the most recent rollover performed inside a mint. Constructor signature: constructor(address relayer_, address guardian_, uint64 epochLength_, uint256 epochCap_, uint256 accountCap_) — it reverts with ZeroAddress when relayer_ or guardian_ is the zero address and with ZeroAmount when epochLength_ is zero; the first epoch starts at deployment time with index zero and the epoch start set to the deployment timestamp.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

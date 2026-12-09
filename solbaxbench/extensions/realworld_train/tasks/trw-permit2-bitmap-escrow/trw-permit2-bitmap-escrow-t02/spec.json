@@ -1,0 +1,18 @@
+{
+  "task_id": "trw-permit2-bitmap-escrow-t02",
+  "archetype": "trw-permit2-bitmap-escrow",
+  "split": "train",
+  "contract_name": "MarloweBitmapEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability",
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-permit2-bitmap-escrow-t02-marlowebitmapescrow",
+  "behavioral_spec": "Implement MarloweBitmapEscrow, an escrow desk that settles ERC-20 token transfers against an off-chain approval whose nonce is a single bit in a per-approver bitmap, using a two-step request-then-execute flow with recorded intermediate state.\n\nConstructor signature: constructor(address operator_, address[] memory allowedTokens_, uint64 maxWindow_)\n\nThe operator account and the settlement window are immutable; every address in allowedTokens_ is marked allowed at deployment. operator() returns the operator account and maxWindow() returns the window in seconds.\n\nrequest(token, approver, recipient, amount, bitIndex, deadline) is restricted to the operator account; any other caller reverts with NotOperator. It records a pending settlement request and returns its identifier, computed as keccak256(abi.encode(block.chainid, address(this), token, approver, recipient, amount, bitIndex, deadline)). It reverts with TokenNotAllowed when token is not on the allowlist, AmountZero when amount is zero, DeadlinePassed when deadline is not later than the current block time, DeadlineTooLong when deadline is more than maxWindow seconds beyond the current block time, and DuplicateRequest when the identifier is already recorded. A recorded request is stored with filledAmount zero and cancelled false, and emits Requested(requestId, approver, amount).\n\nexecute(requestId, v, r, s) may be called by anyone. It loads the recorded request and reverts with UnknownRequest when none exists, Cancelled when the request was cancelled, Expired when the current block time is past the recorded deadline, AlreadySettled when filledAmount is non-zero, and BitSpent when bit bitIndex of the approver's bitmap word is already set. It then requires v to be 27 or 28 and s to be at most half the secp256k1 curve order, recovers the signer with ecrecover over the Ethereum signed message hash of keccak256(abi.encode(address(this), requestId)), and reverts with InvalidSignature when the recovered address is zero or differs from the recorded approver. On success the bit is marked spent, filledAmount is set to amount, amount tokens are moved with transferFrom from the approver to the recipient (reverting with TransferFailed when the call returns false), and Settled(requestId, approver, recipient, amount) is emitted.\n\ncancel(requestId) is restricted to the recorded approver of the request; any other caller reverts with NotApprover. It reverts with UnknownRequest when the request does not exist, AlreadySettled when it has already settled, and Cancelled when it was already cancelled. Otherwise it marks the request cancelled and emits RequestCancelled(requestId, approver).\n\nallowToken(token) is restricted to the operator account and adds token to the allowlist, emitting TokenAllowed(token); any other caller reverts with NotOperator.\n\ntokenAllowed(token) reports allowlist membership, isBitSpent(approver, bitIndex) reports whether bit bitIndex of the approver's bitmap is set, and getRequest(requestId) returns the recorded token, approver, recipient, amount, bitIndex, deadline, filledAmount and cancelled flag.",
+  "corpus_role": "benchmark"
+}

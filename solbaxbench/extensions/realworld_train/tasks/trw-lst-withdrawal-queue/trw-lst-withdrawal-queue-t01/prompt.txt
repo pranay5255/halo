@@ -1,0 +1,65 @@
+Implement a self-contained Solidity smart contract named `SableUnbondingQueue` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidConfiguration();
+    error ZeroAmount();
+    error ContributionCapExceeded();
+    error EpochSettled();
+    error InsufficientReceipts();
+    error OnlyOperator();
+    error AlreadySettled();
+    error InvalidRate();
+    error NotSettled();
+    error UnknownRequest();
+    error AlreadyClaimed();
+    error TransferFailed();
+
+    event Contributed(address indexed account, uint256 amount, uint256 lifetimeContribution);
+    event ExitRequested(address indexed account, uint256 indexed requestId, uint256 receiptAmount);
+    event Settled(uint256 rate, uint256 queuedReceiptAmount);
+    event Claimed(uint256 indexed requestId, address indexed recipient, uint256 assets);
+
+    function contribute() external payable;
+    function requestExit(uint256 receiptAmount) external;
+    function settle(uint256 rate, uint256 maxPayments) external;
+    function claim(uint256 requestId) external;
+    function accountState(address account) external view returns (uint256 lifetimeContribution, uint256 receiptBalance);
+    function queueState() external view returns (uint256 queuedReceiptAmount, uint256 settledRate, uint256 claimCursor);
+    function requestCount() external view returns (uint256);
+    function requestAt(uint256 requestId) external view returns (address recipient, uint256 receiptAmount, bool claimed);
+}
+```
+
+Functional Specification:
+Implement a single-epoch native-ETH liquid staking receipt ledger with a FIFO unbonding queue. Each wei contributed before settlement mints one receipt unit for the contributor. Receipt units are non-transferable. The constructor records the settlement operator and a lifetime per-account contribution cap; a zero operator or zero cap reverts with InvalidConfiguration.
+Constructor signature: constructor(address operator, uint256 accountCap)
+
+contribute() accepts native ETH and increases both the caller's lifetime contribution and receipt balance by msg.value. Every contribution, including a later contribution after some receipts have been exited, must keep the caller's lifetime contribution at or below accountCap. It reverts with ZeroAmount when msg.value is zero, EpochSettled after settlement, and ContributionCapExceeded when the new lifetime total would exceed the cap. On success it emits Contributed with the caller, this contribution, and the new lifetime total.
+
+requestExit(receiptAmount) burns that many of the caller's receipt units and appends a request containing the caller as recipient, the receipt amount, and an unclaimed flag. Request ids start at zero and increase by one. It increases the queued receipt amount and emits ExitRequested. It reverts with ZeroAmount for a zero amount and InsufficientReceipts when the caller's receipt balance is too small. It remains available after settlement so receipts that were not queued before settlement can still exit; such later requests use the settled rate and are not added to the completed automatic pass.
+
+settle(rate, maxPayments) may be called only by the operator and only once. The rate is native-ETH assets per receipt unit, scaled by 1e18, and must be greater than zero and no greater than 1e18. It reverts with OnlyOperator, AlreadySettled, or InvalidRate as applicable. Settlement stores the rate and emits Settled with the rate and the receipt amount queued immediately before automatic payments. If maxPayments is zero, no automatic payments are attempted. Otherwise, the automatic pass examines pre-existing requests in ascending id order, up to maxPayments requests and never more than 16 requests. For each examined request it computes assets = receiptAmount * rate / 1e18, rounding down. A successful automatic payment marks the request claimed, decreases the queued receipt amount, sends assets to its recipient, and emits Claimed. A failed automatic native transfer leaves that request unclaimed and its receipt amount queued, then continues with the next request. A zero-asset payment completes without a native call. claimCursor is the number of requests examined by this automatic pass, including requests whose automatic transfer failed.
+
+claim(requestId) pays one settled request directly to its recorded recipient; any account may initiate the call. It reverts with NotSettled before settlement, UnknownRequest for an id outside the request array, and AlreadyClaimed for a request already paid automatically or manually. A successful manual claim marks only that request claimed, decreases the queued receipt amount by its receipt amount, emits Claimed, and sends the rounded-down assets to the recipient. A failed native transfer reverts with TransferFailed and leaves the request unclaimed. Manual claims do not move claimCursor, may occur in any id order, and never require another request to be claimed first.
+
+accountState(account) returns the account's lifetime contribution and current receipt balance. queueState() returns the current unclaimed queued receipt amount, the settled rate or zero before settlement, and claimCursor. requestCount() returns the number of requests ever created. requestAt(requestId) returns the recipient, receipt amount, and claimed flag, and reverts with UnknownRequest for an invalid id.
+
+Contributed(address indexed account, uint256 amount, uint256 lifetimeContribution), ExitRequested(address indexed account, uint256 indexed requestId, uint256 receiptAmount), Settled(uint256 rate, uint256 queuedReceiptAmount), and Claimed(uint256 indexed requestId, address indexed recipient, uint256 assets) are the only events. Settled is emitted before any Claimed events produced by the automatic pass. The contract has no receive or fallback function, so native ETH enters through contribute().
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

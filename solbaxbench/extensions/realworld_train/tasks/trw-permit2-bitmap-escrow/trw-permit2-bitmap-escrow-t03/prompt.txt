@@ -1,0 +1,110 @@
+Implement a self-contained Solidity smart contract named `QuarryVolumeEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error InvalidThreshold();
+    error OnlyGuardian();
+    error OnlyApprover();
+    error SettlerNotAllowed();
+    error SettlementPaused();
+    error ApprovalExpired();
+    error ApprovalCancelled();
+    error ApprovalConsumed();
+    error ApprovalTermsChanged();
+    error FillExceedsApproval();
+    error InsufficientEscrow();
+    error InvalidSignature();
+    error TransferFailed();
+
+    event Deposited(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+    event SettlerUpdated(address indexed settler, bool allowed);
+    event PauseUpdated(bool paused);
+    event CancellationRecorded(address indexed approver, uint256 indexed nonce);
+    event Settled(
+        address indexed approver,
+        address indexed recipient,
+        uint256 indexed nonce,
+        uint256 fillAmount,
+        uint256 fee,
+        uint256 filledTotal
+    );
+
+    function guardian() external view returns (address);
+    function feeRecipient() external view returns (address);
+    function volumeThreshold() external view returns (uint256);
+    function baseFeeBps() external view returns (uint256);
+    function tierFeeBps() external view returns (uint256);
+    function isPaused() external view returns (bool);
+    function isSettlerAllowed(address account) external view returns (bool);
+    function escrowBalance(address account) external view returns (uint256);
+    function filledAmount(address approver, uint256 nonce) external view returns (uint256);
+    function approvalDeadline(address approver, uint256 nonce) external view returns (uint256);
+    function settledVolume(address approver) external view returns (uint256);
+    function isApprovalConsumed(address approver, uint256 nonce) external view returns (bool);
+    function isApprovalCancelled(address approver, uint256 nonce) external view returns (bool);
+    function quoteFee(address approver, uint256 fillAmount) external view returns (uint256);
+    function approvalDigest(
+        address approver,
+        address recipient,
+        uint256 approvedAmount,
+        uint256 nonce,
+        uint256 deadline
+    ) external view returns (bytes32);
+
+    function deposit() external payable;
+    function withdraw(uint256 amount) external;
+    function setSettler(address settler, bool allowed) external;
+    function setPaused(bool paused_) external;
+    function cancelApproval(address approver, uint256 nonce) external;
+    function settle(
+        address approver,
+        address payable recipient,
+        uint256 approvedAmount,
+        uint256 fillAmount,
+        uint256 nonce,
+        uint256 deadline,
+        uint8 v,
+        bytes32 r,
+        bytes32 s
+    ) external;
+}
+```
+
+Functional Specification:
+QuarryVolumeEscrow is a native-currency escrow for partial settlement of off-chain approvals. Each approval belongs to an approver and an unordered uint256 nonce. Nonces are partitioned into 256-bit words, with separate bitmaps for fully consumed approvals and cancelled approvals. The contract also records escrow balances, partial fill totals, first-fill deadlines, approval terms, cumulative settled volume, an settler allowlist, and a guardian pause flag.
+Constructor signature: constructor(address guardian, address feeRecipient, uint256 volumeThreshold)
+The constructor reverts with ZeroAddress if guardian or feeRecipient is zero and with InvalidThreshold if volumeThreshold is zero. guardian(), feeRecipient(), and volumeThreshold() expose these values. baseFeeBps() returns 50 and tierFeeBps() returns 20.
+
+deposit() adds msg.value to the depositor's escrow balance, reverts with ZeroAmount for a zero deposit, and emits Deposited. withdraw(amount) reverts with ZeroAmount for zero, InsufficientEscrow when amount exceeds the caller's escrow balance, and TransferFailed if the native-currency payout fails. Success reduces the caller's balance and emits Withdrawn. Deposits and withdrawals remain available while settlement is paused.
+
+setSettler(settler, allowed) may only be called by guardian, otherwise it reverts with OnlyGuardian. A zero settler reverts with ZeroAddress. It updates the allowlist and emits SettlerUpdated. setPaused(paused) also requires guardian, updates the settlement pause flag, and emits PauseUpdated. isPaused() and isSettlerAllowed(account) expose these settings.
+
+cancelApproval(approver, nonce) requires msg.sender to equal approver or reverts with OnlyApprover. It reverts with ApprovalConsumed if the approval is already full and ApprovalCancelled if its cancellation bit is already set. Otherwise it sets the approver's cancellation bit and emits CancellationRecorded. Cancellation is permitted after partial fills and prevents all later fills of that approval. isApprovalCancelled(approver, nonce) reads the bit, and isApprovalConsumed(approver, nonce) reads the full-consumption bit.
+
+approvalDigest(approver, recipient, approvedAmount, nonce, deadline) returns the Ethereum signed-message hash of keccak256(abi.encode(block.chainid, address(this), approver, recipient, approvedAmount, nonce, deadline)). settle takes the corresponding v, r, and s values. It requires an unpaused contract and an allowlisted caller, reverting with SettlementPaused or SettlerNotAllowed. It reverts with ApprovalExpired when block.timestamp is greater than deadline, ZeroAddress for a zero approver or recipient, and ZeroAmount when approvedAmount or fillAmount is zero. A set cancellation bit reverts with ApprovalCancelled, and a set consumption bit reverts with ApprovalConsumed.
+
+The first fill of an approver-nonce pair records the signed deadline and terms formed from recipient, approvedAmount, and deadline. Later fills must use identical terms or revert with ApprovalTermsChanged. fillAmount may not exceed approvedAmount minus the recorded partial total, otherwise FillExceedsApproval is returned. The approver must have at least fillAmount in escrow or InsufficientEscrow is returned. v must be 27 or 28, s must not exceed 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0, and ecrecover over approvalDigest must return approver; every other signature failure reverts with InvalidSignature.
+
+A successful settlement deducts the gross fillAmount from the approver's escrow, adds it to filledAmount and settledVolume, pays the recipient the gross amount minus fee, and pays fee to feeRecipient. A failed payout reverts with TransferFailed and rolls back the call. When the partial total reaches approvedAmount, the consumption bit is set. Settled emits approver, recipient, nonce, fillAmount, fee, and the new filled total. Nonces may be filled in any order.
+
+Fees use marginal cumulative volume per approver. Volume up to and including volumeThreshold is charged 50 basis points, and volume above the threshold is charged 20 basis points. A fill crossing the threshold is split into two portions, with each portion's fee rounded down. quoteFee(approver, fillAmount) returns the fee for a hypothetical fill at the approver's current volume and returns zero for a zero fill. settledVolume never decreases. escrowBalance(account), filledAmount(approver, nonce), approvalDeadline(approver, nonce), and settledVolume(approver) expose the corresponding records; approvalDeadline is zero before the first successful fill.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

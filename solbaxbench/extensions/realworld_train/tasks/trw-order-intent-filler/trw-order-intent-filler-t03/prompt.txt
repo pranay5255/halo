@@ -1,0 +1,79 @@
+Implement a self-contained Solidity smart contract named `FernhollowIntentFiller` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error NotMaker();
+    error OrderExpired();
+    error InvalidSignature();
+    error Overfill();
+    error BondTooSmall();
+    error InputTransferFailed();
+    error InsufficientReserve();
+    error OutputTransferFailed();
+    error TransferFailed();
+
+    event BondPosted(address indexed filler, uint256 amount);
+    event BondReleased(address indexed filler, uint256 amount);
+    event OutputDeposited(uint256 amount);
+    event OrderFilled(bytes32 indexed digest, address indexed filler, uint256 inputReceived, uint256 outputPaid, uint256 fee);
+    event SettlementFailed(bytes32 indexed digest, address indexed filler, uint256 slashedBond);
+
+    function inputToken() external view returns (address);
+    function outputToken() external view returns (address);
+    function maker() external view returns (address);
+    function tierStep() external view returns (uint256);
+    function bondRequirement() external view returns (uint256);
+    function bondOf(address filler) external view returns (uint256);
+    function filledInput(bytes32 digest) external view returns (uint256);
+    function orderDeadline(bytes32 digest) external view returns (uint64);
+    function fillerVolume(address filler) external view returns (uint256);
+    function totalFeesAccrued() external view returns (uint256);
+    function feeTierBps(address filler) external view returns (uint256);
+    function depositOutput(uint256 amount) external;
+    function bond() external payable;
+    function unbond() external;
+    function fill(uint256 inputAmount, uint256 outputAmount, uint256 nonce, uint64 deadline, uint256 fillInput, uint8 v, bytes32 r, bytes32 s) external;
+}
+```
+
+Functional Specification:
+FernhollowIntentFiller is a swap-intent settlement desk that fills a maker's signed exchange order in partial fills performed by bonded fillers. The desk holds an output-token reserve deposited by the maker and exchanges it for input tokens delivered by fillers at the rate fixed in the order, minus a volume-tiered fee.
+
+Constructor signature: constructor(address inputToken, address outputToken, address maker, uint256 tierStep)
+
+The constructor stores the input token, output token, maker account and the tier step, which is the cumulative filled volume (in input-token base units) at which the filler fee schedule steps down. A zero token or maker address reverts with ZeroAddress and a zero tierStep reverts with ZeroAmount. inputToken(), outputToken(), maker() and tierStep() expose these values, and bondRequirement() returns 1 ether.
+
+depositOutput(amount) is callable only by the maker; any other caller reverts with NotMaker. It moves amount of output token from the maker into the desk reserve using transferFrom and emits OutputDeposited(amount). A zero amount reverts with ZeroAmount and a false transferFrom return reverts with InputTransferFailed.
+
+bond() is payable and adds msg.value to the caller's bond, emitting BondPosted(caller, msg.value); a zero value reverts with ZeroAmount. unbond() pays the caller's entire bond back as native ETH, clears it and emits BondReleased(caller, amount); a zero bond reverts with ZeroAmount and a failed ETH transfer reverts with TransferFailed. bondOf(filler) returns the filler's current bond.
+
+fill(inputAmount, outputAmount, nonce, deadline, fillInput, v, r, s) lets the caller (the filler) deliver fillInput units of the input token and receive a proportional slice of output token. The order digest is keccak256(abi.encode(block.chainid, address(this), maker, inputToken, outputToken, inputAmount, outputAmount, nonce, deadline)) and must be signed by the maker: v must be 27 or 28, s must not exceed half the secp256k1 curve order, and ecrecover over the Ethereum signed message hash of the digest must return the maker; otherwise the call reverts with InvalidSignature. A deadline earlier than block.timestamp reverts with OrderExpired, a zero fillInput reverts with ZeroAmount, and a caller whose bond is below bondRequirement() reverts with BondTooSmall. On the first fill of a digest its deadline is recorded and orderDeadline(digest) returns it. The requested fill must keep the digest's running total at or below inputAmount, otherwise the call reverts with Overfill; filledInput(digest) returns the total input credited to that digest.
+
+The desk measures the input tokens it really received by comparing balanceOf before and after transferFrom; a false transferFrom return reverts with InputTransferFailed. If no input arrived, the settlement is treated as failed: the filler's entire bond is sent to the maker as native ETH (a failed ETH transfer reverts with TransferFailed), the digest is not credited, no output is paid, and SettlementFailed(digest, filler, slashedBond) is emitted.
+
+Otherwise the received amount is credited to the digest and to the filler's cumulative volume, exposed by fillerVolume(filler). The fee schedule is tiered on that cumulative volume as measured before the fill: below tierStep the fee is 30 basis points, from tierStep up to twice tierStep it is 15 basis points, and from twice tierStep upward it is 5 basis points; feeTierBps(filler) returns the current rate. The gross output is received times outputAmount divided by inputAmount, the fee is gross times rate divided by 10000, and the payout is gross minus fee. The fee stays in the reserve and is added to totalFeesAccrued(). A payout above the reserve balance reverts with InsufficientReserve and a false output-token transfer reverts with OutputTransferFailed. A successful fill emits OrderFilled(digest, filler, inputReceived, outputPaid, fee).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

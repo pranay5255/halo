@@ -1,0 +1,57 @@
+Implement a self-contained Solidity smart contract named `TidewaterSponsorDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error CapExceeded();
+    error InsufficientDeposit();
+    error InvalidSigner();
+    error ExpiredAuthorization();
+    error Paused();
+    error NotOperator();
+    error TransferFailed();
+
+    event Deposited(address indexed sponsor, uint256 requested, uint256 credited);
+    event Sponsored(address indexed account, address indexed relayer, uint256 charge);
+    event Withdrawn(address indexed sponsor, uint256 amount);
+    event PauseSet(bool paused);
+
+    function token() external view returns (address);
+    function operator() external view returns (address);
+    function perAccountCap() external view returns (uint256);
+    function depositOf(address sponsor) external view returns (uint256);
+    function spentTotal() external view returns (uint256);
+    function isPaused() external view returns (bool);
+
+    function deposit(uint256 amount) external;
+    function payFor(address account, uint256 charge, uint256 validUntil, uint8 v, bytes32 r, bytes32 s) external;
+    function withdraw(uint256 amount) external;
+    function setPaused(bool flag) external;
+}
+```
+
+Functional Specification:
+Implement a gas sponsorship desk that custodies an ERC20 deposit token and uses sponsor deposits to cover gas charges for sponsored accounts. The constructor takes the deposit token address, an operator address whose off-chain authorisations are verified by signature recovery, and a per-account cap; all three are exposed through token(), operator() and perAccountCap(). deposit(amount) pulls amount tokens from the caller with transferFrom and credits the caller's ledger entry with the quantity of tokens the desk actually received, measured by the change in the desk's token balance, because the token may deduct a portion on each transfer. Every contribution is checked against the per-account cap: if the caller's ledger entry after crediting would exceed perAccountCap, the call reverts with CapExceeded. It emits Deposited with the requested amount and the credited amount, reverts with ZeroAmount for a zero amount, with Paused while the desk is paused, and with TransferFailed when the token transfer returns false. payFor(account, charge, validUntil, v, r, s) is called by a relayer on behalf of a sponsored account. It reverts with Paused while paused, with ZeroAmount for a zero charge, and with ExpiredAuthorization when the current block time is past validUntil. The authorisation is a signature by the operator over the digest keccak256(abi.encode(address(this), account, charge, validUntil)); a signature that does not recover to the operator address reverts with InvalidSigner. The charge is debited from the account's ledger entry, added to the running spent total returned by spentTotal(), and paid out in tokens to the calling relayer with transfer, reverting with InsufficientDeposit when the account's entry is below the charge and with TransferFailed when the token transfer returns false. It emits Sponsored with the account, the relayer and the charge. depositOf(sponsor) returns a sponsor's current ledger entry. withdraw(amount) sends amount tokens back to the caller from their ledger entry, debiting the entry first and then transferring, and emits Withdrawn with the caller and the amount; it reverts with ZeroAmount for a zero amount, with InsufficientDeposit when the caller's entry is below the amount, and with TransferFailed when the token transfer returns false. setPaused(flag) sets the pause state, which is readable through isPaused(); it can only be called by the operator and reverts with NotOperator from any other caller, emitting PauseSet with the new state. While paused, deposit and payFor revert with Paused; withdraw remains available. Constructor signature: constructor(address token, address operator, uint256 cap)
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

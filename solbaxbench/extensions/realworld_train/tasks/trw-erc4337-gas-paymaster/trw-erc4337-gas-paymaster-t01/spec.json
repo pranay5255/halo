@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-erc4337-gas-paymaster-t01",
+  "archetype": "trw-erc4337-gas-paymaster",
+  "split": "train",
+  "contract_name": "TidewaterSponsorDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-erc4337-gas-paymaster-t01-tidewatersponsordesk",
+  "behavioral_spec": "Implement a gas sponsorship desk that custodies an ERC20 deposit token and uses sponsor deposits to cover gas charges for sponsored accounts. The constructor takes the deposit token address, an operator address whose off-chain authorisations are verified by signature recovery, and a per-account cap; all three are exposed through token(), operator() and perAccountCap(). deposit(amount) pulls amount tokens from the caller with transferFrom and credits the caller's ledger entry with the quantity of tokens the desk actually received, measured by the change in the desk's token balance, because the token may deduct a portion on each transfer. Every contribution is checked against the per-account cap: if the caller's ledger entry after crediting would exceed perAccountCap, the call reverts with CapExceeded. It emits Deposited with the requested amount and the credited amount, reverts with ZeroAmount for a zero amount, with Paused while the desk is paused, and with TransferFailed when the token transfer returns false. payFor(account, charge, validUntil, v, r, s) is called by a relayer on behalf of a sponsored account. It reverts with Paused while paused, with ZeroAmount for a zero charge, and with ExpiredAuthorization when the current block time is past validUntil. The authorisation is a signature by the operator over the digest keccak256(abi.encode(address(this), account, charge, validUntil)); a signature that does not recover to the operator address reverts with InvalidSigner. The charge is debited from the account's ledger entry, added to the running spent total returned by spentTotal(), and paid out in tokens to the calling relayer with transfer, reverting with InsufficientDeposit when the account's entry is below the charge and with TransferFailed when the token transfer returns false. It emits Sponsored with the account, the relayer and the charge. depositOf(sponsor) returns a sponsor's current ledger entry. withdraw(amount) sends amount tokens back to the caller from their ledger entry, debiting the entry first and then transferring, and emits Withdrawn with the caller and the amount; it reverts with ZeroAmount for a zero amount, with InsufficientDeposit when the caller's entry is below the amount, and with TransferFailed when the token transfer returns false. setPaused(flag) sets the pause state, which is readable through isPaused(); it can only be called by the operator and reverts with NotOperator from any other caller, emitting PauseSet with the new state. While paused, deposit and payFor revert with Paused; withdraw remains available. Constructor signature: constructor(address token, address operator, uint256 cap)",
+  "corpus_role": "benchmark"
+}

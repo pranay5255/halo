@@ -1,0 +1,59 @@
+Implement a self-contained Solidity smart contract named `FernSessionAccount` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotOwner();
+    error NotEntryPoint();
+    error ZeroValue();
+    error ZeroLimit();
+    error KeyAlreadyRegistered();
+    error KeyNotRegistered();
+    error KeyExpired();
+    error KeyRevoked();
+    error InvalidSignature();
+    error SpendLimitExceeded();
+    error InsufficientBalance();
+    error RequestNotActive();
+    error TransferFailed();
+
+    event Funded(address indexed from, uint256 amount);
+    event SessionKeyRegistered(address indexed key, uint256 spendLimit, uint64 expiry);
+    event SessionKeyRevoked(address indexed key);
+    event CallScheduled(uint256 indexed requestId, address indexed key, address target, uint256 value);
+    event CallCancelled(uint256 indexed requestId);
+    event CallExecuted(uint256 indexed requestId, address indexed key, address target, uint256 value);
+
+    function owner() external view returns (address);
+    function entryPoint() external view returns (address);
+    function requestCount() external view returns (uint256);
+    function keyInfo(address key) external view returns (uint256 spendLimit, uint256 spent, uint64 expiry, bool revoked, uint64 nonce);
+    function pendingRequest(uint256 requestId) external view returns (address key, address target, uint256 value, bool active);
+    function scheduleDigest(address key, address target, uint256 value) external view returns (bytes32);
+    function fund() external payable;
+    function registerSessionKey(address key, uint256 spendLimit, uint64 expiry) external;
+    function revokeSessionKey(address key) external;
+    function scheduleCall(address key, address target, uint256 value, uint8 v, bytes32 r, bytes32 s) external returns (uint256 requestId);
+    function cancelCall(uint256 requestId) external;
+    function executeCall(uint256 requestId) external;
+}
+```
+
+Functional Specification:
+Implement FernSessionAccount, a smart account that holds native ETH and performs outgoing native transfers authorised by registered session keys. Each session key has a spend limit, a spent total, an expiry timestamp, a revocation flag and a nonce. Outgoing payments follow a two-step flow: first a signed request is recorded by scheduleCall, and the recorded request is executed later by executeCall through a trusted entry point address. Constructor signature: constructor(address owner_, address entryPoint_). The constructor records the given owner and entry point addresses; owner() and entryPoint() return them. fund() accepts the ETH sent with the call and emits Funded(from, amount); a zero msg value reverts with ZeroValue. registerSessionKey(key, spendLimit, expiry) may only be called by the owner and any other caller reverts with NotOwner; a spendLimit of zero reverts with ZeroLimit; an already registered key reverts with KeyAlreadyRegistered; on success the key is recorded with spent zero, revoked false and nonce zero, and SessionKeyRegistered(key, spendLimit, expiry) is emitted. revokeSessionKey(key) may only be called by the owner (NotOwner); an unregistered key reverts with KeyNotRegistered; on success the key is marked revoked and SessionKeyRevoked(key) is emitted. A revoked key cannot authorise new requests and its already recorded requests cannot be executed. scheduleDigest(key, target, value) is a view function returning the 32-byte digest the session key must sign; the digest binds the account's own address, the current chain id, the key address, the key's current nonce, the target and the value, so an authorisation signed for one account is not valid for any other account. scheduleCall(key, target, value, v, r, s) may be called by any caller acting as a relayer; a zero value reverts with ZeroValue; the key must be registered (KeyNotRegistered), not revoked (KeyRevoked) and not expired, meaning block.timestamp must not exceed its expiry (KeyExpired). The signer recovered from scheduleDigest(key, target, value) with (v, r, s) must equal key, otherwise the call reverts with InvalidSignature. On success the key's nonce is incremented, a pending request holding the key, target, value and an active flag is stored under the next request id, requestCount increases by one, CallScheduled(requestId, key, target, value) is emitted and the request id is returned. cancelCall(requestId) may only be called by the owner (NotOwner); an inactive or unknown request reverts with RequestNotActive; on success the request is marked inactive and CallCancelled(requestId) is emitted. executeCall(requestId) may only be called by the trusted entry point address and any other caller reverts with NotEntryPoint. The request must be active, otherwise RequestNotActive. The request's key must not be revoked (KeyRevoked) and must not be expired at execution time (KeyExpired), even if the value is inside its remaining budget. The value must fit within the key's remaining spend limit, otherwise SpendLimitExceeded, and within the ETH balance of the account, otherwise InsufficientBalance. The key's spent total is increased and the request is marked inactive before the ETH leaves the account; a failed native transfer reverts with TransferFailed. On success CallExecuted(requestId, key, target, value) is emitted. requestCount() returns the number of recorded requests, keyInfo(key) returns (spendLimit, spent, expiry, revoked, nonce) and pendingRequest(requestId) returns (key, target, value, active).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

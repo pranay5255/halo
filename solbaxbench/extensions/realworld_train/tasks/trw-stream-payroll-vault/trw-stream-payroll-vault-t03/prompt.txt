@@ -1,0 +1,71 @@
+Implement a self-contained Solidity smart contract named `HollowbrookStreamVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidSchedule();
+    error NotEmployer();
+    error NotEmployee();
+    error ZeroAmount();
+    error AlreadyFunded();
+    error NotFunded();
+    error AlreadyCancelled();
+    error CancelNotRequested();
+    error CancelAlreadyRequested();
+    error DelayNotPassed();
+    error NothingVested();
+    error TransferFailed();
+
+    event Funded(address indexed employer, uint256 amount);
+    event EmployeePaid(address indexed employee, uint256 amount);
+    event CancelRequested(address indexed employer, uint64 executeAfter);
+    event Cancelled(uint256 employeeAmount, uint256 employerAmount);
+
+    function fund(uint256 amount) external;
+    function withdraw() external;
+    function requestCancel() external;
+    function executeCancel() external;
+    function streamedAmount() external view returns (uint256);
+    function withdrawnByEmployee() external view returns (uint256);
+    function depositAmount() external view returns (uint256);
+    function cancelExecuteAt() external view returns (uint64);
+    function isCancelled() external view returns (bool);
+}
+```
+
+Functional Specification:
+HollowbrookStreamVault holds a single ERC-20 token deposit placed by an employer and streams it to one employee as salary over a fixed term with a cliff. Cancelling works in two steps with a mandatory waiting period: the employer first requests cancellation, then executes it only after the configured delay has passed. Constructor signature: constructor(address token, address employer, address employee, uint64 term, uint64 cliff, uint64 cancelDelay). The constructor reverts with InvalidSchedule when term is zero or cliff exceeds term.
+
+fund(amount): callable only by the employer, exactly once, with a non-zero amount. It pulls amount tokens from the caller using transferFrom, records the deposit, sets the stream start timestamp to the current block timestamp, and emits Funded(employer, amount). It reverts with NotEmployer when called by anyone else, ZeroAmount when amount is zero, AlreadyFunded when a deposit already exists, and TransferFailed when the token transferFrom does not succeed.
+
+Streamed amount at a timestamp t: elapsed = min(t - start, term); if elapsed is below cliff the streamed amount is 0, otherwise it is deposit * elapsed / term rounded down.
+
+withdraw(): callable only by the employee. It pays out the current streamed amount minus everything the employee has already withdrawn, increases the recorded employee withdrawal by that amount, transfers the tokens, and emits EmployeePaid(employee, amount). It reverts with NotEmployee for any other caller, NotFunded when no deposit exists, NothingVested when the due amount is zero (for example before the cliff), and TransferFailed when the token transfer does not succeed. No internal record of a payout may advance unless the token transfer succeeded.
+
+requestCancel(): callable only by the employer after funding and before any earlier cancel request or executed cancellation. It records the request timestamp and emits CancelRequested(employer, executeAfter) where executeAfter equals the request timestamp plus cancelDelay. It reverts with NotEmployer for other callers, NotFunded when nothing was funded, AlreadyCancelled when the stream is already cancelled, and CancelAlreadyRequested when a request is already pending.
+
+executeCancel(): callable only by the employer, only once the cancelDelay has fully elapsed since the request timestamp. It splits the deposit measured at the request timestamp: the employee receives the streamed amount at the request timestamp minus prior employee withdrawals, and the employer receives the remainder of the deposit. The two payouts together always equal the full deposit exactly, with no residual left in the vault. It marks the stream cancelled, updates the recorded employee withdrawal, performs both token transfers, and emits Cancelled(employeeAmount, employerAmount). It reverts with NotEmployer for other callers, AlreadyCancelled when already cancelled, CancelNotRequested when no request is pending, DelayNotPassed when the waiting period has not elapsed, and TransferFailed when a token transfer does not succeed.
+
+View functions: streamedAmount() returns the streamed amount at the current block timestamp (0 before funding), withdrawnByEmployee() returns the total recorded employee payouts, depositAmount() returns the funded deposit, cancelExecuteAt() returns the earliest execution timestamp for a pending request or 0 when none is pending, and isCancelled() returns whether the stream has been cancelled.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

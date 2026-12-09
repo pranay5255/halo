@@ -1,0 +1,88 @@
+Implement a self-contained Solidity smart contract named `SorrelTierRestakePool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error ZeroShares();
+    error InsufficientShares();
+    error NotOperator();
+    error SlashTooLarge();
+    error UnknownSlash();
+    error UnknownExit();
+    error ExitAlreadySettled();
+    error InsufficientCommission();
+    error TransferFailed();
+
+    event Delegated(address indexed account, uint256 assets, uint256 shares);
+    event ExitQueued(uint256 indexed exitId, address indexed account, uint256 shares);
+    event ExitSettled(
+        uint256 indexed exitId,
+        address indexed account,
+        uint256 shares,
+        uint256 grossAssets,
+        uint256 feeAssets,
+        uint256 netAssets
+    );
+    event Slashed(uint256 indexed slashId, uint256 assets, uint256 stakeAfter);
+    event CommissionClaimed(address indexed account, uint256 assets);
+
+    function asset() external view returns (address);
+    function operator() external view returns (address);
+    function slashRecipient() external view returns (address);
+    function isOperator(address account) external view returns (bool);
+    function totalShares() external view returns (uint256);
+    function totalStake() external view returns (uint256);
+    function queuedShares() external view returns (uint256);
+    function commission() external view returns (uint256);
+    function lifetimeVolume(address account) external view returns (uint256);
+    function feeBps(address account) external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function convertToShares(uint256 assets) external view returns (uint256);
+    function convertToAssets(uint256 shareAmount) external view returns (uint256);
+    function slashCount() external view returns (uint256);
+    function slashAt(uint256 slashId) external view returns (uint256 assets, uint256 stakeAfter);
+    function exitCount() external view returns (uint256);
+    function getExit(uint256 exitId) external view returns (address account, uint256 shareAmount, bool settled);
+    function delegate(uint256 assets) external returns (uint256 shares);
+    function requestExit(uint256 shareAmount) external returns (uint256 exitId);
+    function settleExit(uint256 exitId) external returns (uint256 netAssets);
+    function reportSlash(uint256 assets) external;
+    function claimCommission(uint256 assets) external;
+}
+```
+
+Functional Specification:
+Implement an ERC20 restaking pool for one registered operator. Delegators hold shares with a pro rata claim on tracked stake. Shares queued for exit remain part of the share supply until settlement, so a slash recorded before settlement reduces active and queued claims alike. The constructor stores the token, operator, and slash recipient, registers only the operator, and reverts with ZeroAddress if any argument is the zero address.
+Constructor signature: constructor(address token, address operator, address slashRecipient)
+asset() returns the token address, operator() the registered operator address, slashRecipient() the recipient of slashed tokens, and isOperator(account) whether account is the registered operator. totalShares() returns all active plus queued shares, while balanceOf(account) returns only the account's unqueued shares. totalStake() returns tracked stake backing those shares; it excludes unclaimed commission and tokens transferred directly to the pool outside delegate(). queuedShares() returns shares in unsettled exits. commission() returns accrued but unclaimed operator commission. lifetimeVolume(account) returns the gross exit volume already settled for account.
+feeBps(account) returns 100 when lifetimeVolume(account) is below 10000, 50 from 10000 through 49999, and 25 at 50000 or more. convertToShares(assets) returns the share amount currently quoted for a delegation, rounded down; it returns zero for zero assets and a positive amount for a positive delegation on an empty pool. convertToAssets(shareAmount) returns zero when totalShares() is zero and otherwise returns shareAmount * totalStake() / totalShares(), rounded down. It is a gross quote before commission and does not check share ownership. Tokens transferred directly to the pool do not change totalStake(), totalShares(), commission(), or either conversion quote.
+delegate(assets) pulls assets from the caller with transferFrom, mints the quoted shares to the caller, increases totalStake() by assets, emits Delegated(account, assets, shares), and returns the shares. It reverts with ZeroAmount for zero assets, ZeroShares if a positive delegation's share quote rounds to zero, and TransferFailed if the token pull returns false.
+requestExit(shareAmount) removes that many shares from the caller's balanceOf balance without changing totalShares(), adds them to queuedShares(), creates the next sequential exit id, emits ExitQueued(exitId, account, shares), and returns the id. It stores no asset quote. It reverts with ZeroAmount for zero shares and InsufficientShares when the request exceeds the caller's unqueued balance. exitCount() returns the number of exits created. getExit(exitId) returns its owner, queued share amount, and settlement flag, and reverts with UnknownExit for an id that has not been created.
+settleExit(exitId) may be called by anyone but always pays the recorded owner. It calculates grossAssets from the shares and the conversion quote at settlement time, not at queue time. The owner's tier is read before this settlement is added to lifetime volume. feeAssets is grossAssets * feeBps(owner) / 10000, rounded down, and netAssets is grossAssets minus feeAssets. Settlement marks the exit settled, burns its shares, reduces queuedShares(), reduces totalStake() by grossAssets, adds grossAssets to the owner's lifetimeVolume, adds feeAssets to commission(), transfers netAssets to the owner, emits ExitSettled(exitId, account, shares, grossAssets, feeAssets, netAssets), and returns netAssets. A zero gross quote settles without a token transfer and returns zero. A nonzero payout returning false causes TransferFailed. Settlement reverts with UnknownExit for an unknown id and ExitAlreadySettled for a settled id. Settling all remaining shares pays all remaining tracked stake before commission, and the gross claims of outstanding shares cannot exceed totalStake().
+reportSlash(assets) is callable only by the operator. It requires assets to be nonzero and strictly less than totalStake(), leaving positive tracked stake. It immediately reduces totalStake() without changing totalShares() or queuedShares(), appends a ledger entry containing the amount and resulting stake, transfers assets to slashRecipient(), and emits Slashed(slashId, assets, stakeAfter). It reverts with NotOperator for another caller, ZeroAmount for zero, SlashTooLarge when assets is greater than or equal to totalStake(), and TransferFailed when the payout returns false. slashCount() returns the ledger length and slashAt(slashId) returns the amount and stakeAfter fields, reverting with UnknownSlash for an out-of-range id. Because exits have no stored asset quote, every unsettled exit uses the reduced stake.
+claimCommission(assets) is callable only by the operator, reduces commission() by assets without changing totalStake(), transfers assets to the operator, and emits CommissionClaimed(account, assets). It reverts with NotOperator, ZeroAmount, InsufficientCommission when assets exceeds the accrued amount, or TransferFailed as applicable.
+As a boundary example, a 1-unit delegation followed by a direct transfer of 10000 tokens to the pool leaves the first delegation's gross quote unchanged. A second delegation of 5000 units must then mint shares, and fully settling those new shares at the base tier returns at least 4950 units. Commission arithmetic also rounds down: a gross exit of 199 units at the base tier charges 1 unit, while a gross exit of 199 units at the 50-bps tier charges zero.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

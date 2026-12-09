@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-erc4337-session-account-t01",
+  "archetype": "trw-erc4337-session-account",
+  "split": "train",
+  "contract_name": "SessionCapAccount",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-erc4337-session-account-t01-sessioncapaccount",
+  "behavioral_spec": "Implement a smart account that performs native-ETH transfers approved by a registered session key and executed through a trusted entry point. The account tracks one owner, one registered session key with a remaining spend budget, a monotonically increasing execution nonce, and the total value already paid out, which may never exceed the per-account cap fixed at deployment; the cap is enforced on every execution. Constructor signature: constructor(address owner, address entryPoint, uint256 cap). The constructor stores the owner, the entry point address and the per-account cap, and reverts with ZeroAddress when the owner or the entry point is the zero address. fund() accepts the ETH sent with the call and emits Funded(from, amount); sending zero ETH reverts with ZeroAmount. registerSession(key, budget) records the session key and its remaining budget and emits SessionRegistered(key, budget); only the owner may call it, any other caller reverts with NotOwner, and a zero key address reverts with ZeroAddress. execute(to, value, usedNonce, v, r, s) pays value wei of native ETH to to; it may only be called by the entry point and any other caller reverts with NotEntryPoint. The call must carry usedNonce equal to the current nonce, otherwise it reverts with InvalidNonce. The signer recovered from the digest keccak256(abi.encode(account address, to, value, usedNonce)) using (v, r, s) must equal the registered session key, otherwise the call reverts with InvalidSigner. value may not exceed the session key's remaining budget, otherwise the call reverts with SessionBudgetExceeded, and value plus the total already paid out may not exceed the per-account cap, otherwise the call reverts with AccountCapExceeded. On success the nonce increases by one, the session budget and the remaining room under the cap are both reduced by value, the native transfer is performed (a failed transfer reverts with TransferFailed and undoes all state changes) and Executed(to, value, usedNonce) is emitted. owner(), entryPoint(), accountCap(), accountSpent(), sessionKey(), sessionBudget() and nonce() return the current values.",
+  "corpus_role": "benchmark"
+}

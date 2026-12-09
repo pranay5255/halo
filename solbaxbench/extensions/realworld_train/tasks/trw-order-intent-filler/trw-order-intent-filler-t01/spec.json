@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-order-intent-filler-t01",
+  "archetype": "trw-order-intent-filler",
+  "split": "train",
+  "contract_name": "LaurelIntentFiller",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Signature Replay or Malleability"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-order-intent-filler-t01-laurelintentfiller",
+  "behavioral_spec": "Implement LaurelIntentFiller, a swap-intent settlement desk that fills one signed order in partial fills. The maker signs an order to receive a total of inputTotal units of inputToken while paying a total of outputTotal units of outputToken. Before any fill, output token inventory is supplied to the contract by a direct token transfer. Every caller of fill is a filler, and every contribution by a given filler account counts toward a per-account cap of fillerCap input units for the whole order.\n\nConstructor signature: constructor(address maker, address inputToken, address outputToken, uint256 inputTotal, uint256 outputTotal, uint64 deadline, uint256 fillerCap).\n\nfill(fillAmount, v, r, s) is called by the filler and behaves as follows. A call made when block.timestamp is above the order deadline reverts with OrderExpired, and this time check applies to every call, including later contributions to an order that is already partially filled. A fillAmount of zero reverts with ZeroFill. The signature (v, r, s) must recover the maker over the Ethereum signed message hash of orderDigest(), where orderDigest() is keccak256(abi.encode(block.chainid, address(this), maker, inputToken, outputToken, inputTotal, outputTotal, deadline)); a signature whose s value exceeds half the secp256k1 curve order, or whose recovered signer is the zero address or differs from the maker, reverts with InvalidSignature. If filledAmount plus fillAmount exceeds inputTotal the call reverts with FillExceedsOrder. If the filler's recorded contribution plus fillAmount exceeds fillerCap the call reverts with FillerCapExceeded. The contract then pulls fillAmount input token units from the filler with transferFrom; a false return reverts with TransferFailed. It measures how many input token units the pull actually delivered by comparing its input token balance before and after the transfer; if nothing arrived it reverts with NothingReceived. The payout equals the delivered amount multiplied by outputTotal and divided by inputTotal. If the output token inventory held by the contract is below the payout the call reverts with InsufficientInventory; a false return on the payout transfer reverts with TransferFailed. A successful call emits Filled with the filler address, the requested input amount and the payout, increases filledAmount by fillAmount and increases the filler's recorded contribution by fillAmount.\n\nView functions: maker(), inputToken(), outputToken(), inputTotal(), outputTotal(), deadline() returning the uint64 deadline, fillerCap(), filledAmount() returning the input units filled so far, contributed(filler) returning the input units that filler has contributed so far, and orderDigest() returning the signed digest described above.",
+  "corpus_role": "benchmark"
+}

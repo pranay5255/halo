@@ -1,0 +1,95 @@
+Implement a self-contained Solidity smart contract named `CinderbrookPayrollVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 value) external returns (bool);
+    function transferFrom(address from, address to, uint256 value) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error InvalidSchedule();
+    error NotEmployer();
+    error NotEmployee();
+    error AlreadyFunded();
+    error NotFunded();
+    error ZeroAmount();
+    error FundingFailed();
+    error TransferFailed();
+    error CliffNotReached();
+    error NothingToWithdraw();
+    error ExceedsVested();
+    error CancellationPending();
+    error NoCancellationRequest();
+    error CancellationNotReady();
+    error AlreadyCancelled();
+
+    event Funded(address indexed employer, uint256 amount);
+    event Withdrawn(address indexed employee, uint256 amount, uint256 totalWithdrawn);
+    event CancellationRequested(
+        address indexed employer,
+        uint64 effectiveAt,
+        uint64 readyAt,
+        uint256 employeeDue,
+        uint256 employerDue
+    );
+    event CancellationExecuted(
+        address indexed executor,
+        uint256 employeePaid,
+        uint256 employerRefunded,
+        uint256 totalWithdrawn
+    );
+
+    function fund(uint256 amount) external;
+    function vested() external view returns (uint256);
+    function withdraw(uint256 amount) external;
+    function requestCancellation() external;
+    function executeCancellation() external;
+    function cancellation()
+        external
+        view
+        returns (uint64 effectiveAt, uint64 readyAt, uint256 employeeDue, uint256 employerDue);
+    function schedule()
+        external
+        view
+        returns (
+            uint256 deposit_,
+            uint64 start_,
+            uint64 cliff_,
+            uint64 term_,
+            uint256 withdrawn_,
+            bool cancelled_
+        );
+    function cancellationDelay() external pure returns (uint64);
+}
+```
+
+Functional Specification:
+CinderbrookPayrollVault holds one ERC20 salary deposit for a single employer and employee. Salary accrues linearly from start over term seconds, with end defined as start plus term. The cliff is an absolute timestamp. Accrual is zero at or before start and before cliff; afterwards it is deposit multiplied by elapsed time and divided by term, rounded down. At or after end, accrual equals deposit and can never exceed deposit.
+Constructor signature: constructor(address token, address employer, address employee, uint64 start, uint64 cliff, uint64 term)
+The constructor records the token and parties and reverts with ZeroAddress if any address is zero. It reverts with InvalidSchedule if start or term is zero, if start plus term exceeds the uint64 range, if cliff precedes start, or if cliff is after end.
+fund(amount) may be called once by the employer after approving the vault for amount tokens. It transfers amount from the employer to the vault, records amount as deposit, and emits Funded. It reverts with NotEmployer for another caller, AlreadyFunded after a successful funding, ZeroAmount for a zero amount, and FundingFailed if the token transferFrom returns false.
+vested() returns the current accrued salary. While a cancellation request is awaiting execution it returns the salary snapshot recorded at the request, and after cancellation it returns the final total employee allocation.
+withdraw(amount) lets the employee withdraw part or all of the accrued salary not already withdrawn. It increases total withdrawn, transfers amount tokens to the employee, and emits Withdrawn. It reverts with NotEmployee for another caller, NotFunded before funding, AlreadyCancelled after cancellation, CancellationPending while a cancellation request is awaiting execution, ZeroAmount for a zero amount, CliffNotReached before cliff, NothingToWithdraw if no unwithdrawn salary is available, ExceedsVested if amount exceeds the available salary, and TransferFailed if the token transfer returns false.
+requestCancellation() is callable by the employer on a funded, active stream. It records the current timestamp as effectiveAt, freezes accrual at that time, and stores employeeDue equal to the accrued snapshot minus prior withdrawals and employerDue equal to deposit minus the accrued snapshot. It also records readyAt as effectiveAt plus the cancellation delay and emits CancellationRequested. Consequently, prior withdrawals plus employeeDue plus employerDue equal deposit. It reverts with NotEmployer for another caller, NotFunded before funding, AlreadyCancelled after cancellation, and CancellationPending if a request already exists.
+executeCancellation() may be called by any address once readyAt has been reached. It marks the stream cancelled, adds employeeDue to total withdrawn, pays employeeDue to the employee and employerDue to the employer, skipping either zero-valued payment, and emits CancellationExecuted. Thus the final employee allocation, including earlier withdrawals, plus the employer refund equals deposit. It reverts with AlreadyCancelled after execution, NoCancellationRequest if no request exists, CancellationNotReady before readyAt, and TransferFailed if a token transfer returns false. A failed execution does not finalize the request.
+cancellation() returns effectiveAt, readyAt, employeeDue, and employerDue. All four are zero before a request, and the record remains available after execution. schedule() returns deposit, start, cliff, term, total withdrawn, and the cancelled flag. cancellationDelay() returns 86400 seconds.
+The events are Funded(employer, amount), Withdrawn(employee, amount, totalWithdrawn), CancellationRequested(employer, effectiveAt, readyAt, employeeDue, employerDue), and CancellationExecuted(executor, employeePaid, employerRefunded, totalWithdrawn).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

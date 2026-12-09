@@ -1,0 +1,67 @@
+Implement a self-contained Solidity smart contract named `MarigoldRoyaltyRequestMarket` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    struct ListingView {
+        address seller;
+        uint256 tokenId;
+        uint256 price;
+        uint64 royaltyBps;
+        address pendingBuyer;
+        bool requested;
+        bool settled;
+    }
+
+    error InvalidSeller();
+    error InvalidCreator();
+    error InvalidPrice();
+    error InvalidRoyalty();
+    error ListingSettled();
+    error PurchaseAlreadyRequested();
+    error NoPendingPurchase();
+    error IncorrectPayment(uint256 expected, uint256 actual);
+    error NoRoyalty();
+    error TransferFailed();
+
+    event PurchaseRequested(address indexed buyer, uint256 tokenId, uint256 price);
+    event SaleSettled(
+        address indexed buyer,
+        address indexed seller,
+        uint256 tokenId,
+        uint256 sellerProceeds,
+        uint256 royaltyTotal
+    );
+    event RoyaltyRecorded(address indexed creator, uint256 amount);
+    event RoyaltyWithdrawn(address indexed creator, uint256 amount);
+
+    function requestPurchase() external payable;
+    function executeSale() external;
+    function withdrawRoyalty() external;
+    function royaltyOwed(address account) external view returns (uint256);
+    function listing() external view returns (ListingView memory);
+}
+```
+
+Functional Specification:
+Implement a native-ETH fixed-price marketplace settlement ledger for one listed token id. The contract accounts for native ETH only and does not move any token. The constructor records the seller, exactly two distinct creator royalty recipients, the token id, the fixed price, and the royalty rate in basis points. It reverts with InvalidSeller when seller is the zero address, InvalidCreator when either creator is the zero address or both creators are identical, InvalidPrice when price is zero, and InvalidRoyalty when royaltyBps exceeds 10000. The listing begins without a pending buyer and with settled equal to false.
+Constructor signature: constructor(address seller, address firstCreator, address secondCreator, uint256 tokenId, uint256 price, uint64 royaltyBps)
+requestPurchase() is payable and starts the two-step purchase flow. It reverts with ListingSettled after settlement, PurchaseAlreadyRequested while another request is pending, and IncorrectPayment(expected, actual) unless msg.value equals the listing price. On success it records msg.sender as pendingBuyer, sets requested to true, holds the received ETH, and emits PurchaseRequested(buyer, tokenId, price). It does not pay the seller or either creator.
+executeSale() completes a recorded request and may be called by any account. It reverts with NoPendingPurchase when no request is pending, including after settlement. The total royalty is price * royaltyBps / 10000, rounded down. The first creator's share is half of that total rounded down, and the second creator receives the remaining share, so the two shares always sum to the total royalty. Seller proceeds equal price minus the total royalty. Settlement clears requested and pendingBuyer and marks the listing settled before native transfers are made. For each nonzero creator share, the contract attempts a native delivery. If a creator does not accept delivery, that creator's full share is added to royaltyOwed(creator), RoyaltyRecorded(creator, amount) is emitted, and settlement continues. A creator delivery that is not accepted therefore does not prevent completion. When creators accept delivery, their withdrawable ledger amounts remain zero. The contract then delivers nonzero seller proceeds to the seller and reverts with TransferFailed if the seller does not accept the transfer. On success it emits SaleSettled(buyer, seller, tokenId, sellerProceeds, royaltyTotal). Zero creator shares and zero seller proceeds are not transferred.
+withdrawRoyalty() pays the caller's entire withdrawable royalty ledger amount. It reverts with NoRoyalty when that amount is zero. Otherwise it clears the ledger amount before delivery, emits RoyaltyWithdrawn(creator, amount) after a successful transfer, and reverts with TransferFailed when the caller does not accept the native transfer. royaltyOwed(account) returns the account's current withdrawable amount. listing() returns a ListingView containing seller, tokenId, price, royaltyBps, pendingBuyer, requested, and settled. A settled listing retains its original seller, token id, price, and rate, while pendingBuyer is the zero address and requested is false.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

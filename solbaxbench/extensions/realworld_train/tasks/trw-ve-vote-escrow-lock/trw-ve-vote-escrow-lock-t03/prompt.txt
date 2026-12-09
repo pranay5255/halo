@@ -1,0 +1,58 @@
+Implement a self-contained Solidity smart contract named `HollowpineVoteLock` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error BadPeriods();
+    error AlreadyLocked();
+    error StillLocked();
+    error NothingToWithdraw();
+    error WeightTooLarge();
+    error ZeroWeight();
+    error BadRepresentative();
+    error NotAdmin();
+    error NoFees();
+    error TransferFailed();
+
+    event Locked(address indexed voter, uint256 amount, uint256 fee, uint256 end);
+    event Checkpointed(address indexed voter, uint64 blockNumber, uint96 weight);
+    event Delegated(address indexed voter, address indexed representative, uint256 weight);
+    event Withdrawn(address indexed voter, uint256 amount);
+    event FeesSwept(address indexed admin, uint256 amount);
+
+    function lock(uint64 periods) external payable;
+    function checkpoint() external;
+    function delegate(address representative) external;
+    function withdraw() external;
+    function sweepFees() external;
+    function currentWeight(address voter) external view returns (uint256);
+    function getCheckpoint(address voter, uint32 index) external view returns (uint64 blockNumber, uint96 weight);
+    function checkpointsLength(address voter) external view returns (uint32);
+    function delegateWeight(address representative) external view returns (uint256);
+    function delegateOf(address voter) external view returns (address);
+    function totalWeight() external view returns (uint256);
+    function feeFor(uint256 amount) external view returns (uint256);
+    function lockOf(address voter) external view returns (uint256 amount, uint64 start, uint64 end);
+    function feesCollected() external view returns (uint256);
+}
+```
+
+Functional Specification:
+HollowpineVoteLock is a native-ETH vote-escrow lock with a tiered entry fee. A voter calls lock(periods) together with ETH; periods must be between 1 and maxPeriods (the constructor's third argument) and each period lasts periodLength seconds (the constructor's second argument). The lock charges an entry fee on the deposited amount according to a three-step schedule: amounts below 1 ether pay 60 basis points, amounts from 1 ether up to but not including 10 ether pay 30 basis points, and amounts of 10 ether or more pay 12 basis points; feeFor(amount) returns the fee for any given amount. The fee is retained by the contract and the remainder is the voter's principal. The voter's voting weight starts equal to the principal and decays linearly to zero over the term: currentWeight(voter) equals the principal multiplied by the remaining time, divided by the whole term, and is zero once the term has ended. lock reverts with ZeroAmount when no ETH is sent, with BadPeriods when periods is zero or greater than maxPeriods, and with AlreadyLocked when the caller already has an active lock; it emits Locked(voter, amount, fee, end). checkpoint() records the caller's current weight together with the current block number as the caller's next checkpoint and emits Checkpointed(voter, blockNumber, weight); when the current weight exceeds the uint96 range it reverts with WeightTooLarge. getCheckpoint(voter, index) returns a stored checkpoint and checkpointsLength(voter) returns how many checkpoints a voter has; a weight recorded later is never greater than a weight recorded earlier for the same voter. delegate(representative) hands the caller's current weight to a representative: the representative's running tally delegateWeight increases by exactly that weight, the tally of any previous representative decreases by the same amount, and totalWeight is unchanged; it reverts with ZeroWeight when the caller's current weight is zero and with BadRepresentative for the zero address, and it emits Delegated(voter, representative, weight). totalWeight() returns the sum of the initial voting weights of all active locks. withdraw() becomes available once the term has ended: it returns the full principal to the voter, reduces totalWeight by the lock's initial weight, clears the lock, and emits Withdrawn(voter, amount); it reverts with NothingToWithdraw when the caller has no lock and with StillLocked before the end time. sweepFees() sends all retained fees to the admin address given in the constructor and emits FeesSwept(admin, amount); it reverts with NotAdmin for any other caller and with NoFees when nothing has been retained. If a native transfer does not succeed the call reverts with TransferFailed. The contract has no receive fallback, so ETH only enters through lock(). Constructor signature: constructor(address admin_, uint64 periodLength_, uint64 maxPeriods_)
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

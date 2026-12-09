@@ -34,3 +34,8 @@ eval_results/g6_val/**/val_*_raw.jsonl
 data/offline_grpo_*.jsonl
 
 /.synthesis_staging_realworld/
+
+/.synthesis_staging_realworld_train/
+
+# Derived curriculum copies; extensions/realworld_train/*.jsonl are the source of truth
+data/train_v2_*_curriculum.jsonl

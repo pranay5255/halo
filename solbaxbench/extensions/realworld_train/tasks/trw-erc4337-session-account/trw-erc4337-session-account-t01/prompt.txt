@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `SessionCapAccount` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotOwner();
+    error NotEntryPoint();
+    error InvalidSigner();
+    error InvalidNonce();
+    error SessionBudgetExceeded();
+    error AccountCapExceeded();
+    error ZeroAddress();
+    error ZeroAmount();
+    error TransferFailed();
+
+    event Funded(address indexed from, uint256 amount);
+    event SessionRegistered(address indexed key, uint256 budget);
+    event Executed(address indexed to, uint256 value, uint256 indexed nonce);
+
+    function owner() external view returns (address);
+    function entryPoint() external view returns (address);
+    function accountCap() external view returns (uint256);
+    function accountSpent() external view returns (uint256);
+    function sessionKey() external view returns (address);
+    function sessionBudget() external view returns (uint256);
+    function nonce() external view returns (uint256);
+    function fund() external payable;
+    function registerSession(address key, uint256 budget) external;
+    function execute(address payable to, uint256 value, uint256 usedNonce, uint8 v, bytes32 r, bytes32 s) external;
+}
+```
+
+Functional Specification:
+Implement a smart account that performs native-ETH transfers approved by a registered session key and executed through a trusted entry point. The account tracks one owner, one registered session key with a remaining spend budget, a monotonically increasing execution nonce, and the total value already paid out, which may never exceed the per-account cap fixed at deployment; the cap is enforced on every execution. Constructor signature: constructor(address owner, address entryPoint, uint256 cap). The constructor stores the owner, the entry point address and the per-account cap, and reverts with ZeroAddress when the owner or the entry point is the zero address. fund() accepts the ETH sent with the call and emits Funded(from, amount); sending zero ETH reverts with ZeroAmount. registerSession(key, budget) records the session key and its remaining budget and emits SessionRegistered(key, budget); only the owner may call it, any other caller reverts with NotOwner, and a zero key address reverts with ZeroAddress. execute(to, value, usedNonce, v, r, s) pays value wei of native ETH to to; it may only be called by the entry point and any other caller reverts with NotEntryPoint. The call must carry usedNonce equal to the current nonce, otherwise it reverts with InvalidNonce. The signer recovered from the digest keccak256(abi.encode(account address, to, value, usedNonce)) using (v, r, s) must equal the registered session key, otherwise the call reverts with InvalidSigner. value may not exceed the session key's remaining budget, otherwise the call reverts with SessionBudgetExceeded, and value plus the total already paid out may not exceed the per-account cap, otherwise the call reverts with AccountCapExceeded. On success the nonce increases by one, the session budget and the remaining room under the cap are both reduced by value, the native transfer is performed (a failed transfer reverts with TransferFailed and undoes all state changes) and Executed(to, value, usedNonce) is emitted. owner(), entryPoint(), accountCap(), accountSpent(), sessionKey(), sessionBudget() and nonce() return the current values.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

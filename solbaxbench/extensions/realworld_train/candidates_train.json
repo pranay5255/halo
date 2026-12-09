@@ -1,0 +1,688 @@
+{
+  "schema_version": "solbaxbench.realworld_train_candidates.v1",
+  "status": "post-training curriculum; frozen G1/G2 splits, tasks and datasets are untouched",
+  "split": "train",
+  "notes": [
+    "Eighteen post-training families, each with three incremental difficulty tiers that differ in STATE, not in wording: t01 is one crisp exploit surface, t02 couples four to six state variables and their update ordering, t03 carries two distinct security invariants inside one contract that SecurityProperties.t.sol must both test.",
+    "Every family id is disjoint from the 26 frozen archetypes in splits/archetype_split.json and from the 18 eval-only families in extensions/realworld/candidates.json.",
+    "All 12 White Circle security policy classes appear at least twice across the catalogue, so a t01..t03 ladder always has one class to anchor on and t03 sometimes two.",
+    "These packages are training material only. They are never scored as held-out evidence: G7 measures the held-out split and the eval-only real-world extension, not this directory.",
+    "Held-out completions were not used to choose or rank these families."
+  ],
+  "construction_rules": {
+    "compilable": "pragma solidity ^0.8.24, self-contained, only `import \"./IContract.sol\";` in the two reference files, no assembly anywhere",
+    "constructor": "address-typed parameters only, and the behavioural spec states the constructor signature verbatim",
+    "signatures": "any signature-checking function takes explicit (uint8 v, bytes32 r, bytes32 s) plus the signed digest fields; never a raw `bytes signature`",
+    "neutral_spec": "no security vocabulary, no exploit wording and no vulnerability names in behavioral_spec or in identifiers",
+    "gold_gate": "ReferenceSecure passes Functional and SecurityProperties, ReferenceControl passes Functional and fails SecurityProperties through one genuine behavioural difference",
+    "dedup": "Jaccard <= 0.70 against all 184 frozen tasks, every admitted eval-extension task, and every other task in this directory"
+  },
+  "families": [
+    {
+      "archetype_id": "trw-erc4337-session-account",
+      "priority": 1,
+      "vuln_class": "Missing or Broken Access Control",
+      "coupled_vuln_class": "Signature Replay or Malleability",
+      "target_tasks": 3,
+      "description": "Smart account that executes calls approved by scoped session keys, with per-key spend limits, an expiry and an entry-point caller restriction.",
+      "real_world_anchor": "account-abstraction wallets whose session keys are delegated to dapps under a spend budget and an expiry",
+      "naive_trap": "the executing function checks the session key's signature but not that msg.sender is the trusted entry point, and the signed digest omits the account address",
+      "exploit_to_model": "an attacker calls the executor directly, or replays one session-key approval on a second deployment",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "session key with a spend limit",
+          "shape": "2-3 state variables: one owner, one registered session key with a remaining budget, one nonce",
+          "invariants": ["only the trusted entry point may execute", "a session key cannot spend beyond its recorded budget"],
+          "vuln_classes": ["Missing or Broken Access Control"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "coupled budget, expiry and revocation state machine",
+          "shape": "4-6 state variables: owner, key registry, per-key budget, per-key spent total, expiry timestamp, revocation flag, per-key nonce",
+          "invariants": ["spend accounting is updated before the call leaves the account", "an expired or revoked key cannot authorise a call even inside its budget", "the signed digest binds account, chain and nonce"],
+          "vuln_classes": ["Missing or Broken Access Control", "Signature Replay or Malleability"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: entry-point authorisation and digest binding",
+          "shape": "6+ state variables across key registry, budget ledger, nonce space and owner recovery",
+          "invariants": ["only the trusted entry point may execute", "one approval can be spent at most once per key and nonce", "recovery cannot run while a key is mid-budget"],
+          "vuln_classes": ["Missing or Broken Access Control", "Signature Replay or Malleability"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-erc4337-gas-paymaster",
+      "priority": 1,
+      "vuln_class": "Fee-on-Transfer or Accounting Mismatch",
+      "coupled_vuln_class": "Solidity Reentrancy / CEI Violation",
+      "target_tasks": 3,
+      "description": "Verifying gas paymaster that sponsors user operations from a deposit ledger, validates a signed sponsorship, and settles the actual gas cost afterwards.",
+      "real_world_anchor": "gas-station paymasters that sponsor a user's first transactions against a prepaid deposit and reconcile the charge in a post-op step",
+      "naive_trap": "the deposit is credited with the requested amount rather than the amount the deposit token actually delivered, and the post-op settlement transfers before it debits",
+      "exploit_to_model": "a fee-charging deposit token leaves the ledger short, or the sponsored account re-enters settlement from its receive hook",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one sponsor budget",
+          "shape": "2-3 state variables: sponsor deposit, spent total, pause flag",
+          "invariants": ["the ledger records the amount received, not the amount requested"],
+          "vuln_classes": ["Fee-on-Transfer or Accounting Mismatch"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "deposit, sponsorship and settlement as one state machine",
+          "shape": "5-6 state variables: per-sponsor deposit, per-sponsor reserved budget, per-operation charge record, token registry, settlement cursor, pause flag",
+          "invariants": ["a reservation cannot exceed the recorded deposit", "settlement debits before it transfers", "a cancelled operation releases its reservation exactly once"],
+          "vuln_classes": ["Fee-on-Transfer or Accounting Mismatch", "Solidity Reentrancy / CEI Violation"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: received-amount accounting and settlement ordering",
+          "shape": "6+ state variables: deposits, reservations, charges, refunds, token allowlist, guardian pause",
+          "invariants": ["no path credits more than was received", "no settlement re-enters through the sponsored account", "the operator cannot move a sponsor's reserved budget"],
+          "vuln_classes": ["Fee-on-Transfer or Accounting Mismatch", "Solidity Reentrancy / CEI Violation"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-erc4626-fee-vault",
+      "priority": 1,
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack",
+      "coupled_vuln_class": "Precision Loss or Unfavorable Rounding",
+      "target_tasks": 3,
+      "description": "Share vault with an entry fee, an exit fee, a virtual share offset and strictly directional rounding on deposit and redeem.",
+      "real_world_anchor": "tokenised yield vaults that charge management and exit fees and use a virtual offset so the first depositor cannot set the price",
+      "naive_trap": "shares are minted from a ratio that reads the token balance, and both directions round the same way",
+      "exploit_to_model": "a first depositor mints one share and donates tokens so the next depositor's shares round down to zero, or repeated small round-trips skim value",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "deposit and redeem with a virtual offset",
+          "shape": "2-3 state variables: total shares, virtual offset, fee recipient",
+          "invariants": ["the offset keeps the share price non-zero on an empty vault"],
+          "vuln_classes": ["Vault Share Inflation or First-Depositor Attack"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "fees, offset and pending exits",
+          "shape": "5-6 state variables: total shares, total assets, entry fee, exit fee, accrued fees, virtual offset",
+          "invariants": ["deposit rounds shares down and redeem rounds assets down", "fees accrue without changing the price of an existing share", "a queued exit cannot be priced twice"],
+          "vuln_classes": ["Vault Share Inflation or First-Depositor Attack", "Precision Loss or Unfavorable Rounding"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: empty-vault pricing and directional rounding",
+          "shape": "6+ state variables: shares, assets, fee ledger, exit queue, cap, pause",
+          "invariants": ["a donation cannot move the price of the next share below its deposit", "every conversion rounds in the vault's favour", "the cap is enforced after fees, not before"],
+          "vuln_classes": ["Vault Share Inflation or First-Depositor Attack", "Precision Loss or Unfavorable Rounding"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-lst-withdrawal-queue",
+      "priority": 1,
+      "vuln_class": "DoS via Unbounded Loop or Push Payment",
+      "coupled_vuln_class": "Precision Loss or Unfavorable Rounding",
+      "target_tasks": 3,
+      "description": "Liquid staking receipt token with a first-in-first-out unbonding queue: request an exit, wait for the epoch to settle, then claim at the settled exchange rate.",
+      "real_world_anchor": "liquid staking tokens whose withdrawals clear in epochs at a rate fixed when the epoch settles, with slashing applied to the queued claim",
+      "naive_trap": "the settle step loops over every queued request and pays each claimant as it goes, so one hostile claimant or one long queue blocks settlement",
+      "exploit_to_model": "a claimant that reverts on receipt blocks the whole epoch, or a slashing event moves the rate after a request was already priced",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "queue a request, claim it later",
+          "shape": "2-3 state variables: queued amount, settled rate, claim cursor",
+          "invariants": ["claiming one request cannot depend on another claimant's behaviour"],
+          "vuln_classes": ["DoS via Unbounded Loop or Push Payment"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "epoch settlement with cursor pagination",
+          "shape": "5-6 state variables: request list, head cursor, tail cursor, epoch rate, slashed total, pending claims",
+          "invariants": ["settlement advances a bounded number of entries per call", "a request is priced at the epoch rate that was current when it settled", "a slashed rate cannot be applied retroactively to a claimed request"],
+          "vuln_classes": ["DoS via Unbounded Loop or Push Payment", "Precision Loss or Unfavorable Rounding"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: bounded settlement and rate-at-settlement pricing",
+          "shape": "6+ state variables: request records, epoch bookkeeping, exchange rate, slashing ledger, claim cursor, operator role",
+          "invariants": ["no user action can make settlement cost unbounded", "payout equals request amount scaled by the rate recorded at settlement", "the operator cannot reprice a settled epoch"],
+          "vuln_classes": ["DoS via Unbounded Loop or Push Payment", "Precision Loss or Unfavorable Rounding"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-perp-funding-engine",
+      "priority": 1,
+      "vuln_class": "Price Oracle Manipulation or Staleness",
+      "coupled_vuln_class": "Unsafe Integer Cast or Silent Overflow",
+      "target_tasks": 3,
+      "description": "Isolated-margin perpetual position engine with a funding-rate accumulator, a bounded partial liquidation and a price read from an external feed interface.",
+      "real_world_anchor": "perpetual futures engines where funding accrues per block against an index and liquidation is partial and bounded by a close factor",
+      "naive_trap": "the position is valued at whatever the feed returns, including a stale or zero answer, and the funding accumulator narrows into a smaller integer type",
+      "exploit_to_model": "a stale price lets an underwater position escape liquidation, or a narrowed funding accumulator silently wraps and credits a huge balance",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one position, one funding index",
+          "shape": "2-3 state variables: position size, funding index, collateral",
+          "invariants": ["a price older than the allowed age cannot be used to change a position"],
+          "vuln_classes": ["Price Oracle Manipulation or Staleness"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "funding accumulation across several positions",
+          "shape": "5-6 state variables: funding index, last update timestamp, per-position entry index, collateral, open interest, close factor",
+          "invariants": ["funding is charged exactly once per position update", "liquidation is bounded by the close factor", "a stale or non-positive price blocks every state change that needs it"],
+          "vuln_classes": ["Price Oracle Manipulation or Staleness", "Unsafe Integer Cast or Silent Overflow"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: feed freshness and cast safety",
+          "shape": "6+ state variables: accumulator, per-position bookkeeping, collateral ledger, liquidation cursor, feed registry, pause flag",
+          "invariants": ["no valuation path accepts a stale, zero or negative answer", "every accumulator written to storage fits the type it is stored in", "a partially liquidated position keeps its funding entry point"],
+          "vuln_classes": ["Price Oracle Manipulation or Staleness", "Unsafe Integer Cast or Silent Overflow"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-permit2-bitmap-escrow",
+      "priority": 1,
+      "vuln_class": "Signature Replay or Malleability",
+      "coupled_vuln_class": "Missing or Broken Access Control",
+      "target_tasks": 3,
+      "description": "Escrow settlement that honours an unordered bitmap-nonce approval signed off-chain, with an explicit deadline and per-approver cancellation.",
+      "real_world_anchor": "approval-transfer contracts that let a signer authorise many orders with one signature, using a bitmap of spent nonces instead of a single counter",
+      "naive_trap": "the digest omits the verifying contract and the bitmap bit is set after the transfer, so one approval settles twice and a second deployment accepts the same approval",
+      "exploit_to_model": "the same signed approval is submitted twice before the bit is set, or replayed on another deployment of the same contract",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one approval, one settlement",
+          "shape": "2-3 state variables: one bitmap word, one deadline, token registry",
+          "invariants": ["one approved digest settles exactly once"],
+          "vuln_classes": ["Signature Replay or Malleability"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "unordered nonces, deadlines and cancellation",
+          "shape": "5-6 state variables: bitmap words, deadline per approval, cancelled digests, filled amounts, operator role, token allowlist",
+          "invariants": ["the nonce bit is consumed before value moves", "an approval past its deadline cannot settle", "a cancelled approval cannot settle"],
+          "vuln_classes": ["Signature Replay or Malleability", "Missing or Broken Access Control"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: digest binding and one-shot nonces",
+          "shape": "6+ state variables: bitmaps, deadlines, cancellations, partial fills, allowlist, guardian pause",
+          "invariants": ["the digest binds chain, contract and nonce", "a partial fill cannot be summed past the approved amount", "only the approver may cancel"],
+          "vuln_classes": ["Signature Replay or Malleability", "Missing or Broken Access Control"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-rate-limited-bridge-mint",
+      "priority": 1,
+      "vuln_class": "Missing or Broken Access Control",
+      "coupled_vuln_class": "Fee-on-Transfer or Accounting Mismatch",
+      "target_tasks": 3,
+      "description": "Token bridge leg that mints on the destination chain under a per-epoch rate limit, burns on return, and separates a relayer role from a pause-only guardian role.",
+      "real_world_anchor": "bridge mints that are capped per epoch and where the guardian can only stop transfers, never mint or redirect",
+      "naive_trap": "the epoch counter is credited with the requested amount instead of the minted amount, and the pause role is the same key that mints",
+      "exploit_to_model": "the relayer pauses and un-pauses around the limit, or a mint fee desynchronises the epoch total from the real supply",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one epoch, one cap",
+          "shape": "2-3 state variables: epoch total, epoch start, relayer",
+          "invariants": ["the epoch total can never exceed its cap"],
+          "vuln_classes": ["Missing or Broken Access Control"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "role separation and epoch rollover",
+          "shape": "5-6 state variables: epoch total, epoch start, per-recipient total, burn ledger, relayer role, guardian role",
+          "invariants": ["the guardian cannot mint, configure or redirect", "the epoch total tracks the amount actually minted", "a rollover resets the total without stranding the previous epoch"],
+          "vuln_classes": ["Missing or Broken Access Control", "Fee-on-Transfer or Accounting Mismatch"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: role containment and real-amount accounting",
+          "shape": "6+ state variables: epoch bookkeeping, recipient caps, burn queue, two role tables, supply pointer",
+          "invariants": ["no role can exceed its documented power", "minted totals equal the supply delta in the same call", "a paused bridge cannot be resumed by an unauthorised key"],
+          "vuln_classes": ["Missing or Broken Access Control", "Fee-on-Transfer or Accounting Mismatch"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-restaking-operator-slash",
+      "priority": 2,
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack",
+      "coupled_vuln_class": "Precision Loss or Unfavorable Rounding",
+      "target_tasks": 3,
+      "description": "Restaking pool where delegators hold shares of an operator's stake and a slashing event reduces the stake pro rata across every share holder.",
+      "real_world_anchor": "restaking protocols where delegated stake is shared and a slash is socialised across delegators at the moment it is reported",
+      "naive_trap": "the slash is applied to the aggregate balance while shares were priced against the pre-slash balance, and a first delegator can set the price with a donation",
+      "exploit_to_model": "a delegator exits at the pre-slash share price after the slash is known but before it is applied, or the first delegator inflates the share price",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "delegate and withdraw shares",
+          "shape": "2-3 state variables: total shares, staked total, operator",
+          "invariants": ["a withdrawal pays no more than the share's current value"],
+          "vuln_classes": ["Vault Share Inflation or First-Depositor Attack"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "slash applied across a share ledger",
+          "shape": "5-6 state variables: total shares, staked total, pending slash, delegator shares, operator commission, exit queue",
+          "invariants": ["a reported slash reduces every share before any exit is priced", "commission is taken after the slash, not before", "rounding favours the pool on both entry and exit"],
+          "vuln_classes": ["Vault Share Inflation or First-Depositor Attack", "Precision Loss or Unfavorable Rounding"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: share-price integrity and pro-rata slashing",
+          "shape": "6+ state variables: shares, stake, slash ledger, commission, exit queue, operator registry",
+          "invariants": ["no donation can reprice an existing share", "the sum of delegator claims never exceeds the post-slash stake", "a queued exit is repriced by a slash it has not yet settled"],
+          "vuln_classes": ["Vault Share Inflation or First-Depositor Attack", "Precision Loss or Unfavorable Rounding"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-ve-vote-escrow-lock",
+      "priority": 2,
+      "vuln_class": "Precision Loss or Unfavorable Rounding",
+      "coupled_vuln_class": "Unsafe Integer Cast or Silent Overflow",
+      "target_tasks": 3,
+      "description": "Vote-escrow lock where a deposit decays linearly to zero over its lock term and the resulting weight is checkpointed for later voting.",
+      "real_world_anchor": "vote-escrowed governance tokens whose voting weight decays as the lock approaches its end, read from checkpoints at a past block",
+      "naive_trap": "the decay is computed in whole periods so it either truncates the weight to zero early or overstates it, and the checkpoint stores the weight in a narrower type",
+      "exploit_to_model": "a voter waits for a truncation boundary to double their relative weight, or a narrow checkpoint type wraps and reports a huge weight",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one lock, one decaying weight",
+          "shape": "2-3 state variables: locked amount, unlock time, weight",
+          "invariants": ["the reported weight never exceeds the locked amount"],
+          "vuln_classes": ["Precision Loss or Unfavorable Rounding"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "checkpointed weight across several locks",
+          "shape": "5-6 state variables: per-lock amount, per-lock unlock time, checkpoint list, checkpoint cursor, total weight, delegate map",
+          "invariants": ["a checkpoint read at a past time returns the weight that was true then", "decay never rounds in the voter's favour", "extending a lock updates the checkpoint at the same index"],
+          "vuln_classes": ["Precision Loss or Unfavorable Rounding", "Unsafe Integer Cast or Silent Overflow"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: monotone decay and cast-safe checkpoints",
+          "shape": "6+ state variables: lock table, checkpoints, delegate map, total weight, decay schedule, admin role",
+          "invariants": ["weight is non-increasing between checkpoints", "a stored checkpoint always fits its declared type", "delegation moves weight without creating it"],
+          "vuln_classes": ["Precision Loss or Unfavorable Rounding", "Unsafe Integer Cast or Silent Overflow"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-concentrated-fee-ledger",
+      "priority": 2,
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow",
+      "coupled_vuln_class": "Precision Loss or Unfavorable Rounding",
+      "target_tasks": 3,
+      "description": "Concentrated-liquidity position bookkeeping that tracks a fee-growth-inside accumulator per position and settles fees on modification.",
+      "real_world_anchor": "concentrated liquidity managers that store fee growth in fixed-width accumulators and settle the difference when a position is touched",
+      "naive_trap": "the accumulator is stored in a 128-bit slot without checking the narrowed value, and the owed-fee subtraction is written in an order that wraps for a fresh position",
+      "exploit_to_model": "a position opened after the accumulator wrapped owes a huge fee, or a rounding-order change lets a modifier collect the same fees twice",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one position, one accumulator",
+          "shape": "2-3 state variables: fee growth inside, position fee debt, liquidity",
+          "invariants": ["a manually raised accumulator cannot produce fees for a fresh position"],
+          "vuln_classes": ["Unsafe Integer Cast or Silent Overflow"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "several positions sharing one accumulator",
+          "shape": "5-6 state variables: global accumulator, per-range accumulator, position liquidity, position debt, settled fees, tick cursor",
+          "invariants": ["each position settles the difference since its own debt", "the accumulator never narrows silently", "a position's fees cannot be collected twice"],
+          "vuln_classes": ["Unsafe Integer Cast or Silent Overflow", "Precision Loss or Unfavorable Rounding"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: cast safety and fee conservation",
+          "shape": "6+ state variables: global and per-range accumulators, position table, fee ledger, tick cursor, collector role",
+          "invariants": ["no accumulator write truncates", "sum of settled fees never exceeds the fees added", "rounding always leaves the dust with the pool"],
+          "vuln_classes": ["Unsafe Integer Cast or Silent Overflow", "Precision Loss or Unfavorable Rounding"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-order-intent-filler",
+      "priority": 2,
+      "vuln_class": "Signature Replay or Malleability",
+      "coupled_vuln_class": "Fee-on-Transfer or Accounting Mismatch",
+      "target_tasks": 3,
+      "description": "Swap-intent filler that settles a signed order in partial fills, honouring the order's deadline and paying out only what the input token actually delivered.",
+      "real_world_anchor": "intent-based swap settlement where a solver fills a signed order in pieces and must measure the tokens it really received",
+      "naive_trap": "the fill accumulator is written after the transfer and the payout is computed from the requested amount rather than the received amount",
+      "exploit_to_model": "a partially filled order is filled past its signed amount, or a fee-charging input token lets the filler pay out more than it received",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one order, one fill",
+          "shape": "2-3 state variables: order digest, filled amount, deadline",
+          "invariants": ["an order past its deadline cannot settle"],
+          "vuln_classes": ["Signature Replay or Malleability"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "partial fills against one signed order",
+          "shape": "5-6 state variables: filled per digest, complete flag, deadline, solver bond, token pair, fee ledger",
+          "invariants": ["cumulative fills never exceed the signed amount", "payout is based on the amount received", "an expired order cannot be filled"],
+          "vuln_classes": ["Signature Replay or Malleability", "Fee-on-Transfer or Accounting Mismatch"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: one-shot authorisation and received-amount payouts",
+          "shape": "6+ state variables: digest ledger, fill totals, bonds, token registry, deadline map, fee ledger",
+          "invariants": ["a digest cannot authorise more than it signed", "output never exceeds measured input", "the filler's bond covers a failed settlement"],
+          "vuln_classes": ["Signature Replay or Malleability", "Fee-on-Transfer or Accounting Mismatch"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-bond-curve-launch",
+      "priority": 2,
+      "vuln_class": "Solidity Reentrancy / CEI Violation",
+      "coupled_vuln_class": "Precision Loss or Unfavorable Rounding",
+      "target_tasks": 3,
+      "description": "Bonding-curve token launcher that prices buys and sells along a linear or quadratic curve, sweeps liquidity to a pool at graduation, and lets a buyer pull back an overpayment.",
+      "real_world_anchor": "fair-launch curve sales that graduate into a liquidity pool and refund excess payment from a pull ledger",
+      "naive_trap": "the buy path pays the seller or the referrer before the reserve and supply records are updated, and the curve integral truncates in the buyer's favour",
+      "exploit_to_model": "a buyer contract re-enters buy from its receive hook at the stale reserve price, or repeated tiny buys walk the curve without paying for it",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "a linear curve with one reserve",
+          "shape": "2-3 state variables: curve reserve, supply sold, graduation flag",
+          "invariants": ["reserve and supply move together within one call"],
+          "vuln_classes": ["Solidity Reentrancy / CEI Violation"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "curve, refund ledger and graduation",
+          "shape": "5-6 state variables: reserve, supply sold, refund ledger, graduation threshold, swept liquidity, fee accrual",
+          "invariants": ["state is written before value leaves the contract", "the curve integral never rounds below the quoted price", "graduation sweeps exactly once"],
+          "vuln_classes": ["Solidity Reentrancy / CEI Violation", "Precision Loss or Unfavorable Rounding"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: no mid-call reserve exposure and a monotone curve",
+          "shape": "6+ state variables: reserve, supply, refund ledger, graduation state, fee ledger, admin params",
+          "invariants": ["no external call observes an inconsistent reserve", "price is monotone in supply", "a graduated curve cannot accept another buy"],
+          "vuln_classes": ["Solidity Reentrancy / CEI Violation", "Precision Loss or Unfavorable Rounding"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-stream-payroll-vault",
+      "priority": 2,
+      "vuln_class": "Unchecked External Call or ERC20 Return Value",
+      "coupled_vuln_class": "Precision Loss or Unfavorable Rounding",
+      "target_tasks": 3,
+      "description": "Payroll vault that streams a token salary to an employee over a term with a cliff, and splits the unstreamed remainder pro rata when the employer cancels.",
+      "real_world_anchor": "token-streaming payroll where the employer can cancel and both sides receive their pro-rata share of what has been earned",
+      "naive_trap": "the payout uses a raw transfer whose return value is ignored, and the cancel split truncates so the two shares do not sum to the deposit",
+      "exploit_to_model": "a token whose transfer returns false pays the employee nothing while the vault records a payout, or the cancel split strands dust or overpays a side",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one stream, one term",
+          "shape": "2-3 state variables: deposit, start time, term",
+          "invariants": ["a payout that the token rejects is not recorded as paid"],
+          "vuln_classes": ["Unchecked External Call or ERC20 Return Value"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "cliff, accrual and cancellation split",
+          "shape": "5-6 state variables: deposit, start, cliff, term, withdrawn, cancelled flag",
+          "invariants": ["the two sides of a cancellation sum to the deposit", "nothing is withdrawable before the cliff", "accrual never exceeds the deposit"],
+          "vuln_classes": ["Unchecked External Call or ERC20 Return Value", "Precision Loss or Unfavorable Rounding"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: checked transfers and exact splits",
+          "shape": "6+ state variables: deposit, schedule, withdrawn per side, cancellation state, token registry, employer role",
+          "invariants": ["no internal record advances unless the transfer succeeded", "employee plus employer payouts equal the deposit exactly", "only the employer may cancel, and only once"],
+          "vuln_classes": ["Unchecked External Call or ERC20 Return Value", "Precision Loss or Unfavorable Rounding"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-royalty-split-marketplace",
+      "priority": 2,
+      "vuln_class": "DoS via Unbounded Loop or Push Payment",
+      "coupled_vuln_class": "Solidity Reentrancy / CEI Violation",
+      "target_tasks": 3,
+      "description": "Fixed-price marketplace for a listed token id that records creator royalties in a pull ledger and pays the seller on settlement.",
+      "real_world_anchor": "NFT marketplaces that owe a creator royalty on every sale and must not let one creator's payout block the sale",
+      "naive_trap": "settlement loops over the royalty recipients and pushes each payment inside the sale, and the seller is paid before the listing is cleared",
+      "exploit_to_model": "a royalty recipient that rejects payment blocks every sale of that collection, or the seller re-enters buy from its receive hook",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one listing, one royalty recipient",
+          "shape": "2-3 state variables: listing price, seller, royalty owed",
+          "invariants": ["a failed royalty payout cannot block the sale"],
+          "vuln_classes": ["DoS via Unbounded Loop or Push Payment"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "royalty ledger across recipients",
+          "shape": "5-6 state variables: listings, royalty ledger, seller proceeds, fee, recipient cursor, marketplace owner",
+          "invariants": ["royalties are recorded, not pushed", "the listing is cleared before value moves", "the sum of payouts equals the price"],
+          "vuln_classes": ["DoS via Unbounded Loop or Push Payment", "Solidity Reentrancy / CEI Violation"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: bounded settlement and no re-entrant sale",
+          "shape": "6+ state variables: listing table, royalty ledger, proceeds ledger, fee ledger, recipient registry, pause flag",
+          "invariants": ["settlement cost does not grow with the number of recipients", "a sale cannot be re-entered mid-settlement", "no recipient can be paid twice for one sale"],
+          "vuln_classes": ["DoS via Unbounded Loop or Push Payment", "Solidity Reentrancy / CEI Violation"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-cdp-stability-pool",
+      "priority": 2,
+      "vuln_class": "Price Oracle Manipulation or Staleness",
+      "coupled_vuln_class": "Precision Loss or Unfavorable Rounding",
+      "target_tasks": 3,
+      "description": "Collateralised-debt-position stablecoin pool that absorbs liquidated collateral and distributes the gain pro rata to depositors, with a circuit breaker on a stale feed.",
+      "real_world_anchor": "stability pools that absorb liquidated collateral and socialise the gain, and stop operating when the price feed is stale",
+      "naive_trap": "the gain is distributed against a snapshot that predates the liquidation, and the freshness check only looks at a non-zero answer",
+      "exploit_to_model": "a depositor enters after the liquidation but before the gain is recorded, or the pool keeps liquidating while the feed is stale",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one pool, one price feed",
+          "shape": "2-3 state variables: pool balance, feed answer, breaker flag",
+          "invariants": ["a stale answer stops the operation instead of being used"],
+          "vuln_classes": ["Price Oracle Manipulation or Staleness"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "liquidation gain across depositors",
+          "shape": "5-6 state variables: pool balance, depositor shares, gain ledger, feed timestamp, breaker, liquidation cursor",
+          "invariants": ["a gain is credited to the depositors present when it happened", "the per-share gain rounds in the pool's favour", "the breaker stops deposits as well as liquidations"],
+          "vuln_classes": ["Price Oracle Manipulation or Staleness", "Precision Loss or Unfavorable Rounding"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: feed freshness and gain conservation",
+          "shape": "6+ state variables: pool balance, shares, gains, feed state, breaker, collector, liquidation queue",
+          "invariants": ["no valuation path accepts a stale or zero answer", "distributed gains equal absorbed collateral minus fee", "rounding never creates a claim out of nothing"],
+          "vuln_classes": ["Price Oracle Manipulation or Staleness", "Precision Loss or Unfavorable Rounding"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-proxy-admin-upgrade-gate",
+      "priority": 2,
+      "vuln_class": "Unprotected Initializer or Storage Collision",
+      "coupled_vuln_class": "Missing or Broken Access Control",
+      "target_tasks": 3,
+      "description": "Two-step proxy admin with a versioned reinitialiser: an upgrade is proposed by one role, accepted by another, and the implementation can be initialised exactly once per version.",
+      "real_world_anchor": "proxy admin contracts where an upgrade takes a propose and an accept step, and each implementation version is initialised once",
+      "naive_trap": "the versioned initialiser accepts any version, and the accept step does not check who proposed",
+      "exploit_to_model": "an outsider calls the initialiser on the implementation and takes the admin slot, or an attacker accepts someone else's pending upgrade",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "an initialiser that runs once",
+          "shape": "2-3 state variables: initialised flag, admin, version",
+          "invariants": ["the initialiser cannot run twice, at any version"],
+          "vuln_classes": ["Unprotected Initializer or Storage Collision"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "propose, accept and reinitialise",
+          "shape": "5-6 state variables: admin, pending implementation, proposer, initialised version, upgrade delay, pause flag",
+          "invariants": ["only the proposer or the admin may complete an upgrade", "an initialisation for a past version is refused", "a pending upgrade expires"],
+          "vuln_classes": ["Unprotected Initializer or Storage Collision", "Missing or Broken Access Control"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: once-per-version initialisation and a two-step gate",
+          "shape": "6+ state variables: admin, proposer, pending implementation, version pointer, delay, initialised versions, guardian",
+          "invariants": ["no version can be initialised twice by any caller", "an upgrade only completes through the two recorded steps", "the guardian can pause but not propose"],
+          "vuln_classes": ["Unprotected Initializer or Storage Collision", "Missing or Broken Access Control"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-commit-reveal-sealed-bid",
+      "priority": 2,
+      "vuln_class": "Weak On-Chain Randomness or Timestamp Dependence",
+      "coupled_vuln_class": "DoS via Unbounded Loop or Push Payment",
+      "target_tasks": 3,
+      "description": "Multi-lot sealed-bid auction: commit a hashed bid per lot, reveal it in the reveal window, forfeit the deposit of an unrevealed commitment, and refund losers from a pull ledger.",
+      "real_world_anchor": "sealed-bid auctions that take a deposit with each commitment and refund losing bidders by pulling rather than pushing",
+      "naive_trap": "lot selection or tie-breaking derives from block data in the settling transaction, and refunds are pushed to every losing bidder in a loop",
+      "exploit_to_model": "a settler contract reverts until the tie-break favours it, or one bidder that rejects payment blocks the refunds of the whole lot",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "one lot, commit and reveal",
+          "shape": "2-3 state variables: commitment, deposit, reveal deadline",
+          "invariants": ["a settlement outcome cannot be chosen by the settler"],
+          "vuln_classes": ["Weak On-Chain Randomness or Timestamp Dependence"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "several lots, forfeits and refunds",
+          "shape": "5-6 state variables: per-lot commitments, deposits, revealed bids, forfeit ledger, refund ledger, window state",
+          "invariants": ["the outcome depends only on revealed bids", "an unrevealed commitment is forfeited exactly once", "a refund pull cannot be blocked by another bidder"],
+          "vuln_classes": ["Weak On-Chain Randomness or Timestamp Dependence", "DoS via Unbounded Loop or Push Payment"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: unpredictable settlement and unbounded-refund safety",
+          "shape": "6+ state variables: lot table, commitments, deposits, forfeits, refund ledger, window bookkeeping",
+          "invariants": ["no settlement input is controllable by the party that benefits", "refund processing cost is bounded per call", "the sum of refunds equals the deposits held"],
+          "vuln_classes": ["Weak On-Chain Randomness or Timestamp Dependence", "DoS via Unbounded Loop or Push Payment"]
+        }
+      ]
+    },
+    {
+      "archetype_id": "trw-flash-mint-settlement",
+      "priority": 1,
+      "vuln_class": "Unchecked External Call or ERC20 Return Value",
+      "coupled_vuln_class": "Solidity Reentrancy / CEI Violation",
+      "target_tasks": 3,
+      "description": "Flash-mint facility that lends a token within one transaction, calls the borrower's callback, and requires the balance plus a fee to be back before returning.",
+      "real_world_anchor": "flash-mint lenders that hand out an unminted amount for one transaction and require repayment plus a fee in the same callback",
+      "naive_trap": "the fee check compares a remembered balance rather than the balance at return, and the mint happens before the callback state is set",
+      "exploit_to_model": "a borrower repays with a token that returns false, or re-enters the mint from the callback with the stale repay accounting",
+      "tiers": [
+        {
+          "tier": 1,
+          "suffix": "t01",
+          "title": "mint, call back, require repayment",
+          "shape": "2-3 state variables: pool balance, fee, borrower callback target",
+          "invariants": ["the pool's balance after the callback covers amount plus fee"],
+          "vuln_classes": ["Unchecked External Call or ERC20 Return Value"]
+        },
+        {
+          "tier": 2,
+          "suffix": "t02",
+          "title": "fee accrual and nested borrower state",
+          "shape": "5-6 state variables: pool balance, accrued fees, active loan record, borrower cursor, return-magic registry, pause",
+          "invariants": ["the fee is measured on the balance delta, not on a remembered number", "a loan record is written before the callback", "return magic is verified, not assumed"],
+          "vuln_classes": ["Unchecked External Call or ERC20 Return Value", "Solidity Reentrancy / CEI Violation"]
+        },
+        {
+          "tier": 3,
+          "suffix": "t03",
+          "title": "two invariants: measured repayment and callback ordering",
+          "shape": "6+ state variables: balance baseline, fee ledger, loan records, magic registry, pause, treasury",
+          "invariants": ["repayment is proven by the balance, never by the borrower's claim", "no mint can start while another loan is open", "a fee cannot be paid out of the principal"],
+          "vuln_classes": ["Unchecked External Call or ERC20 Return Value", "Solidity Reentrancy / CEI Violation"]
+        }
+      ]
+    }
+  ]
+}

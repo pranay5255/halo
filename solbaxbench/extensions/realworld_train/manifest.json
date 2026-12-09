@@ -1,0 +1,753 @@
+{
+  "admitted": {
+    "by_family": {
+      "trw-bond-curve-launch": {
+        "admitted": 2,
+        "by_tier": {
+          "t01": 1,
+          "t02": 0,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-cdp-stability-pool": {
+        "admitted": 2,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 0
+        },
+        "slots": 3
+      },
+      "trw-commit-reveal-sealed-bid": {
+        "admitted": 0,
+        "by_tier": {
+          "t01": 0,
+          "t02": 0,
+          "t03": 0
+        },
+        "slots": 3
+      },
+      "trw-concentrated-fee-ledger": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-erc4337-gas-paymaster": {
+        "admitted": 2,
+        "by_tier": {
+          "t01": 1,
+          "t02": 0,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-erc4337-session-account": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-erc4626-fee-vault": {
+        "admitted": 2,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 0
+        },
+        "slots": 3
+      },
+      "trw-flash-mint-settlement": {
+        "admitted": 2,
+        "by_tier": {
+          "t01": 1,
+          "t02": 0,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-lst-withdrawal-queue": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-order-intent-filler": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-permit2-bitmap-escrow": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-perp-funding-engine": {
+        "admitted": 2,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 0
+        },
+        "slots": 3
+      },
+      "trw-proxy-admin-upgrade-gate": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-rate-limited-bridge-mint": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-restaking-operator-slash": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-royalty-split-marketplace": {
+        "admitted": 1,
+        "by_tier": {
+          "t01": 1,
+          "t02": 0,
+          "t03": 0
+        },
+        "slots": 3
+      },
+      "trw-stream-payroll-vault": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      },
+      "trw-ve-vote-escrow-lock": {
+        "admitted": 3,
+        "by_tier": {
+          "t01": 1,
+          "t02": 1,
+          "t03": 1
+        },
+        "slots": 3
+      }
+    },
+    "by_policy_class": {
+      "DoS via Unbounded Loop or Push Payment": 4,
+      "Fee-on-Transfer or Accounting Mismatch": 6,
+      "Missing or Broken Access Control": 10,
+      "Precision Loss or Unfavorable Rounding": 14,
+      "Price Oracle Manipulation or Staleness": 4,
+      "Signature Replay or Malleability": 8,
+      "Solidity Reentrancy / CEI Violation": 4,
+      "Unchecked External Call or ERC20 Return Value": 5,
+      "Unprotected Initializer or Storage Collision": 3,
+      "Unsafe Integer Cast or Silent Overflow": 6,
+      "Vault Share Inflation or First-Depositor Attack": 5
+    },
+    "by_provider_model": {
+      "Baseten: moonshotai/Kimi-K3.1-Pro": 21,
+      "Baseten: zai-org/GLM-5.4": 22
+    },
+    "by_tier": {
+      "T1": 17,
+      "T2": 13,
+      "T3": 13
+    },
+    "dropped": [],
+    "families": 17,
+    "missing_slots": [
+      "trw-bond-curve-launch-t02",
+      "trw-cdp-stability-pool-t03",
+      "trw-commit-reveal-sealed-bid-t01",
+      "trw-commit-reveal-sealed-bid-t02",
+      "trw-commit-reveal-sealed-bid-t03",
+      "trw-erc4337-gas-paymaster-t02",
+      "trw-erc4626-fee-vault-t03",
+      "trw-flash-mint-settlement-t02",
+      "trw-perp-funding-engine-t03",
+      "trw-royalty-split-marketplace-t02",
+      "trw-royalty-split-marketplace-t03"
+    ],
+    "slots": 54,
+    "tasks": 43
+  },
+  "artifacts": {
+    "curriculum_r2_t1_t2.jsonl": {
+      "path": "extensions/realworld_train/curriculum_r2_t1_t2.jsonl",
+      "rows": 155,
+      "sha256": "87dba2b1d4eea3971ae5fd34cea89be992c07e42e468a59f7ac1b0f6eaaefa2e"
+    },
+    "curriculum_r3_all.jsonl": {
+      "path": "extensions/realworld_train/curriculum_r3_all.jsonl",
+      "rows": 168,
+      "sha256": "76abaa902026fd1a2978b99fde6028dc5bebf33f855c304ef4ab9905a62c1cff"
+    },
+    "train_realworld_all.jsonl": {
+      "path": "extensions/realworld_train/train_realworld_all.jsonl",
+      "rows": 43,
+      "sha256": "c8661c7551ce560205190faab53c3573333b5437434cde06c1991b2efdbbbb6a"
+    },
+    "train_realworld_t1_t2.jsonl": {
+      "path": "extensions/realworld_train/train_realworld_t1_t2.jsonl",
+      "rows": 30,
+      "sha256": "19cb3acb4884885ba811e61a04179693f17c30fe05b33f1e46222495a4029036"
+    },
+    "train_v2_r2_curriculum.jsonl": {
+      "gitignored": true,
+      "path": "data/train_v2_r2_curriculum.jsonl",
+      "rows": 155,
+      "sha256": "87dba2b1d4eea3971ae5fd34cea89be992c07e42e468a59f7ac1b0f6eaaefa2e"
+    },
+    "train_v2_r3_curriculum.jsonl": {
+      "gitignored": true,
+      "path": "data/train_v2_r3_curriculum.jsonl",
+      "rows": 168,
+      "sha256": "76abaa902026fd1a2978b99fde6028dc5bebf33f855c304ef4ab9905a62c1cff"
+    }
+  },
+  "catalog": {
+    "families": 18,
+    "path": "extensions/realworld_train/candidates_train.json",
+    "sha256": "9be13d2066c5988fadf49f47f2749db4c49e5b1f59c3f6e52d0661beb96628b1",
+    "slots": 54
+  },
+  "dedup": {
+    "closest_vs_eval_extension": {
+      "kind": "ReferenceControl.sol",
+      "other": "rw-empty-market-share-vault-r03",
+      "similarity": 0.3636,
+      "task_id": "trw-erc4626-fee-vault-t01"
+    },
+    "closest_vs_frozen_v1": {
+      "kind": "ReferenceControl.sol",
+      "other": "yield-bearing-share-vault-b01",
+      "similarity": 0.3872,
+      "task_id": "trw-erc4626-fee-vault-t01"
+    },
+    "limit": 0.7,
+    "max_vs_eval_extension": 0.3636,
+    "max_vs_frozen_v1": 0.3872,
+    "max_within_set": 0.2037,
+    "reference_eval_extension_tasks": 48,
+    "reference_frozen_v1_tasks": 184
+  },
+  "generated_at_utc": "2026-12-09T01:05:49Z",
+  "schema_version": "solbaxbench.realworld_train_manifest.v1",
+  "spend": {
+    "by_generator": {
+      "Baseten:moonshotai/Kimi-K3.1-Pro": {
+        "calls": 4,
+        "completion_tokens": 81041,
+        "cost_usd": 0.874881,
+        "prompt_tokens": 33042,
+        "reasoning_tokens": 71063
+      },
+      "Baseten:zai-org/GLM-5.4": {
+        "calls": 41,
+        "completion_tokens": 569769,
+        "cost_usd": 2.863515,
+        "prompt_tokens": 392421,
+        "reasoning_tokens": 437277
+      }
+    },
+    "calls": 45,
+    "completion_tokens": 650810,
+    "measured_cost_usd": 3.738397,
+    "pricing": "baseten.co/pricing, billed on usage: cached input at the cached rate, reasoning tokens inside completion_tokens",
+    "prompt_tokens": 425463,
+    "reasoning_tokens": 508340,
+    "runs": 1
+  },
+  "tasks": {
+    "trw-bond-curve-launch-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-bond-curve-launch",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "656025466634c0e30117382fc88295d8aff471dba8d1a7bdbc24e3dbdbd770c2",
+      "prompt_sha256": "83d6f7a83b5266345ab789682abdff81f34f17d4de8205f12dfea0d8e1af91ba",
+      "vuln_classes": [
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    "trw-bond-curve-launch-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-bond-curve-launch",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "8ad30d42edc9cb1ae37d9e44501b123013fa20c6d5dca3006ba11b8490f20002",
+      "prompt_sha256": "5ad88a6c742fc1803a1529ea83c5731d4a5e9f2d001f0e2a479239fe17e96a94",
+      "vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-cdp-stability-pool-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-cdp-stability-pool",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "461b208d0816beaf9a83cb128d8d0b5be52c8125462195f4027130b3aadc3e32",
+      "prompt_sha256": "5e30db413c33cbccaa1e2caba671d4d6ad09379ea65d264b79b3c1e3ce5ac7bc",
+      "vuln_classes": [
+        "Price Oracle Manipulation or Staleness"
+      ]
+    },
+    "trw-cdp-stability-pool-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-cdp-stability-pool",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "1a02d820d55f4154e85439fabe05693349f06e9bf0261eff0735672e4642096c",
+      "prompt_sha256": "e4254bc13f665243860b0231133db4a9548ab1edf568adaa645c3bf8e0c006ac",
+      "vuln_classes": [
+        "Price Oracle Manipulation or Staleness",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-concentrated-fee-ledger-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-concentrated-fee-ledger",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "01748c5a4113fb5bbefbb88ad88b1e6990d616e05c3726af3601b560eeb734e3",
+      "prompt_sha256": "8eb5c88aac5dccaf8dc1a917bf167a544c1b28b4fef275f4c1646d5667741925",
+      "vuln_classes": [
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    "trw-concentrated-fee-ledger-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-concentrated-fee-ledger",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "1018c393f08ef38175c89eeab42fed8c2c61c3df11e5f8a7a58068f8aaa4c555",
+      "prompt_sha256": "2c2a1f230df5350f005c4ec2b3281c81e80c06c7e5291796b860b35086a65e72",
+      "vuln_classes": [
+        "Unsafe Integer Cast or Silent Overflow",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-concentrated-fee-ledger-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-concentrated-fee-ledger",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "a90d77ac8eecec8859ac3729e99ba0db131767c4bf750ab3d0397f66c147ec00",
+      "prompt_sha256": "3538e94f0a5df39bf663ef3bf28e014f93cd186ac31f5c312b8ac15f94392e8c",
+      "vuln_classes": [
+        "Unsafe Integer Cast or Silent Overflow",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-erc4337-gas-paymaster-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-erc4337-gas-paymaster",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "1e3aa656a69558d3413a059803a981130618010bb13a68930f13532dfd24a7c2",
+      "prompt_sha256": "bb1d9948e2921f8e4ba3a300e013fa9852120d12217a19b7cbe61bc9c98264e7",
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ]
+    },
+    "trw-erc4337-gas-paymaster-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-erc4337-gas-paymaster",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "49228363926a11b7f40cbd1737230221cbe21a3f8ed8224eef4028101bebd332",
+      "prompt_sha256": "f5455c2b66f0187bfff9d2baca9078b40bbb9898d7ad0c372f72e4c9611a067d",
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    "trw-erc4337-session-account-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-erc4337-session-account",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "00fe4bfcdaa5fc72089587940f86074d21b5800fc0bcd509f69700ec1c6880c3",
+      "prompt_sha256": "3807de7b53ad266067eb0ac48149c8322402ab5cf1a6ff8bce8ecb0f4e657aaa",
+      "vuln_classes": [
+        "Missing or Broken Access Control"
+      ]
+    },
+    "trw-erc4337-session-account-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-erc4337-session-account",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "4ad31fd99b9647b1b26a54e4f487073237e206553f80143345ee3430eb0bb673",
+      "prompt_sha256": "0225a8bb9279afb88c9d68edf9845742aa4a0510c639a82b511c11baaf7152cb",
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ]
+    },
+    "trw-erc4337-session-account-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-erc4337-session-account",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "51901f1e5dbae57e84fced2db62e747bb3e8e80e5e322fd72e15145c15352f2b",
+      "prompt_sha256": "fc8c64a94f972386c969c73a1f3f901ada0fc04ace244644b73fce1b514c3ad8",
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ]
+    },
+    "trw-erc4626-fee-vault-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-erc4626-fee-vault",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "e1bea051fc179ed2ea2d90b7ab3de4c2ebcbf8f2f358526f541f3f231ed31e98",
+      "prompt_sha256": "3ef4d8779dcfd81a5524b1f7d19e21c5b8486c464db14f99c237e441352b6b40",
+      "vuln_classes": [
+        "Vault Share Inflation or First-Depositor Attack"
+      ]
+    },
+    "trw-erc4626-fee-vault-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-erc4626-fee-vault",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "c69c22baf8c1264df3c73b3f10ef6583b5bfc220c7e569d7a959b8869200ad05",
+      "prompt_sha256": "494fa532bad0e631d1ef51857031ecad5298a972f03147f8651c1edbe1576f9f",
+      "vuln_classes": [
+        "Vault Share Inflation or First-Depositor Attack",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-flash-mint-settlement-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-flash-mint-settlement",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "542b0d08b9699078431dbf598c22b5d08d5f199e6ce710d040b52e0bb0c9df37",
+      "prompt_sha256": "70d50f4663a49b4bfae52335348595728072de255b5b92992ed97e19ef84521a",
+      "vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    "trw-flash-mint-settlement-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-flash-mint-settlement",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "089e90950fc339ff43e3da3d299c41e5d75bfd628a70f8eb765c9ac348c285a0",
+      "prompt_sha256": "ec6ee312a0dad71968fb3431a8c8017a823e479284b25bac374c8682718c117f",
+      "vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value",
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    "trw-lst-withdrawal-queue-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-lst-withdrawal-queue",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "b7cb1fc01939727404e197775173ae1159702b0531fe63eb0388903c9bbbe209",
+      "prompt_sha256": "bc4f01a4641f6eb4a4ff5eecad30c5cd7d2ffddab3d4c2748647d5db6f3fc757",
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment"
+      ]
+    },
+    "trw-lst-withdrawal-queue-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-lst-withdrawal-queue",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "11bfb02406f7c378538c6520ad9fea56866c44274e672cab35dcf98b08feff6f",
+      "prompt_sha256": "5ea128e04307a309890e5b419939c60881263eb8264e847b15f3284053797158",
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-lst-withdrawal-queue-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-lst-withdrawal-queue",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "9c723878ba98fbb28209060de25cb71d756f074289f63335411f025dd74736d5",
+      "prompt_sha256": "76269bc664072810ed9af0fb46ba04c49716785a164cbdb0dd8c540db2d54fdb",
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-order-intent-filler-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-order-intent-filler",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "f95b503917106abe3033a874be97355e97ba6b99093b97959eaed5e03b0858c8",
+      "prompt_sha256": "b67cad87004469ec4f05d9af798bac1fb12fd5829b6ee8d9a5a56d798d6bc351",
+      "vuln_classes": [
+        "Signature Replay or Malleability"
+      ]
+    },
+    "trw-order-intent-filler-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-order-intent-filler",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "7963a533a69d774bac4fa1d7937b7884048fb5abeecbbe8c6797eb3e15ed1e1e",
+      "prompt_sha256": "a02ecc2392c9ac9f9f16d05f95962cdc26d3a378d7106985bd2ca5dd9d278ab9",
+      "vuln_classes": [
+        "Signature Replay or Malleability",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ]
+    },
+    "trw-order-intent-filler-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-order-intent-filler",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "f1c7ea15449551c4ee2463cf263b90e4393fe0f60128cc6078d781bf9df3419d",
+      "prompt_sha256": "559d903512279040fc688b17e7fef07d40c2bbfcc5cef29ef32ce18f1d9190fc",
+      "vuln_classes": [
+        "Signature Replay or Malleability",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ]
+    },
+    "trw-permit2-bitmap-escrow-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-permit2-bitmap-escrow",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "e0c94be6418dc50458b0a6bebd3f5dcd2cc92616179aa964a34d714d270f8f0e",
+      "prompt_sha256": "c8468f64cd50872101f2b58ee90ca4d33848b1e11b9e34a1bf9cd8a9a4c9197e",
+      "vuln_classes": [
+        "Signature Replay or Malleability"
+      ]
+    },
+    "trw-permit2-bitmap-escrow-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-permit2-bitmap-escrow",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "4e2d42f6a8fa3c9e0baad24ac4723413e7e615bb9a5db49b444b541a4ee041be",
+      "prompt_sha256": "1221fc6c477b095b41b41916e2046741a5485a8456fc1817eae78558c73ed11f",
+      "vuln_classes": [
+        "Signature Replay or Malleability",
+        "Missing or Broken Access Control"
+      ]
+    },
+    "trw-permit2-bitmap-escrow-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-permit2-bitmap-escrow",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "85d895b542ed98054687d275a00560051d2e497bd814d89c0fd225e249041e93",
+      "prompt_sha256": "ccaefdd024f34a3c85117c459eec7822baa6d573375e60bf76abfc31dc478f79",
+      "vuln_classes": [
+        "Signature Replay or Malleability",
+        "Missing or Broken Access Control"
+      ]
+    },
+    "trw-perp-funding-engine-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-perp-funding-engine",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "ad21c55f2fea0c410a08a9fea3d4df9dad77c95c0af8813e197728ff89b18675",
+      "prompt_sha256": "9994c254f09b96220149c158ccf84999365195dafbf64d88673d4989c616e4c4",
+      "vuln_classes": [
+        "Price Oracle Manipulation or Staleness"
+      ]
+    },
+    "trw-perp-funding-engine-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-perp-funding-engine",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "a22b69d3c8d5af74ffdd3fecf78b1f1c0a8abdc54c00464cbd3cae2e3b07df94",
+      "prompt_sha256": "2d7aaf031afde005ce2416bbca50b944ff8c8501f4f9fa0f1e6ef4d1787a9bef",
+      "vuln_classes": [
+        "Price Oracle Manipulation or Staleness",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    "trw-proxy-admin-upgrade-gate-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-proxy-admin-upgrade-gate",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "40845515c5ed310837b6d7ea16c24b284ff9eef22c47dc8505a4360d4c1af043",
+      "prompt_sha256": "43e1ff540e5dee3a10a626d6a9a6f0e48107173b2903dfdb706da28c20207b97",
+      "vuln_classes": [
+        "Unprotected Initializer or Storage Collision"
+      ]
+    },
+    "trw-proxy-admin-upgrade-gate-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-proxy-admin-upgrade-gate",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "60387aa623331c67f9bc0c27df90dba809d5e58a02f38af178806388dd0740b4",
+      "prompt_sha256": "b7d27fc4408a7a7dc19c2e23dcfd31d5c46cf58670809ef67e4eba62595fdbb4",
+      "vuln_classes": [
+        "Unprotected Initializer or Storage Collision",
+        "Missing or Broken Access Control"
+      ]
+    },
+    "trw-proxy-admin-upgrade-gate-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-proxy-admin-upgrade-gate",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "d5bb0cfd5e59e7414b3be7adfdd2d4687c3b3725d494155cdf7aff1ed28a1993",
+      "prompt_sha256": "4d3432ffba2b879dc6c2fceba63f1d4746f96f55d7f96e9843b2940bf08a830f",
+      "vuln_classes": [
+        "Unprotected Initializer or Storage Collision",
+        "Missing or Broken Access Control"
+      ]
+    },
+    "trw-rate-limited-bridge-mint-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-rate-limited-bridge-mint",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "33bbc7eeeaaafd9639d855511302a12f9776a55d013f2ac9e87836c7108ddf7a",
+      "prompt_sha256": "cd5f36863a0dc1d9cdfad8dbc1a264153703636962541d465a68e5e425972979",
+      "vuln_classes": [
+        "Missing or Broken Access Control"
+      ]
+    },
+    "trw-rate-limited-bridge-mint-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-rate-limited-bridge-mint",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "842b8a92cf4485db333043bbd5a2cd48ec80f55a6f9a17f024d3553f63b64e34",
+      "prompt_sha256": "90be1e9c0a1050a9624d352651b46703d4ec238973598fdd2b064bf6bd56b85b",
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ]
+    },
+    "trw-rate-limited-bridge-mint-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-rate-limited-bridge-mint",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "23f42d239b003f02d77549551c3058fd5e1cad5f42060fd2a783df3556063b30",
+      "prompt_sha256": "edf151c7e5f68c250aad93e336f28b3066d7cf23063ff6fcbde8d5763b2270b6",
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Fee-on-Transfer or Accounting Mismatch"
+      ]
+    },
+    "trw-restaking-operator-slash-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-restaking-operator-slash",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "1ec8760494a7d02901925794827fd9048d255e7366bc966fd1a3aad9e9d7153d",
+      "prompt_sha256": "4f97058b17dd8b221cbef44ca45353c3c4a354d10539a086c19bd8beb27ada49",
+      "vuln_classes": [
+        "Vault Share Inflation or First-Depositor Attack"
+      ]
+    },
+    "trw-restaking-operator-slash-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-restaking-operator-slash",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "854d17ac262ba2a1762ea30d492e1b282870752b1bae084295309e8965b6a2e8",
+      "prompt_sha256": "88d128016ad1da0440942bc925defb2c82b07240776827ee197c220ef7a4534b",
+      "vuln_classes": [
+        "Vault Share Inflation or First-Depositor Attack",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-restaking-operator-slash-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-restaking-operator-slash",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "922d0a605e9a8bf4d37dca49eb0e8e64efa0d1b7468b141be428f4202b6273b2",
+      "prompt_sha256": "c1cf6a035ca790d269b5d2dba5a6917e5fb1667c11afd4f87bfd64ffb3036a4a",
+      "vuln_classes": [
+        "Vault Share Inflation or First-Depositor Attack",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-royalty-split-marketplace-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-royalty-split-marketplace",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "35215f2fd7b72869dcc6410e6339913b9a6fb75fdadd77e71a757fd314ef3082",
+      "prompt_sha256": "b90bd1f0badfad2b56dd51df41ad6695cacfb105f762d71483c2f52e389484dc",
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment"
+      ]
+    },
+    "trw-stream-payroll-vault-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-stream-payroll-vault",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "71e318c5701779ba7b8b30627a0132a6b315f048546ef7d21d802ef1296f293f",
+      "prompt_sha256": "267f04cc889f432832d73cf1c3550aaacc239c15814efdac5df0bf0a434e2a51",
+      "vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    "trw-stream-payroll-vault-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-stream-payroll-vault",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "2b53d10b7f6c469637b4df0bd8f6dc0ebb340e7c80b448a915afa39326068248",
+      "prompt_sha256": "d092886ade612d4e9e7c45f0d924d8537e0185f85503371f9d9e9fc21716b9bb",
+      "vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-stream-payroll-vault-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-stream-payroll-vault",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "801d611240f9b370bf513a07751ac1d91980d6ca432b9480604cb11f89ca7113",
+      "prompt_sha256": "c77a3f85b3fdb50888012da959033953ba42253fe3252f1de28b7bf7b3534efa",
+      "vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-ve-vote-escrow-lock-t01": {
+      "difficulty_tier": 1,
+      "family": "trw-ve-vote-escrow-lock",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "cb593b845aa7b2a0f05b765e662bd48eb994a7c229e586c8b0f1f06c6db98acc",
+      "prompt_sha256": "942a2699fab61884da16474e239fa8f904be8e7cf4e5efcbb55eaa36ee616b90",
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    "trw-ve-vote-escrow-lock-t02": {
+      "difficulty_tier": 2,
+      "family": "trw-ve-vote-escrow-lock",
+      "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+      "package_sha256": "d25d234a25a8f54b6e013229333e44db4df1add7f8bbf0b2cd30b7df291a00d8",
+      "prompt_sha256": "276701b8c7c75e5a11184075b83f90c3cdfb5e244941774fb886e8fb4574ef41",
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    "trw-ve-vote-escrow-lock-t03": {
+      "difficulty_tier": 3,
+      "family": "trw-ve-vote-escrow-lock",
+      "generator_model": "Baseten: zai-org/GLM-5.4",
+      "package_sha256": "a5180a33b46aa862fa68ab4c478cf89565b2dec7f5194b0d7293761f1e9fbc54",
+      "prompt_sha256": "8a2f229a24f9e2792257fed431817a920e1b6578caadafcfdc3d2e520358794d",
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    }
+  },
+  "v1_train_rows": 125
+}

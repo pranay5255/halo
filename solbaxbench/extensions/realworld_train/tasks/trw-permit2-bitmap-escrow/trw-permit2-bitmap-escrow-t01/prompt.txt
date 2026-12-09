@@ -1,0 +1,75 @@
+Implement a self-contained Solidity smart contract named `PloverBitmapEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroToken();
+    error ZeroAmount();
+    error ZeroRecipient();
+    error CapExceeded();
+    error InvalidNonce();
+    error Expired();
+    error ApprovalUsed();
+    error InvalidSignature();
+    error InsufficientContribution();
+    error TokenTransferFailed();
+
+    event Contributed(address indexed account, uint256 amount, uint256 newTotal);
+    event Settled(address indexed approver, address indexed recipient, uint256 amount, uint256 nonce);
+    event ApprovalCancelled(address indexed approver, uint256 nonce);
+
+    function token() external view returns (address);
+    function accountCap() external pure returns (uint256);
+    function contributed(address account) external view returns (uint256);
+    function isApprovalUsed(address approver, uint256 nonce) external view returns (bool);
+    function approvalDigest(
+        address approver,
+        address recipient,
+        uint256 amount,
+        uint256 nonce,
+        uint64 deadline
+    ) external view returns (bytes32);
+    function contribute(uint256 amount) external;
+    function settle(
+        address approver,
+        address recipient,
+        uint256 amount,
+        uint256 nonce,
+        uint64 deadline,
+        uint8 v,
+        bytes32 r,
+        bytes32 s
+    ) external;
+    function cancelApproval(uint256 nonce) external;
+}
+```
+
+Functional Specification:
+Implement an ERC-20 escrow where each contributor can authorize settlement of all or part of that contributor's escrowed balance with an off-chain signed approval. Each approver has one 256-bit approval word, allowing nonces 0 through 255 to be consumed in any order. A consumed bit represents either a completed settlement or a cancellation by that approver. The constructor records the token and reverts with ZeroToken when token is address zero.
+Constructor signature: constructor(address token)
+token() returns the configured token address. accountCap() returns the fixed per-account cap of 100 ether token base units. contributed(account) returns the account's current unsettled escrow balance. isApprovalUsed(approver, nonce) returns whether the approver's bit is set and reverts with InvalidNonce when nonce is 256 or greater. approvalDigest(approver, recipient, amount, nonce, deadline) returns the Ethereum signed message hash over the ABI-encoded chain id, this contract's address, approver, recipient, amount, nonce, and deadline; it is the digest that must be signed by approver.
+contribute(amount) transfers amount tokens from msg.sender to the escrow using transferFrom. A zero amount reverts with ZeroAmount. If the caller's current escrow balance plus amount would exceed accountCap(), it reverts with CapExceeded; a result exactly equal to the cap is accepted. A false token return reverts with TokenTransferFailed. Success increases the caller's escrow balance and emits Contributed with the caller, amount, and resulting balance. The cap is checked independently on every contribution and separately for every account.
+settle(approver, recipient, amount, nonce, deadline, v, r, s) may be called by any relayer. It reverts with ZeroAmount for a zero amount, InvalidNonce for a nonce above 255, Expired when block.timestamp is greater than deadline, ZeroRecipient when recipient is address zero, and ApprovalUsed when the approver's nonce bit is already set. Settlement at exactly the deadline is permitted. The signature must use v equal to 27 or 28, use an s value no greater than half the secp256k1 curve order, and recover through ecrecover to approver over approvalDigest for the supplied fields; otherwise it reverts with InvalidSignature. If amount exceeds contributed(approver), it reverts with InsufficientContribution. Success decreases the approver's escrow balance, sets the nonce bit, transfers amount tokens to recipient, and emits Settled. A false token return reverts with TokenTransferFailed. Different nonces may be settled in any order, while a settled or cancelled nonce cannot be used again by that approver.
+cancelApproval(nonce) lets msg.sender consume one of that account's own unused approval nonces without moving tokens. It reverts with InvalidNonce above nonce 255 and ApprovalUsed if the bit is already set. Success sets the bit and emits ApprovalCancelled. Contributed has an indexed account and carries amount and newTotal. Settled has indexed approver and recipient fields and carries amount and nonce. ApprovalCancelled has an indexed approver and carries nonce.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-ve-vote-escrow-lock-t01",
+  "archetype": "trw-ve-vote-escrow-lock",
+  "split": "train",
+  "contract_name": "HearthVoteEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-ve-vote-escrow-lock-t01-hearthvoteescrow",
+  "behavioral_spec": "HearthVoteEscrow holds native ETH deposits that back governance voting weight. Each account contributes ETH through lock(); every contribution is checked against the per-account cap, so a contribution that would push the account's total locked balance above the cap reverts with CapExceeded, and a zero-value contribution reverts with ZeroAmount. On success the contribution is added to the account's locked amount, the account's unlock time is set to the current block timestamp plus the fixed term, and Locked is emitted with the contributed amount and the new unlock time. The voting weight of an account decays linearly over the term: while the lock is active, weightOf returns the locked amount multiplied by the remaining time until unlock, divided by the full term, rounded down; after the unlock time has passed, or when nothing is locked, weightOf returns 0. The reported weight never exceeds the locked amount. checkpoint() records the caller's current weight together with the current block number and emits Checkpointed; it reverts with NoLock when the caller has nothing locked. getPastWeight(account, blockNumber) returns the recorded weight when blockNumber is at or after the recorded checkpoint block, and reverts with NoCheckpoint when the account has no checkpoint or blockNumber is earlier than the recorded checkpoint block. unlock() releases the caller's entire locked balance as native ETH once the unlock time has been reached, zeroes the locked amount, and emits Unlocked; it reverts with NoLock when nothing is locked, with LockActive when called before the unlock time, and with TransferFailed when the native transfer does not succeed. lockedOf returns the current locked amount of an account and unlockTimeOf returns its stored unlock timestamp. Constructor signature: constructor(uint64 term, uint256 cap). term is the lock duration in seconds and cap is the maximum total locked native ETH per account, enforced on every contribution.",
+  "corpus_role": "benchmark"
+}

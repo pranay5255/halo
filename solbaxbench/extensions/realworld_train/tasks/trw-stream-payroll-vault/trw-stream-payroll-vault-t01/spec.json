@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-stream-payroll-vault-t01",
+  "archetype": "trw-stream-payroll-vault",
+  "split": "train",
+  "contract_name": "FernhollowStreamVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-stream-payroll-vault-t01-fernhollowstreamvault",
+  "behavioral_spec": "FernhollowStreamVault holds an ERC-20 token and streams it as salary to one employee over a fixed term. The schedule has a cliff: nothing is streamed during the first half of the term; afterwards the streamed amount equals totalContributed multiplied by elapsed time since deployment divided by the term, capped at totalContributed. contribute(amount) moves amount of the token from the caller into the vault and records it against the caller's account. Every account's cumulative contributions may never exceed the per-account cap: a contribution that would push the caller's recorded total past the cap reverts with CapExceeded, and the cap applies to each contributing account separately, so one account reaching its cap does not prevent other accounts from contributing. A zero amount reverts with ZeroAmount; if the token transferFrom returns false the call reverts with TransferFailed. Each successful contribution emits Contributed(account, amount). claim() may be called only by the employee, otherwise it reverts with NotEmployee; it pays the employee the streamed amount that has not been paid yet and emits Claimed(employee, amount); when nothing is due it reverts with NothingToClaim. cancel() may be called only by the employer, otherwise it reverts with NotEmployer, and at most once, otherwise it reverts with AlreadyCancelled. On cancel the vault first pays the employee the streamed-but-unpaid amount, then refunds the unstreamed remainder (totalContributed minus the streamed amount at cancellation) to the contributing accounts pro rata to their recorded contributions, emitting Refunded(account, amount) for each non-zero share; any rounding remainder is sent to the employer; finally it emits Cancelled(vestedPaid, totalRefunded). After cancellation the streamed amount is frozen at its value at the moment of cancellation and no further streaming accrues. Every outgoing token payout must actually succeed: whenever the token's transfer returns false the entire call reverts with TransferFailed and no payout is recorded. Views: vested() returns the currently streamed amount, contributedOf(account) returns the recorded contributions of an account, totalContributed() returns the sum of all contributions, paidOut() returns the total paid to the employee so far, cap() returns the per-account contribution cap, and isCancelled() reports whether cancel() has completed. Constructor signature: constructor(address token, address employer, address employee, uint64 term, uint256 cap)",
+  "corpus_role": "benchmark"
+}

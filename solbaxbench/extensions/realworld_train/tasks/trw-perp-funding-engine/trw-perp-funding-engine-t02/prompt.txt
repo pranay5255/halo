@@ -1,0 +1,132 @@
+Implement a self-contained Solidity smart contract named `SableFathomFundingEngine` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IPerpPriceFeed {
+    function latestRoundData()
+        external
+        view
+        returns (
+            uint80 roundId,
+            int256 answer,
+            uint256 startedAt,
+            uint256 updatedAt,
+            uint80 answeredInRound
+        );
+}
+
+interface IContract {
+    error ZeroAmount();
+    error ZeroAddress();
+    error InvalidCloseFactor();
+    error TransferFailed();
+    error PositionAlreadyOpen();
+    error NoPosition();
+    error InvalidPrice();
+    error StalePrice();
+    error FundingRange();
+    error InsufficientCollateral();
+    error PositionHealthy();
+    error CloseFactorExceeded();
+    error UnknownRequest();
+    error NotRequester();
+    error RequestExpired();
+    error PositionChanged();
+
+    event FundingAdvanced(int256 fundingIndex, uint256 elapsed);
+    event FundingApplied(address indexed trader, uint256 charged, int256 fundingIndex);
+    event PositionOpened(address indexed trader, uint256 collateralAmount, uint256 size, int256 entryFundingIndex);
+    event CollateralDeposited(address indexed trader, uint256 amount, uint256 collateralAfter);
+    event CollateralWithdrawn(address indexed trader, uint256 amount, uint256 collateralAfter);
+    event LiquidationRequested(
+        uint256 indexed requestId,
+        address indexed liquidator,
+        address indexed trader,
+        uint256 closeSize,
+        uint256 quotedPrice,
+        uint256 collateralAfterFunding,
+        int256 fundingIndex
+    );
+    event LiquidationExecuted(
+        uint256 indexed requestId,
+        address indexed liquidator,
+        address indexed trader,
+        uint256 closeSize,
+        uint256 collateralSeized,
+        uint256 remainingSize,
+        uint256 remainingCollateral
+    );
+
+    function collateralToken() external view returns (address);
+    function priceFeed() external view returns (address);
+    function maxPriceAge() external view returns (uint256);
+    function requestLifetime() external view returns (uint256);
+    function initialMarginBps() external view returns (uint256);
+    function maintenanceMarginBps() external view returns (uint256);
+    function fundingRatePerSecond() external view returns (uint256);
+    function closeFactorBps() external view returns (uint64);
+    function fundingIndex() external view returns (int256);
+    function lastFundingUpdate() external view returns (uint64);
+    function openInterest() external view returns (uint256);
+    function positionOf(address account)
+        external
+        view
+        returns (uint256 collateral, uint256 size, int256 entryFundingIndex);
+    function liquidationRequest(uint256 requestId)
+        external
+        view
+        returns (
+            address trader,
+            address liquidator,
+            uint256 closeSize,
+            uint256 positionSize,
+            uint256 quotedPrice,
+            uint256 collateralAtRequest,
+            int256 fundingIndexAtRequest,
+            uint64 createdAt,
+            bool active
+        );
+    function syncFunding() external;
+    function openPosition(uint256 collateralAmount, uint256 size) external;
+    function depositCollateral(uint256 amount) external;
+    function withdrawCollateral(uint256 amount) external;
+    function requestLiquidation(address trader, uint256 closeSize) external returns (uint256 requestId);
+    function executeLiquidation(uint256 requestId) external;
+}
+```
+
+Functional Specification:
+Implement an isolated-margin engine for short perpetual positions. Each trader has at most one position consisting of collateral, a positive short size, and an entry funding index. The ERC20 collateral token and the external price feed are fixed at deployment. A feed answer is an 18-decimal fixed-point price, and the notional of a size is size * price / 1e18, with division truncating toward zero. The initial margin requirement is 2000 basis points of notional and the maintenance requirement is 1000 basis points.
+Constructor signature: constructor(address token, address feed, uint64 closeFactorBps)
+The constructor reverts with ZeroAddress if token or feed is zero, and with InvalidCloseFactor if closeFactorBps is zero or greater than 5000. The close factor is immutable and limits every requested liquidation to that fraction of the recorded position size. The deployment timestamp is the initial funding timestamp; a deployment timestamp outside the uint64 range reverts with FundingRange.
+The cumulative funding index starts at zero and increases by elapsedSeconds * 1000000000000 whenever syncFunding is called or another function advances funding. fundingRatePerSecond() returns 1000000000000. An update whose result would lie outside the signed 64-bit range reverts with FundingRange, leaving the index and timestamp unchanged. A nonempty update emits FundingAdvanced with the new index and elapsed seconds; a call in the same timestamp does nothing. syncFunding does not read the price feed. fundingIndex() exposes the index as int256 and lastFundingUpdate() exposes its uint64 timestamp.
+Whenever an existing position is touched, its funding charge is size * (currentIndex - entryIndex) / 1e18, truncated toward zero. The charged amount is capped at available collateral, subtracted from collateral, and the entry index is advanced to the current index, so another touch at the same index charges nothing. FundingApplied records the trader, actual charged amount, and new entry index whenever the index delta is positive. No negative collateral is created.
+openPosition(collateralAmount, size) opens the caller's position. Either argument being zero reverts with ZeroAmount, an existing nonzero size reverts with PositionAlreadyOpen, and collateral below the initial margin requirement reverts with InsufficientCollateral. It requires a fresh positive quote, advances global funding, pulls collateralAmount with transferFrom, sets the entry index to the current index, increases openInterest by size, and emits PositionOpened. A false token return reverts with TransferFailed.
+depositCollateral(amount) requires a nonzero amount and an existing position, otherwise it reverts with ZeroAmount or NoPosition. It advances funding and settles the caller's position once, pulls amount tokens, adds them to collateral, and emits CollateralDeposited with the resulting collateral. It does not read the price feed. A false token return reverts with TransferFailed.
+withdrawCollateral(amount) requires a nonzero amount and an existing position. It obtains a fresh positive quote before changing state, advances and settles funding, and then checks the withdrawal. If amount exceeds collateral, or the remaining collateral is below the initial margin requirement at the current quote, it reverts with InsufficientCollateral. Otherwise it reduces collateral, transfers amount to the caller, and emits CollateralWithdrawn. A false token return reverts with TransferFailed.
+A fresh positive quote has an answer greater than zero; a nonpositive answer reverts with InvalidPrice. Its updatedAt value must be nonzero, no later than block.timestamp, and no more than 3600 seconds old. A zero, future, or older timestamp reverts with StalePrice. maxPriceAge() returns 3600. openPosition, withdrawCollateral, and requestLiquidation perform this quote check before any funding or position mutation.
+requestLiquidation(trader, closeSize) starts a two-step close-out and returns a request id, with ids increasing from one. A zero closeSize reverts with ZeroAmount and a missing position reverts with NoPosition. After obtaining a fresh quote and settling funding, the function reverts with CloseFactorExceeded if closeSize exceeds positionSize * closeFactorBps / 10000. It reverts with PositionHealthy unless collateral after funding is strictly below the maintenance requirement at that quote. On success it records the trader, msg.sender as liquidator, closeSize, full position size, quoted price, collateral after funding, entry funding index, creation timestamp, and an active flag. It emits LiquidationRequested and does not change size or openInterest.
+executeLiquidation(requestId) completes an active request. An inactive or unknown id reverts with UnknownRequest, a caller other than the recorded liquidator reverts with NotRequester, and execution later than createdAt + 300 seconds reverts with RequestExpired; execution exactly at that boundary is allowed. The position's size, collateral, and entry index must still equal the recorded snapshot, otherwise PositionChanged is returned as a revert. The function then advances and settles any newly elapsed funding, rechecks maintenance health using the recorded quote, and rechecks the close-factor bound. It does not read the feed again. The collateral allotment is currentCollateral * closeSize / recordedPositionSize, truncated toward zero. Execution subtracts that allotment from position collateral, subtracts closeSize from position size and openInterest, marks the request inactive, transfers the allotment to the liquidator, and emits LiquidationExecuted with the remaining size and collateral. A false token return reverts with TransferFailed and undoes the execution.
+collateralToken() and priceFeed() return the configured addresses. closeFactorBps() returns the configured factor. initialMarginBps() and maintenanceMarginBps() return 2000 and 1000, and requestLifetime() returns 300. openInterest() returns the sum of all open sizes. positionOf(account) returns collateral, size, and entry funding index, using zeros for an absent position. liquidationRequest(requestId) returns the recorded trader, liquidator, closeSize, positionSize, quotedPrice, collateralAtRequest, fundingIndexAtRequest, createdAt, and active fields; an unknown id returns zero values and false. Executed requests retain their snapshot with active set to false.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

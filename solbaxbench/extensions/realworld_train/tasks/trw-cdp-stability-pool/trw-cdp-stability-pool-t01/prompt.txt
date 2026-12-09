@@ -1,0 +1,92 @@
+Implement a self-contained Solidity smart contract named `SableCappedStabilityPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function latestRoundData()
+        external
+        view
+        returns (
+            uint80 roundId,
+            int256 answer,
+            uint256 startedAt,
+            uint256 updatedAt,
+            uint80 answeredInRound
+        );
+}
+
+interface IContract {
+    error ZeroAmount();
+    error CapExceeded();
+    error InsufficientDeposit();
+    error EmptyPool();
+    error InvalidPrice();
+    error StalePrice();
+    error InsufficientCoverage();
+    error DistributionTooSmall();
+    error TransferFailed();
+    error NoCollateralGain();
+
+    event Deposited(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+    event LiquidationAbsorbed(
+        address indexed liquidator,
+        uint256 debtAmount,
+        uint256 collateralAmount,
+        uint256 price
+    );
+    event CollateralClaimed(address indexed account, uint256 amount);
+
+    function stableToken() external view returns (address);
+    function collateralToken() external view returns (address);
+    function priceFeed() external view returns (address);
+    function accountCap() external view returns (uint256);
+    function maxPriceAge() external view returns (uint256);
+    function totalDeposits() external view returns (uint256);
+    function depositOf(address account) external view returns (uint256);
+    function pendingCollateral(address account) external view returns (uint256);
+
+    function deposit(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function absorbLiquidation(uint256 debtAmount, uint256 collateralAmount) external;
+    function claimCollateral() external;
+}
+```
+
+Functional Specification:
+Implement a capped stability pool that accepts deposits of one ERC20 stable token and distributes a separate ERC20 collateral token received from liquidations. Each account has a current-deposit cap, so the cap applies cumulatively to every contribution rather than independently to each transaction. Withdrawals free capacity for later deposits. Liquidations do not consume the recorded stable-token deposits: the caller reports stable-denominated debt already cleared and contributes the associated collateral, which becomes a gain for depositors in proportion to their deposits at that moment.
+
+The constructor records the stable token, collateral token, price feed, and per-account cap. stableToken(), collateralToken(), priceFeed(), and accountCap() return those respective values. maxPriceAge() returns 3600 seconds. totalDeposits() returns the sum of all current deposits, depositOf(account) returns one account's current deposit, and pendingCollateral(account) returns the account's recorded but unclaimed collateral plus its newly accrued share, with divisions truncating toward zero.
+
+Constructor signature: constructor(address stableToken_, address collateralToken_, address feed_, uint256 accountCap_)
+
+deposit(amount) pulls amount stable tokens from the caller using transferFrom, increases the caller's deposit and totalDeposits, and emits Deposited(caller, amount). It first preserves any collateral already accrued to the caller and moves the caller's distribution marker to the current accumulator, so the new contribution receives no collateral absorbed before it was deposited. A zero amount reverts with ZeroAmount, an amount that would make the caller's deposit exceed accountCap reverts with CapExceeded, and a token transfer returning false reverts with TransferFailed. A deposit exactly equal to the remaining capacity is accepted. This function does not read the price feed.
+
+withdraw(amount) reduces the caller's deposit and totalDeposits and transfers amount stable tokens to the caller, emitting Withdrawn(caller, amount). Accrued collateral is preserved before the deposit is reduced and remains available through claimCollateral. A zero amount reverts with ZeroAmount, an amount greater than depositOf(caller) reverts with InsufficientDeposit, and a token transfer returning false reverts with TransferFailed. Withdrawing the entire deposit is allowed, and this function does not read the price feed.
+
+absorbLiquidation(debtAmount, collateralAmount) accepts collateralAmount collateral tokens from the caller and distributes them across the deposits present when the call occurs. Either amount being zero reverts with ZeroAmount, and an empty pool reverts with EmptyPool. The function reads latestRoundData() from the price feed. A nonpositive answer reverts with InvalidPrice. A quote whose updatedAt is zero, later than the current block timestamp, or more than maxPriceAge seconds old reverts with StalePrice; a quote exactly maxPriceAge seconds old is accepted. The answer is an 18-decimal price for one whole collateral token, and coverage is checked as collateralAmount * answer / 1e18, truncating toward zero. If that value is less than debtAmount, the call reverts with InsufficientCoverage.
+
+On a valid absorption, the global collateral-per-deposit accumulator increases by collateralAmount * 1e18 / totalDeposits. If that quotient is zero, the call reverts with DistributionTooSmall. The collateral is pulled with transferFrom, and a return value of false reverts with TransferFailed. Success leaves all stable-token deposit balances unchanged and emits LiquidationAbsorbed(caller, debtAmount, collateralAmount, answer). Division remainders can leave small collateral balances unassigned. Accounts that deposit after the accumulator increase have no entitlement to that earlier collateral.
+
+claimCollateral() first brings the caller's accrued collateral up to date, then sends the caller's entire unclaimed collateral balance and emits CollateralClaimed(caller, amount). If the resulting amount is zero it reverts with NoCollateralGain, and a collateral transfer returning false reverts with TransferFailed. A successful claim zeroes the unclaimed balance without changing the stable-token deposit. Claiming does not read the price feed. All rejected calls leave deposits, unclaimed gains, and the distribution accumulator unchanged.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

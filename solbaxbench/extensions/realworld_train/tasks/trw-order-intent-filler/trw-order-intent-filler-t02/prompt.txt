@@ -1,0 +1,137 @@
+Implement a self-contained Solidity smart contract named `CobaltIntentFillDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    struct Order {
+        address maker;
+        address inputToken;
+        address outputToken;
+        uint256 amountIn;
+        uint256 amountOut;
+        uint256 nonce;
+        uint64 deadline;
+    }
+
+    struct PendingFill {
+        address solver;
+        address maker;
+        address inputToken;
+        address outputToken;
+        uint256 totalInput;
+        uint256 totalOutput;
+        uint256 requestedInput;
+        uint256 outputEscrow;
+        uint256 bond;
+        uint64 deadline;
+        bool active;
+    }
+
+    error ZeroAddress();
+    error InvalidOrder();
+    error InvalidSignature();
+    error Expired();
+    error OrderComplete();
+    error FillPending();
+    error ZeroFill();
+    error OverFill();
+    error IncorrectBond();
+    error EscrowMismatch();
+    error NoPendingFill();
+    error NotSolver();
+    error NoInputReceived();
+    error InputAmountExceedsRequest();
+    error TokenTransferFailed();
+    error BondTransferFailed();
+    error NotFeeRecipient();
+    error NoFees();
+
+    event FillRequested(
+        bytes32 indexed digest,
+        address indexed solver,
+        uint256 requestedInput,
+        uint256 outputEscrow
+    );
+    event FillExecuted(
+        bytes32 indexed digest,
+        address indexed solver,
+        uint256 receivedInput,
+        uint256 makerPaid,
+        uint256 feePaid,
+        uint256 outputRefunded
+    );
+    event FillCancelled(
+        bytes32 indexed digest,
+        address indexed solver,
+        uint256 outputReturned,
+        uint256 bondReturned
+    );
+    event FeesWithdrawn(address indexed token, uint256 amount);
+
+    function feeRecipient() external view returns (address);
+    function solverBond() external view returns (uint256);
+    function feeBps() external view returns (uint256);
+    function digestOf(Order calldata order) external view returns (bytes32);
+    function filledAmount(bytes32 digest) external view returns (uint256);
+    function orderComplete(bytes32 digest) external view returns (bool);
+    function accruedFees(address token) external view returns (uint256);
+    function pendingOf(bytes32 digest) external view returns (PendingFill memory);
+
+    function requestFill(
+        Order calldata order,
+        uint256 fillAmount,
+        uint8 v,
+        bytes32 r,
+        bytes32 s
+    ) external payable returns (bytes32 digest);
+
+    function executeFill(bytes32 digest) external;
+    function cancelFill(bytes32 digest) external;
+    function withdrawFees(address token) external;
+}
+```
+
+Functional Specification:
+CobaltIntentFillDesk settles a maker's signed token exchange order through staged partial fills. An Order identifies the maker, inputToken, outputToken, total amountIn, total amountOut, a maker-chosen nonce, and a deadline. The maker must approve the desk to spend inputToken. A solver must approve the desk to spend outputToken and must post the required native ETH bond when staging a fill. The desk keeps cumulative filled input and a completion flag for each order digest, records at most one pending fill per digest, and accrues output-token fees. The fixed fee rate is 100 basis points, or 1 percent.
+
+Constructor signature: constructor(address feeRecipient_, uint256 solverBond_)
+
+The constructor sets the recipient of accrued fees and the exact native bond required for each request. It reverts with ZeroAddress when feeRecipient_ is zero. A zero bond requirement is permitted.
+
+feeRecipient(), solverBond(), and feeBps() return the fee recipient, required bond, and fixed fee rate. digestOf(order) returns the order digest, which commits to the chain ID, desk address, and every Order field. filledAmount(digest), orderComplete(digest), accruedFees(token), and pendingOf(digest) expose the recorded fill amount, completion flag, fee balance, and full pending-fill record respectively.
+
+requestFill(order, fillAmount, v, r, s) stages one partial fill and returns its digest. The order is invalid with InvalidOrder if the maker or either token is zero, the two tokens are equal, or either total amount is zero. A timestamp strictly after the deadline reverts with Expired; the exact deadline remains usable. A completed digest reverts with OrderComplete, an already active pending record reverts with FillPending, a zero fillAmount reverts with ZeroFill, and a fillAmount above the unfilled signed input reverts with OverFill. The supplied signature must use v equal to 27 or 28, an s value no greater than half the secp256k1 curve order, and recover the maker over the Ethereum signed message form of the digest; otherwise the call reverts with InvalidSignature. msg.value must equal solverBond() or the call reverts with IncorrectBond.
+
+The output escrow required at request time is the ceiling of fillAmount multiplied by amountOut and divided by amountIn. The desk records the solver, maker, token pair, totals, requested input, escrow, bond, deadline, and active status, then transfers that escrow from the solver. The measured increase in the desk's output-token balance must equal the escrow or the whole request reverts with EscrowMismatch. A successful request emits FillRequested. The same signed order may authorize later partial requests while it is incomplete and has no active pending record.
+
+executeFill(digest) settles an active record. A missing record reverts with NoPendingFill, a caller other than the recorded solver reverts with NotSolver, and execution strictly after the recorded deadline reverts with Expired. The desk transfers the requested input amount from the maker and measures the actual increase in its own input-token balance. A zero increase reverts with NoInputReceived, and an increase above the requested amount reverts with InputAmountExceedsRequest. Only that measured received amount is added to the cumulative fill. Exceeding amountIn reverts with OverFill, and reaching amountIn exactly sets the completion flag.
+
+Gross output is the floor of received input multiplied by amountOut and divided by amountIn. The fee is the floor of gross output multiplied by feeBps() and divided by 10000. The maker receives gross output minus the fee, the solver receives the measured input amount, and the solver receives any escrow above gross output as a refund. The fee is added to accruedFees(outputToken), the pending record is cleared, and the recorded native bond is returned to the solver. A successful execution emits FillExecuted with received input, maker payment, fee, and output refund. Thus an input token that delivers less than the requested amount reduces the maker payment, fee, cumulative fill, and solver input delivery proportionally according to these formulas.
+
+cancelFill(digest) lets the recorded solver abandon an active staged fill, including after its deadline. It reverts with NoPendingFill or NotSolver under the same conditions as execution. Cancellation clears the record without changing cumulative fills or completion, returns the entire output escrow and native bond to the solver, and emits FillCancelled.
+
+withdrawFees(token) may be called only by feeRecipient(), otherwise it reverts with NotFeeRecipient. A zero ledger balance reverts with NoFees. Otherwise the ledger entry is cleared, the full token amount is sent to the fee recipient, and FeesWithdrawn is emitted.
+
+A token transfer or transferFrom returning false reverts with TokenTransferFailed. A balance decrease while measuring a transfer also reverts with TokenTransferFailed. Failure to return native ETH reverts with BondTransferFailed. Any revert undoes all state and asset changes made by that call.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

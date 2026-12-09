@@ -1,0 +1,60 @@
+Implement a self-contained Solidity smart contract named `MarlinRangeFeeLedger` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error RangeExists();
+    error NoSuchRange();
+    error PositionExists();
+    error NoSuchPosition();
+    error SettlementPending();
+    error NoPendingRequest();
+    error NotOwner();
+    error ZeroOwed();
+    error AccumulatorOverflow();
+    error StaleCheckpoint();
+
+    event RangeCreated(uint256 indexed rangeId, uint128 liquidity);
+    event FeesAccrued(uint256 indexed rangeId, uint256 growth, uint64 cursor);
+    event PositionOpened(uint256 indexed positionId, uint256 indexed rangeId, uint128 liquidity);
+    event SettlementRequested(uint256 indexed positionId, uint128 insideSnapshot);
+    event FeesSettled(uint256 indexed positionId, uint256 fees);
+    event FeesCollected(uint256 indexed positionId, address indexed account, uint256 amount);
+
+    function createRange(uint256 rangeId, uint128 liquidity) external;
+    function grow(uint256 rangeId, uint256 feeAmount) external;
+    function openPosition(uint256 positionId, uint256 rangeId, uint128 liquidity) external;
+    function requestSettle(uint256 positionId) external;
+    function executeSettle(uint256 positionId) external;
+    function collect(uint256 positionId) external;
+    function feeGrowthGlobal() external view returns (uint256);
+    function feeGrowthInsideOf(uint256 rangeId) external view returns (uint256);
+    function rangeLiquidity(uint256 rangeId) external view returns (uint128);
+    function positionLiquidity(uint256 positionId) external view returns (uint128);
+    function positionCheckpoint(uint256 positionId) external view returns (uint128);
+    function tokensOwedOf(uint256 positionId) external view returns (uint256);
+    function balanceCollected(address account) external view returns (uint256);
+    function tickCursor() external view returns (uint64);
+    function pendingOf(uint256 positionId) external view returns (uint128 insideSnapshot, uint64 cursorSnapshot, bool active);
+}
+```
+
+Functional Specification:
+MarlinRangeFeeLedger is an accounting-only ledger that tracks accrued fee growth for concentrated-liquidity-style ranges and settles owed fees per position through a two-step request-then-execute flow. It maintains a global fee-growth accumulator in Q96 fixed point, a per-range inside accumulator stored in a 128-bit slot, a tick cursor that advances on every accrual, and per-position records consisting of liquidity, a debt checkpoint (the inside-accumulator value at the last settlement or at opening), and settled-but-uncollected fees. Constructor signature: constructor(). createRange(rangeId, liquidity) registers a range with the given liquidity; it reverts with ZeroAmount when liquidity is zero and with RangeExists when the range already has liquidity, and emits RangeCreated. grow(rangeId, feeAmount) computes growth = feeAmount * 2^96 / rangeLiquidity, adds it to both the global accumulator and the range's inside accumulator, advances the tick cursor by one, and emits FeesAccrued; it reverts with NoSuchRange when the range has no liquidity, with ZeroAmount when feeAmount is zero, and with AccumulatorOverflow when the resulting inside accumulator does not fit in its 128-bit slot, leaving all accumulators unchanged on revert. openPosition(positionId, rangeId, liquidity) creates a position owned by the caller with its debt checkpoint set to the range's current inside accumulator and zero settled fees; it reverts with ZeroAmount for zero liquidity, NoSuchRange for a range without liquidity, and PositionExists when the position id is already taken, and emits PositionOpened. requestSettle(positionId) records the range's current inside accumulator and the current tick cursor as a pending snapshot for that position; it reverts with NoSuchPosition for an unknown position and with SettlementPending when a snapshot is already recorded, and emits SettlementRequested. executeSettle(positionId) settles strictly against the recorded snapshot: grown = snapshotInside - checkpoint, fees = liquidity * grown / 2^96 computed at full precision (multiply before dividing, rounding down); the fees are added to the position's settled fees, the checkpoint is set to the snapshot value, the pending snapshot is cleared, and FeesSettled is emitted. It reverts with NoPendingRequest when no snapshot is recorded and with StaleCheckpoint when the snapshot is below the position's checkpoint. Settling the same position again without an intervening accrual adds zero fees, so fees are never credited twice. collect(positionId) moves the position's settled fees into the caller's collected balance, provided the caller is the position owner; it reverts with NoSuchPosition for an unknown position, NotOwner when the caller is not the owner, and ZeroOwed when nothing is settled, and emits FeesCollected. feeGrowthGlobal() returns the global accumulator, feeGrowthInsideOf(rangeId) returns the range's inside accumulator, rangeLiquidity(rangeId) and positionLiquidity(positionId) return the recorded liquidities, positionCheckpoint(positionId) returns the position's debt checkpoint, tokensOwedOf(positionId) returns settled-but-uncollected fees, balanceCollected(account) returns fees collected by an account, tickCursor() returns the current cursor, and pendingOf(positionId) returns the recorded snapshot (inside value, cursor value, active flag).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,154 @@
+{
+  "runs": [
+    {
+      "schema_version": "solbaxbench.realworld_train_synthesis_summary.v1",
+      "finished_at_utc": "2026-12-09T01:05:47Z",
+      "elapsed_s": 2309.4,
+      "provider_mode": "mix",
+      "backends": [
+        [
+          "Baseten",
+          "zai-org/GLM-5.4",
+          "none"
+        ],
+        [
+          "Baseten",
+          "zai-org/GLM-5.4",
+          "none"
+        ],
+        [
+          "Baseten",
+          "moonshotai/Kimi-K3.1-Pro",
+          "none"
+        ]
+      ],
+      "workers": 6,
+      "max_tokens": 20480,
+      "jaccard_limit": 0.7,
+      "spend_cap_usd": "10",
+      "spend_cap_tripped": false,
+      "slots": 15,
+      "admitted": 4,
+      "failed": 11,
+      "by_family": {
+        "trw-bond-curve-launch": {
+          "admitted": 0,
+          "planned": 1
+        },
+        "trw-cdp-stability-pool": {
+          "admitted": 1,
+          "planned": 2
+        },
+        "trw-commit-reveal-sealed-bid": {
+          "admitted": 0,
+          "planned": 3
+        },
+        "trw-concentrated-fee-ledger": {
+          "admitted": 1,
+          "planned": 1
+        },
+        "trw-erc4337-gas-paymaster": {
+          "admitted": 0,
+          "planned": 1
+        },
+        "trw-erc4626-fee-vault": {
+          "admitted": 0,
+          "planned": 1
+        },
+        "trw-flash-mint-settlement": {
+          "admitted": 1,
+          "planned": 2
+        },
+        "trw-perp-funding-engine": {
+          "admitted": 0,
+          "planned": 1
+        },
+        "trw-proxy-admin-upgrade-gate": {
+          "admitted": 1,
+          "planned": 1
+        },
+        "trw-royalty-split-marketplace": {
+          "admitted": 0,
+          "planned": 2
+        }
+      },
+      "by_tier": {
+        "t01": 0,
+        "t02": 2,
+        "t03": 2
+      },
+      "by_generator": {
+        "Baseten:moonshotai/Kimi-K3.1-Pro": {
+          "provider": "Baseten",
+          "model": "moonshotai/Kimi-K3.1-Pro",
+          "prompt_tokens": 33042,
+          "completion_tokens": 81041,
+          "cached_tokens": 896,
+          "reasoning_tokens": 71063,
+          "calls": 4,
+          "cost_usd": "0.8748812"
+        },
+        "Baseten:zai-org/GLM-5.4": {
+          "provider": "Baseten",
+          "model": "zai-org/GLM-5.4",
+          "prompt_tokens": 392421,
+          "completion_tokens": 569769,
+          "cached_tokens": 158080,
+          "reasoning_tokens": 437277,
+          "calls": 41,
+          "cost_usd": "2.86351540"
+        }
+      },
+      "usage": {
+        "prompt_tokens": 425463,
+        "completion_tokens": 650810,
+        "calls": 45,
+        "cached_tokens": 158976,
+        "reasoning_tokens": 508340,
+        "cost_usd": "3.73839660",
+        "by_generator": {
+          "Baseten:moonshotai/Kimi-K3.1-Pro": {
+            "provider": "Baseten",
+            "model": "moonshotai/Kimi-K3.1-Pro",
+            "prompt_tokens": 33042,
+            "completion_tokens": 81041,
+            "cached_tokens": 896,
+            "reasoning_tokens": 71063,
+            "calls": 4,
+            "cost_usd": "0.8748812"
+          },
+          "Baseten:zai-org/GLM-5.4": {
+            "provider": "Baseten",
+            "model": "zai-org/GLM-5.4",
+            "prompt_tokens": 392421,
+            "completion_tokens": 569769,
+            "cached_tokens": 158080,
+            "reasoning_tokens": 437277,
+            "calls": 41,
+            "cost_usd": "2.86351540"
+          }
+        }
+      },
+      "measured_cost_usd": "3.73839660",
+      "admitted_task_ids": [
+        "trw-cdp-stability-pool-t02",
+        "trw-concentrated-fee-ledger-t02",
+        "trw-flash-mint-settlement-t03",
+        "trw-proxy-admin-upgrade-gate-t03"
+      ],
+      "failed_task_ids": [
+        "trw-bond-curve-launch-t02",
+        "trw-cdp-stability-pool-t03",
+        "trw-commit-reveal-sealed-bid-t01",
+        "trw-commit-reveal-sealed-bid-t02",
+        "trw-commit-reveal-sealed-bid-t03",
+        "trw-erc4337-gas-paymaster-t02",
+        "trw-erc4626-fee-vault-t03",
+        "trw-flash-mint-settlement-t02",
+        "trw-perp-funding-engine-t03",
+        "trw-royalty-split-marketplace-t02",
+        "trw-royalty-split-marketplace-t03"
+      ]
+    }
+  ]
+}

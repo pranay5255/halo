@@ -1,0 +1,92 @@
+Implement a self-contained Solidity smart contract named `SaltmarshTierBridge` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotRelayer();
+    error NotGuardian();
+    error BridgePaused();
+    error AlreadyPaused();
+    error NotPaused();
+    error ZeroAddress();
+    error ZeroAmount();
+    error ZeroEpochLength();
+    error EpochCapExceeded();
+    error RecipientCapExceeded();
+    error InsufficientBalance();
+
+    event RelayerUpdated(address indexed relayer);
+    event GuardianUpdated(address indexed guardian);
+    event EpochCapUpdated(uint256 cap);
+    event RecipientCapUpdated(uint256 cap);
+    event Paused(address indexed by);
+    event Unpaused(address indexed by);
+    event Minted(address indexed to, uint256 gross, uint256 fee, uint256 net, uint64 epoch);
+    event Burned(address indexed from, uint256 amount);
+    event Transfer(address indexed from, address indexed to, uint256 amount);
+
+    function admin() external view returns (address);
+    function relayer() external view returns (address);
+    function guardian() external view returns (address);
+    function paused() external view returns (bool);
+    function epochLength() external view returns (uint64);
+    function epochCap() external view returns (uint256);
+    function recipientCap() external view returns (uint256);
+    function currentEpoch() external view returns (uint64);
+    function epochUsed() external view returns (uint256);
+    function recipientUsed(address account) external view returns (uint256);
+    function mintedTotal() external view returns (uint256);
+    function burnedTotal() external view returns (uint256);
+    function feeAccrued() external view returns (uint256);
+    function totalSupply() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+
+    function setRelayer(address account) external;
+    function setGuardian(address account) external;
+    function setEpochCap(uint256 cap) external;
+    function setRecipientCap(uint256 cap) external;
+    function pause() external;
+    function unpause() external;
+    function bridgeMint(address to, uint256 amount) external;
+    function bridgeBurn(uint256 amount) external;
+    function transfer(address to, uint256 amount) external;
+}
+```
+
+Functional Specification:
+SaltmarshTierBridge is the mint leg of a token bridge on the destination chain. It keeps an internal ledger of balances and a total supply, mints wrapped tokens when the relayer reports an incoming transfer, applies a tiered fee schedule to every mint, enforces a per-epoch mint cap and a per-recipient per-epoch mint cap, and lets holders burn tokens for the return leg. Three roles exist. The deployer is the admin and the only account that may set the relayer, set the guardian, change the epoch cap, change the recipient cap, and resume the bridge after a pause. The relayer is the only account that may call bridgeMint. The guardian may only call pause; it cannot mint, change caps, or resume the bridge.
+
+Constructor signature: constructor(address relayer, address guardian, uint64 epochLength, uint256 epochCap)
+
+The constructor stores the relayer, the guardian, the epoch length in seconds, and the per-epoch mint cap. A zero address for relayer or guardian reverts with ZeroAddress, a zero epoch length reverts with ZeroEpochLength, and a zero epoch cap reverts with ZeroAmount. The recipient cap starts at the maximum uint256 value, meaning no per-recipient limit applies until the admin sets one.
+
+Epochs are measured as block.timestamp divided by the epoch length. currentEpoch() returns the current epoch number, epochUsed() returns the amount minted in the current epoch, and recipientUsed(account) returns the amount minted to account in the current epoch.
+
+bridgeMint(to, amount) can only be called by the relayer, otherwise it reverts with NotRelayer. It reverts with BridgePaused while the bridge is paused, with ZeroAddress when to is the zero address, and with ZeroAmount when amount is zero. A tiered fee applies to amount: amounts below 1000e18 units pay 40 basis points, amounts from 1000e18 up to but below 10000e18 pay 20 basis points, and amounts of 10000e18 or more pay 5 basis points. The fee is amount multiplied by the basis points and divided by 10000; the net amount is amount minus the fee. The fee is never minted and is added to feeAccrued. If the net amount would push the current epoch usage above the epoch cap the call reverts with EpochCapExceeded; if it would push the recipient's current-epoch usage above the recipient cap it reverts with RecipientCapExceeded. Otherwise the net amount is credited to the balance of to, totalSupply and mintedTotal increase by the net amount, the epoch usage and the recipient's current-epoch usage increase by the net amount, and Minted(to, amount, fee, netAmount, epoch) is emitted.
+
+bridgeBurn(amount) lets any holder burn their own tokens for the return leg at any time, including while paused. A zero amount reverts with ZeroAmount and burning more than the caller's balance reverts with InsufficientBalance. The caller's balance and totalSupply decrease by amount, burnedTotal increases by amount, and Burned(caller, amount) is emitted.
+
+transfer(to, amount) moves tokens between holders. While paused it reverts with BridgePaused; it reverts with ZeroAddress for the zero address, with ZeroAmount for a zero amount, and with InsufficientBalance when the caller's balance is too low. It emits Transfer(caller, to, amount).
+
+setRelayer(account) and setGuardian(account) can only be called by the admin, otherwise they revert with NotAdmin; a zero address reverts with ZeroAddress. They update the stored role and emit RelayerUpdated(account) or GuardianUpdated(account). setEpochCap(cap) and setRecipientCap(cap) can only be called by the admin, otherwise they revert with NotAdmin; a zero cap reverts with ZeroAmount. They emit EpochCapUpdated(cap) and RecipientCapUpdated(cap).
+
+pause() can only be called by the guardian, otherwise it reverts with NotGuardian; calling it while already paused reverts with AlreadyPaused. It sets the paused flag and emits Paused(caller). unpause() can only be called by the admin, otherwise it reverts with NotAdmin; calling it while not paused reverts with NotPaused. It clears the paused flag and emits Unpaused(caller). While paused, bridgeMint and transfer revert with BridgePaused, while bridgeBurn remains available.
+
+View functions admin(), relayer(), guardian(), paused(), epochLength(), epochCap(), recipientCap(), currentEpoch(), epochUsed(), recipientUsed(account), mintedTotal(), burnedTotal(), feeAccrued(), totalSupply(), and balanceOf(account) return the corresponding stored values.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

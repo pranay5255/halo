@@ -1,0 +1,70 @@
+Implement a self-contained Solidity smart contract named `MirehavenStabilityPool` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IPriceFeed {
+    function latestPrice() external view returns (int256 price, uint256 updatedAt);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InvalidPrice();
+    error BreakerOpen();
+    error PendingAbsorbExists();
+    error NoPendingAbsorb();
+    error InsufficientShares();
+    error NoGainAvailable();
+    error TransferFailed();
+
+    event Deposited(address indexed account, uint256 amount, uint256 shares);
+    event Withdrawn(address indexed account, uint256 amount, uint256 shares);
+    event AbsorbRequested(uint256 collateralAmount, uint256 shareSnapshot);
+    event AbsorbExecuted(uint256 collateralAmount, uint256 gainPerShare);
+    event GainClaimed(address indexed account, uint256 amount);
+    event BreakerTripped(uint256 atTimestamp);
+
+    function stableToken() external view returns (address);
+    function collateralToken() external view returns (address);
+    function priceFeed() external view returns (address);
+    function maxPriceAge() external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function poolBalance() external view returns (uint256);
+    function gainPerShare() external view returns (uint256);
+    function breaker() external view returns (bool);
+    function pendingCollateral() external view returns (uint256);
+    function pendingShares() external view returns (uint256);
+    function sharesOf(address account) external view returns (uint256);
+    function claimedOf(address account) external view returns (uint256);
+    function claimableGain(address account) external view returns (uint256);
+    function deposit(uint256 amount) external;
+    function withdraw(uint256 shares) external;
+    function requestAbsorb(uint256 collateralAmount) external;
+    function executeAbsorb() external;
+    function claimGain() external;
+}
+```
+
+Functional Specification:
+Implement a stability pool for a collateralised-debt-position stablecoin system. Depositors deposit an ERC20 stable token and receive pool shares one-to-one; the pool holds the deposited stable tokens and stands ready to absorb collateral seized in liquidations, distributing the received collateral pro rata to depositors. A price feed guards the liquidation intake channel: when its quote goes stale, a circuit breaker trips and halts the pool. The constructor takes the stable token address, the collateral token address and the price feed address, exposed through stableToken(), collateralToken() and priceFeed(). maxPriceAge() returns 3600 seconds. The feed reports (price, updatedAt); a quote is usable when price is positive, updatedAt is non-zero, not later than the current block timestamp, and not older than maxPriceAge. deposit(amount) pulls amount stable tokens from the caller with transferFrom, credits the caller amount shares one-to-one, raises the recorded pool balance and total shares by the same amount, and emits Deposited(account, amount, shares); it reverts with BreakerOpen when the breaker is set, ZeroAmount for a zero amount, and TransferFailed when the token transfer returns false. withdraw(shares) burns shares pool shares from the caller, lowers the pool balance and total shares by the same amount, sends that many stable tokens back to the caller and emits Withdrawn(account, amount, shares); it reverts with ZeroAmount for zero, InsufficientShares when the caller holds fewer shares, and TransferFailed on a failed transfer. Gains already accrued per share remain claimable on the shares a depositor still holds after a withdrawal. requestAbsorb(collateralAmount) opens a liquidation intake in a first step: it records the collateral amount and a snapshot of the current total shares as pending state and emits AbsorbRequested(collateralAmount, shareSnapshot); it reverts with BreakerOpen when the breaker is set, ZeroAmount for zero, and PendingAbsorbExists while an earlier request is still pending. executeAbsorb() settles the pending intake in a second step and may be called by any account, which must hold the recorded collateral amount; it reverts with BreakerOpen when the breaker is set and with NoPendingAbsorb when nothing is pending, then reads the price feed: when the reported price is not positive it reverts with InvalidPrice and keeps the pending state; when the quote is stale (a zero timestamp, a future timestamp, or a timestamp older than maxPriceAge) the breaker is set, the pending state is cleared, BreakerTripped is emitted with the current block timestamp and the call returns without taking any collateral; otherwise it reverts with InsufficientShares when total shares are zero and TransferFailed when pulling the collateral fails, and on success it pulls the collateral from the caller, raises the per-share gain by collateralAmount * 1e18 / totalShares with the division truncating toward zero so the truncated remainder stays with the pool, clears the pending state and emits AbsorbExecuted(collateralAmount, newGainPerShare). While the breaker is set, deposit, requestAbsorb and executeAbsorb all revert with BreakerOpen. claimGain() pays the caller's accrued collateral gain: the amount is sharesOf(caller) * (gainPerShare - claimedOf(caller)) / 1e18, truncating toward zero; the amount is transferred in collateral tokens, the caller's claimed checkpoint is set to the current gainPerShare and GainClaimed(account, amount) is emitted; it reverts with NoGainAvailable when the computed amount is zero and with TransferFailed on a failed transfer. View functions: totalShares(), poolBalance(), gainPerShare(), breaker(), pendingCollateral(), pendingShares(), sharesOf(account), claimedOf(account) returning the caller's per-share checkpoint of already-claimed gain, and claimableGain(account). Constructor signature: constructor(address stableToken, address collateralToken, address feed)
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

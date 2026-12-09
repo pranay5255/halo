@@ -1,0 +1,133 @@
+Implement a self-contained Solidity smart contract named `CinderTierPaymaster` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface ISponsoredReceiver {
+    function onSponsorshipSettled(bytes32 operationId, uint256 actualGasCost, uint256 charge) external;
+}
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error TransferFailed();
+    error InsufficientDeposit();
+    error ContractPaused();
+    error NotGuardian();
+    error NotEntryPoint();
+    error AuthorizationExpired();
+    error InvalidNonce();
+    error InvalidSponsorshipSignature();
+    error ReservationActive();
+    error UnknownReservation();
+    error NotReservationParty();
+    error GasCostExceedsReservation();
+
+    event Deposited(address indexed sponsor, uint256 requested, uint256 credited);
+    event Withdrawn(address indexed sponsor, uint256 amount);
+    event SponsorshipValidated(
+        bytes32 indexed operationId,
+        address indexed sponsor,
+        address indexed account,
+        uint256 reservedAmount,
+        uint256 maxGasCost,
+        uint64 feeBps
+    );
+    event SponsorshipCancelled(bytes32 indexed operationId, address indexed sponsor, uint256 amount);
+    event SponsorshipSettled(
+        bytes32 indexed operationId,
+        address indexed sponsor,
+        address indexed account,
+        uint256 actualGasCost,
+        uint256 fee,
+        uint256 charge,
+        uint256 refunded
+    );
+    event PauseUpdated(address indexed guardian, bool paused);
+
+    function depositToken() external view returns (address);
+    function operator() external view returns (address);
+    function guardian() external view returns (address);
+    function entryPoint() external view returns (address);
+    function tokenAllowed(address tokenAddress) external view returns (bool);
+    function isPaused() external view returns (bool);
+    function depositsOf(address sponsor) external view returns (uint256);
+    function reservedOf(address sponsor) external view returns (uint256);
+    function chargesOf(address account) external view returns (uint256);
+    function refundsOf(address sponsor) external view returns (uint256);
+    function volumeOf(address account) external view returns (uint256);
+    function nonceOf(address sponsor) external view returns (uint256);
+    function feeBpsFor(address account) external view returns (uint64);
+    function quoteFee(address account, uint256 gasCost) external view returns (uint256);
+    function sponsorshipDigest(
+        address sponsor,
+        address account,
+        uint256 maxGasCost,
+        uint256 nonce,
+        uint64 deadline
+    ) external view returns (bytes32);
+    function reservationOf(bytes32 operationId) external view returns (
+        address sponsor,
+        address account,
+        uint256 reservedAmount,
+        uint256 maxGasCost,
+        uint64 feeBps,
+        bool active
+    );
+    function deposit(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function validateSponsorship(
+        address sponsor,
+        address account,
+        uint256 maxGasCost,
+        uint256 nonce,
+        uint64 deadline,
+        uint8 v,
+        bytes32 r,
+        bytes32 s
+    ) external returns (bytes32 operationId);
+    function cancelSponsorship(bytes32 operationId) external;
+    function postOp(bytes32 operationId, uint256 actualGasCost) external;
+    function setPaused(bool paused) external;
+}
+```
+
+Functional Specification:
+Implement a verifying gas paymaster that custodies one ERC20 deposit token, reserves signed sponsor budgets for user operations, and settles token-denominated gas reports. The constructor records the deposit token, the operator that receives settlement charges, the guardian, and the entry point. It allowlists only the deposit token and reverts with ZeroAddress if any constructor address is zero. All gas costs, fees, deposits, and reservations use token units.
+
+Constructor signature: constructor(address depositToken, address operator, address guardian, address entryPoint)
+
+depositToken(), operator(), guardian(), and entryPoint() return the constructor addresses. tokenAllowed(tokenAddress) reports the fixed construction-time allowlist, and isPaused() returns the guardian pause flag. depositsOf(sponsor) is the sponsor's currently available ledger balance, reservedOf(sponsor) is its outstanding reservation, chargesOf(account) is the cumulative settled charge for an account, refundsOf(sponsor) is the cumulative reserved amount released back to that sponsor, volumeOf(account) is cumulative settled actual gas volume, and nonceOf(sponsor) is the next sponsorship nonce.
+
+deposit(amount) pulls amount tokens from the caller with transferFrom. It credits the caller only with the observed increase in the paymaster's token balance, which can be less than amount, and emits Deposited with the requested and credited amounts. It reverts with ContractPaused while paused, ZeroAmount for a zero request, and TransferFailed if the token returns false. withdraw(amount) debits only the caller's available balance and transfers amount tokens to the caller, emitting Withdrawn. It reverts with ZeroAmount for zero, InsufficientDeposit when amount exceeds the available balance, and TransferFailed when the token returns false. Withdrawals remain available while paused, and an outstanding reservation is not part of the available balance.
+
+The volume fee schedule uses 1000 basis points below 1000 settled volume, 500 basis points from 1000 through 4999, and 200 basis points at 5000 or above. Fees are rounded up to the next token unit. feeBpsFor(account) returns the rate at the account's current volume, and quoteFee(account, gasCost) returns the corresponding rounded fee. A reservation keeps the rate sampled during validation even if later operations change the account's volume.
+
+sponsorshipDigest(sponsor, account, maxGasCost, nonce, deadline) returns the authorization digest over the sponsorship type, chain id, paymaster address, and all supplied fields. validateSponsorship(sponsor, account, maxGasCost, nonce, deadline, v, r, s) is callable only by the entry point and while not paused. It requires nonzero sponsor and account addresses, nonzero maxGasCost, a deadline not earlier than the current timestamp, and nonce equal to nonceOf(sponsor). It recovers the sponsor from the digest and signature components, reverting with InvalidSponsorshipSignature on a mismatch. Each sponsor may have one outstanding reservation, otherwise ReservationActive is returned. The reserved amount is maxGasCost plus the quoted maximum fee. Validation consumes the nonce, moves that amount from available deposits to reserved budget, stores the reservation under operationId equal to the digest, and emits SponsorshipValidated. Other validation failures use NotEntryPoint, ContractPaused, ZeroAddress, ZeroAmount, AuthorizationExpired, InvalidNonce, and InsufficientDeposit as applicable.
+
+reservationOf(operationId) returns the sponsor, account, reserved amount, maximum gas cost, stored fee rate, and active flag; an unknown id returns empty values and false. cancelSponsorship(operationId) may be called by either reservation party, including while paused. It releases the entire reserved amount to the sponsor's available balance, adds it to refundsOf, clears the reservation, and emits SponsorshipCancelled. It reverts with UnknownReservation for an inactive id and NotReservationParty for any other caller.
+
+postOp(operationId, actualGasCost) is callable only by the entry point, including while paused. It requires an active reservation and a nonzero actual cost no greater than the stored maximum. The actual fee uses the stored rate, charge is actualGasCost plus that fee, and refunded is the reserved amount minus charge. Settlement clears the reservation and reserved budget, releases refunded to the sponsor, adds charge to the account's charges, adds actualGasCost to its volume, and then transfers charge tokens to the operator. It next makes a best-effort onSponsorshipSettled(operationId, actualGasCost, charge) notification to a sponsored account that has contract code; notification failure does not change settlement. It emits SponsorshipSettled with the gas cost, fee, charge, and refunded amount. It reverts with NotEntryPoint, UnknownReservation, ZeroAmount, GasCostExceedsReservation, or TransferFailed as applicable.
+
+setPaused(paused) is callable only by the guardian and emits PauseUpdated; other callers receive NotGuardian. Pausing blocks new deposits and validations but does not block withdrawals, cancellations, or settlement. The operator is only the settlement recipient and has no separate ability to debit sponsor ledgers.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

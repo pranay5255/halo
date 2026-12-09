@@ -1,0 +1,44 @@
+Implement a self-contained Solidity smart contract named `HearthVoteEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error CapExceeded();
+    error NoLock();
+    error LockActive();
+    error NoCheckpoint();
+    error TransferFailed();
+
+    event Locked(address indexed account, uint256 amount, uint64 unlockAt);
+    event Unlocked(address indexed account, uint256 amount);
+    event Checkpointed(address indexed account, uint256 weight);
+
+    function lock() external payable;
+    function unlock() external;
+    function checkpoint() external;
+    function weightOf(address account) external view returns (uint256);
+    function lockedOf(address account) external view returns (uint256);
+    function unlockTimeOf(address account) external view returns (uint64);
+    function getPastWeight(address account, uint256 blockNumber) external view returns (uint256);
+}
+```
+
+Functional Specification:
+HearthVoteEscrow holds native ETH deposits that back governance voting weight. Each account contributes ETH through lock(); every contribution is checked against the per-account cap, so a contribution that would push the account's total locked balance above the cap reverts with CapExceeded, and a zero-value contribution reverts with ZeroAmount. On success the contribution is added to the account's locked amount, the account's unlock time is set to the current block timestamp plus the fixed term, and Locked is emitted with the contributed amount and the new unlock time. The voting weight of an account decays linearly over the term: while the lock is active, weightOf returns the locked amount multiplied by the remaining time until unlock, divided by the full term, rounded down; after the unlock time has passed, or when nothing is locked, weightOf returns 0. The reported weight never exceeds the locked amount. checkpoint() records the caller's current weight together with the current block number and emits Checkpointed; it reverts with NoLock when the caller has nothing locked. getPastWeight(account, blockNumber) returns the recorded weight when blockNumber is at or after the recorded checkpoint block, and reverts with NoCheckpoint when the account has no checkpoint or blockNumber is earlier than the recorded checkpoint block. unlock() releases the caller's entire locked balance as native ETH once the unlock time has been reached, zeroes the locked amount, and emits Unlocked; it reverts with NoLock when nothing is locked, with LockActive when called before the unlock time, and with TransferFailed when the native transfer does not succeed. lockedOf returns the current locked amount of an account and unlockTimeOf returns its stored unlock timestamp. Constructor signature: constructor(uint64 term, uint256 cap). term is the lock duration in seconds and cap is the maximum total locked native ETH per account, enforced on every contribution.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.
