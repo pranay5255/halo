@@ -78,7 +78,12 @@ SERVER = "http://127.0.0.1:8000"
 SERVER_STARTUP_BUDGET_SECONDS = 15 * 60
 COMMIT_EVERY_ROWS = 120
 ROLLOUT_FUNCTION_TIMEOUT = 3 * 60 * 60
-TRAIN_FUNCTION_TIMEOUT = 90 * 60
+TRAIN_GPU_COUNT = 4
+# A full-FT round is a bounded call. R1b-FullFT trained its epoch in 368 s on this workload, so 1000 s covers start-up,
+# training, the gathered save and the checkpoint audit, and it is the ceiling Modal enforces: the orchestrator passes it
+# again per call (``train_round.with_options(timeout=...)``) and derives stage F's budget reserve from it, so the three
+# numbers stay one number.
+TRAIN_FUNCTION_TIMEOUT = 1000
 READ_FUNCTION_TIMEOUT = 10 * 60
 _SECRETS = (re.compile(r"hf_[A-Za-z0-9]{20,}"), re.compile(r"(?i)(authorization:\s*bearer\s+)\S+"))
 
@@ -892,8 +897,15 @@ def _checkpoint_report(output_dir: Path, label: str, base_snapshot: str) -> dict
     return report
 
 
+def _billed(report: dict[str, Any], started: float) -> dict[str, Any]:
+    """Stamp a training report with what it cost, on every path out: a failed run bills the seconds it ran too."""
+    report["gpu_seconds"] = round(time.monotonic() - started, 1)
+    report["est_usd"] = round(report["gpu_seconds"] * TRAIN_GPU_COUNT * H200_USD_PER_GPU_SECOND, 4)
+    return report
+
+
 @app.function(
-    image=training_image, gpu="H200:4", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
+    image=training_image, gpu=f"H200:{TRAIN_GPU_COUNT}", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
     timeout=TRAIN_FUNCTION_TIMEOUT, cpu=16,
 )
 def train_round(plan: dict) -> dict:
@@ -907,18 +919,21 @@ def train_round(plan: dict) -> dict:
     runtime_path.write_text(plan["runtime_config_text"], encoding="utf-8")
     dataset_remote = Path(plan["dataset_remote"])
     if not dataset_remote.is_file():
-        return {"status": "failed", "reason": f"dataset {dataset_remote} was not staged on the volume"}
+        return _billed({"status": "failed", "reason": f"dataset {dataset_remote} was not staged on the volume"}, started)
     dataset_sha256 = hashlib.sha256(dataset_remote.read_bytes()).hexdigest()
     if dataset_sha256 != plan["dataset_sha256"]:
-        return {
-            "status": "failed",
-            "reason": (
-                f"staged dataset {dataset_remote} hashes to {dataset_sha256}, the host staged "
-                f"{plan['dataset_sha256']}: a stale round would train on the wrong groups"
-            ),
-        }
+        return _billed(
+            {
+                "status": "failed",
+                "reason": (
+                    f"staged dataset {dataset_remote} hashes to {dataset_sha256}, the host staged "
+                    f"{plan['dataset_sha256']}: a stale round would train on the wrong groups"
+                ),
+            },
+            started,
+        )
     if not Path(REMOTE_TEMPLATE).is_file():  # pragma: no cover - the image always carries it
-        return {"status": "failed", "reason": f"chat template {REMOTE_TEMPLATE} is not in the image"}
+        return _billed({"status": "failed", "reason": f"chat template {REMOTE_TEMPLATE} is not in the image"}, started)
 
     output_dir = Path(plan["output_dir_remote"])
     if plan.get("fresh") and output_dir.exists():
@@ -933,7 +948,7 @@ def train_round(plan: dict) -> dict:
         "label": plan["label"],
         "round": plan.get("round"),
         "started_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "gpu": "H200:4",
+        "gpu": f"H200:{TRAIN_GPU_COUNT}",
         "image": TRAINING_IMAGE,
         "model": dict(plan["model"]),
         "mode": plan.get("mode"),
@@ -969,8 +984,7 @@ def train_round(plan: dict) -> dict:
         report["status"] = "failed"
         report["reason"] = "no gathered HF checkpoint was saved"
     volume.commit()
-    report["gpu_seconds"] = round(time.monotonic() - started, 1)
-    report["est_usd"] = round(report["gpu_seconds"] * 4 * H200_USD_PER_GPU_SECOND, 4)
+    report = _billed(report, started)
     volume.commit()
     return report
 

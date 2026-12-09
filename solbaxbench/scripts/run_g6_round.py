@@ -110,9 +110,34 @@ BUDGET_USD = 25.0
 FOUNDRY_WORKERS = 8
 ROLLOUT_CONCURRENCY = 32
 VAL_CONCURRENCY = 24
+# Modal's H200 list price, the rate ``scripts/modal_g6_runner.py`` bills a GPU second at. It lives here as well so a
+# stage reserve can be computed before any GPU module is imported.
+H200_USD_PER_GPU_SECOND = 0.001386
+TRAIN_GPU_COUNT = 4
+# Full-FT rounds are bounded calls, not open-ended ones. R1b-FullFT trained a 125-prompt epoch in 368 s of GPU time on
+# exactly this workload, so 1000 s covers image/weight start-up, the epoch, the gathered save and the checkpoint audit
+# with room for the wider Round 2 curriculum, and it is the number Modal kills the container at. The trainer's own
+# deadline sits below it, so a slow epoch is stopped by the trainer -- with its log and its metrics -- rather than by
+# the container, and the difference is the time the save and the teardown need.
+TRAIN_FUNCTION_TIMEOUT_SECONDS = 1000
+TRAIN_WALL_CLOCK_SECONDS = 860
+
+
+def bounded_gpu_cost_usd(
+    seconds: float,
+    *,
+    gpus: int = TRAIN_GPU_COUNT,
+    usd_per_gpu_second: float = H200_USD_PER_GPU_SECOND,
+) -> float:
+    """The worst case a bounded GPU call can bill: its cap, times the GPUs it holds, times the list rate."""
+    return round(float(seconds) * int(gpus) * float(usd_per_gpu_second), 4)
+
+
+# Stage F's reserve is that bound, not a flat guess: the old $18 refused a round whose predecessor measured $2.04 of
+# training, while the capped H200:4 call can never bill more than this.
+TRAIN_STAGE_RESERVE_USD = bounded_gpu_cost_usd(TRAIN_FUNCTION_TIMEOUT_SECONDS)
 # Conservative reservations, checked before a paid stage starts: a stage that would cross the cap never launches.
-STAGE_RESERVE_USD = {"A": 8.0, "C": 4.0, "F": 18.0, "G": 4.0}
-TRAIN_WALL_CLOCK_SECONDS = 45 * 60
+STAGE_RESERVE_USD = {"A": 8.0, "C": 4.0, "F": TRAIN_STAGE_RESERVE_USD, "G": 4.0}
 TRAIN_EPOCHS = 2.0
 TRAIN_TEST_SIZE = 0.05
 GRAD_ACCUM = 8
@@ -538,25 +563,66 @@ def round_paths(index: int) -> RoundPaths:
 
 # --- Budget ledger ------------------------------------------------------------------------------
 
+# The ledger files that already hold G6 spend when this round starts: the R1b comparison wrote its own beside
+# ``budget.json``, and a gate total that skipped it would understate the cap by that comparison's whole cost.
+HISTORIC_BUDGET_FILES = ("r1b_budget.json",)
+
+
+def _entry_identity(entry: Mapping[str, Any]) -> tuple[Any, Any, Any]:
+    """What makes a ledger entry the same spend seen twice: its label, its stage and when it was written."""
+    return (entry.get("label"), entry.get("stage"), entry.get("recorded_at_utc"))
+
 
 class BudgetLedger:
     """Cumulative G6 Modal spend, appended by every paid stage, checked before the next one launches.
 
     The cap is the approved ``$25.00`` for the whole gate, not per round: ``--round 1`` must leave room for rounds 2
     and 3. Each entry keeps the stage, the GPU seconds and the estimate, so a review can attribute every dollar.
+
+    Spend inherited from an earlier ledger counts too. ``budget.json`` is the round orchestrator's own record, and the
+    R1b comparison kept its arms in ``r1b_budget.json`` beside it; reading only the first understated the gate at
+    ``$6.06`` when ``$11.19`` had been spent. The historic entries are folded in by their own identity -- nothing is
+    re-appended here -- so a retry that re-reads them counts them once, whichever file they live in.
     """
 
-    def __init__(self, path: Path = ROUNDS_DIR / "budget.json", *, cap_usd: float = BUDGET_USD) -> None:
+    def __init__(
+        self,
+        path: Path = ROUNDS_DIR / "budget.json",
+        *,
+        cap_usd: float = BUDGET_USD,
+        historic_files: Sequence[str] = HISTORIC_BUDGET_FILES,
+    ) -> None:
         self.path = path
         self.cap_usd = cap_usd
+        self.historic_files = tuple(historic_files)
 
     def entries(self) -> list[dict[str, Any]]:
         if not self.path.is_file():
             return []
         return list(json.loads(self.path.read_text(encoding="utf-8")).get("entries") or [])
 
+    def historic_entries(self) -> list[dict[str, Any]]:
+        """Every entry of the ledgers kept beside this one, minus the entries already in this ledger."""
+        seen = {_entry_identity(entry) for entry in self.entries()}
+        out: list[dict[str, Any]] = []
+        for name in self.historic_files:
+            path = self.path.parent / name
+            if path == self.path or not path.is_file():
+                continue
+            for entry in json.loads(path.read_text(encoding="utf-8")).get("entries") or []:
+                identity = _entry_identity(entry)
+                if identity in seen:
+                    continue
+                seen.add(identity)
+                out.append(entry)
+        return out
+
+    def all_entries(self) -> list[dict[str, Any]]:
+        """This ledger's entries and the inherited ones, each exactly once."""
+        return [*self.entries(), *self.historic_entries()]
+
     def total(self) -> float:
-        return round(sum(float(entry.get("est_usd") or 0.0) for entry in self.entries()), 4)
+        return round(sum(float(entry.get("est_usd") or 0.0) for entry in self.all_entries()), 4)
 
     def record(self, *, round_index: int, stage: str, label: str, est_usd: float, gpu_seconds: float) -> dict[str, Any]:
         entries = self.entries()
@@ -1191,27 +1257,68 @@ def _run_gpu_stage(
     """
     gpu = _gpu_module()
     function = gpu.rollout_batch if function_name == "rollout_batch" else gpu.eval_val_3seed
+    reserve = STAGE_RESERVE_USD[stage]
+    timeout_seconds = int(reserve / H200_USD_PER_GPU_SECOND)
+    bounded = function.with_options(timeout=timeout_seconds, retries=0)
+    # A transport failure can leave completed rows on the volume with no billable-time report.
+    # Record the full reservation before reading those rows or permitting the next attempt.
     try:
-        report = gpu.remote_call(function, dict(plan))
-    except Exception as error:  # noqa: BLE001 - a dead session is recovered from its own progress file
+        report = gpu.remote_call(bounded, dict(plan))
+    except Exception as error:
+        ledger.record(
+            round_index=round_index, stage=stage, label=f"{label}:unreported",
+            est_usd=reserve, gpu_seconds=timeout_seconds,
+        )
         rows = gpu.fetch_volume_rows(progress_remote)
-        report = {
+        return {
             "status": "recovered_after_error",
             "error": f"{type(error).__name__}: {str(error)[:400]}",
             "rows": rows,
             "gpu_seconds": None,
             "est_usd": None,
+            "reserved_for_unreported_usd": reserve,
             "capture": {"rows": len(rows)},
         }
-    if report.get("est_usd") is not None:
-        ledger.record(
-            round_index=round_index,
-            stage=stage,
-            label=label,
-            est_usd=float(report["est_usd"]),
-            gpu_seconds=float(report.get("gpu_seconds") or 0.0),
-        )
+    estimated = report.get("est_usd")
+    ledger.record(
+        round_index=round_index, stage=stage, label=label,
+        est_usd=reserve if estimated is None else float(estimated),
+        gpu_seconds=timeout_seconds if estimated is None else float(report.get("gpu_seconds") or 0),
+    )
     return report
+
+
+def stage_a_run_record(
+    paths: RoundPaths,
+    *,
+    plan: TrainPlan,
+    attempt: int | None,
+    expected_rows: int,
+    valid_rows: int,
+    status: str,
+    capture: Mapping[str, Any] | None = None,
+    gpu_seconds: float | None = None,
+    est_usd: float | None = None,
+    request: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Stage A's ``rollout_g8_run.json``: what was asked for, what landed, and the curriculum it belongs to.
+
+    The request is the GPU call's own plan (a plain dict); the curriculum is the round's ``TrainPlan``. Keeping them
+    apart here is what lets the row file and this record be written by the same successful call.
+    """
+    return {
+        "stage": "A",
+        "round": paths.index,
+        "attempt": attempt,
+        "curriculum": plan.as_dict(),
+        "expected_rows": expected_rows,
+        "valid_rows": valid_rows,
+        "capture": capture,
+        "gpu_seconds": gpu_seconds,
+        "est_usd": est_usd,
+        "status": status,
+        "plan": {key: value for key, value in (request or {}).items() if key not in ("prompts", "jobs")},
+    }
 
 
 def stage_a_base_rollouts(
@@ -1228,6 +1335,17 @@ def stage_a_base_rollouts(
     have = rollout_index(load_jsonl(paths.rollout_g8))
     valid = sum(1 for row in have.values() if valid_rollout(row))
     if valid >= expected_rows:
+        if not paths.rollout_g8_run.is_file():
+            # An earlier invocation wrote every row and then died before its record. The rows are the expensive part
+            # and they are complete, so the record is rebuilt from them: no GPU is booked to re-derive metadata.
+            write_json(
+                paths.rollout_g8_run,
+                stage_a_run_record(
+                    paths, plan=plan, attempt=None, expected_rows=expected_rows, valid_rows=valid,
+                    status="recovered_from_disk", capture={"rows": valid},
+                ),
+            )
+            print(f"[A] base rollouts: {valid}/{expected_rows} rows were on disk without a record; recovered it")
         print(f"[A] base rollouts: {valid}/{expected_rows} already on disk, skipping")
         return have
 
@@ -1240,7 +1358,7 @@ def stage_a_base_rollouts(
         attempts += 1
         ledger.assert_can_spend("A", STAGE_RESERVE_USD["A"])
         print(f"[A] base rollouts: attempt {attempts}, {len(missing)} of {len(spec)} completions to sample")
-        plan = {
+        request = {
             "label": f"g6-round-{paths.index}-g8-a{attempts}",
             "model": base_model_plan(paths.index, base_override),
             "prompts": {task_id: list(prompts[task_id]) for task_id in sorted({job["task_id"] for job in missing})},
@@ -1254,8 +1372,8 @@ def stage_a_base_rollouts(
             "done": [[task_id, index] for task_id, index in have],
         }
         report = _run_gpu_stage(
-            "rollout_batch", plan, progress_remote=progress_remote, ledger=ledger,
-            round_index=paths.index, stage="A", label=plan["label"],
+            "rollout_batch", request, progress_remote=progress_remote, ledger=ledger,
+            round_index=paths.index, stage="A", label=request["label"],
         )
         print(
             f"[A] attempt {attempts}: {len(report.get('rows') or [])} rows, status {report.get('status')}, "
@@ -1266,19 +1384,15 @@ def stage_a_base_rollouts(
         write_jsonl(paths.rollout_g8, sorted(have.values(), key=lambda row: (row["task_id"], row["sample_idx"])))
         write_json(
             paths.rollout_g8_run,
-            {
-                "stage": "A",
-                "round": paths.index,
-                "attempt": attempts,
-                "curriculum": plan.as_dict(),
-                "expected_rows": expected_rows,
-                "valid_rows": sum(1 for row in have.values() if valid_rollout(row)),
-                "capture": report.get("capture"),
-                "gpu_seconds": report.get("gpu_seconds"),
-                "est_usd": report.get("est_usd"),
-                "status": report.get("status"),
-                "plan": {key: value for key, value in plan.items() if key not in ("prompts", "jobs")},
-            },
+            stage_a_run_record(
+                paths, plan=plan, attempt=attempts, expected_rows=expected_rows,
+                valid_rows=sum(1 for row in have.values() if valid_rollout(row)),
+                status=str(report.get("status")),
+                capture=report.get("capture"),
+                gpu_seconds=report.get("gpu_seconds"),
+                est_usd=report.get("est_usd"),
+                request=request,
+            ),
         )
     valid = sum(1 for row in have.values() if valid_rollout(row))
     if valid < expected_rows:
@@ -1731,6 +1845,31 @@ def stage_e_dataset(paths: RoundPaths, *, plan: TrainPlan) -> dict[str, Any]:
 # --- Stage F: training --------------------------------------------------------------------------
 
 
+def _run_bounded_train(gpu: Any, plan: Mapping[str, Any], *, ledger: BudgetLedger, round_index: int) -> dict[str, Any]:
+    """Call ``train_round`` under the plan's enforced Modal timeout, and charge the bound if the call dies.
+
+    ``with_options(timeout=...)`` is the enforcement: Modal transmits it as this variant's ``timeout_secs`` and kills
+    the container at that cap, so a round can never hold four H200s beyond ``plan['function_timeout_seconds']``.
+
+    A call that raises returns no report, which is exactly when spend is unknown. Recording nothing would let the
+    next attempt read the ledger as if the aborted session had been free, so the stage is charged its whole worst-case
+    bound instead -- that is the most it can have cost -- and the error is re-raised to stop the round.
+    """
+    timeout_seconds = int(plan["function_timeout_seconds"])
+    function = gpu.train_round.with_options(timeout=timeout_seconds)
+    try:
+        return gpu.remote_call(function, dict(plan))
+    except Exception:
+        ledger.record(
+            round_index=round_index,
+            stage="F",
+            label=f"{plan['label']}:aborted",
+            est_usd=bounded_gpu_cost_usd(timeout_seconds),
+            gpu_seconds=float(timeout_seconds),
+        )
+        raise
+
+
 def stage_f_training(
     paths: RoundPaths,
     *,
@@ -1792,13 +1931,20 @@ def stage_f_training(
             f"{runtime.load_raw()['model']['model_revision']}"
         ),
         "log_remote": f"/mnt/halo/logs/g6-{arm}-round-{paths.index}.log",
-        "nproc": 4,
+        "nproc": TRAIN_GPU_COUNT,
         "wall_clock_seconds": TRAIN_WALL_CLOCK_SECONDS,
+        # The enforced cap and the reserve it implies travel with the plan, so the record of the run states the limit
+        # the spend was approved under rather than leaving it in module scope.
+        "function_timeout_seconds": TRAIN_FUNCTION_TIMEOUT_SECONDS,
+        "reserve_usd": TRAIN_STAGE_RESERVE_USD,
         "fresh": True,
     }
     write_json(paths.directory / "train_plan.json", {**plan, "runtime_config_effective": rendered["effective"]})
-    print(f"[F] training: {plan['label']} on H200:4 from {base_model['kind']} {base_model['path']}")
-    report = gpu.remote_call(gpu.train_round, plan)
+    print(
+        f"[F] training: {plan['label']} on H200:{TRAIN_GPU_COUNT} from {base_model['kind']} {base_model['path']}, "
+        f"capped at {TRAIN_FUNCTION_TIMEOUT_SECONDS}s (~${TRAIN_STAGE_RESERVE_USD} worst case)"
+    )
+    report = _run_bounded_train(gpu, plan, ledger=ledger, round_index=paths.index)
     report["staged_dataset"] = staged
     report["train_overrides"] = overrides
     report["drop_keys"] = drop_keys

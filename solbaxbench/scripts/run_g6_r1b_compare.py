@@ -78,7 +78,9 @@ MIN_MEAN_COMPLETION_TOKENS = 200
 COMPARE_CUMULATIVE_CAP_USD = 15.0
 GATE_CAP_USD = 25.0
 STAGE_RESERVE_USD = {"train": 4.0, "val": 1.5}
-TRAIN_WALL_CLOCK_SECONDS = 45 * 60
+# Inside the 1000 s Modal cap ``scripts/modal_g6_runner.train_round`` now enforces: a trainer deadline beyond the
+# container's own timeout would be killed by the container instead of stopping itself and writing its log.
+TRAIN_WALL_CLOCK_SECONDS = 860
 TRAIN_NPROC = 4
 VAL_CONCURRENCY = 24
 VAL_MAX_MODEL_LEN = 12288

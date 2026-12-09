@@ -17,7 +17,10 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
+import time
+from typing import Any
 import unittest
+from unittest import mock
 
 from scripts import run_g6_round as g6
 from scripts import runtime_settings as runtime
@@ -356,6 +359,325 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(g6.BUDGET_USD, 25.0)
         self.assertEqual(sorted(g6.STAGE_RESERVE_USD), ["A", "C", "F", "G"])
         self.assertTrue(all(reserve > 0 for reserve in g6.STAGE_RESERVE_USD.values()))
+
+
+def ledger_entry(
+    label: str,
+    est_usd: float,
+    *,
+    stage: str = "A",
+    round_index: int = 1,
+    when: str = "2026-12-08T15:55:21Z",
+    **extra,
+) -> dict:
+    return {
+        "round": round_index,
+        "stage": stage,
+        "label": label,
+        "est_usd": est_usd,
+        "gpu_seconds": 100.0,
+        "recorded_at_utc": when,
+        **extra,
+    }
+
+
+def write_ledger(path: Path, entries: list[dict], *, cap_usd: float = 25.0) -> None:
+    path.write_text(json.dumps({"schema_version": "solbaxbench.g6_budget.v1", "cap_usd": cap_usd, "entries": entries}))
+
+
+# Round 1 and the R1b comparison's own entries, at the amounts those ledgers actually recorded.
+ROUND_ONE_SPEND = 6.0553
+R1B_SPEND = round(2.2647 + 0.4024 + 2.0407 + 0.4305, 4)
+GATE_SPENT = round(ROUND_ONE_SPEND + R1B_SPEND, 4)
+
+
+class BudgetCumulativeTests(unittest.TestCase):
+    """The gate total is every dollar already spent: the round ledger plus the inherited R1b one, counted once."""
+
+    def test_the_r1b_ledger_counts_toward_the_gate_total(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            write_ledger(tmp / "budget.json", [ledger_entry("g6-round-1-g8-a1", ROUND_ONE_SPEND)])
+            write_ledger(
+                tmp / "r1b_budget.json",
+                [ledger_entry("g6-r1b-fullft", 2.0407, stage="train", arm="r1b_fullft", when="2026-12-08T20:30:11Z")],
+            )
+            ledger = g6.BudgetLedger(path=tmp / "budget.json")
+            self.assertEqual(ledger.total(), round(ROUND_ONE_SPEND + 2.0407, 4))
+            # The inherited entry is read, never re-appended: this ledger still owns exactly its own entry.
+            self.assertEqual([entry["label"] for entry in ledger.entries()], ["g6-round-1-g8-a1"])
+
+    def test_a_retry_reads_the_same_inherited_spend_once(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            write_ledger(tmp / "budget.json", [ledger_entry("g6-round-1-g8-a1", ROUND_ONE_SPEND)])
+            write_ledger(tmp / "r1b_budget.json", [ledger_entry("g6-r1b-lora", 2.2647, stage="train", when="2026-12-08T20:02:42Z")])
+            ledger = g6.BudgetLedger(path=tmp / "budget.json")
+            first = ledger.total()
+            self.assertEqual(ledger.total(), first)
+            ledger.record(round_index=2, stage="F", label="g6-fullft-round-2", est_usd=2.0407, gpu_seconds=368.1)
+            self.assertEqual(g6.BudgetLedger(path=tmp / "budget.json").total(), round(first + 2.0407, 4))
+
+    def test_an_entry_present_in_both_files_still_counts_once(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            inherited = ledger_entry("g6-r1b-fullft", 2.0407, stage="train", when="2026-12-08T20:30:11Z")
+            write_ledger(tmp / "budget.json", [ledger_entry("g6-round-1-g8-a1", ROUND_ONE_SPEND), inherited])
+            write_ledger(tmp / "r1b_budget.json", [inherited])
+            self.assertEqual(g6.BudgetLedger(path=tmp / "budget.json").total(), round(ROUND_ONE_SPEND + 2.0407, 4))
+
+    def test_a_missing_historic_ledger_is_not_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            self.assertEqual(g6.BudgetLedger(path=tmp / "budget.json").total(), 0.0)
+
+    def test_the_capped_full_fine_tune_round_fits_after_the_r1b_comparison(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            write_ledger(tmp / "budget.json", [ledger_entry("g6-round-1-g8-a1", ROUND_ONE_SPEND)])
+            write_ledger(tmp / "r1b_budget.json", [
+                ledger_entry(f"g6-r1b-{label}", amount, stage=stage, when=when)
+                for label, stage, amount, when in (
+                    ("lora", "train", 2.2647, "2026-12-08T20:02:42Z"),
+                    ("lora-val", "val", 0.4024, "2026-12-08T20:07:50Z"),
+                    ("fullft", "train", 2.0407, "2026-12-08T20:30:11Z"),
+                    ("fullft-val", "val", 0.4305, "2026-12-08T20:35:30Z"),
+                )
+            ])
+            ledger = g6.BudgetLedger(path=tmp / "budget.json")
+            self.assertEqual(ledger.total(), GATE_SPENT)
+            admission = ledger.assert_can_spend("F", g6.TRAIN_STAGE_RESERVE_USD)
+            self.assertEqual(admission["spent_usd"], GATE_SPENT)
+            self.assertLess(GATE_SPENT + g6.TRAIN_STAGE_RESERVE_USD, g6.BUDGET_USD)
+            # The reserve this replaces is what refused the round: a flat $18 did not fit in the remaining $13.81.
+            self.assertGreater(GATE_SPENT + 18.0, g6.BUDGET_USD)
+            self.assertLess(g6.TRAIN_STAGE_RESERVE_USD, 18.0)
+
+    def test_a_stage_that_would_cross_the_cap_is_still_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            write_ledger(tmp / "budget.json", [ledger_entry("g6-round-1-g8-a1", 19.9)])
+            ledger = g6.BudgetLedger(path=tmp / "budget.json")
+            with self.assertRaises(g6.GuardrailViolation) as caught:
+                ledger.assert_can_spend("F", g6.TRAIN_STAGE_RESERVE_USD)
+            self.assertIn("refusing to launch", str(caught.exception))
+            self.assertEqual(ledger.total(), 19.9)
+
+
+class StageFBudgetTests(unittest.TestCase):
+    """Stage F's reserve is the bounded H200:4 call it actually makes, and an aborted call is never free."""
+
+    def test_the_cap_and_its_reserve_are_one_defensible_number(self) -> None:
+        self.assertEqual(g6.TRAIN_GPU_COUNT, 4)
+        self.assertGreaterEqual(g6.TRAIN_FUNCTION_TIMEOUT_SECONDS, 900)
+        self.assertLessEqual(g6.TRAIN_FUNCTION_TIMEOUT_SECONDS, 1000)
+        self.assertEqual(
+            g6.TRAIN_STAGE_RESERVE_USD,
+            round(g6.TRAIN_FUNCTION_TIMEOUT_SECONDS * g6.TRAIN_GPU_COUNT * g6.H200_USD_PER_GPU_SECOND, 4),
+        )
+        self.assertEqual(g6.STAGE_RESERVE_USD["F"], g6.TRAIN_STAGE_RESERVE_USD)
+        self.assertAlmostEqual(g6.TRAIN_STAGE_RESERVE_USD, 5.544, places=4)
+
+    def test_the_trainer_deadline_stays_inside_the_function_cap(self) -> None:
+        self.assertLess(g6.TRAIN_WALL_CLOCK_SECONDS, g6.TRAIN_FUNCTION_TIMEOUT_SECONDS)
+        # Headroom over R1b-FullFT's measured 368 s of GPU time for one 125-prompt epoch, and over the wider Round 2
+        # curriculum's proportional growth.
+        self.assertGreater(g6.TRAIN_WALL_CLOCK_SECONDS, 368.1 * 1.5)
+        self.assertGreater(g6.TRAIN_STAGE_RESERVE_USD, 2.0407 * 2)
+
+    def test_the_runner_agrees_on_the_cap_the_gpu_count_and_the_rate(self) -> None:
+        runner = ROOT / "scripts" / "modal_g6_runner.py"
+        self.assertEqual(module_constant(runner, "TRAIN_FUNCTION_TIMEOUT"), g6.TRAIN_FUNCTION_TIMEOUT_SECONDS)
+        self.assertEqual(module_constant(runner, "TRAIN_GPU_COUNT"), g6.TRAIN_GPU_COUNT)
+        self.assertEqual(module_constant(runner, "H200_USD_PER_GPU_SECOND"), g6.H200_USD_PER_GPU_SECOND)
+
+    def test_the_training_call_carries_the_enforced_timeout(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = g6.BudgetLedger(path=Path(directory) / "budget.json")
+            gpu = FakeTrainGpu()
+            plan = {"label": "g6-fullft-round-2", "function_timeout_seconds": g6.TRAIN_FUNCTION_TIMEOUT_SECONDS}
+            report = g6._run_bounded_train(gpu, plan, ledger=ledger, round_index=2)
+            self.assertEqual(report["status"], "succeeded")
+            self.assertEqual(gpu.timeouts, [g6.TRAIN_FUNCTION_TIMEOUT_SECONDS])
+            self.assertEqual(gpu.plans[0]["function_timeout_seconds"], gpu.timeouts[0])
+            # A completed call bills itself; the helper adds no entry of its own.
+            self.assertEqual(ledger.entries(), [])
+
+    def test_an_aborted_call_is_charged_its_bound_and_stops_the_round(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = g6.BudgetLedger(path=Path(directory) / "budget.json")
+            gpu = FakeTrainGpu(error=TimeoutError("container killed at its cap"))
+            plan = {"label": "g6-fullft-round-2", "function_timeout_seconds": g6.TRAIN_FUNCTION_TIMEOUT_SECONDS}
+            with self.assertRaises(TimeoutError):
+                g6._run_bounded_train(gpu, plan, ledger=ledger, round_index=2)
+            entries = ledger.entries()
+            self.assertEqual(len(entries), 1)
+            self.assertEqual(entries[0]["label"], "g6-fullft-round-2:aborted")
+            self.assertEqual(entries[0]["est_usd"], g6.TRAIN_STAGE_RESERVE_USD)
+            self.assertGreater(ledger.total(), 0.0)
+            # The retry sees that spend: an unknown-cost attempt is never read back as zero.
+            self.assertEqual(ledger.assert_can_spend("F", g6.TRAIN_STAGE_RESERVE_USD)["spent_usd"], g6.TRAIN_STAGE_RESERVE_USD)
+
+    def test_an_abort_is_charged_at_least_what_a_completed_round_costs(self) -> None:
+        self.assertGreaterEqual(g6.bounded_gpu_cost_usd(1000), g6.bounded_gpu_cost_usd(368.1))
+        self.assertEqual(g6.bounded_gpu_cost_usd(368.1), round(368.1 * 4 * 0.001386, 4))
+
+    def test_a_failed_training_report_still_carries_its_cost(self) -> None:
+        # A run that fails fast (a stale staged dataset) has spent seconds on four H200s: it reports them rather than
+        # returning without an estimate, which is what would let the ledger record nothing for a paid attempt.
+        try:
+            from scripts import modal_g6_runner as runner
+        except Exception as error:  # pragma: no cover - modal is a pinned host dependency
+            self.skipTest(f"the Modal runner is not importable here: {error}")
+        report = runner._billed({"status": "failed", "reason": "stale staged dataset"}, time.monotonic() - 12.0)
+        self.assertGreaterEqual(report["gpu_seconds"], 12.0)
+        self.assertGreater(report["est_usd"], 0.0)
+        self.assertEqual(report["est_usd"], round(report["gpu_seconds"] * g6.TRAIN_GPU_COUNT * g6.H200_USD_PER_GPU_SECOND, 4))
+
+    def test_stage_f_trains_through_the_bounded_helper(self) -> None:
+        # Stage F's own plan is checked on the module, because running it needs the repo's data/ directory.
+        self.assertIn("_run_bounded_train", called_names(ROOT / "scripts" / "run_g6_round.py", "stage_f_training"))
+        self.assertNotIn("remote_call", called_names(ROOT / "scripts" / "run_g6_round.py", "stage_f_training"))
+
+
+class FakeTrainGpu:
+    """A stand-in for ``scripts.modal_g6_runner``'s training function: it records the enforced timeout."""
+
+    def __init__(self, *, report: dict | None = None, error: Exception | None = None) -> None:
+        self.report = report or {"status": "succeeded", "est_usd": 2.0407, "gpu_seconds": 368.1}
+        self.error = error
+        self.timeouts: list[int] = []
+        self.plans: list[dict] = []
+        self.train_round = SimpleNamespace(with_options=self._with_options)
+
+    def _with_options(self, *, timeout: int) -> "FakeTrainGpu":
+        self.timeouts.append(int(timeout))
+        return self
+
+    def remote_call(self, function: Any, plan: dict) -> dict:
+        self.plans.append(dict(plan))
+        if self.error is not None:
+            raise self.error
+        return dict(self.report)
+
+
+class StageABaseRolloutTests(unittest.TestCase):
+    """Stage A persists its rows and its record together, and rebuilds a lost record without a GPU call."""
+
+    def test_a_successful_rollout_persists_the_rows_and_the_record(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            paths, plan = round_fixture(tmp)
+            gpu = FakeRolloutGpu({"status": "succeeded", "rows": rollout_rows("t1", 8), "gpu_seconds": 90.0,
+                                  "est_usd": 0.1247, "capture": {"rows": 8}})
+            ledger = g6.BudgetLedger(path=tmp / "budget.json")
+            with mock.patch.object(g6, "_gpu_module", return_value=gpu):
+                have = g6.stage_a_base_rollouts(paths, plan=plan, ledger=ledger)
+            gpu.rollout_batch.with_options.assert_called_once_with(
+                timeout=int(g6.STAGE_RESERVE_USD["A"] / g6.H200_USD_PER_GPU_SECOND), retries=0,
+            )
+            self.assertEqual(len(have), 8)
+            self.assertEqual(len(g6.load_jsonl(paths.rollout_g8)), 8)
+            self.assertTrue(paths.rollout_g8_run.is_file())
+            record = json.loads(paths.rollout_g8_run.read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "succeeded")
+            self.assertEqual(record["attempt"], 1)
+            self.assertEqual(record["expected_rows"], 8)
+            self.assertEqual(record["valid_rows"], 8)
+            self.assertEqual(record["gpu_seconds"], 90.0)
+            self.assertEqual(record["est_usd"], 0.1247)
+            self.assertEqual(record["curriculum"]["prompts"], 1)
+            self.assertEqual(record["curriculum"]["expected_base_rows"], 8)
+            self.assertEqual(record["plan"]["label"], "g6-round-1-g8-a1")
+            self.assertNotIn("jobs", record["plan"])
+            self.assertNotIn("prompts", record["plan"])
+            self.assertEqual(ledger.total(), 0.1247)
+            # A second invocation reuses the rows instead of booking the GPU again.
+            with mock.patch.object(g6, "_gpu_module", return_value=gpu):
+                g6.stage_a_base_rollouts(paths, plan=plan, ledger=ledger)
+            self.assertEqual(len(gpu.plans), 1)
+
+    def test_complete_rows_without_a_record_recover_it_without_relaunching(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            paths, plan = round_fixture(tmp)
+            g6.write_jsonl(paths.rollout_g8, rollout_rows("t1", 8))
+            self.assertFalse(paths.rollout_g8_run.is_file())
+            gpu = FakeRolloutGpu({"status": "succeeded", "rows": [], "gpu_seconds": 1.0, "est_usd": 0.0})
+            ledger = g6.BudgetLedger(path=tmp / "budget.json")
+            with mock.patch.object(g6, "_gpu_module", return_value=gpu):
+                have = g6.stage_a_base_rollouts(paths, plan=plan, ledger=ledger)
+            self.assertEqual(gpu.plans, [])
+            self.assertEqual(len(have), 8)
+            record = json.loads(paths.rollout_g8_run.read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "recovered_from_disk")
+            self.assertIsNone(record["attempt"])
+            self.assertEqual(record["valid_rows"], 8)
+            self.assertEqual(record["expected_rows"], 8)
+            self.assertEqual(record["capture"], {"rows": 8})
+            self.assertEqual(record["curriculum"]["prompts"], 1)
+            self.assertEqual(ledger.entries(), [])
+            # The recovered record is not rewritten on the next invocation.
+            recovered = paths.rollout_g8_run.read_text(encoding="utf-8")
+            with mock.patch.object(g6, "_gpu_module", return_value=gpu):
+                g6.stage_a_base_rollouts(paths, plan=plan, ledger=ledger)
+            self.assertEqual(paths.rollout_g8_run.read_text(encoding="utf-8"), recovered)
+            self.assertEqual(gpu.plans, [])
+
+
+class FakeRolloutGpu:
+    """A stand-in for the rollout/eval functions of ``scripts.modal_g6_runner``."""
+
+    def __init__(self, report: dict) -> None:
+        self.report = report
+        self.plans: list[dict] = []
+        self.rollout_batch = mock.Mock(spec=["with_options"])
+        self.eval_val_3seed = mock.Mock(spec=["with_options"])
+
+    def remote_call(self, function: Any, plan: dict) -> dict:
+        self.plans.append(dict(plan))
+        return dict(self.report)
+
+    def fetch_volume_rows(self, remote: str) -> list[dict]:  # only reached on a dead session
+        return []
+
+
+def round_fixture(tmp: Path) -> tuple[g6.RoundPaths, g6.TrainPlan]:
+    """A one-prompt round: its paths, and the ``TrainPlan`` stage A is handed."""
+    paths = g6.RoundPaths(index=1, directory=tmp / "round_1")
+    curriculum = tmp / "curriculum.jsonl"
+    prompt = [{"role": "user", "content": "write a contract"}]
+    g6.write_jsonl(curriculum, [{"task_id": "t1", "archetype": "ar", "prompt": prompt}])
+    plan = g6.TrainPlan(
+        path=curriculum,
+        rows=({"task_id": "t1", "archetype": "ar", "prompt": prompt},),
+        prompts={"t1": prompt},
+        archetypes={"t1": "ar"},
+        tasks_roots=(),
+    )
+    return paths, plan
+
+
+def module_constant(path: Path, name: str) -> Any:
+    """A module-level assignment's literal value, read without importing the module (no Modal, no network)."""
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        targets = node.targets if isinstance(node, ast.Assign) else []
+        if any(isinstance(target, ast.Name) and target.id == name for target in targets):
+            return ast.literal_eval(node.value)
+    return None
+
+
+def called_names(path: Path, function: str) -> set[str]:
+    """Every plain function name called inside ``function``."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == function:
+            return {
+                child.func.id
+                for child in ast.walk(node)
+                if isinstance(child, ast.Call) and isinstance(child.func, ast.Name)
+            }
+    raise AssertionError(f"{function} is not defined in {path}")
 
 
 class FoundryCacheTests(unittest.TestCase):
