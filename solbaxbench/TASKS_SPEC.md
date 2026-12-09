@@ -343,6 +343,8 @@ It also emits `dropped_harness_noise`, `completions_dropped_harness`, and per-gr
   4. Persist training logs, config snapshot, curriculum manifests, and completion summaries.
 - **Output:** Checkpoints on persistent volume + `gate_evidence/G6/training_curve_summary.json` + `gate_evidence/G6/curriculum_manifests.json` + `gate_evidence/G6/training_log.txt`.
 
+Round 2 authorization (2026-12-09) covers launcher repairs and one full-parameter offline GRPO round from `g6-r1b-fullft/checkpoint-19`. Use the 155 prompts in `extensions/realworld_train/curriculum_r2_t1_t2.jsonl`, eight initial samples per prompt, one epoch, GRPO loss, best-completion emphasis 2.0, KL beta 0.08 and learning rate 2e-6. Count all previous G6 rounds toward the $25 cap. Evaluate on validation seeds 0, 1 and 2 and report before any Round 3 work.
+
 ### Task `T6.2` — Validation-Only Checkpoint Selection (`data/val.jsonl`)
 - **Action:**
   1. Evaluate EVERY saved checkpoint (`50, 100, 150, 200, ...`) strictly on **`data/val.jsonl`** (1–3 seeds) via `scripts/eval_solbaxbench.py`. **NEVER run `heldout.jsonl` during checkpoint selection!**

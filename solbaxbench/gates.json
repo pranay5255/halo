@@ -27,14 +27,15 @@
     "cutoff_policy": {
       "final_submission_date": "2026-12-13",
       "final_submission_date_source": "https://whitecircle.com/halo/competition#timeline",
-      "final_submission_cutoff_utc": null,
+      "final_submission_cutoff_utc": "2026-12-14T07:59:00Z",
       "cutoff_recording_note": "The project owner requested proceeding with the public date while keeping private organizer communications out of the evidence.",
       "conflicting_halo_template_cutoff_utc": "2026-12-10T22:59:00Z",
       "conflicting_halo_template_source": "https://raw.githubusercontent.com/whitecircle/halo/competition/competition/submission.yaml",
       "cutoff_confirmed_on_discord": false,
       "final_submission_date_owner_confirmed_with_organizer": true,
       "final_submission_date_owner_confirmation_utc": "2026-12-07T20:06:10Z",
-      "final_submission_date_confirmation_note": "pranay5255 confirmed with the organizer that the final submission date is 2026-12-13, superseding the Halo template's 2026-12-10T22:59:00Z. The exact time of day was not stated, so final_submission_cutoff_utc stays null. Organizer communication content is kept out of the evidence."
+      "final_submission_date_confirmation_note": "pranay5255 confirmed with the organizer that the final submission date is 2026-12-13, superseding the Halo template's 2026-12-10T22:59:00Z. The exact time of day was not stated, so final_submission_cutoff_utc stays null. Organizer communication content is kept out of the evidence. On December 9 the updated upstream competition branch supplied the exact cutoff.",
+      "current_official_source": "https://github.com/whitecircle/halo/blob/f46dfdbb0bd1217101ed308fd449485d0602d01e/competition/submission.yaml"
     }
   },
   "target_configuration": {
@@ -1649,6 +1650,12 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "round_2_authorization": {
+        "reviewer": "pranay5255",
+        "recorded_at_utc": "2026-12-09T15:07:25Z",
+        "decision": "act as an orchestrator and do steps 1 and 2 using vibe wherever possible",
+        "scope": "Repair launcher and budget guard, then run FullFT Round 2 from R1b-FullFT checkpoint-19 using the 155-prompt tier 1\u20132 curriculum and three-seed validation, under the existing cumulative $25 G6 cap."
       }
     },
     {
@@ -2161,7 +2168,7 @@
       ]
     }
   ],
-  "updated_at_utc": "2026-12-08T14:35:49Z",
+  "updated_at_utc": "2026-12-09T15:07:25Z",
   "training_insights": {
     "amended_at_utc": "2026-12-08T01:13:45Z",
     "approved_by": "pranay5255",
