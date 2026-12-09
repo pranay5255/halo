@@ -1,6 +1,6 @@
 {
   "schema_version": "solbaxbench.g6_training_curve_summary.v1",
-  "generated_at_utc": "2026-12-09T19:39:17Z",
+  "generated_at_utc": "2026-12-09T23:09:18Z",
   "seed": 0,
   "mode": "thinking_off",
   "base_val_3seed": {
@@ -16,6 +16,7 @@
       "arm_id": "r1_dapo_lora",
       "title": "Round 1 DAPO LoRA (2ep, EOS bug)",
       "steps_logged": 38,
+      "merged_not_trained": false,
       "loss_first": 0.06275,
       "loss_last": 0.3076,
       "grad_norm_median": 1.3595,
@@ -74,6 +75,7 @@
       "arm_id": "r1b_lora",
       "title": "Round 1b GRPO LoRA (1ep, lr=1e-5)",
       "steps_logged": 19,
+      "merged_not_trained": false,
       "loss_first": -0.3102,
       "loss_last": -0.4275,
       "grad_norm_median": 2.114,
@@ -99,6 +101,7 @@
       "arm_id": "r1b_fullft",
       "title": "Round 1b GRPO FullFT (1ep, lr=2e-6)",
       "steps_logged": 19,
+      "merged_not_trained": false,
       "loss_first": -0.3102,
       "loss_last": -0.4265,
       "grad_norm_median": 13.07,
@@ -124,6 +127,7 @@
       "arm_id": "r2_fullft",
       "title": "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)",
       "steps_logged": 26,
+      "merged_not_trained": false,
       "loss_first": 0.01383,
       "loss_last": -0.2899,
       "grad_norm_median": 4.013,
@@ -182,6 +186,7 @@
       "arm_id": "r3_fullft",
       "title": "Round 3 GRPO FullFT (1ep, 168 prompts, lr=1.5e-6)",
       "steps_logged": 31,
+      "merged_not_trained": false,
       "loss_first": -0.08095,
       "loss_last": 0.08372,
       "grad_norm_median": 3.891,
@@ -235,14 +240,99 @@
         "sec_given_func": 0.842105,
         "truncated_rate": 0.0
       }
+    },
+    {
+      "arm_id": "r3b_fullft",
+      "title": "Round 3b Gentle FullFT Polish (1ep, 107 filtered groups, lr=6e-7)",
+      "steps_logged": 27,
+      "merged_not_trained": false,
+      "loss_first": -0.1676,
+      "loss_last": -0.5295,
+      "grad_norm_median": 2.376,
+      "grad_norm_max": 29.46,
+      "positive_kl_mean_max": 0.02145,
+      "negative_kl_mean_max": 0.004299,
+      "kl_within_bounds": true,
+      "peak_gpu_mib": 73670,
+      "wall_clock_seconds": 448.1,
+      "est_usd": 2.5175,
+      "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27",
+      "weight_delta": {
+        "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "tensors": [
+          {
+            "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "compared": true,
+            "elements": 11534336,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.206266,
+            "base_norm": 101.483354,
+            "relative_delta": 0.00203251,
+            "max_abs_delta": 0.00585938,
+            "changed": true
+          },
+          {
+            "tensor": "model.language_model.layers.0.experts.down_proj",
+            "base_tensor": "model.language_model.layers.0.experts.down_proj",
+            "compared": true,
+            "elements": 253755392,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 1.047762,
+            "base_norm": 668.200002,
+            "relative_delta": 0.00156804,
+            "max_abs_delta": 0.00585938,
+            "changed": true
+          }
+        ],
+        "compared": true,
+        "weights_updated": true,
+        "attention_changed": true,
+        "expert_changed": true
+      },
+      "val_3seed": {
+        "compile_rate": 0.648148,
+        "abi_ok_rate": 0.611111,
+        "func_pass@1": 0.388889,
+        "sec_pass@1": 0.37037,
+        "sec_given_func": 0.952381,
+        "truncated_rate": 0.0
+      }
+    },
+    {
+      "arm_id": "r2_r3_soup_70_30",
+      "title": "R2/R3 Linear Weight Soup (0.70*R2 + 0.30*R3, no training)",
+      "steps_logged": 0,
+      "merged_not_trained": true,
+      "loss_first": null,
+      "loss_last": null,
+      "grad_norm_median": null,
+      "grad_norm_max": null,
+      "positive_kl_mean_max": null,
+      "negative_kl_mean_max": null,
+      "kl_within_bounds": null,
+      "peak_gpu_mib": null,
+      "wall_clock_seconds": null,
+      "est_usd": null,
+      "checkpoint": "/mnt/halo/checkpoints/g6-soup-r2-70-r3-30/checkpoint-soup",
+      "weight_delta": null,
+      "val_3seed": {
+        "compile_rate": 0.666667,
+        "abi_ok_rate": 0.62963,
+        "func_pass@1": 0.444444,
+        "sec_pass@1": 0.37037,
+        "sec_given_func": 0.833333,
+        "truncated_rate": 0.018519
+      }
     }
   ],
   "budget": {
     "cap_usd": 50.0,
-    "total_spent_usd": 21.4193,
-    "remaining_usd": 28.5807,
+    "total_spent_usd": 25.0815,
+    "remaining_usd": 24.9185,
     "within_cap": true,
-    "entry_count": 18,
+    "entry_count": 22,
     "by_round_stage_usd": {
       "R1:A": 1.4632,
       "R1:C": 0.6306,
@@ -254,8 +344,9 @@
       "R2:G": 0.4362,
       "R3:A": 1.6435,
       "R3:C": 0.6141,
-      "R3:F": 2.6079,
-      "R3:G": 0.4666,
+      "R3:F": 5.1254,
+      "R3:G": 1.3638,
+      "R3:M": 0.2475,
       "RNone:train": 4.3054,
       "RNone:val": 0.8329
     },
@@ -371,6 +462,38 @@
         "est_usd": 0.0602,
         "gpu_seconds": 43.4,
         "recorded_at_utc": "2026-12-09T19:38:35Z"
+      },
+      {
+        "round": 3,
+        "stage": "F",
+        "label": "g6-fullft-round-3b",
+        "est_usd": 2.5175,
+        "gpu_seconds": 454.1,
+        "recorded_at_utc": "2026-12-09T22:50:32Z"
+      },
+      {
+        "round": 3,
+        "stage": "M",
+        "label": "g6-r2-r3-soup-merge",
+        "est_usd": 0.2475,
+        "gpu_seconds": 0.0,
+        "recorded_at_utc": "2026-12-09T22:56:46Z"
+      },
+      {
+        "round": 3,
+        "stage": "G",
+        "label": "g6-r3b-fullft-val-3seed",
+        "est_usd": 0.417,
+        "gpu_seconds": 300.9,
+        "recorded_at_utc": "2026-12-09T23:02:32Z"
+      },
+      {
+        "round": 3,
+        "stage": "G",
+        "label": "g6-r2-r3-soup-val-3seed",
+        "est_usd": 0.4802,
+        "gpu_seconds": 346.5,
+        "recorded_at_utc": "2026-12-09T23:08:34Z"
       },
       {
         "arm": "r1b_lora",

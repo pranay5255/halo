@@ -1,5 +1,5 @@
 # SolBaxBench Gate G6 Training Log Summary
-# Generated: 2026-12-09T19:39:17Z
+# Generated: 2026-12-09T23:09:18Z
 # Mode: thinking_off | Seed: 0
 
 === r1_dapo_lora :: Round 1 DAPO LoRA (2ep, EOS bug) ===
@@ -99,4 +99,39 @@ Training completed. Do not forget to share your model on huggingface.co/models =
 100%|██████████| 31/31 [04:06<00:00,  7.96s/it]
 12/09/2026 19:28:36 - INFO - halo.trainers.distributed_trainer - ✓ Released 30 DeepEP layers, freed 0 buffers
 12/09/2026 19:28:36 - INFO - halo.entrypoints.script - Offline GRPO training completed successfully!
+
+=== r3b_fullft :: Round 3b Gentle FullFT Polish (1ep, 107 filtered groups, lr=6e-7) ===
+steps=27 loss=-0.1676->-0.5295 pos_kl_max=0.02145 neg_kl_max=0.004299 kl_ok=True peak_vram_mib=73670 wall_s=448.1 usd=$2.5175 ckpt=/mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27
+val_3seed: compile=0.6481 abi=0.6111 func=0.3889 sec=0.3704 trunc=0.0000
+--- trainer log tail (last 25 lines) ---
+{'loss': '-0.5295', 'grad_norm': '3.44', 'learning_rate': '2.366e-09', 'negative/kl_mean': '0.003935', 'negative/kl_std': '0.004547', 'negative/kl_min': '0.0003531', 'negative/kl_max': '0.01479', 'negative/kl_range': '0.01443', 'negative/logps_mean': '-0.03993', 'negative/logps_std': '0.02146', 'negative/logps_min': '-0.06855', 'negative/logps_max': '-0.00904', 'negative/logps_range': '0.05951', 'negative/logps_unclamped_mean': '-0.05606', 'negative/logps_unclamped_std': '0.02216', 'negative/logps_unclamped_min': '-0.09095', 'negative/logps_unclamped_max': '-0.02353', 'negative/logps_unclamped_range': '0.06742', 'negative/pg_objective_mean': '-0.727', 'negative/pg_objective_std': '0.231', 'negative/pg_objective_min': '-1.184', 'negative/pg_objective_max': '-0.5167', 'negative/pg_objective_range': '0.6676', 'negative/ref_logps_mean': '-0.0405', 'negative/ref_logps_std': '0.0211', 'negative/ref_logps_min': '-0.06988', 'negative/ref_logps_max': '-0.01023', 'negative/ref_logps_range': '0.05965', 'negative/ref_logps_unclamped_mean': '-0.05674', 'negative/ref_logps_unclamped_std': '0.02058', 'negative/ref_logps_unclamped_min': '-0.08427', 'negative/ref_logps_unclamped_max': '-0.02517', 'negative/ref_logps_unclamped_range': '0.0591', 'positive/kl_mean': '0.007263', 'positive/kl_std': '0.008353', 'positive/kl_min': '0.001828', 'positive/kl_max': '0.03819', 'positive/kl_range': '0.03636', 'positive/logps_mean': '-0.06715', 'positive/logps_std': '0.04701', 'positive/logps_min': '-0.1895', 'positive/logps_max': '-0.01809', 'positive/logps_range': '0.1714', 'positive/pg_objective_mean': '1.048', 'positive/pg_objective_std': '0.8221', 'positive/pg_objective_min': '0.03574', 'positive/pg_objective_max': '2.871', 'positive/pg_objective_range': '2.835', 'positive/ref_logps_mean': '-0.06795', 'positive/ref_logps_std': '0.04765', 'positive/ref_logps_min': '-0.1902', 'positive/ref_logps_max': '-0.02028', 'positive/ref_logps_range': '0.17', 'min_log_prob_restriction': '-2.907', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1428933, 'epoch': '1'}
+
+100%|██████████| 27/27 [02:38<00:00,  5.03s/it][INFO|tokenization_utils_base.py:3417] 2026-12-09 22:49:04,389 >> chat template saved in /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-09 22:49:04,392 >> tokenizer config file saved in /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27/tokenizer_config.json
+[INFO|processing_utils.py:1257] 2026-12-09 22:49:04,744 >> chat template saved in /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27/chat_template.jinja
+[INFO|processing_utils.py:1278] 2026-12-09 22:49:04,746 >> processor saved in /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27/processor_config.json
+12/09/2026 22:49:04 - INFO - halo.checkpoint.parallel.ep - Saving EP model to /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27 (gathered mode)
+12/09/2026 22:49:04 - INFO - halo.checkpoint.parallel.ep - Found 30 EP layers
+[INFO|configuration_utils.py:786] 2026-12-09 22:50:16,956 >> Configuration saved in /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27/config.json
+[INFO|configuration_utils.py:941] 2026-12-09 22:50:16,963 >> Configuration saved in /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27/generation_config.json
+12/09/2026 22:50:18 - INFO - halo.checkpoint.parallel.ep - ✓ Model saved to /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27 (1013 parameters, 51.61GB streamed)
+12/09/2026 22:50:20 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27
+[INFO|trainer.py:2003] 2026-12-09 22:50:20,124 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+
+                                               
+{'train_runtime': '234.1', 'train_samples_per_second': '3.656', 'train_steps_per_second': '0.115', 'train_loss': '-0.3224', 'min_log_prob_restriction': '-2.907', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1428933, 'epoch': '1'}
+
+100%|██████████| 27/27 [03:54<00:00,  5.03s/it]
+100%|██████████| 27/27 [03:54<00:00,  8.67s/it]
+12/09/2026 22:50:20 - INFO - halo.trainers.distributed_trainer - ✓ Released 30 DeepEP layers, freed 0 buffers
+12/09/2026 22:50:20 - INFO - halo.entrypoints.script - Offline GRPO training completed successfully!
+
+=== r2_r3_soup_70_30 :: R2/R3 Linear Weight Soup (0.70*R2 + 0.30*R3, no training) ===
+steps=0 loss=None->None pos_kl_max=None neg_kl_max=None kl_ok=None peak_vram_mib=None wall_s=None usd=$None ckpt=/mnt/halo/checkpoints/g6-soup-r2-70-r3-30/checkpoint-soup
+val_3seed: compile=0.6667 abi=0.6296 func=0.4444 sec=0.3704 trunc=0.0185
+merged, not trained: 0 optimizer steps (two parent checkpoints blended, no rollout, no GPU)
 

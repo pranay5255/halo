@@ -1,0 +1,115 @@
+{
+  "schema_version": "solbaxbench.g6_soup_merge.v1",
+  "ok": true,
+  "left": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+  "right": "/mnt/halo/checkpoints/g6-fullft-round-3/checkpoint-31",
+  "left_weight": 0.7,
+  "right_weight": 0.3,
+  "output": "/mnt/halo/checkpoints/g6-soup-r2-70-r3-30/checkpoint-soup",
+  "tensors": 1013,
+  "index_tensors": 1013,
+  "elements": 25805936206,
+  "shards": [
+    {
+      "shard": "model-00001-of-00012.safetensors",
+      "tensors": 756,
+      "bytes": 4990121032,
+      "seconds": 40.0
+    },
+    {
+      "shard": "model-00002-of-00012.safetensors",
+      "tensors": 201,
+      "bytes": 3990974020,
+      "seconds": 23.6
+    },
+    {
+      "shard": "model-00003-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597872,
+      "seconds": 37.8
+    },
+    {
+      "shard": "model-00004-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597872,
+      "seconds": 28.4
+    },
+    {
+      "shard": "model-00005-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597880,
+      "seconds": 29.7
+    },
+    {
+      "shard": "model-00006-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597880,
+      "seconds": 35.3
+    },
+    {
+      "shard": "model-00007-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597880,
+      "seconds": 32.9
+    },
+    {
+      "shard": "model-00008-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597880,
+      "seconds": 32.0
+    },
+    {
+      "shard": "model-00009-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597880,
+      "seconds": 27.4
+    },
+    {
+      "shard": "model-00010-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597880,
+      "seconds": 16.2
+    },
+    {
+      "shard": "model-00011-of-00012.safetensors",
+      "tensors": 6,
+      "bytes": 4567597880,
+      "seconds": 15.9
+    },
+    {
+      "shard": "model-00012-of-00012.safetensors",
+      "tensors": 2,
+      "bytes": 1522532648,
+      "seconds": 5.7
+    }
+  ],
+  "metadata_files_copied": [
+    "README.md",
+    "chat_template.jinja",
+    "config.json",
+    "generation_config.json",
+    "model.safetensors.index.json",
+    "processor_config.json",
+    "reference_logps.pt",
+    "scheduler.pt",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "trainer_state.json"
+  ],
+  "dtypes": [
+    "torch.bfloat16"
+  ],
+  "max_abs_diff_vs_left": 0.001953125,
+  "max_abs_diff_vs_right": 0.00390625,
+  "output_bytes": 51650163949,
+  "output_gib": 48.1,
+  "container": {
+    "cpu": 8,
+    "memory_mib": 65536,
+    "gpu": null,
+    "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
+  },
+  "elapsed_seconds": 359.7,
+  "est_usd": 0.247474,
+  "merged_at_utc": "2026-12-09T22:56:45Z"
+}

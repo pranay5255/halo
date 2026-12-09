@@ -1,6 +1,6 @@
 {
   "schema_version": "solbaxbench.g6_val_leaderboard.v1",
-  "generated_at_utc": "2026-12-09T19:39:16Z",
+  "generated_at_utc": "2026-12-09T23:09:18Z",
   "dataset": "data/val.jsonl",
   "heldout_touched": false,
   "realworld_eval_touched": false,
@@ -389,6 +389,128 @@
         "mean_completion_tokens": 1899.65,
         "ok": true
       },
+      "eligible": true,
+      "ineligible_reasons": []
+    },
+    {
+      "arm_id": "r3b_fullft",
+      "label": "Round 3b Gentle FullFT Polish (1ep, 107 filtered groups, lr=6e-7, kl=0.12)",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27",
+      "val_summary_path": "eval_results/g6_val/r3b_fullft_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/r3b_fullft/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.648148,
+      "abi_ok_rate": 0.611111,
+      "func_pass@1": 0.388889,
+      "sec_pass@1": 0.37037,
+      "sec_given_func": 0.952381,
+      "suite_compile_error_count": 3,
+      "truncated_count": 0,
+      "truncated_rate": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 2,
+        "compile_fail": 14,
+        "format_fail": 5,
+        "func_fail": 9,
+        "sec_fail_given_func": 1,
+        "suite_compile_error": 3
+      },
+      "sec_pass_seeds": {
+        "mean": 0.37037,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.388889,
+          "1": 0.388889,
+          "2": 0.333333
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.388889,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.444444,
+          "1": 0.388889,
+          "2": 0.333333
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.648148,
+        "std": 0.06415,
+        "per_seed": {
+          "0": 0.722222,
+          "1": 0.611111,
+          "2": 0.611111
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 27,
+        "positive_kl_mean_max": 0.02145,
+        "negative_kl_mean_max": 0.004299,
+        "kl_within_bounds": true,
+        "mean_completion_tokens": 1664.12,
+        "ok": true
+      },
+      "eligible": true,
+      "ineligible_reasons": []
+    },
+    {
+      "arm_id": "r2_r3_soup_70_30",
+      "label": "R2/R3 Linear Weight Soup (0.70*R2 + 0.30*R3)",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-soup-r2-70-r3-30/checkpoint-soup",
+      "val_summary_path": "eval_results/g6_val/r2_r3_soup_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/r2_r3_soup/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.666667,
+      "abi_ok_rate": 0.62963,
+      "func_pass@1": 0.444444,
+      "sec_pass@1": 0.37037,
+      "sec_given_func": 0.833333,
+      "suite_compile_error_count": 3,
+      "truncated_count": 1,
+      "truncated_rate": 0.018519,
+      "failure_counts": {
+        "abi_mismatch": 2,
+        "compile_fail": 12,
+        "format_fail": 5,
+        "func_fail": 7,
+        "sec_fail_given_func": 4,
+        "suite_compile_error": 3,
+        "truncated_answer": 1
+      },
+      "sec_pass_seeds": {
+        "mean": 0.37037,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.388889,
+          "1": 0.333333,
+          "2": 0.388889
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.444444,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.5,
+          "1": 0.388889,
+          "2": 0.444444
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.666667,
+        "std": 0.096225,
+        "per_seed": {
+          "0": 0.777778,
+          "1": 0.611111,
+          "2": 0.611111
+        }
+      },
+      "training_guardrails": null,
       "eligible": true,
       "ineligible_reasons": []
     }

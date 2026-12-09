@@ -1,6 +1,6 @@
 {
   "schema_version": "solbaxbench.g6_curriculum_manifests.v1",
-  "generated_at_utc": "2026-12-09T19:39:17Z",
+  "generated_at_utc": "2026-12-09T23:09:18Z",
   "firewall_note": "Strictly train splits only (data/train.jsonl + extensions/realworld_train/); zero data/heldout.jsonl or extensions/realworld/ prompts.",
   "rounds": [
     {

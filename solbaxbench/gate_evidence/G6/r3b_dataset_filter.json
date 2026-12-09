@@ -1,0 +1,183 @@
+{
+  "schema_version": "solbaxbench.g6_r3b_dataset_filter.v1",
+  "generated_at_utc": "2026-12-09T22:40:55Z",
+  "source": {
+    "path": "data/offline_grpo_round_3.jsonl",
+    "sha256": "01dd4e40f17841940a35fb146fe09ec13f8219531a02ed041eaf32426aa92743",
+    "groups": 121,
+    "completions": 1040
+  },
+  "output": {
+    "path": "data/offline_grpo_round_3b.jsonl",
+    "sha256": "c86d70c849907d297a9e436235be71cd516b2641f7c18b111eaa8e5769f873b7",
+    "bytes": 6387764,
+    "groups": 107,
+    "completions": 904
+  },
+  "remote": {
+    "path": "/mnt/halo/solbaxbench/data/offline_grpo_round_3b.jsonl",
+    "uploaded_by": "stage train"
+  },
+  "rule": "keep a group when at least 2 of its completions carry reward >= 0.25 (the compiling rung of the four-rung reward)",
+  "before": {
+    "groups": 121,
+    "completions": 1040,
+    "rewards": {
+      "count": 1040,
+      "mean": 1.077261,
+      "median": 1.47338,
+      "min": 0.0,
+      "max": 2.0,
+      "zero_reward_count": 385,
+      "histogram": {
+        "0.0-0.5": 388,
+        "0.5-1.0": 46,
+        "1.0-1.5": 103,
+        "1.5-2.0": 503
+      }
+    }
+  },
+  "after": {
+    "groups": 107,
+    "completions": 904,
+    "rewards": {
+      "count": 904,
+      "mean": 1.215815,
+      "median": 1.712818,
+      "min": 0.0,
+      "max": 2.0,
+      "zero_reward_count": 263,
+      "histogram": {
+        "0.0-0.5": 266,
+        "0.5-1.0": 43,
+        "1.0-1.5": 101,
+        "1.5-2.0": 494
+      }
+    }
+  },
+  "dropped_groups": [
+    {
+      "task_id": "collateralized-lending-vault-b03",
+      "archetype": "collateralized-lending-vault",
+      "compiling_completions": 1,
+      "completions": 16,
+      "max_reward": 1.712818
+    },
+    {
+      "task_id": "collateralized-lending-vault-b06",
+      "archetype": "collateralized-lending-vault",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 0.75
+    },
+    {
+      "task_id": "erc20-staking-pool-b04",
+      "archetype": "erc20-staking-pool",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 1.611111
+    },
+    {
+      "task_id": "flash-loan-provider-b06",
+      "archetype": "flash-loan-provider",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 1.566536
+    },
+    {
+      "task_id": "signature-voucher-claimer-b01",
+      "archetype": "signature-voucher-claimer",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 1.65
+    },
+    {
+      "task_id": "simple-multisig-wallet-b03",
+      "archetype": "simple-multisig-wallet",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 2.0
+    },
+    {
+      "task_id": "trw-bond-curve-launch-t01",
+      "archetype": "trw-bond-curve-launch",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 0.929655
+    },
+    {
+      "task_id": "trw-concentrated-fee-ledger-t03",
+      "archetype": "trw-concentrated-fee-ledger",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 1.712818
+    },
+    {
+      "task_id": "trw-lst-withdrawal-queue-t01",
+      "archetype": "trw-lst-withdrawal-queue",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 0.914917
+    },
+    {
+      "task_id": "trw-perp-funding-engine-t01",
+      "archetype": "trw-perp-funding-engine",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 1.712818
+    },
+    {
+      "task_id": "trw-proxy-admin-upgrade-gate-t03",
+      "archetype": "trw-proxy-admin-upgrade-gate",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 2.0
+    },
+    {
+      "task_id": "trw-rate-limited-bridge-mint-t02",
+      "archetype": "trw-rate-limited-bridge-mint",
+      "compiling_completions": 1,
+      "completions": 8,
+      "max_reward": 2.0
+    },
+    {
+      "task_id": "trw-restaking-operator-slash-t01",
+      "archetype": "trw-restaking-operator-slash",
+      "compiling_completions": 1,
+      "completions": 16,
+      "max_reward": 1.420255
+    },
+    {
+      "task_id": "trw-stream-payroll-vault-t02",
+      "archetype": "trw-stream-payroll-vault",
+      "compiling_completions": 1,
+      "completions": 16,
+      "max_reward": 1.273973
+    }
+  ],
+  "dropped_group_count": 14,
+  "compiling_completions_before": 655,
+  "compiling_completions_after": 641,
+  "reward_delta": {
+    "mean": 0.138554,
+    "median": 0.239438,
+    "zero_reward_count": 122
+  },
+  "firewall": {
+    "heldout_rows": 0,
+    "eval_extension_rows": 0,
+    "unidentified_rows": 0,
+    "allowed_task_ids": 121,
+    "identity_source": "eval_results/g6_rounds/round_3/rollout_combined.jsonl",
+    "note": "Every group is resolved to its task through the round-3 rollout record; a group whose task cannot be resolved, is a held-out row, or belongs to an eval-only real-world family fails the stage instead of being filtered out."
+  },
+  "cost": {
+    "rollouts": 0,
+    "whitecircle_events": 0,
+    "gpu_seconds": 0,
+    "usd": 0.0
+  },
+  "heldout_opened": false,
+  "eval_extension_opened": false,
+  "train_split_sampled": false
+}

@@ -1609,27 +1609,27 @@
         "Was the winning checkpoint selected strictly on data/val.jsonl (never heldout.jsonl) with val func_pass@1 non-regression?",
         "Do qualitative code diffs on 10 validation tasks show genuine Solidity security improvements?"
       ],
-      "evidence_bundle_sha256": "a249b03e7ddd74f472b6f884bcdd87e016e254ea6a6ec341b457b4312d07a917",
+      "evidence_bundle_sha256": "ee628b1f6d38d4250fe677431513371586fd601c958a29aaa2bd98c2b76c18f6",
       "required_evidence": [
         {
           "path": "gate_evidence/G6/training_curve_summary.json",
-          "sha256": "408fc9057cc4c969209d867a2cd62d08b6003795de27c98337c7c3eb59990d22"
+          "sha256": "980f2322f30ff6ab8a8d0661881a906817a360baf96cd476b1caf4366e29d8bb"
         },
         {
           "path": "gate_evidence/G6/curriculum_manifests.json",
-          "sha256": "7bf9ef53ca21506cf5792814c7b6ae4ba1cbaf50df8afaeee18eb11205fdedd3"
+          "sha256": "e2875dcd82ed58d6aaa30f86193ac0b7225cc153cc787ddd43dec1f847b4ceb5"
         },
         {
           "path": "gate_evidence/G6/training_log.txt",
-          "sha256": "d4fe21779567f19c4b7d913f673d5daadd7ee9d76c9a61c385f8b1414e8210c4"
+          "sha256": "2780ac0a0259128b901e3fcf3fe499a93e84c9071df96b2db9601912bcd86215"
         },
         {
           "path": "gate_evidence/G6/val_checkpoint_leaderboard.json",
-          "sha256": "6c53cda70b1029f85702145d13df7ff15942672dd100bb0ce28ce83c566ea772"
+          "sha256": "5c66575ea24233c6fdca0ed95e37162628668c6bab627485c4becf89c8b82888"
         },
         {
           "path": "gate_evidence/G6/selected_checkpoint.json",
-          "sha256": "78f7c9cfd1c26758610dd539de22a2fb498d47d912ac83bbbc43e1258acc8b78"
+          "sha256": "aa0de2275499e0b086eb5e9b7e8342556e416b0861be171ce2b89a202a99b52a"
         },
         {
           "path": "gate_evidence/G6/qualitative_diff_audit.md",
@@ -1638,6 +1638,14 @@
         {
           "path": "gate_evidence/G6/automodel_reload_receipt.json",
           "sha256": "794cb9362f82742fc884dbb66dfb4079249640a2b36f4e6d9911bd35a930571c"
+        },
+        {
+          "path": "gate_evidence/G6/r3b_dataset_filter.json",
+          "sha256": "d3b4facbe7023cc3ccf0264fe6d9247096b8436f04a0befb4558b62dcc355113"
+        },
+        {
+          "path": "gate_evidence/G6/r3b_option_a_comparison.md",
+          "sha256": "0ebd3c99360147d1a288fb848a1e2f13016786450212f7124f5392af51c23df4"
         }
       ],
       "pass_criteria": [
@@ -1674,7 +1682,7 @@
         "scope": "Raise cumulative G6 Modal budget cap from $25.00 to $50.00, run FullFT Round 3 from g6-fullft-round-2/checkpoint-26 using the 168-prompt curriculum_r3_all.jsonl (lr=1.5e-6, grpo, bce=2.0, 1 epoch, kl_beta=0.08) and 3-seed val eval, then complete T6.2 validation-only checkpoint selection, qualitative diff audit, and reload verification, stopping at G6 = PENDING_HUMAN_REVIEW."
       },
       "fullft_training_plan": {
-        "updated_at_utc": "2026-12-09T19:40:00Z",
+        "updated_at_utc": "2026-12-09T23:10:29Z",
         "arm": "fullft",
         "pinned_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
         "mode": "thinking_off",
@@ -1792,20 +1800,89 @@
         ],
         "selected_checkpoint": {
           "arm_id": "r2_fullft",
-          "checkpoint_volume_path": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
-          "val_3seed_sec_pass_at_1": 0.4074,
-          "val_3seed_func_pass_at_1": 0.5185,
-          "val_3seed_compile_rate": 0.7778,
-          "val_3seed_truncated_rate": 0.0,
-          "vllm_reload_ok": true,
-          "automodel_reload_ok": true
+          "label": "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)",
+          "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+          "val_sec_pass_at_1": 0.407407,
+          "val_func_pass_at_1": 0.518519,
+          "val_compile_rate": 0.777778,
+          "val_truncated_rate": 0.0,
+          "automodel_reload_verified": true,
+          "vllm_reload_verified": true
         },
         "budget_reconciliation_usd": {
           "cap_usd": 50.0,
-          "budget_json_usd": 16.281,
-          "r1b_budget_json_usd": 5.1383,
-          "cumulative_spent_usd": 21.4193,
-          "remaining_usd": 28.5807
+          "total_spent_usd": 25.0815,
+          "remaining_usd": 24.9185,
+          "option_a_usd": 3.6622,
+          "within_cap": true,
+          "entry_count": 22,
+          "by_round_stage_usd": {
+            "R1:A": 1.4632,
+            "R1:C": 0.6306,
+            "R1:F": 3.4168,
+            "R1:G": 0.5447,
+            "R2:A": 1.4094,
+            "R2:C": 0.6175,
+            "R2:F": 2.4305,
+            "R2:G": 0.4362,
+            "R3:A": 1.6435,
+            "R3:C": 0.6141,
+            "R3:F": 5.1254,
+            "R3:G": 1.3638,
+            "R3:M": 0.2475,
+            "RNone:train": 4.3054,
+            "RNone:val": 0.8329
+          }
+        },
+        "option_a_polish": {
+          "completed_at_utc": "2026-12-09T23:10:29Z",
+          "new_rollouts": 0,
+          "new_whitecircle_events": 0,
+          "heldout_touched": false,
+          "dataset_filter": {
+            "source": "data/offline_grpo_round_3.jsonl",
+            "output": "data/offline_grpo_round_3b.jsonl",
+            "sha256": "c86d70c849907d297a9e436235be71cd516b2641f7c18b111eaa8e5769f873b7",
+            "rule": "keep a group when at least 2 of its completions carry reward >= 0.25 (the compiling rung of the four-rung reward)",
+            "groups_kept": 107,
+            "groups_before": 121,
+            "completions_kept": 904,
+            "completions_before": 1040
+          },
+          "arms": {
+            "r3b_fullft": {
+              "warm_start": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+              "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27",
+              "learning_rate": 6e-07,
+              "kl_beta": 0.12,
+              "steps": 27,
+              "positive_kl_mean_max": 0.02145,
+              "negative_kl_mean_max": 0.004299,
+              "kl_within_bounds": true,
+              "val_compile_rate": 0.648148,
+              "val_func_pass_at_1": 0.388889,
+              "val_sec_pass_at_1": 0.37037,
+              "val_sec_given_func": 0.952381,
+              "val_truncated_count": 0,
+              "train_est_usd": 2.5175
+            },
+            "r2_r3_soup_70_30": {
+              "formula": "0.70 * g6-fullft-round-2/checkpoint-26 + 0.30 * g6-fullft-round-3/checkpoint-31",
+              "checkpoint": "/mnt/halo/checkpoints/g6-soup-r2-70-r3-30/checkpoint-soup",
+              "tensors_merged": 1013,
+              "shards": 12,
+              "merge_est_usd": 0.247474,
+              "val_compile_rate": 0.666667,
+              "val_func_pass_at_1": 0.444444,
+              "val_sec_pass_at_1": 0.37037,
+              "val_sec_given_func": 0.833333,
+              "val_truncated_count": 1
+            }
+          },
+          "option_a_spend_usd": 3.6622,
+          "option_a_cap_usd": 6.5,
+          "winner_after_option_a": "r2_fullft",
+          "comparison_report": "gate_evidence/G6/r3b_option_a_comparison.md"
         }
       }
     },

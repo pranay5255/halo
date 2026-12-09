@@ -1,6 +1,6 @@
 {
   "schema_version": "solbaxbench.g6_selected_checkpoint.v1",
-  "generated_at_utc": "2026-12-09T19:39:16Z",
+  "generated_at_utc": "2026-12-09T23:09:18Z",
   "selected_arm_id": "r2_fullft",
   "selected_label": "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)",
   "arm_type": "fullft",

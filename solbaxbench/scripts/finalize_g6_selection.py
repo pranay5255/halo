@@ -42,6 +42,89 @@ _SECRET_RE = re.compile(
 )
 
 
+# The arms T6.2 compares, in gate order: ``(arm_id, label, arm_type, val summary, val samples, guardrails)``. The
+# guardrails file is ``None`` for an arm that never trained -- the R2/R3 soup is arithmetic over two checkpoints, and
+# there is no step metrics file to check, only its merge receipt.
+ARM_SPECS: tuple[tuple[str, str, str, Path, Path, Path | None], ...] = (
+    (
+        "r1_dapo_lora",
+        "Round 1 DAPO LoRA (2ep, EOS bug)",
+        "lora",
+        VAL_DIR / "round_1_val_summary.json",
+        VAL_DIR / "round_1" / "samples.jsonl",
+        G6_DIR / "round_1_guardrails.json",
+    ),
+    (
+        "r1b_lora",
+        "Round 1b GRPO LoRA (1ep, lr=1e-5)",
+        "lora",
+        VAL_DIR / "r1b_lora_val_summary.json",
+        VAL_DIR / "r1b_lora" / "samples.jsonl",
+        G6_DIR / "r1b_lora_guardrails.json",
+    ),
+    (
+        "r1b_fullft",
+        "Round 1b GRPO FullFT (1ep, 125 prompts, lr=2e-6)",
+        "fullft",
+        VAL_DIR / "r1b_fullft_val_summary.json",
+        VAL_DIR / "r1b_fullft" / "samples.jsonl",
+        G6_DIR / "r1b_fullft_guardrails.json",
+    ),
+    (
+        "r2_fullft",
+        "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)",
+        "fullft",
+        VAL_DIR / "round_2_val_summary.json",
+        VAL_DIR / "round_2" / "samples.jsonl",
+        G6_DIR / "round_2_guardrails.json",
+    ),
+    (
+        "r3_fullft",
+        "Round 3 GRPO FullFT (1ep, 168 prompts, lr=1.5e-6)",
+        "fullft",
+        VAL_DIR / "round_3_val_summary.json",
+        VAL_DIR / "round_3" / "samples.jsonl",
+        G6_DIR / "round_3_guardrails.json",
+    ),
+    (
+        "r3b_fullft",
+        "Round 3b Gentle FullFT Polish (1ep, 107 filtered groups, lr=6e-7, kl=0.12)",
+        "fullft",
+        VAL_DIR / "r3b_fullft_val_summary.json",
+        VAL_DIR / "r3b_fullft" / "samples.jsonl",
+        G6_DIR / "r3b_fullft_guardrails.json",
+    ),
+    (
+        "r2_r3_soup_70_30",
+        "R2/R3 Linear Weight Soup (0.70*R2 + 0.30*R3)",
+        "fullft",
+        VAL_DIR / "r2_r3_soup_val_summary.json",
+        VAL_DIR / "r2_r3_soup" / "samples.jsonl",
+        None,
+    ),
+)
+
+# ``(arm_id, title, metrics file or None, guardrails file or None)`` for the training-curve trajectories. The soup
+# has no metrics file: its "trajectory" is one CPU merge, recorded by ``r2_r3_soup_merge_receipt.json``.
+METRIC_SPECS: tuple[tuple[str, str, Path | None, Path | None], ...] = (
+    ("r1_dapo_lora", "Round 1 DAPO LoRA (2ep, EOS bug)", G6_DIR / "round_1_metrics.jsonl", G6_DIR / "round_1_guardrails.json"),
+    ("r1b_lora", "Round 1b GRPO LoRA (1ep, lr=1e-5)", G6_DIR / "r1b_lora_metrics.jsonl", G6_DIR / "r1b_lora_guardrails.json"),
+    ("r1b_fullft", "Round 1b GRPO FullFT (1ep, lr=2e-6)", G6_DIR / "r1b_fullft_metrics.jsonl", G6_DIR / "r1b_fullft_guardrails.json"),
+    ("r2_fullft", "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)", G6_DIR / "round_2_metrics.jsonl", G6_DIR / "round_2_guardrails.json"),
+    ("r3_fullft", "Round 3 GRPO FullFT (1ep, 168 prompts, lr=1.5e-6)", G6_DIR / "round_3_metrics.jsonl", G6_DIR / "round_3_guardrails.json"),
+    ("r3b_fullft", "Round 3b Gentle FullFT Polish (1ep, 107 filtered groups, lr=6e-7)", G6_DIR / "r3b_fullft_metrics.jsonl", G6_DIR / "r3b_fullft_guardrails.json"),
+    ("r2_r3_soup_70_30", "R2/R3 Linear Weight Soup (0.70*R2 + 0.30*R3, no training)", None, None),
+)
+
+# Where each arm's trainer log tail lives, for ``training_log.txt``.
+TRAIN_RUN_PATHS: dict[str, Path] = {
+    "r1_dapo_lora": ROUNDS_DIR / "round_1" / "train_run.json",
+    "r2_fullft": ROUNDS_DIR / "round_2" / "train_run.json",
+    "r3_fullft": ROUNDS_DIR / "round_3" / "train_run.json",
+    "r3b_fullft": ROUNDS_DIR / "round_3b" / "train_run.json",
+}
+
+
 def _read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -186,25 +269,21 @@ def _build_curriculum_manifests() -> dict[str, Any]:
 
 def _build_training_curve(leaderboard_entries: list[dict[str, Any]], budget: dict[str, Any]) -> dict[str, Any]:
     trajectories: list[dict[str, Any]] = []
-    metric_specs = [
-        ("r1_dapo_lora", "Round 1 DAPO LoRA (2ep, EOS bug)", G6_DIR / "round_1_metrics.jsonl", G6_DIR / "round_1_guardrails.json"),
-        ("r1b_lora", "Round 1b GRPO LoRA (1ep, lr=1e-5)", G6_DIR / "r1b_lora_metrics.jsonl", G6_DIR / "r1b_lora_guardrails.json"),
-        ("r1b_fullft", "Round 1b GRPO FullFT (1ep, lr=2e-6)", G6_DIR / "r1b_fullft_metrics.jsonl", G6_DIR / "r1b_fullft_guardrails.json"),
-        ("r2_fullft", "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)", G6_DIR / "round_2_metrics.jsonl", G6_DIR / "round_2_guardrails.json"),
-        ("r3_fullft", "Round 3 GRPO FullFT (1ep, 168 prompts, lr=1.5e-6)", G6_DIR / "round_3_metrics.jsonl", G6_DIR / "round_3_guardrails.json"),
-    ]
     by_id = {e["arm_id"]: e for e in leaderboard_entries}
-    for arm_id, title, mpath, gpath in metric_specs:
-        if not mpath.is_file():
+    for arm_id, title, mpath, gpath in METRIC_SPECS:
+        if mpath is not None and not mpath.is_file():
             continue
-        rows = _read_jsonl(mpath)
-        guard = _read_json(gpath) if gpath.is_file() else {}
+        if mpath is None and arm_id not in by_id:
+            continue
+        rows = _read_jsonl(mpath) if mpath is not None else []
+        guard = _read_json(gpath) if (gpath is not None and gpath.is_file()) else {}
         val = by_id.get(arm_id)
         trajectories.append(
             {
                 "arm_id": arm_id,
                 "title": title,
                 "steps_logged": len(rows),
+                "merged_not_trained": mpath is None,
                 "loss_first": rows[0].get("loss") if rows else None,
                 "loss_last": rows[-1].get("loss") if rows else None,
                 "grad_norm_median": guard.get("grad_norm_median"),
@@ -215,7 +294,7 @@ def _build_training_curve(leaderboard_entries: list[dict[str, Any]], budget: dic
                 "peak_gpu_mib": guard.get("peak_gpu_mib"),
                 "wall_clock_seconds": guard.get("wall_clock_seconds"),
                 "est_usd": guard.get("est_usd"),
-                "checkpoint": guard.get("checkpoint", {}).get("latest"),
+                "checkpoint": guard.get("checkpoint", {}).get("latest") or (val["checkpoint"] if val else None),
                 "weight_delta": guard.get("checkpoint", {}).get("weight_delta"),
                 "val_3seed": {
                     "compile_rate": val["compile_rate"],
@@ -264,9 +343,10 @@ def _build_training_log(curve: dict[str, Any]) -> str:
                 f"val_3seed: compile={v['compile_rate']:.4f} abi={v['abi_ok_rate']:.4f} "
                 f"func={v['func_pass@1']:.4f} sec={v['sec_pass@1']:.4f} trunc={v['truncated_rate']:.4f}"
             )
-        round_num = {"r1_dapo_lora": 1, "r2_fullft": 2, "r3_fullft": 3}.get(tr["arm_id"])
-        if round_num is not None:
-            tr_path = ROUNDS_DIR / f"round_{round_num}" / "train_run.json"
+        tr_path = TRAIN_RUN_PATHS.get(tr["arm_id"])
+        if tr.get("merged_not_trained"):
+            lines.append("merged, not trained: 0 optimizer steps (two parent checkpoints blended, no rollout, no GPU)")
+        if tr_path is not None:
             if tr_path.is_file():
                 tail = _read_json(tr_path).get("log_tail")
                 if isinstance(tail, list):
@@ -442,14 +522,7 @@ def main() -> None:
             checkpoint_override="google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
         ),
     ]
-    specs = [
-        ("r1_dapo_lora", "Round 1 DAPO LoRA (2ep, EOS bug)", "lora", VAL_DIR / "round_1_val_summary.json", VAL_DIR / "round_1" / "samples.jsonl", G6_DIR / "round_1_guardrails.json"),
-        ("r1b_lora", "Round 1b GRPO LoRA (1ep, lr=1e-5)", "lora", VAL_DIR / "r1b_lora_val_summary.json", VAL_DIR / "r1b_lora" / "samples.jsonl", G6_DIR / "r1b_lora_guardrails.json"),
-        ("r1b_fullft", "Round 1b GRPO FullFT (1ep, 125 prompts, lr=2e-6)", "fullft", VAL_DIR / "r1b_fullft_val_summary.json", VAL_DIR / "r1b_fullft" / "samples.jsonl", G6_DIR / "r1b_fullft_guardrails.json"),
-        ("r2_fullft", "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)", "fullft", VAL_DIR / "round_2_val_summary.json", VAL_DIR / "round_2" / "samples.jsonl", G6_DIR / "round_2_guardrails.json"),
-        ("r3_fullft", "Round 3 GRPO FullFT (1ep, 168 prompts, lr=1.5e-6)", "fullft", VAL_DIR / "round_3_val_summary.json", VAL_DIR / "round_3" / "samples.jsonl", G6_DIR / "round_3_guardrails.json"),
-    ]
-    for arm_id, label, arm_type, sp, samp, gp in specs:
+    for arm_id, label, arm_type, sp, samp, gp in ARM_SPECS:
         if sp.is_file() and samp.is_file():
             candidates.append(
                 _candidate_val_entry(

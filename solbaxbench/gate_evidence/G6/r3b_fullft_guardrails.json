@@ -1,0 +1,88 @@
+{
+  "steps_logged": 27,
+  "loss_first": -0.1676,
+  "loss_last": -0.5295,
+  "losses_finite": true,
+  "grad_norms_finite": true,
+  "grad_norm_median": 2.376,
+  "grad_norm_max": 29.46,
+  "positive_kl_mean_max": 0.02145,
+  "negative_kl_mean_max": 0.004299,
+  "kl_mean_max_allowed": 0.5,
+  "mean_completion_tokens": 1664.12,
+  "min_mean_completion_tokens": 200,
+  "kl_within_bounds": true,
+  "completion_length_ok": true,
+  "ok": true,
+  "arm": "r3b_fullft",
+  "title": "Round 3b Gentle FullFT Polish (1ep, 107 filtered groups, lr=6e-7, kl=0.12)",
+  "label": "g6-fullft-round-3b",
+  "round": "3b",
+  "exit_code": 0,
+  "timed_out": false,
+  "wall_clock_seconds": 448.1,
+  "peak_gpu_mib": 73670,
+  "peak_gpu_fraction": 0.5124,
+  "step_seconds": {
+    "count": 25,
+    "median": 5.31,
+    "max": 6.44
+  },
+  "mean_completion_tokens_source": "eval_results/g6_rounds/round_3/rollout_combined.jsonl",
+  "checkpoint": {
+    "latest": "/mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27",
+    "gathered_hf_checkpoint": true,
+    "checkpoints_saved": [
+      "checkpoint-27"
+    ],
+    "weight_delta": {
+      "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "tensors": [
+        {
+          "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "compared": true,
+          "elements": 11534336,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.206266,
+          "base_norm": 101.483354,
+          "relative_delta": 0.00203251,
+          "max_abs_delta": 0.00585938,
+          "changed": true
+        },
+        {
+          "tensor": "model.language_model.layers.0.experts.down_proj",
+          "base_tensor": "model.language_model.layers.0.experts.down_proj",
+          "compared": true,
+          "elements": 253755392,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 1.047762,
+          "base_norm": 668.200002,
+          "relative_delta": 0.00156804,
+          "max_abs_delta": 0.00585938,
+          "changed": true
+        }
+      ],
+      "compared": true,
+      "weights_updated": true,
+      "attention_changed": true,
+      "expert_changed": true
+    },
+    "weights_updated": true,
+    "attention_changed": true,
+    "expert_changed": true,
+    "attention_delta_positive": true,
+    "expert_delta_positive": true,
+    "adapter": null
+  },
+  "dataset": {
+    "path": "data/offline_grpo_round_3b.jsonl",
+    "sha256": "c86d70c849907d297a9e436235be71cd516b2641f7c18b111eaa8e5769f873b7",
+    "groups": 107,
+    "completions": 904
+  },
+  "est_usd": 2.5175,
+  "gpu_seconds": 454.1,
+  "recorded_at_utc": "2026-12-09T22:50:34Z"
+}

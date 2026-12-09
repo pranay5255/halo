@@ -113,6 +113,38 @@
       "est_usd": 0.0602,
       "gpu_seconds": 43.4,
       "recorded_at_utc": "2026-12-09T19:38:35Z"
+    },
+    {
+      "round": 3,
+      "stage": "F",
+      "label": "g6-fullft-round-3b",
+      "est_usd": 2.5175,
+      "gpu_seconds": 454.1,
+      "recorded_at_utc": "2026-12-09T22:50:32Z"
+    },
+    {
+      "round": 3,
+      "stage": "M",
+      "label": "g6-r2-r3-soup-merge",
+      "est_usd": 0.2475,
+      "gpu_seconds": 0.0,
+      "recorded_at_utc": "2026-12-09T22:56:46Z"
+    },
+    {
+      "round": 3,
+      "stage": "G",
+      "label": "g6-r3b-fullft-val-3seed",
+      "est_usd": 0.417,
+      "gpu_seconds": 300.9,
+      "recorded_at_utc": "2026-12-09T23:02:32Z"
+    },
+    {
+      "round": 3,
+      "stage": "G",
+      "label": "g6-r2-r3-soup-val-3seed",
+      "est_usd": 0.4802,
+      "gpu_seconds": 346.5,
+      "recorded_at_utc": "2026-12-09T23:08:34Z"
     }
   ]
 }
