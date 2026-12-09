@@ -1,0 +1,53 @@
+{
+  "stage": "A",
+  "round": 2,
+  "attempt": 1,
+  "curriculum": {
+    "path": "extensions/realworld_train/curriculum_r2_t1_t2.jsonl",
+    "sha256": "87dba2b1d4eea3971ae5fd34cea89be992c07e42e468a59f7ac1b0f6eaaefa2e",
+    "prompts": 155,
+    "expected_base_rows": 1240,
+    "tasks_roots": [
+      "tasks",
+      "extensions/realworld_train/tasks"
+    ]
+  },
+  "expected_rows": 1240,
+  "valid_rows": 1240,
+  "capture": {
+    "label": "g6-round-2-g8-a1",
+    "rows": 1240,
+    "request_errors": 0,
+    "prompt_token_ids": 1240,
+    "token_ids": 1240,
+    "token_strings": 1240,
+    "stop": 1216,
+    "length": 24,
+    "empty_content": 0,
+    "all_rows_carry_token_ids": true,
+    "total_completion_tokens": 2075847
+  },
+  "gpu_seconds": 1016.9,
+  "est_usd": 1.4094,
+  "status": "succeeded",
+  "plan": {
+    "label": "g6-round-2-g8-a1",
+    "model": {
+      "kind": "volume",
+      "path": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+      "served_name": "gemma4-26b-g6-r2"
+    },
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "max_tokens": 6144,
+      "enable_thinking": false
+    },
+    "max_model_len": 12288,
+    "max_num_seqs": 64,
+    "concurrency": 32,
+    "template_file": "gemma4-nothink-offline.jinja",
+    "progress_remote": "/mnt/halo/solbaxbench/g6_rollouts/round_2_g8.jsonl",
+    "done": []
+  }
+}

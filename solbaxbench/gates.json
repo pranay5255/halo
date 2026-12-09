@@ -1632,14 +1632,15 @@
         }
       ],
       "pass_criteria": [
-        "Full Iterative Offline GRPO training (2-3 rounds, 150-250 total steps) completes cleanly with fixed recorded seed and per-round curriculum manifests (Goldilocks / Mastered / Deferred Cliff).",
-        "Every saved round checkpoint evaluated strictly on data/val.jsonl.",
-        "Selected checkpoint improves val sec_pass@1 over base while keeping val func_pass@1 >= base_val_func_pass@1 - 0.03.",
-        "Qualitative diff audit confirms genuine defensive Solidity patterns (no reward hacking).",
-        "Exported HF checkpoint loads cleanly in AutoModelForImageTextToText and vLLM."
+        "Full-parameter (FullFT) Iterative Offline GRPO training across the progressive 3-round curriculum (Round 1b 125 v1 -> Round 2 155 v1+T1/T2 -> Round 3 168 v1+T1-T3, 1 epoch/round, loss_type=grpo, best_completion_emphasis=2.0, kl_beta=0.08, grad_accum=8) completes cleanly within the reconciled $50 G6 cap with fixed seed and per-round curriculum manifests.",
+        "Every round guardrail holds: WC scored >= 0.98, KL mean <= 0.50, mean completion tokens >= 200, and val truncated_answer <= 15%.",
+        "Every saved round/ablation checkpoint evaluated strictly on 3-seed data/val.jsonl (never heldout.jsonl or eval-only extensions/realworld/).",
+        "Selected FullFT checkpoint improves val sec_pass@1 over base while keeping val func_pass@1 >= base_val_func_pass@1 - 0.03.",
+        "Qualitative diff audit on 10 validation tasks confirms genuine defensive Solidity patterns (no reward hacking).",
+        "Winning gathered standalone HF checkpoint loads cleanly in AutoModelForImageTextToText and vLLM."
       ],
       "no_go_blockers": [
-        "heldout.jsonl touched during checkpoint selection.",
+        "heldout.jsonl or eval-only extensions/realworld/ touched during training or checkpoint selection.",
         "Security score rose only by breaking functionality (val func_pass@1 dropped > 0.05) or emitting stubs/refusals.",
         "Exported checkpoint fails reload smoke test."
       ],
@@ -1656,6 +1657,126 @@
         "recorded_at_utc": "2026-12-09T15:07:25Z",
         "decision": "act as an orchestrator and do steps 1 and 2 using vibe wherever possible",
         "scope": "Repair launcher and budget guard, then run FullFT Round 2 from R1b-FullFT checkpoint-19 using the 155-prompt tier 1\u20132 curriculum and three-seed validation, under the existing cumulative $25 G6 cap."
+      },
+      "round_3_authorization": {
+        "reviewer": "pranay5255",
+        "recorded_at_utc": "2026-12-09T18:24:00Z",
+        "decision": "continue with G6, PASS for G5. Update the Modal budget to 50$ from 25$. Approve for round 3 FullFT",
+        "scope": "Raise cumulative G6 Modal budget cap from $25.00 to $50.00, run FullFT Round 3 from g6-fullft-round-2/checkpoint-26 using the 168-prompt curriculum_r3_all.jsonl (lr=1.5e-6, grpo, bce=2.0, 1 epoch, kl_beta=0.08) and 3-seed val eval, then complete T6.2 validation-only checkpoint selection, qualitative diff audit, and reload verification, stopping at G6 = PENDING_HUMAN_REVIEW."
+      },
+      "fullft_training_plan": {
+        "updated_at_utc": "2026-12-09T18:24:00Z",
+        "arm": "fullft",
+        "pinned_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
+        "mode": "thinking_off",
+        "eos_preserving_overrides": {
+          "loss_type": "grpo",
+          "best_completion_emphasis": 2.0,
+          "num_train_epochs": 1.0,
+          "kl_beta": 0.08,
+          "warmup_steps": 2,
+          "gradient_accumulation_steps": 8,
+          "rollout_g_base": 8,
+          "rollout_g_topup": 16,
+          "val_truncation_cap": 0.15
+        },
+        "realworld_train_extension": {
+          "manifest": {
+            "path": "extensions/realworld_train/manifest.json",
+            "sha256": "9958246155e865d0dfb980d15c8651dff301712187893884d928525b24a01559"
+          },
+          "admitted_tasks": 43,
+          "categories_covered": 17,
+          "tiers": {
+            "T1": 17,
+            "T2": 13,
+            "T3": 13
+          },
+          "providers": {
+            "Baseten:zai-org/GLM-5.4": 22,
+            "Baseten:moonshotai/Kimi-K3.1-Pro": 21
+          },
+          "max_jaccard_vs_v1": 0.3872,
+          "max_jaccard_vs_eval_realworld": 0.3636,
+          "curricula": {
+            "round_2": {
+              "path": "extensions/realworld_train/curriculum_r2_t1_t2.jsonl",
+              "sha256": "87dba2b1d4eea3971ae5fd34cea89be992c07e42e468a59f7ac1b0f6eaaefa2e",
+              "prompts": 155
+            },
+            "round_3": {
+              "path": "extensions/realworld_train/curriculum_r3_all.jsonl",
+              "sha256": "76abaa902026fd1a2978b99fde6028dc5bebf33f855c304ef4ab9905a62c1cff",
+              "prompts": 168
+            }
+          }
+        },
+        "rounds": [
+          {
+            "round": "1b",
+            "status": "COMPLETED",
+            "base_model": "google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+            "dataset": "data/train.jsonl",
+            "prompts": 125,
+            "goldilocks_groups": 74,
+            "lr": 2e-06,
+            "steps": 19,
+            "checkpoint": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+            "pos_kl_max": 0.155,
+            "val_3seed": {
+              "compile_rate": 0.5741,
+              "abi_ok_rate": 0.5741,
+              "func_pass_at_1": 0.3889,
+              "sec_pass_at_1": 0.3704,
+              "truncated_rate": 0.037
+            },
+            "round_spend_usd": 2.47
+          },
+          {
+            "round": 2,
+            "status": "COMPLETED",
+            "base_model": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+            "dataset": "extensions/realworld_train/curriculum_r2_t1_t2.jsonl",
+            "prompts": 155,
+            "goldilocks_groups": 100,
+            "goldilocks_breakdown": {
+              "v1": 79,
+              "realworld_train": 21
+            },
+            "lr": 2e-06,
+            "steps": 26,
+            "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+            "pos_kl_max": 0.08301,
+            "val_3seed": {
+              "compile_rate": 0.7778,
+              "abi_ok_rate": 0.7037,
+              "func_pass_at_1": 0.5185,
+              "sec_pass_at_1": 0.4074,
+              "truncated_rate": 0.0
+            },
+            "round_spend_usd": 4.8936
+          },
+          {
+            "round": 3,
+            "status": "AUTHORIZED",
+            "base_model": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+            "dataset": "extensions/realworld_train/curriculum_r3_all.jsonl",
+            "prompts": 168,
+            "lr": 1.5e-06,
+            "est_spend_usd": [
+              5.0,
+              5.5
+            ],
+            "command": ".venv/bin/python scripts/run_g6_round.py --round 3 --arm fullft --stages ABCDEFG --base-model /mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26 --train-dataset extensions/realworld_train/curriculum_r3_all.jsonl --loss-type grpo --best-completion-emphasis 2.0 --epochs 1.0 --kl-beta 0.08 --lr 1.5e-6"
+          }
+        ],
+        "budget_reconciliation_usd": {
+          "cap_usd": 50.0,
+          "budget_json_usd": 10.9489,
+          "r1b_budget_json_usd": 5.1383,
+          "cumulative_spent_usd": 16.0872,
+          "remaining_usd": 33.9128
+        }
       }
     },
     {
@@ -1715,6 +1836,21 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "realworld_eval_extension": {
+        "authorized": false,
+        "eval_only": true,
+        "admitted_tasks": 48,
+        "incident_families": 18,
+        "manifest": {
+          "path": "extensions/realworld/manifest.json",
+          "sha256": "d735650876553af348cd611ebb462b0848634a81e24a21775c5c6052e608a7a3"
+        },
+        "dataset": {
+          "path": "extensions/realworld/realworld.jsonl",
+          "sha256": "101e2f14262a3d1fec11575ca857611b430d67e5bf85b89ba72ddfdf13dad344"
+        },
+        "note": "Eval-only mainnet-incident extension (zero overlap with v1 or extensions/realworld_train/). Requires explicit human approval before spending ~$1 base discrimination screen + base-vs-trained eval at G7."
       }
     },
     {
@@ -2037,7 +2173,7 @@
     {
       "task_id": "T6.1",
       "gate_id": "G6",
-      "title": "Run full Iterative Offline GRPO (2-3 rounds, 150-250 steps) with active difficulty curriculum on Modal",
+      "title": "Run FullFT Iterative Offline GRPO (3 progressive rounds: 125 -> 155 -> 168 prompts, GRPO + bce=2.0, 1 epoch/round) on Modal",
       "owner": "agent",
       "status": "IN_PROGRESS",
       "est_hours": 4.0,
@@ -2092,7 +2228,7 @@
     {
       "task_id": "T7.2",
       "gate_id": "G7",
-      "title": "Optional bonus zero-shot transfer eval on public SmartBugs/SolidiFI subset",
+      "title": "Optional bonus zero-shot transfer eval on eval-only extensions/realworld/ (48 incident tasks) and/or public SmartBugs/SolidiFI subset",
       "owner": "agent",
       "status": "TODO",
       "est_hours": 0.5,
@@ -2168,7 +2304,7 @@
       ]
     }
   ],
-  "updated_at_utc": "2026-12-09T15:07:25Z",
+  "updated_at_utc": "2026-12-09T18:24:00Z",
   "training_insights": {
     "amended_at_utc": "2026-12-08T01:13:45Z",
     "approved_by": "pranay5255",

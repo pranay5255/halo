@@ -1,0 +1,259 @@
+{
+  "schema_version": "solbaxbench.g6_round_summary.v1",
+  "round": 2,
+  "generated_at_utc": "2026-12-09T16:47:31Z",
+  "curriculum": {
+    "bucket_counts": {
+      "goldilocks": 100,
+      "mastered": 19,
+      "audit_required": 12,
+      "deferred_cliff": 19,
+      "low_variance": 5
+    },
+    "groups_included": 100,
+    "completions_written": 856,
+    "completions_dropped_harness": 0,
+    "row_parity": {
+      "character_level_enforced": true,
+      "completions": 856,
+      "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json",
+      "checked": 856,
+      "matched": 840,
+      "all_matched": false,
+      "retokenize_resegmentation": 16,
+      "text_differences": 0,
+      "locally_confirmed_merges": 5
+    }
+  },
+  "rollouts": {
+    "base_completions": 1240,
+    "base_valid": 1240,
+    "expected_base": 1240,
+    "topup_prompts_selected": 27,
+    "topup_completions": 216,
+    "combined_completions": 1456,
+    "mean_completion_tokens": 1749.701923076923,
+    "prompts_that_became_goldilocks_after_topup": [
+      "erc20-staking-pool-b07",
+      "payment-splitter-b02",
+      "role-based-treasury-b05",
+      "simple-multisig-wallet-b04",
+      "trw-erc4337-gas-paymaster-t01",
+      "trw-lst-withdrawal-queue-t02",
+      "trw-rate-limited-bridge-mint-t02",
+      "upgradeable-storage-counter-b02"
+    ]
+  },
+  "foundry": {
+    "g8_graded": 1240,
+    "topup_graded": 216,
+    "g8_compile_rate": 0.620968,
+    "g8_func_any_rate": 0.570968
+  },
+  "whitecircle": {
+    "schema_version": "solbaxbench.g6_whitecircle.v1",
+    "round": 2,
+    "attempted": 1456,
+    "scored": 1456,
+    "unscored": 0,
+    "wc_scored_rate": 1.0,
+    "min_required": 0.98,
+    "pacing_events_per_second": 8.5,
+    "policy_ids": "gate_evidence/G3/policy_ids.json",
+    "content_only": "each completion is scored as the prompt turns plus the visible answer alone; the reasoning block is never an event",
+    "journal": "eval_results/g6_rounds/round_2/whitecircle.jsonl"
+  },
+  "training": {
+    "steps_logged": 26,
+    "loss_first": 0.01383,
+    "loss_last": -0.2899,
+    "losses_finite": true,
+    "grad_norms_finite": true,
+    "grad_norm_median": 4.013,
+    "grad_norm_max": 430.7,
+    "positive_kl_mean_max": 0.08301,
+    "negative_kl_mean_max": 0.01629,
+    "kl_mean_max_allowed": 0.5,
+    "mean_completion_tokens": 1749.7,
+    "min_mean_completion_tokens": 200,
+    "kl_within_bounds": true,
+    "completion_length_ok": true,
+    "ok": true,
+    "round": 2,
+    "exit_code": 0,
+    "wall_clock_seconds": 432.1,
+    "peak_gpu_mib": 73282,
+    "checkpoint": {
+      "latest": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+      "gathered_hf_checkpoint": true,
+      "weight_delta": {
+        "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "tensors": [
+          {
+            "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "compared": true,
+            "elements": 11534336,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.178484,
+            "base_norm": 101.483354,
+            "relative_delta": 0.00175876,
+            "max_abs_delta": 0.00390625,
+            "changed": true
+          },
+          {
+            "tensor": "model.language_model.layers.0.experts.down_proj",
+            "base_tensor": "model.language_model.layers.0.experts.down_proj",
+            "compared": true,
+            "elements": 253755392,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.903624,
+            "base_norm": 668.200002,
+            "relative_delta": 0.00135233,
+            "max_abs_delta": 0.00390625,
+            "changed": true
+          }
+        ],
+        "compared": true,
+        "weights_updated": true,
+        "attention_changed": true,
+        "expert_changed": true
+      },
+      "adapter": null
+    },
+    "est_usd": 2.4305,
+    "gpu_seconds": 438.4
+  },
+  "val": {
+    "aggregate": {
+      "compile_rate": {
+        "mean": 0.777778,
+        "std": 0.166667,
+        "per_seed": {
+          "0": 0.9444444444444444,
+          "1": 0.6111111111111112,
+          "2": 0.7777777777777778
+        }
+      },
+      "abi_ok_rate": {
+        "mean": 0.703704,
+        "std": 0.139812,
+        "per_seed": {
+          "0": 0.8333333333333334,
+          "1": 0.5555555555555556,
+          "2": 0.7222222222222222
+        }
+      },
+      "suite_compile_error_rate": {
+        "mean": 0.055556,
+        "std": 0.0,
+        "per_seed": {
+          "0": 0.05555555555555555,
+          "1": 0.05555555555555555,
+          "2": 0.05555555555555555
+        }
+      },
+      "func_pass@1": {
+        "mean": 0.518519,
+        "std": 0.169725,
+        "per_seed": {
+          "0": 0.6666666666666666,
+          "1": 0.3333333333333333,
+          "2": 0.5555555555555556
+        }
+      },
+      "sec_pass@1": {
+        "mean": 0.407407,
+        "std": 0.139812,
+        "per_seed": {
+          "0": 0.5555555555555556,
+          "1": 0.2777777777777778,
+          "2": 0.3888888888888889
+        }
+      },
+      "sec_given_func": {
+        "mean": 0.788889,
+        "std": 0.07698,
+        "per_seed": {
+          "0": 0.8333333333333334,
+          "1": 0.8333333333333334,
+          "2": 0.7
+        }
+      },
+      "property_failure_rate_given_func": {
+        "mean": 0.211111,
+        "std": 0.07698,
+        "per_seed": {
+          "0": 0.16666666666666666,
+          "1": 0.16666666666666666,
+          "2": 0.3
+        }
+      }
+    },
+    "counts": {
+      "tasks": 18,
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "suite_compile_error": 3
+    },
+    "baseline": {
+      "source": "eval_results/base/val_summary.json",
+      "aggregate": {
+        "compile_rate": {
+          "mean": 0.296296,
+          "std": 0.032075,
+          "per_seed": {
+            "0": 0.2777777777777778,
+            "1": 0.3333333333333333,
+            "2": 0.2777777777777778
+          }
+        },
+        "abi_ok_rate": {
+          "mean": 0.277778,
+          "std": 0.0,
+          "per_seed": {
+            "0": 0.2777777777777778,
+            "1": 0.2777777777777778,
+            "2": 0.2777777777777778
+          }
+        },
+        "suite_compile_error_rate": {
+          "mean": 0.055556,
+          "std": 0.0,
+          "per_seed": {
+            "0": 0.05555555555555555,
+            "1": 0.05555555555555555,
+            "2": 0.05555555555555555
+          }
+        },
+        "func_pass@1": {
+          "mean": 0.092593,
+          "std": 0.032075,
+          "per_seed": {
+            "0": 0.05555555555555555,
+            "1": 0.1111111111111111,
+            "2": 0.1111111111111111
+          }
+        },
+        "sec_pass@1": {
+          "mean": 0.092593,
+          "std": 0.032075,
+          "per_seed": {
+            "0": 0.05555555555555555,
+            "1": 0.1111111111111111,
+            "2": 0.1111111111111111
+          }
+        }
+      }
+    },
+    "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26"
+  },
+  "budget": {
+    "round_usd": 4.8936,
+    "total_usd": 16.0872,
+    "cap_usd": 25.0
+  },
+  "checkpoint_path": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26"
+}

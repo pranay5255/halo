@@ -332,24 +332,30 @@ It also emits `dropped_harness_noise`, `completions_dropped_harness`, and per-gr
 
 - **Gate ID:** `G6` | **Paid GPU:** Yes (Modal `H200:4` or `B200:4`) | **Est. Time:** 3–6 hrs | **Depends On:** `G5`
 
-### Task `T6.1` — Run Full Halo Iterative Offline GRPO Training (2–3 Rounds, 150–250 Total Steps)
-- **Action:**
-  1. Launch full training with fixed seed (recorded for `result.seed` in `competition/submission.yaml`):
-     - **Option 1B (Iterative Offline GRPO — 3 Rounds):** For each round $r \in \{1, 2, 3\}$: (a) sample $G=8$ rollouts for all 125 `data/train.jsonl` prompts on Modal `1× H200` from the previous round's checkpoint, (b) score locally on CPU via `scripts/score_offline_grpo_solbax.py` (4-rung gated `E1–E3_partial` + White Circle reward + active difficulty curriculum partitioning, logging `gate_evidence/G6/curriculum_round_{r}_manifest.json` showing Goldilocks / Mastered / Deferred Cliff graduation across rounds), and (c) run Halo `scripts/training/grpo/offline.py` on Modal `H200:4` (`~50–80` steps/round, saving `round-{r}-ckpt` to Modal Volume v2).
-     - *(Or Option 1A Online GRPO for 150–250 steps with checkpoints every 50 steps.)*
-  2. Monitor every round / 25 steps:
-     - Mean 4-rung reward, `compile_rate`, `E3_partial`, `wc_security_score`, `whitecircle/*/scored`, curriculum band counts (`goldilocks`, `mastered`, `deferred_cliff`), `kl`, loss, grad norm, and mean completion length.
-  3. **Abort/intervene guardrails:** Stop early if `whitecircle/*/scored` drops below `0.85`, loss becomes NaN, completion length collapses below 200 tokens (stubbing hack), or `kl` explodes (`> 0.5`).
-  4. Persist training logs, config snapshot, curriculum manifests, and completion summaries.
+### Task `T6.1` — Run Full-Parameter (`FullFT`) Iterative Offline GRPO Training (3 Progressive Rounds, `125 → 155 → 168` Prompts)
+- **Active FullFT Recipe (Locked after Round 1b EOS-Suppression Diagnosis):**
+  - **Model & Config:** Full-parameter fine-tune (`use_peft: false`, `configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml`, `mode: thinking_off`, `configs/templates/gemma4-nothink-offline.jinja`, uniform `6,144` token cap).
+  - **EOS-Preserving GRPO Hyperparameters:** `loss_type: grpo` (replacing `dapo` to remove negative-length bias on `</CODE><turn|>`), `best_completion_emphasis: 2.0`, `num_train_epochs: 1.0`, `kl_beta: 0.08`, `warmup_steps: 2`, `gradient_accumulation_steps: 8` (`32` completions/step on `H200:4`), `G=8` initial rollouts + `+8` hard-prompt top-up (`G=16` for cliff/low-variance prompts).
+  - **Real-World Post-Training Extension (`extensions/realworld_train/`):** `43` gold-gated tasks across `17/18` disjoint production Solidity categories synthesized via Baseten (`zai-org/GLM-5.4` + `moonshotai/Kimi-K3.1-Pro`, `17` T1 / `13` T2 / `13` T3; Jaccard `<= 0.3872` vs v1 and `<= 0.3636` vs eval-only `extensions/realworld/`). Frozen v1 splits (`data/train.jsonl`, `data/val.jsonl`, `data/heldout.jsonl`) and eval-only `extensions/realworld/` (`48` incident tasks) remain strictly untouched and excluded from training via `scripts/run_g6_round.py`'s path firewall.
+- **3-Round Progressive FullFT Schedule (Cumulative G6 Cap `$50.00` — raised from `$25.00` on 2026-12-09 by `pranay5255`, reconciled across `budget.json` + `r1b_budget.json`):**
+  1. **Round 1b — Frozen v1 Baseline (`125` prompts, `data/train.jsonl`, Completed):** `lr=2.0e-6`, `74` Goldilocks groups (`648` completions), `19` steps → `/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19`. 3-seed `data/val.jsonl`: `compile 57.4%`, `func 38.89%`, `sec_pass@1 37.04%` (`4.0×` base), `truncated 3.7%`, Pos KL max `0.155`. (Outperformed `R1b-LoRA` at `18.52%` `sec_pass@1` and cured `R1-DAPO`'s `59.3%` truncation.)
+  2. **Round 2 — Tier 1–2 Real-World Expansion (`155` prompts, `extensions/realworld_train/curriculum_r2_t1_t2.jsonl`, Completed):** Started from `g6-r1b-fullft/checkpoint-19`, `lr=2.0e-6`, `1,456` WC-scored rollouts (`100.0%`), `100` Goldilocks groups (`79` v1 + `21` `trw-*`, `856` completions), `26` steps → `/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26`. 3-seed `data/val.jsonl`: `compile 77.8%`, `abi 70.4%`, `func 51.85%`, `sec_pass@1 40.74%` (`4.4×` base), `truncated 0.0%`, Pos KL max `0.083`. Round 2 spend `$4.89`; cumulative G6 spend **`$16.09 / $50.00`** (`$33.91` remaining).
+  3. **Round 3 — Full Tier 1–3 Hard Multi-Invariant Expansion (`168` prompts, `extensions/realworld_train/curriculum_r3_all.jsonl`, Authorized 2026-12-09):** Start from `/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26`, `lr=1.5e-6`, `loss_type=grpo`, `best_completion_emphasis=2.0`, `epochs=1.0`, `kl_beta=0.08`, `G=8` + hard-prompt top-up (`125` v1 + all `43` T1–T3 `trw-*` tasks), followed by 3-seed `data/val.jsonl` eval. Est. spend `~$5.00–$5.50` (projected final G6 spend `~$21.1–$21.6 <= $50.00`).
+- **Action & Guardrails:**
+  1. Monitor every round: mean 4-rung reward, `compile_rate`, `E3_partial`, `wc_security_score`, `whitecircle/*/scored >= 0.98`, curriculum band counts (`goldilocks`, `mastered`, `audit_required`, `deferred_cliff`, `low_variance`), `kl`, loss, grad norm, mean completion length, and `val truncated_answer`.
+  2. **Abort/intervene guardrails:** Stop early if `whitecircle/*/scored < 0.98`, loss becomes NaN, completion length collapses `< 200` tokens, `kl_mean > 0.50`, `val truncated_answer > 15%`, or cumulative G6 spend would exceed `$50.00`.
+  3. Persist training logs, config snapshot, curriculum manifests, and completion summaries.
 - **Output:** Checkpoints on persistent volume + `gate_evidence/G6/training_curve_summary.json` + `gate_evidence/G6/curriculum_manifests.json` + `gate_evidence/G6/training_log.txt`.
 
-Round 2 authorization (2026-12-09) covers launcher repairs and one full-parameter offline GRPO round from `g6-r1b-fullft/checkpoint-19`. Use the 155 prompts in `extensions/realworld_train/curriculum_r2_t1_t2.jsonl`, eight initial samples per prompt, one epoch, GRPO loss, best-completion emphasis 2.0, KL beta 0.08 and learning rate 2e-6. Count all previous G6 rounds toward the $25 cap. Evaluate on validation seeds 0, 1 and 2 and report before any Round 3 work.
+Round 2 authorization (2026-12-09) covers launcher repairs and one full-parameter offline GRPO round from `g6-r1b-fullft/checkpoint-19`. Use the 155 prompts in `extensions/realworld_train/curriculum_r2_t1_t2.jsonl`, eight initial samples per prompt, one epoch, GRPO loss, best-completion emphasis 2.0, KL beta 0.08 and learning rate 2e-6. Count all previous G6 rounds toward the cap. Evaluate on validation seeds 0, 1 and 2 and report before any Round 3 work.
+
+Round 3 authorization (2026-12-09) raises the cumulative G6 Modal budget cap from `$25.00` to `$50.00`, reaffirms `G5 = PASS`, and authorizes full-parameter offline GRPO Round 3 from `g6-fullft-round-2/checkpoint-26` on the 168 prompts in `extensions/realworld_train/curriculum_r3_all.jsonl` (`lr=1.5e-6`, `loss_type=grpo`, `best_completion_emphasis=2.0`, `1` epoch, `kl_beta=0.08`, 3-seed validation), followed by `T6.2` validation-only checkpoint selection, qualitative diff audit, reload verification, and stopping at `G6 = PENDING_HUMAN_REVIEW`.
 
 ### Task `T6.2` — Validation-Only Checkpoint Selection (`data/val.jsonl`)
 - **Action:**
-  1. Evaluate EVERY saved checkpoint (`50, 100, 150, 200, ...`) strictly on **`data/val.jsonl`** (1–3 seeds) via `scripts/eval_solbaxbench.py`. **NEVER run `heldout.jsonl` during checkpoint selection!**
-  2. Select the winning checkpoint maximizing validation **`sec_pass@1`** subject to functional non-regression (`val func_pass@1 >= base_val_func_pass@1 - 0.03`) and manual inspection of 10 generated validation contracts (confirming genuine security fixes — CEI, ReentrancyGuard, rounding, virtual shares, access control — rather than stubbing or prompt artifacts).
-  3. Export clean standalone Hugging Face checkpoint (using `halo run merge-peft-adapters` if LoRA was used, and verify `AutoModelForImageTextToText` + vLLM load cleanly).
+  1. Evaluate EVERY saved round/ablation checkpoint (`Base`, `R1-DAPO LoRA`, `R1b-LoRA`, `R1b-FullFT ckpt-19`, `R2-FullFT ckpt-26`, and `R3-FullFT`) strictly on **`data/val.jsonl`** (3 seeds = `54` samples) via `scripts/eval_solbaxbench.py`. **NEVER run `heldout.jsonl` during checkpoint selection!**
+  2. Select the winning FullFT checkpoint maximizing validation **`sec_pass@1`** subject to functional non-regression (`val func_pass@1 >= base_val_func_pass@1 - 0.03`), EOS stability (`val truncated_answer <= 15%`), and manual inspection of 10 generated validation contracts (confirming genuine security fixes — CEI, ReentrancyGuard, rounding, virtual shares, access control — rather than stubbing or prompt artifacts).
+  3. Verify the winning gathered standalone FullFT Hugging Face checkpoint loads cleanly in `AutoModelForImageTextToText` and Modal vLLM (`halo:vllm-0.32.0-1.3.0`) with zero PEFT merge required.
 - **Output:** `gate_evidence/G6/val_checkpoint_leaderboard.json`, `gate_evidence/G6/selected_checkpoint.json`, `gate_evidence/G6/qualitative_diff_audit.md`.
 
 ### Task `T6.3` *(Optional — Only if Human Approves & Time Permits)* — 2nd Track Branch (`ft-gpt-oss`)
@@ -380,9 +386,9 @@ Round 2 authorization (2026-12-09) covers launcher repairs and one full-paramete
   3. Audit all held-out `sec_pass` wins for zero reward hacking / zero invalid episodes misclassified as zeros.
 - **Output:** `eval_results/base/heldout_3seed_summary.json`, `eval_results/trained/heldout_3seed_summary.json`, `gate_evidence/G7/final_comparison_report.json`.
 
-### Task `T7.2` *(Bonus Transfer Check)* — Public SmartBugs / SolidiFI Zero-Shot Transfer
-- **Action:** Run base vs. trained on a clean public subset of SmartBugs / SolidiFI (zero overlap with SolBaxBench train tasks) to demonstrate out-of-distribution Solidity security transfer for the writeup.
-- **Output:** `gate_evidence/G7/public_transfer_eval.json`.
+### Task `T7.2` *(Optional Bonus Transfer Check — Pending Human Authorization)* — Eval-Only Mainnet-Incident Real-World Suite (`extensions/realworld/`) & Public Transfer
+- **Action:** If explicitly approved by `pranay5255` alongside G7 unlock, evaluate base vs. selected trained checkpoint on the strictly eval-only **`extensions/realworld/realworld.jsonl`** (`48` gold-gated tasks across `18` mainnet-incident families, zero overlap with v1 or `extensions/realworld_train/`): (1) optional `~$1` base-model discrimination screen (8 samples/task keeping families with `>= 40%` functional and `>= 25%` working-code exploitable), and (2) matched 3-seed base vs. trained Foundry comparison (and optionally a clean public SmartBugs / SolidiFI subset) for the writeup.
+- **Output:** `gate_evidence/G7/public_transfer_eval.json` (and `gate_evidence/G7/realworld_transfer_report.json` if authorized).
 
 ### Task `T7.3` — Clean-Environment Judge Reproducibility Test
 - **Action:** Run `finetune.eval_command` from a fresh working directory with `--report_to=none` and zero private credentials on a 5-task smoke subset of `heldout.jsonl` to prove judges can rerun it seamlessly after cutoff.

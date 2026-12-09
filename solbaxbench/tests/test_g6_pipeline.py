@@ -356,7 +356,7 @@ class BudgetTests(unittest.TestCase):
             self.assertIn("budget", str(caught.exception))
 
     def test_round_budget_is_the_approved_cap(self) -> None:
-        self.assertEqual(g6.BUDGET_USD, 25.0)
+        self.assertEqual(g6.BUDGET_USD, 50.0)
         self.assertEqual(sorted(g6.STAGE_RESERVE_USD), ["A", "C", "F", "G"])
         self.assertTrue(all(reserve > 0 for reserve in g6.STAGE_RESERVE_USD.values()))
 
@@ -449,19 +449,20 @@ class BudgetCumulativeTests(unittest.TestCase):
             admission = ledger.assert_can_spend("F", g6.TRAIN_STAGE_RESERVE_USD)
             self.assertEqual(admission["spent_usd"], GATE_SPENT)
             self.assertLess(GATE_SPENT + g6.TRAIN_STAGE_RESERVE_USD, g6.BUDGET_USD)
-            # The reserve this replaces is what refused the round: a flat $18 did not fit in the remaining $13.81.
-            self.assertGreater(GATE_SPENT + 18.0, g6.BUDGET_USD)
+            # The reserve this replaces is what refused Round 2 under the original $25 cap ($13.81 remaining).
+            self.assertGreater(GATE_SPENT + 18.0, 25.0)
             self.assertLess(g6.TRAIN_STAGE_RESERVE_USD, 18.0)
 
     def test_a_stage_that_would_cross_the_cap_is_still_refused(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             tmp = Path(directory)
-            write_ledger(tmp / "budget.json", [ledger_entry("g6-round-1-g8-a1", 19.9)])
+            near_cap = round(g6.BUDGET_USD - 5.1, 4)
+            write_ledger(tmp / "budget.json", [ledger_entry("g6-round-1-g8-a1", near_cap)])
             ledger = g6.BudgetLedger(path=tmp / "budget.json")
             with self.assertRaises(g6.GuardrailViolation) as caught:
                 ledger.assert_can_spend("F", g6.TRAIN_STAGE_RESERVE_USD)
             self.assertIn("refusing to launch", str(caught.exception))
-            self.assertEqual(ledger.total(), 19.9)
+            self.assertEqual(ledger.total(), near_cap)
 
 
 class StageFBudgetTests(unittest.TestCase):

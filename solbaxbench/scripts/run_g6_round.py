@@ -24,7 +24,7 @@ Three guardrails fail closed, in the order they can be detected:
 - ``wc_scored_rate < 0.98`` after stage D: raise, write the failure, do not build a dataset from it.
 - a training step with a non-finite loss or grad norm, ``positive/kl_mean > 0.50``, ``negative/kl_mean > 0.50``, or a
   mean completion length under 200 tokens: raise before stage G is allowed to run.
-- cumulative G6 Modal spend over the approved ``$25.00``: raise before the next paid stage is launched.
+- cumulative G6 Modal spend over the approved ``$50.00``: raise before the next paid stage is launched.
 
 Two datasets may never appear here: ``data/train.jsonl`` (rollouts) and ``data/val.jsonl`` (stage G) are the only
 ones this module opens, and ``data/heldout.jsonl`` is refused by path before anything reads it. The training reward
@@ -106,7 +106,7 @@ MIN_MEAN_COMPLETION_TOKENS = 200
 # Round 1's validation answers ran to the cap instead of closing the turn; the reviewed correction is that a
 # checkpoint whose validation truncation rate crosses this share is not adopted, however good its rewards look.
 VAL_TRUNCATION_LIMIT = 0.15
-BUDGET_USD = 25.0
+BUDGET_USD = 50.0
 FOUNDRY_WORKERS = 8
 ROLLOUT_CONCURRENCY = 32
 VAL_CONCURRENCY = 24
@@ -576,7 +576,7 @@ def _entry_identity(entry: Mapping[str, Any]) -> tuple[Any, Any, Any]:
 class BudgetLedger:
     """Cumulative G6 Modal spend, appended by every paid stage, checked before the next one launches.
 
-    The cap is the approved ``$25.00`` for the whole gate, not per round: ``--round 1`` must leave room for rounds 2
+    The cap is the approved ``$50.00`` for the whole gate, not per round: ``--round 1`` must leave room for rounds 2
     and 3. Each entry keeps the stage, the GPU seconds and the estimate, so a review can attribute every dollar.
 
     Spend inherited from an earlier ledger counts too. ``budget.json`` is the round orchestrator's own record, and the

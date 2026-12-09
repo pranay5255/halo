@@ -1,0 +1,13 @@
+{
+  "schema_version": "solbaxbench.g6_whitecircle.v1",
+  "round": 2,
+  "attempted": 1456,
+  "scored": 1456,
+  "unscored": 0,
+  "wc_scored_rate": 1.0,
+  "min_required": 0.98,
+  "pacing_events_per_second": 8.5,
+  "policy_ids": "gate_evidence/G3/policy_ids.json",
+  "content_only": "each completion is scored as the prompt turns plus the visible answer alone; the reasoning block is never an event",
+  "journal": "eval_results/g6_rounds/round_2/whitecircle.jsonl"
+}
