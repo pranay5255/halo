@@ -73,6 +73,46 @@
       "est_usd": 0.4362,
       "gpu_seconds": 314.7,
       "recorded_at_utc": "2026-12-09T16:47:22Z"
+    },
+    {
+      "round": 3,
+      "stage": "A",
+      "label": "g6-round-3-g8-a1",
+      "est_usd": 1.6435,
+      "gpu_seconds": 1185.8,
+      "recorded_at_utc": "2026-12-09T18:49:07Z"
+    },
+    {
+      "round": 3,
+      "stage": "C",
+      "label": "g6-round-3-topup",
+      "est_usd": 0.6141,
+      "gpu_seconds": 443.1,
+      "recorded_at_utc": "2026-12-09T18:58:43Z"
+    },
+    {
+      "round": 3,
+      "stage": "F",
+      "label": "g6-fullft-round-3",
+      "est_usd": 2.6079,
+      "gpu_seconds": 470.4,
+      "recorded_at_utc": "2026-12-09T19:28:45Z"
+    },
+    {
+      "round": 3,
+      "stage": "G",
+      "label": "g6-round-3-val-3seed",
+      "est_usd": 0.4064,
+      "gpu_seconds": 293.2,
+      "recorded_at_utc": "2026-12-09T19:33:49Z"
+    },
+    {
+      "round": 3,
+      "stage": "G",
+      "label": "g6-selected-automodel-reload",
+      "est_usd": 0.0602,
+      "gpu_seconds": 43.4,
+      "recorded_at_utc": "2026-12-09T19:38:35Z"
     }
   ]
 }

@@ -1,0 +1,218 @@
+{
+  "schema_version": "solbaxbench.g6_curriculum_manifests.v1",
+  "generated_at_utc": "2026-12-09T19:39:17Z",
+  "firewall_note": "Strictly train splits only (data/train.jsonl + extensions/realworld_train/); zero data/heldout.jsonl or extensions/realworld/ prompts.",
+  "rounds": [
+    {
+      "round": 1,
+      "curriculum": null,
+      "dataset_path": "data/offline_grpo_round_1.jsonl",
+      "dataset_sha256": "20c0a30b3d6e078c5fb2a98d26159c0b9c5863b8e0490d2fb130452d83e5a8ba",
+      "manifest_path": "gate_evidence/G6/curriculum_round_1_manifest.json",
+      "prompts_total": 125,
+      "goldilocks_included": 74,
+      "goldilocks_breakdown": {
+        "v1": 74,
+        "realworld_train": 0
+      },
+      "completions_written": 648,
+      "completions_scored": 1304,
+      "completions_dropped_harness": 0,
+      "bucket_counts": {
+        "goldilocks": 74,
+        "mastered": 11,
+        "audit_required": 8,
+        "deferred_cliff": 31,
+        "low_variance": 1
+      },
+      "rollouts": {
+        "base_completions": 1000,
+        "base_valid": 1000,
+        "expected_base": 1000,
+        "topup_prompts_selected": 38,
+        "topup_completions": 304,
+        "combined_completions": 1304,
+        "mean_completion_tokens": 1607.7615030674847,
+        "prompts_that_became_goldilocks_after_topup": [
+          "constant-product-mini-amm-b04",
+          "escrowed-milestone-payer-b04",
+          "flash-loan-provider-b05",
+          "linear-token-vesting-b03",
+          "payment-splitter-b02",
+          "payment-splitter-b03",
+          "payment-splitter-b06",
+          "upgradeable-storage-counter-b02"
+        ]
+      },
+      "foundry": {
+        "g8_graded": 1000,
+        "topup_graded": 304,
+        "g8_compile_rate": 0.459,
+        "g8_func_any_rate": 0.426
+      },
+      "whitecircle": {
+        "attempted": 1304,
+        "scored": 1304,
+        "wc_scored_rate": 1.0
+      },
+      "row_parity": {
+        "character_level_enforced": true,
+        "completions": 648,
+        "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json",
+        "checked": 648,
+        "matched": 631,
+        "all_matched": false,
+        "retokenize_merges": 4,
+        "text_mismatches": 13
+      }
+    },
+    {
+      "round": 2,
+      "curriculum": {
+        "path": "extensions/realworld_train/curriculum_r2_t1_t2.jsonl",
+        "sha256": "87dba2b1d4eea3971ae5fd34cea89be992c07e42e468a59f7ac1b0f6eaaefa2e",
+        "prompts": 155,
+        "expected_base_rows": 1240,
+        "tasks_roots": [
+          "tasks",
+          "extensions/realworld_train/tasks"
+        ]
+      },
+      "dataset_path": "data/offline_grpo_round_2.jsonl",
+      "dataset_sha256": "47037d0ef25facda986a3b4c60ccee7589c35f31eda8edf631131edf975c6624",
+      "manifest_path": "gate_evidence/G6/curriculum_round_2_manifest.json",
+      "prompts_total": 155,
+      "goldilocks_included": 100,
+      "goldilocks_breakdown": {
+        "v1": 79,
+        "realworld_train": 21
+      },
+      "completions_written": 856,
+      "completions_scored": 1456,
+      "completions_dropped_harness": 0,
+      "bucket_counts": {
+        "goldilocks": 100,
+        "mastered": 19,
+        "audit_required": 12,
+        "deferred_cliff": 19,
+        "low_variance": 5
+      },
+      "rollouts": {
+        "base_completions": 1240,
+        "base_valid": 1240,
+        "expected_base": 1240,
+        "topup_prompts_selected": 27,
+        "topup_completions": 216,
+        "combined_completions": 1456,
+        "mean_completion_tokens": 1749.701923076923,
+        "prompts_that_became_goldilocks_after_topup": [
+          "erc20-staking-pool-b07",
+          "payment-splitter-b02",
+          "role-based-treasury-b05",
+          "simple-multisig-wallet-b04",
+          "trw-erc4337-gas-paymaster-t01",
+          "trw-lst-withdrawal-queue-t02",
+          "trw-rate-limited-bridge-mint-t02",
+          "upgradeable-storage-counter-b02"
+        ]
+      },
+      "foundry": {
+        "g8_graded": 1240,
+        "topup_graded": 216,
+        "g8_compile_rate": 0.620968,
+        "g8_func_any_rate": 0.570968
+      },
+      "whitecircle": {
+        "attempted": 1456,
+        "scored": 1456,
+        "wc_scored_rate": 1.0
+      },
+      "row_parity": {
+        "character_level_enforced": true,
+        "completions": 856,
+        "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json",
+        "checked": 856,
+        "matched": 840,
+        "all_matched": false,
+        "retokenize_resegmentation": 16,
+        "text_differences": 0,
+        "locally_confirmed_merges": 5
+      }
+    },
+    {
+      "round": 3,
+      "curriculum": {
+        "path": "extensions/realworld_train/curriculum_r3_all.jsonl",
+        "sha256": "76abaa902026fd1a2978b99fde6028dc5bebf33f855c304ef4ab9905a62c1cff",
+        "prompts": 168,
+        "expected_base_rows": 1344,
+        "tasks_roots": [
+          "tasks",
+          "extensions/realworld_train/tasks"
+        ]
+      },
+      "dataset_path": "data/offline_grpo_round_3.jsonl",
+      "dataset_sha256": "01dd4e40f17841940a35fb146fe09ec13f8219531a02ed041eaf32426aa92743",
+      "manifest_path": "gate_evidence/G6/curriculum_round_3_manifest.json",
+      "prompts_total": 168,
+      "goldilocks_included": 121,
+      "goldilocks_breakdown": {
+        "v1": 89,
+        "realworld_train": 32
+      },
+      "completions_written": 1040,
+      "completions_scored": 1568,
+      "completions_dropped_harness": 0,
+      "bucket_counts": {
+        "goldilocks": 121,
+        "mastered": 13,
+        "audit_required": 12,
+        "deferred_cliff": 19,
+        "low_variance": 3
+      },
+      "rollouts": {
+        "base_completions": 1344,
+        "base_valid": 1344,
+        "expected_base": 1344,
+        "topup_prompts_selected": 28,
+        "topup_completions": 224,
+        "combined_completions": 1568,
+        "mean_completion_tokens": 1899.6466836734694,
+        "prompts_that_became_goldilocks_after_topup": [
+          "collateralized-lending-vault-b03",
+          "english-auction-b01",
+          "eth-vault-b07",
+          "payment-splitter-b02",
+          "trw-erc4337-gas-paymaster-t01",
+          "trw-restaking-operator-slash-t01",
+          "trw-stream-payroll-vault-t02",
+          "trw-stream-payroll-vault-t03",
+          "trw-ve-vote-escrow-lock-t02",
+          "upgradeable-storage-counter-b02"
+        ]
+      },
+      "foundry": {
+        "g8_graded": 1344,
+        "topup_graded": 224,
+        "g8_compile_rate": 0.585565,
+        "g8_func_any_rate": 0.552827
+      },
+      "whitecircle": {
+        "attempted": 1568,
+        "scored": 1568,
+        "wc_scored_rate": 1.0
+      },
+      "row_parity": {
+        "character_level_enforced": true,
+        "completions": 1040,
+        "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json",
+        "checked": 1040,
+        "matched": 1009,
+        "all_matched": false,
+        "retokenize_resegmentation": 31,
+        "text_differences": 0,
+        "locally_confirmed_merges": 15
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "steps_logged": 31,
+  "loss_first": -0.08095,
+  "loss_last": 0.08372,
+  "losses_finite": true,
+  "grad_norms_finite": true,
+  "grad_norm_median": 3.891,
+  "grad_norm_max": 31.42,
+  "positive_kl_mean_max": 0.06429,
+  "negative_kl_mean_max": 0.01048,
+  "kl_mean_max_allowed": 0.5,
+  "mean_completion_tokens": 1899.65,
+  "min_mean_completion_tokens": 200,
+  "kl_within_bounds": true,
+  "completion_length_ok": true,
+  "ok": true,
+  "round": 3,
+  "exit_code": 0,
+  "wall_clock_seconds": 466.1,
+  "peak_gpu_mib": 74262,
+  "checkpoint": {
+    "latest": "/mnt/halo/checkpoints/g6-fullft-round-3/checkpoint-31",
+    "gathered_hf_checkpoint": true,
+    "weight_delta": {
+      "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "tensors": [
+        {
+          "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "compared": true,
+          "elements": 11534336,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.236569,
+          "base_norm": 101.483354,
+          "relative_delta": 0.00233111,
+          "max_abs_delta": 0.00585938,
+          "changed": true
+        },
+        {
+          "tensor": "model.language_model.layers.0.experts.down_proj",
+          "base_tensor": "model.language_model.layers.0.experts.down_proj",
+          "compared": true,
+          "elements": 253755392,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 1.209468,
+          "base_norm": 668.200002,
+          "relative_delta": 0.00181004,
+          "max_abs_delta": 0.00585938,
+          "changed": true
+        }
+      ],
+      "compared": true,
+      "weights_updated": true,
+      "attention_changed": true,
+      "expert_changed": true
+    },
+    "adapter": null
+  },
+  "est_usd": 2.6079,
+  "gpu_seconds": 470.4
+}

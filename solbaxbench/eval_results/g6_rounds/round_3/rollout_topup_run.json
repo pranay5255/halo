@@ -1,0 +1,23 @@
+{
+  "stage": "C",
+  "round": 3,
+  "selected_prompts": 28,
+  "expected_rows": 224,
+  "valid_rows": 224,
+  "capture": {
+    "label": "g6-round-3-topup",
+    "rows": 224,
+    "request_errors": 0,
+    "prompt_token_ids": 224,
+    "token_ids": 224,
+    "token_strings": 224,
+    "stop": 211,
+    "length": 13,
+    "empty_content": 0,
+    "all_rows_carry_token_ids": true,
+    "total_completion_tokens": 497893
+  },
+  "gpu_seconds": 443.1,
+  "est_usd": 0.6141,
+  "status": "succeeded"
+}

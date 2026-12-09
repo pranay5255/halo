@@ -1592,7 +1592,7 @@
       "gate_id": "G6",
       "stage_order": 6,
       "name": "Full RL Training & Validation-Only Checkpoint Selection",
-      "status": "IN_PROGRESS",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "G5"
       ],
@@ -1609,26 +1609,35 @@
         "Was the winning checkpoint selected strictly on data/val.jsonl (never heldout.jsonl) with val func_pass@1 non-regression?",
         "Do qualitative code diffs on 10 validation tasks show genuine Solidity security improvements?"
       ],
+      "evidence_bundle_sha256": "a249b03e7ddd74f472b6f884bcdd87e016e254ea6a6ec341b457b4312d07a917",
       "required_evidence": [
         {
           "path": "gate_evidence/G6/training_curve_summary.json",
-          "sha256": null
+          "sha256": "408fc9057cc4c969209d867a2cd62d08b6003795de27c98337c7c3eb59990d22"
         },
         {
           "path": "gate_evidence/G6/curriculum_manifests.json",
-          "sha256": null
+          "sha256": "7bf9ef53ca21506cf5792814c7b6ae4ba1cbaf50df8afaeee18eb11205fdedd3"
+        },
+        {
+          "path": "gate_evidence/G6/training_log.txt",
+          "sha256": "d4fe21779567f19c4b7d913f673d5daadd7ee9d76c9a61c385f8b1414e8210c4"
         },
         {
           "path": "gate_evidence/G6/val_checkpoint_leaderboard.json",
-          "sha256": null
+          "sha256": "6c53cda70b1029f85702145d13df7ff15942672dd100bb0ce28ce83c566ea772"
         },
         {
           "path": "gate_evidence/G6/selected_checkpoint.json",
-          "sha256": null
+          "sha256": "78f7c9cfd1c26758610dd539de22a2fb498d47d912ac83bbbc43e1258acc8b78"
         },
         {
           "path": "gate_evidence/G6/qualitative_diff_audit.md",
-          "sha256": null
+          "sha256": "ec34804a69b91c25953a466a65a1160d943b31a1676220ceb70110e703f08230"
+        },
+        {
+          "path": "gate_evidence/G6/automodel_reload_receipt.json",
+          "sha256": "794cb9362f82742fc884dbb66dfb4079249640a2b36f4e6d9911bd35a930571c"
         }
       ],
       "pass_criteria": [
@@ -1665,7 +1674,7 @@
         "scope": "Raise cumulative G6 Modal budget cap from $25.00 to $50.00, run FullFT Round 3 from g6-fullft-round-2/checkpoint-26 using the 168-prompt curriculum_r3_all.jsonl (lr=1.5e-6, grpo, bce=2.0, 1 epoch, kl_beta=0.08) and 3-seed val eval, then complete T6.2 validation-only checkpoint selection, qualitative diff audit, and reload verification, stopping at G6 = PENDING_HUMAN_REVIEW."
       },
       "fullft_training_plan": {
-        "updated_at_utc": "2026-12-09T18:24:00Z",
+        "updated_at_utc": "2026-12-09T19:40:00Z",
         "arm": "fullft",
         "pinned_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
         "mode": "thinking_off",
@@ -1758,24 +1767,45 @@
           },
           {
             "round": 3,
-            "status": "AUTHORIZED",
+            "status": "COMPLETED",
             "base_model": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
             "dataset": "extensions/realworld_train/curriculum_r3_all.jsonl",
             "prompts": 168,
+            "goldilocks_groups": 121,
+            "goldilocks_breakdown": {
+              "v1": 89,
+              "realworld_train": 32
+            },
             "lr": 1.5e-06,
-            "est_spend_usd": [
-              5.0,
-              5.5
-            ],
-            "command": ".venv/bin/python scripts/run_g6_round.py --round 3 --arm fullft --stages ABCDEFG --base-model /mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26 --train-dataset extensions/realworld_train/curriculum_r3_all.jsonl --loss-type grpo --best-completion-emphasis 2.0 --epochs 1.0 --kl-beta 0.08 --lr 1.5e-6"
+            "steps": 31,
+            "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-3/checkpoint-31",
+            "pos_kl_max": 0.06429,
+            "val_3seed": {
+              "compile_rate": 0.6111,
+              "abi_ok_rate": 0.537,
+              "func_pass_at_1": 0.3519,
+              "sec_pass_at_1": 0.2963,
+              "truncated_rate": 0.0
+            },
+            "round_spend_usd": 5.2719
           }
         ],
+        "selected_checkpoint": {
+          "arm_id": "r2_fullft",
+          "checkpoint_volume_path": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+          "val_3seed_sec_pass_at_1": 0.4074,
+          "val_3seed_func_pass_at_1": 0.5185,
+          "val_3seed_compile_rate": 0.7778,
+          "val_3seed_truncated_rate": 0.0,
+          "vllm_reload_ok": true,
+          "automodel_reload_ok": true
+        },
         "budget_reconciliation_usd": {
           "cap_usd": 50.0,
-          "budget_json_usd": 10.9489,
+          "budget_json_usd": 16.281,
           "r1b_budget_json_usd": 5.1383,
-          "cumulative_spent_usd": 16.0872,
-          "remaining_usd": 33.9128
+          "cumulative_spent_usd": 21.4193,
+          "remaining_usd": 28.5807
         }
       }
     },
@@ -2175,7 +2205,7 @@
       "gate_id": "G6",
       "title": "Run FullFT Iterative Offline GRPO (3 progressive rounds: 125 -> 155 -> 168 prompts, GRPO + bce=2.0, 1 epoch/round) on Modal",
       "owner": "agent",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "est_hours": 4.0,
       "outputs": [
         "gate_evidence/G6/training_curve_summary.json",
@@ -2192,7 +2222,7 @@
       "gate_id": "G6",
       "title": "Evaluate all checkpoints strictly on data/val.jsonl, audit 10 code diffs, export winning HF checkpoint",
       "owner": "agent",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "est_hours": 1.5,
       "outputs": [
         "gate_evidence/G6/val_checkpoint_leaderboard.json",
@@ -2304,7 +2334,7 @@
       ]
     }
   ],
-  "updated_at_utc": "2026-12-09T18:24:00Z",
+  "updated_at_utc": "2026-12-09T19:40:00Z",
   "training_insights": {
     "amended_at_utc": "2026-12-08T01:13:45Z",
     "approved_by": "pranay5255",

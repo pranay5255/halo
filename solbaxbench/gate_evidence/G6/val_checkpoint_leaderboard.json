@@ -1,0 +1,396 @@
+{
+  "schema_version": "solbaxbench.g6_val_leaderboard.v1",
+  "generated_at_utc": "2026-12-09T19:39:16Z",
+  "dataset": "data/val.jsonl",
+  "heldout_touched": false,
+  "realworld_eval_touched": false,
+  "selection_rule": {
+    "primary_metric": "sec_pass@1",
+    "tie_breakers": [
+      "func_pass@1",
+      "compile_rate",
+      "-truncated_rate"
+    ],
+    "min_func_pass_at_1": 0.062593,
+    "max_truncated_rate": 0.15
+  },
+  "selected_arm_id": "r2_fullft",
+  "selected_checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+  "entries": [
+    {
+      "arm_id": "base",
+      "label": "Base (google/gemma-4-26B-A4B-it)",
+      "arm_type": "base",
+      "checkpoint": "google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "val_summary_path": "eval_results/base/val_summary.json",
+      "val_samples_path": "eval_results/base/val_graded.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.296296,
+      "abi_ok_rate": 0.277778,
+      "func_pass@1": 0.092593,
+      "sec_pass@1": 0.092593,
+      "sec_given_func": 1.0,
+      "suite_compile_error_count": 3,
+      "truncated_count": 0,
+      "truncated_rate": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 32,
+        "format_fail": 6,
+        "func_fail": 7,
+        "suite_compile_error": 3
+      },
+      "sec_pass_seeds": {
+        "mean": 0.092593,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.055556,
+          "1": 0.111111,
+          "2": 0.111111
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.092593,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.055556,
+          "1": 0.111111,
+          "2": 0.111111
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.296296,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.277778,
+          "1": 0.333333,
+          "2": 0.277778
+        }
+      },
+      "training_guardrails": null
+    },
+    {
+      "arm_id": "r1_dapo_lora",
+      "label": "Round 1 DAPO LoRA (2ep, EOS bug)",
+      "arm_type": "lora",
+      "checkpoint": "/mnt/halo/checkpoints/g6-lora-round-1/checkpoint-38",
+      "val_summary_path": "eval_results/g6_val/round_1_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/round_1/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.240741,
+      "abi_ok_rate": 0.203704,
+      "func_pass@1": 0.111111,
+      "sec_pass@1": 0.092593,
+      "sec_given_func": 0.833333,
+      "suite_compile_error_count": 0,
+      "truncated_count": 32,
+      "truncated_rate": 0.592593,
+      "failure_counts": {
+        "abi_mismatch": 2,
+        "compile_fail": 5,
+        "format_fail": 4,
+        "func_fail": 5,
+        "sec_fail_given_func": 1,
+        "truncated_answer": 32
+      },
+      "sec_pass_seeds": {
+        "mean": 0.092593,
+        "std": 0.084863,
+        "per_seed": {
+          "0": 0.0,
+          "1": 0.111111,
+          "2": 0.166667
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.111111,
+        "std": 0.096225,
+        "per_seed": {
+          "0": 0.0,
+          "1": 0.166667,
+          "2": 0.166667
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.240741,
+        "std": 0.06415,
+        "per_seed": {
+          "0": 0.277778,
+          "1": 0.277778,
+          "2": 0.166667
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 38,
+        "positive_kl_mean_max": 0.3182,
+        "negative_kl_mean_max": 0.08764,
+        "kl_within_bounds": true,
+        "mean_completion_tokens": 1607.76,
+        "ok": true
+      },
+      "eligible": false,
+      "ineligible_reasons": [
+        "truncated_rate 0.592593 > 0.15"
+      ]
+    },
+    {
+      "arm_id": "r1b_lora",
+      "label": "Round 1b GRPO LoRA (1ep, lr=1e-5)",
+      "arm_type": "lora",
+      "checkpoint": "/mnt/halo/checkpoints/g6-r1b-lora/checkpoint-19",
+      "val_summary_path": "eval_results/g6_val/r1b_lora_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/r1b_lora/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.351852,
+      "abi_ok_rate": 0.333333,
+      "func_pass@1": 0.185185,
+      "sec_pass@1": 0.185185,
+      "sec_given_func": 1.0,
+      "suite_compile_error_count": 3,
+      "truncated_count": 0,
+      "truncated_rate": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 29,
+        "format_fail": 6,
+        "func_fail": 5,
+        "suite_compile_error": 3
+      },
+      "sec_pass_seeds": {
+        "mean": 0.185185,
+        "std": 0.084863,
+        "per_seed": {
+          "0": 0.166667,
+          "1": 0.111111,
+          "2": 0.277778
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.185185,
+        "std": 0.084863,
+        "per_seed": {
+          "0": 0.166667,
+          "1": 0.111111,
+          "2": 0.277778
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.351852,
+        "std": 0.084863,
+        "per_seed": {
+          "0": 0.277778,
+          "1": 0.333333,
+          "2": 0.444444
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 19,
+        "positive_kl_mean_max": 0.09111,
+        "negative_kl_mean_max": 0.01549,
+        "kl_within_bounds": true,
+        "mean_completion_tokens": 1607.76,
+        "ok": true
+      },
+      "eligible": true,
+      "ineligible_reasons": []
+    },
+    {
+      "arm_id": "r1b_fullft",
+      "label": "Round 1b GRPO FullFT (1ep, 125 prompts, lr=2e-6)",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+      "val_summary_path": "eval_results/g6_val/r1b_fullft_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/r1b_fullft/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.574074,
+      "abi_ok_rate": 0.574074,
+      "func_pass@1": 0.388889,
+      "sec_pass@1": 0.37037,
+      "sec_given_func": 0.952381,
+      "suite_compile_error_count": 3,
+      "truncated_count": 2,
+      "truncated_rate": 0.037037,
+      "failure_counts": {
+        "compile_fail": 16,
+        "format_fail": 5,
+        "func_fail": 7,
+        "sec_fail_given_func": 1,
+        "suite_compile_error": 3,
+        "truncated_answer": 2
+      },
+      "sec_pass_seeds": {
+        "mean": 0.37037,
+        "std": 0.06415,
+        "per_seed": {
+          "0": 0.333333,
+          "1": 0.444444,
+          "2": 0.333333
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.388889,
+        "std": 0.096225,
+        "per_seed": {
+          "0": 0.333333,
+          "1": 0.5,
+          "2": 0.333333
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.574074,
+        "std": 0.06415,
+        "per_seed": {
+          "0": 0.5,
+          "1": 0.611111,
+          "2": 0.611111
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 19,
+        "positive_kl_mean_max": 0.1546,
+        "negative_kl_mean_max": 0.02486,
+        "kl_within_bounds": true,
+        "mean_completion_tokens": 1607.76,
+        "ok": true
+      },
+      "eligible": true,
+      "ineligible_reasons": []
+    },
+    {
+      "arm_id": "r2_fullft",
+      "label": "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+      "val_summary_path": "eval_results/g6_val/round_2_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/round_2/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.777778,
+      "abi_ok_rate": 0.703704,
+      "func_pass@1": 0.518519,
+      "sec_pass@1": 0.407407,
+      "sec_given_func": 0.785714,
+      "suite_compile_error_count": 3,
+      "truncated_count": 0,
+      "truncated_rate": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 4,
+        "compile_fail": 8,
+        "format_fail": 4,
+        "func_fail": 7,
+        "sec_fail_given_func": 6,
+        "suite_compile_error": 3
+      },
+      "sec_pass_seeds": {
+        "mean": 0.407407,
+        "std": 0.139812,
+        "per_seed": {
+          "0": 0.555556,
+          "1": 0.277778,
+          "2": 0.388889
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.518519,
+        "std": 0.169725,
+        "per_seed": {
+          "0": 0.666667,
+          "1": 0.333333,
+          "2": 0.555556
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.777778,
+        "std": 0.166667,
+        "per_seed": {
+          "0": 0.944444,
+          "1": 0.611111,
+          "2": 0.777778
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 26,
+        "positive_kl_mean_max": 0.08301,
+        "negative_kl_mean_max": 0.01629,
+        "kl_within_bounds": true,
+        "mean_completion_tokens": 1749.7,
+        "ok": true
+      },
+      "eligible": true,
+      "ineligible_reasons": []
+    },
+    {
+      "arm_id": "r3_fullft",
+      "label": "Round 3 GRPO FullFT (1ep, 168 prompts, lr=1.5e-6)",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-3/checkpoint-31",
+      "val_summary_path": "eval_results/g6_val/round_3_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/round_3/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.611111,
+      "abi_ok_rate": 0.537037,
+      "func_pass@1": 0.351852,
+      "sec_pass@1": 0.296296,
+      "sec_given_func": 0.842105,
+      "suite_compile_error_count": 2,
+      "truncated_count": 0,
+      "truncated_rate": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 4,
+        "compile_fail": 16,
+        "format_fail": 5,
+        "func_fail": 8,
+        "sec_fail_given_func": 3,
+        "suite_compile_error": 2
+      },
+      "sec_pass_seeds": {
+        "mean": 0.296296,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.277778,
+          "1": 0.333333,
+          "2": 0.277778
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.351852,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.333333,
+          "1": 0.388889,
+          "2": 0.333333
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.611111,
+        "std": 0.096225,
+        "per_seed": {
+          "0": 0.666667,
+          "1": 0.666667,
+          "2": 0.5
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 31,
+        "positive_kl_mean_max": 0.06429,
+        "negative_kl_mean_max": 0.01048,
+        "kl_within_bounds": true,
+        "mean_completion_tokens": 1899.65,
+        "ok": true
+      },
+      "eligible": true,
+      "ineligible_reasons": []
+    }
+  ]
+}
