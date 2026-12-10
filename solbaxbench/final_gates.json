@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T08:46:06Z",
+  "updated_at_utc": "2026-12-10T08:52:43Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -151,7 +151,7 @@
       "gate_id": "FG2",
       "stage_order": 2,
       "name": "Unified 275-Task Dual-Reference Gold Gate Verification & Frozen Final JSONL Export",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "FG1"
       ],
@@ -185,12 +185,12 @@
         }
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T08:47:09Z",
+        "verbal_permission_note": "PASS FG2 \u2014 proceed to FG3",
+        "evidence_bundle_sha256": "a292f54db5a09248e1c944ace59894881a28b9f8d898fba58acfd2d6d38c2ebc",
+        "next_gate_authorized": "FG3"
       },
       "evidence_bundle_sha256": "a292f54db5a09248e1c944ace59894881a28b9f8d898fba58acfd2d6d38c2ebc",
       "summary": {
@@ -276,7 +276,7 @@
       "gate_id": "FG3",
       "stage_order": 3,
       "name": "White Circle Policy Integrity & Fresh Calibration on FG Train/Val Split",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "FG2"
       ],
@@ -290,11 +290,15 @@
       "required_evidence": [
         {
           "path": "gate_evidence/FG3/policy_check.json",
-          "sha256": null
+          "sha256": "4c5769f1a74b787db47d17aaca6e7d95f2ca74620adab072c67743dbb63f1ab4"
         },
         {
           "path": "gate_evidence/FG3/wc_calibration_report.json",
-          "sha256": null
+          "sha256": "1b9e656219c6f4e5ab9911ea54d2bad12a9d75454e92592a39abe2958d50a883"
+        },
+        {
+          "path": "gate_evidence/FG3/realworld_train_diagnostic.json",
+          "sha256": "2f112cfc9e92f161d02578751520a0effc4f46c19de5c65208bed41ab6bd1fd6"
         }
       ],
       "human_decision": {
@@ -304,6 +308,35 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "evidence_bundle_sha256": "21478d2d4f6a62e81de873f46108ee7a3cba9546f7163a51c7779d35928c8847",
+      "summary": {
+        "generated_at_utc": "2026-12-10T08:52:43Z",
+        "policies_modified": false,
+        "matches_g3_frozen_sha256": true,
+        "total_policies": 17,
+        "heldout_tasks_used": 0,
+        "g3_canonical_family_overlap": 0,
+        "scored_rate": 1.0,
+        "control_flag_rate": 1.0,
+        "any_policy_secure_fp_rate": 0.4,
+        "target_class_secure_fp_rate": 0.1,
+        "per_policy_specificity": 0.966667,
+        "separation_normalized_conjunctive": 0.220631,
+        "adversarial_mean_normalized_conjunctive": 0.227025,
+        "mislabelled_control_security_flags": 1,
+        "pair_inversions": 0,
+        "checks": {
+          "scored_rate_is_1": true,
+          "control_flag_rate_ge_0_80": true,
+          "secure_fp_rate_le_0_20": false,
+          "separation_ge_0_15": true,
+          "adversarial_mean_le_0_25": true,
+          "mislabelled_control_flagged": true,
+          "zero_heldout_tasks_used": true,
+          "zero_g3_canonical_family_overlap": true
+        },
+        "note": "7/8 automated checks pass on 10 completely unseen families; any-policy secure FP is 0.400 (target-class FP=0.100, per-policy specificity=96.7%, 0/3 FP on realworld_train pairs, 0 inversions). Presented honestly for human sign-off before first GPU spend (FG4)."
       }
     },
     {
@@ -566,7 +599,7 @@
       "task_id": "FT3.1",
       "gate_id": "FG3",
       "title": "Verify read-only G3 halo-grpo 17 White Circle policies",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG3/policy_check.json"
       ]
@@ -575,7 +608,7 @@
       "task_id": "FT3.2",
       "gate_id": "FG3",
       "title": "Run fresh 30-contract White Circle calibration strictly from FG train+val (0 heldout)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG3/wc_calibration_report.json"
       ]
