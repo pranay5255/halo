@@ -1,0 +1,52 @@
+{
+  "schema_version": "solbaxbench.mg4_mode_decision.v1",
+  "decided_at_utc": "2026-12-10T22:33:07Z",
+  "task_id": "MT4.2",
+  "gate_id": "MG4",
+  "locked_reasoning_effort": "low",
+  "chat_template": "jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja",
+  "chat_template_sha256": "d3b1ddb2ded615b720b6d853099747af76e6a141a5f5797856b905bb0e51bc56",
+  "assistant_message_template": "<|start|>assistant",
+  "reasoning_end_token": "<|eom|>",
+  "reasoning_parser": "muse_glimmer",
+  "max_tokens": 8192,
+  "decision": {
+    "winner": "low",
+    "rule": "highest sec_pass@1 among arms under a 20% truncation ceiling, then more non-degenerate TI-2 groups, then higher func_pass@1; exact ties go to the lower reasoning level",
+    "ranking": {
+      "low": {
+        "within_truncation_ceiling": true,
+        "sec_pass_at_1": 0.40625,
+        "nonzero_ti2_groups": 13,
+        "func_pass_at_1": 0.458333,
+        "truncation_rate": 0.0
+      },
+      "medium": {
+        "within_truncation_ceiling": true,
+        "sec_pass_at_1": 0.364583,
+        "nonzero_ti2_groups": 17,
+        "func_pass_at_1": 0.385417,
+        "truncation_rate": 0.0
+      }
+    }
+  },
+  "checks": {
+    "low": {
+      "template_parity_rate": 1.0,
+      "token_ids_captured_rate": 1.0,
+      "truncation_rate": 0.0,
+      "sec_pass_at_1": 0.40625,
+      "ti2_degenerate_group_frac": 0.458333,
+      "ti2_vs_foundry_sec_pearson": 0.627984
+    },
+    "medium": {
+      "template_parity_rate": 1.0,
+      "token_ids_captured_rate": 1.0,
+      "truncation_rate": 0.0,
+      "sec_pass_at_1": 0.364583,
+      "ti2_degenerate_group_frac": 0.291667,
+      "ti2_vs_foundry_sec_pearson": 0.822945
+    }
+  },
+  "rationale": "The low level wins the paired 24x4 pilot under the 20% truncation ceiling, and every row it produced renders the template's two-segment turn with its own tokens. MT4.3's baselines, MG5's smoke and MG6's arms all run at this level so no arm differs from another in reasoning budget."
+}

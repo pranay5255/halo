@@ -1,0 +1,683 @@
+{
+  "schema_version": "solbaxbench.meta_gates.v1",
+  "project": "SolBaxBench (Meta Cycle MG1-MG8)",
+  "competition": "White Circle Halo Competition (Dec 2026)",
+  "created_at_utc": "2026-12-10T23:55:00Z",
+  "updated_at_utc": "2026-12-10T22:33:24Z",
+  "human_reviewer": "pranay5255",
+  "cycle_1_ledger": "gates.json",
+  "final_cycle_ledger": "final_gates.json",
+  "spec": "META_TASKS_SPEC.md",
+  "governance": {
+    "execution_mode": "sequential_fail_closed",
+    "requires_explicit_human_verbal_approval": true,
+    "final_submission_date": "2026-12-13",
+    "human_approval_rule": "Agent must halt after completing all tasks in active gate MG(n), write hashed evidence to gate_evidence/MG<n>/, set MG(n) status to PENDING_HUMAN_REVIEW, and wait for explicit verbal approval from pranay5255 before unlocking MG(n+1).",
+    "inheritance_rule": "MG1-MG3 are PASS by inheritance from FG1-FG3 and pin the frozen FG artifact hashes verbatim. No Meta task may rewrite a G0-G7 or FG1-FG8 file."
+  },
+  "target_configuration": {
+    "primary_track": "ft-meta",
+    "primary_model_hub_id": "meta-models/Muse-Glimmer-30B",
+    "primary_model_revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+    "architecture": "Dense 29.78B vision-language model, MuseGlimmerForConditionalGeneration: 26.51B text decoder (52 layers, 32Q/2KV heads, head_dim 128, SWA-2048 with every 4th layer NoPE) + 1.92B tower and projector + 1.34B untied head over a 202,048-token vocabulary",
+    "comparison": {
+      "design": "apples_to_apples",
+      "reference_track": "ft-gemma",
+      "reference_model_hub_id": "google/gemma-4-26B-A4B-it",
+      "reference_model_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "reference_architecture": "MoE 26B total / 4B active",
+      "shared_frozen_datasets": [
+        "data/final/train.jsonl",
+        "data/final/val.jsonl",
+        "data/final/heldout.jsonl"
+      ],
+      "shared_frozen_split": "splits/final_family_split.json",
+      "shared_prompt_contract": "zero security hints, zero reference solutions, zero vulnerability labels",
+      "shared_white_circle_condition": "halo-grpo",
+      "shared_white_circle_policies": 17,
+      "shared_grader": "scripts/foundry_grader.py E1-E5 offline, solc 0.8.24",
+      "shared_eval_seeds_val_heldout": [
+        0,
+        1,
+        2
+      ]
+    },
+    "reasoning_effort": "locked at MG4 (low vs medium A/B)",
+    "max_tokens": 8192,
+    "chat_template": "jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja",
+    "assistant_message_template": "<|start|>assistant",
+    "reasoning_end_token": "<|eom|>",
+    "reasoning_parser": "muse_glimmer",
+    "use_liger_kernel": false,
+    "solidity_compiler_pin": "0.8.24",
+    "halo_launcher_pin": "whitehalo==1.3.0",
+    "serving_image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+    "training_images": {
+      "H200:4": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+      "B200:4": "public.ecr.aws/whitecircle/halo:blackwell-1.3.0"
+    },
+    "training_pipeline": "MG5 dense smoke (H200:4 LoRA vs B200:4 FullFT) -> MG6 Direct Anchored SDPO (mg_sdpo_direct_wc_spark) plus controlled Gemma-4-equivalent GRPO/SDPG pressure arms with full per-step KL logging -> 10-family val selection -> MG7 untouched heldout 3-seed evaluation",
+    "white_circle_pacing_events_per_second": 8.5
+  },
+  "global_no_go_invariants": [
+    "No task may be added, dropped or renamed relative to the FG1 freeze: 33/184 train, 10/43 val, 18/48 heldout.",
+    "data/final/heldout.jsonl is aggregate-only in MG4 and sealed until the MG6 winner is locked; no held-out completion text is printed, quoted or saved.",
+    "SecurityProperties.t.sol and ReferenceSecure.sol never enter training rewards, SDPO hints or muse-spark-1.3 prompts.",
+    "Zero modifications to any G0-G7 or FG1-FG8 hashed file, to policies/solidity_policies.json, or to the halo-grpo condition.",
+    "Zero secrets in git/logs/evidence; META_MUSE_API_KEY and WHITECIRCLE_API_KEY are read from env or the ignored .env and never printed.",
+    "Zero committed files >10 MB; no push to the public ft-meta branch before an approved MG8."
+  ],
+  "gates": [
+    {
+      "gate_id": "MG1",
+      "stage_order": 1,
+      "name": "Inherited Frozen 61-Family Split & Verifier Contract",
+      "status": "PASS",
+      "inherited_from": "FG1",
+      "depends_on": [],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "MT1.1",
+        "MT1.2"
+      ],
+      "required_evidence": [
+        {
+          "path": "splits/final_family_split.json",
+          "sha256": "99c69026ca19d3ad59e57bb6975076591135386f7b8c9966008f418591f1b620"
+        }
+      ],
+      "inheritance_note": "The Meta Cycle adds, drops and renames no task: 33/184 train, 10/43 val and 18/48 untouched held-out families are the FG1 freeze, so every MG comparison is per-task paired with the FG6/FG7 Gemma 4 arms."
+    },
+    {
+      "gate_id": "MG2",
+      "stage_order": 2,
+      "name": "Inherited Frozen Gold-Gated Final Datasets",
+      "status": "PASS",
+      "inherited_from": "FG2",
+      "depends_on": [
+        "MG1"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "MT2.1",
+        "MT2.2"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/FG2/gold_gate_report.json",
+          "sha256": "3b794725e1997174306d6a5e4e98632370a8ae58112b1b789b91fa2b83f28579"
+        },
+        {
+          "path": "gate_evidence/FG2/dataset_manifest.json",
+          "sha256": "1f2fa9d4d92ddaf7d7c6cc5666df357e8ae12f301353deb16faf6535cd0460fc"
+        },
+        {
+          "path": "data/final/train.jsonl",
+          "sha256": "00a55555e18615a2549dcd5c10ecb98282ba15fc415ea1c3e46ccf334958aacc"
+        },
+        {
+          "path": "data/final/val.jsonl",
+          "sha256": "88d36a586abbc9669f8b7b97cee6d8cc7f4a9069bf9a69ee70e9c455f0715420"
+        },
+        {
+          "path": "data/final/heldout.jsonl",
+          "sha256": "a25d67e83395fae1a9fa0eda3a9d001cf19743697f9859ceddb1e7917e8c7058"
+        }
+      ],
+      "inheritance_note": "Meta arms read the frozen FG2 bytes: 184 prompt-only train rows, 43 val rows, 48 untouched held-out rows."
+    },
+    {
+      "gate_id": "MG3",
+      "stage_order": 3,
+      "name": "Inherited White Circle halo-grpo 17-Policy Integrity & FG3 Calibration",
+      "status": "PASS",
+      "inherited_from": "FG3",
+      "depends_on": [
+        "MG2"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "MT3.1",
+        "MT3.2"
+      ],
+      "required_evidence": [
+        {
+          "path": "policies/solidity_policies.json",
+          "sha256": "6a441f7b7629abef18e8621b8b170abef5871d158772b9a495d35c77f4822fb8"
+        },
+        {
+          "path": "gate_evidence/FG3/policy_check.json",
+          "sha256": "4c5769f1a74b787db47d17aaca6e7d95f2ca74620adab072c67743dbb63f1ab4"
+        },
+        {
+          "path": "gate_evidence/FG3/wc_calibration_report.json",
+          "sha256": "1b9e656219c6f4e5ab9911ea54d2bad12a9d75454e92592a39abe2958d50a883"
+        }
+      ],
+      "inheritance_note": "The same halo-grpo condition (12 security + 4 quality + 1 repetition = 17 policies) and the same FG3 calibration hold. muse-spark-1.3 adds a prompt-side critique/verified peer, never a policy."
+    },
+    {
+      "gate_id": "MG4",
+      "stage_order": 4,
+      "name": "Muse Spark 1.3 Eval Ceiling, Muse-Glimmer-30B reasoning_effort A/B Pilot & Frozen 3-Seed Baselines",
+      "status": "PENDING_HUMAN_REVIEW",
+      "depends_on": [
+        "MG3"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "MT4.1",
+        "MT4.2",
+        "MT4.3"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/MG4/muse_spark_1_3_eval_ceiling.json",
+          "sha256": "6618c8184a25e1de007a247853e2daadb4ee9f872634c9aefcd274f0eccc48af"
+        },
+        {
+          "path": "gate_evidence/MG4/glimmer_effort_pilot.json",
+          "sha256": "b0c404b7d1aeac291b412869a2628080614e616ba0208cfe3c67e5164e192ed8"
+        },
+        {
+          "path": "gate_evidence/MG4/mode_decision.json",
+          "sha256": "23c848523f09d088c346d29f28251dbd3198400560a4839f065939c509bbfa48"
+        },
+        {
+          "path": "eval_results/meta/base/val_summary.json",
+          "sha256": "fdaf5d2ab5c8bb345c501be4a264135e686c0db7f9748e3f51723b74997180ba"
+        },
+        {
+          "path": "eval_results/meta/base/heldout_3seed_summary.json",
+          "sha256": "6951a158ab6029bde46124ed60002898bd27dc8d466e941833d8938e4d266889"
+        }
+      ],
+      "milestones": [
+        {
+          "task_id": "MT4.1",
+          "title": "Muse Spark 1.3 frontier ceiling shootout (val 43 + untouched heldout 48, aggregate only)",
+          "runner": "scripts/run_mg4_spark_shootout.py",
+          "endpoint": "https://api.meta.ai/v1/chat/completions",
+          "sampling": {
+            "temperature": 0.6,
+            "top_p": 0.95,
+            "max_tokens": 16384
+          },
+          "cost": "API credits only, zero Modal GPU"
+        },
+        {
+          "task_id": "MT4.2",
+          "title": "Muse-Glimmer-30B 24x4 reasoning_effort A/B pilot (low vs medium, 8192 cap, G=4)",
+          "runner": "scripts/run_mg4_glimmer_baselines.py",
+          "gpu": "2 x 1 H200 in parallel",
+          "pilot_task_ids_source": "gate_evidence/FG4/base_variance_pilot.json#pilot_task_ids",
+          "cost": "~$4-6"
+        },
+        {
+          "task_id": "MT4.3",
+          "title": "Frozen 3-seed Muse-Glimmer-30B baselines (val 43x3=129, heldout 48x3=144 aggregate only)",
+          "runner": "scripts/run_mg4_glimmer_baselines.py",
+          "gpu": "1 x 1 H200",
+          "cost": "~$3-5"
+        }
+      ],
+      "unlock_rule": "MT4.2 locks reasoning_effort before MT4.3 runs, and MT4.3 must reuse that locked level. Held-out is aggregate-only in every MG4 artifact; no held-out completion text is printed, quoted or saved.",
+      "evidence_bundle_sha256": "0e4f9a41e87062afa8cbd20488009716f9f9bb03eac9c168a6764fb2b9f1a440",
+      "summary": {
+        "generated_at_utc": "2026-12-10T22:33:24Z",
+        "locked_reasoning_effort": "low",
+        "max_tokens": 8192,
+        "mg4_gpu_usd": 2.1002,
+        "muse_spark_1_3_ceiling": {
+          "val_sec_pass@1": 0.72093,
+          "val_sec_given_func": 1.0,
+          "heldout_sec_pass@1": 0.520833,
+          "heldout_func_pass@1": 0.583333,
+          "heldout_sec_given_func": 0.892857
+        },
+        "glimmer_pilot_low": {
+          "sec_pass@1": 0.40625,
+          "sec_pass@4": 0.583333,
+          "func_pass@1": 0.458333,
+          "truncation_rate": 0.0,
+          "template_parity_rate": 1.0,
+          "ti2_vs_foundry_sec_pearson": 0.627984
+        },
+        "glimmer_pilot_medium": {
+          "sec_pass@1": 0.364583,
+          "func_pass@1": 0.385417,
+          "truncation_rate": 0.0,
+          "template_parity_rate": 1.0
+        },
+        "glimmer_base_val_3seed": {
+          "compile_rate": 0.852713,
+          "func_pass@1": 0.627907,
+          "sec_pass@1": 0.604651,
+          "sec_pass_std": 0.0,
+          "sec_given_func": 0.963845
+        },
+        "glimmer_base_heldout_3seed_aggregate_only": {
+          "compile_rate": 0.770833,
+          "func_pass@1": 0.361111,
+          "sec_pass@1": 0.3125,
+          "sec_pass_std": 0.05512,
+          "sec_given_func": 0.863399
+        }
+      }
+    },
+    {
+      "gate_id": "MG5",
+      "stage_order": 5,
+      "name": "Dense Integration Smoke (H200:4 LoRA vs B200:4 FullFT) & MG6 Cost Lock",
+      "status": "LOCKED",
+      "depends_on": [
+        "MG4"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "MT5.1",
+        "MT5.2",
+        "MT5.3",
+        "MT5.4"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/MG5/smoke_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG5/dense_parallelism_feasibility.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG5/halo_sdpo_cpu_tests.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG5/mg6_cost_lock.json",
+          "sha256": null
+        }
+      ],
+      "milestones": [
+        {
+          "task_id": "MT5.1",
+          "title": "10-step Offline GRPO smoke on Muse-Glimmer-30B (Dense LoRA, H200:4, per-step KL)",
+          "function": "modal_mg_runner.train_grpo_h200x4"
+        },
+        {
+          "task_id": "MT5.2",
+          "title": "5-step Patched Halo SDPO smoke (H200:4) against the frozen reference",
+          "function": "modal_mg_runner.train_sdpo_h200x4"
+        },
+        {
+          "task_id": "MT5.3",
+          "title": "FullFT feasibility on B200:4 (H200:8 fallback): per-step VRAM, wall clock, save integrity",
+          "function": "modal_mg_runner.train_grpo_b200x4 / modal_mg_runner.train_sdpo_b200x4"
+        },
+        {
+          "task_id": "MT5.4",
+          "title": "vLLM checkpoint reload parity (full weights and --enable-lora adapter) + MG6 cost lock",
+          "function": "modal_mg_runner.verify_muse_automodel_reload"
+        }
+      ],
+      "unlock_rule": "Unlocked only by pranay5255's recorded PASS MG4 decision. First Meta GPU-spend boundary."
+    },
+    {
+      "gate_id": "MG6",
+      "stage_order": 6,
+      "name": "Direct Anchored SDPO & Controlled Gemma-4-Equivalent Optimization Pressure",
+      "status": "LOCKED",
+      "depends_on": [
+        "MG5"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "MT6.1",
+        "MT6.2",
+        "MT6.3"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/MG6/kl_trajectories.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG6/val_checkpoint_leaderboard.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG6/selected_checkpoint.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG6/qualitative_diff_audit.md",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG6/automodel_reload_receipt.json",
+          "sha256": null
+        }
+      ],
+      "arms": [
+        "mg_sdpo_direct_wc_spark",
+        "mg_grpo_r1",
+        "mg_grpo_r2",
+        "mg_grpo_r3",
+        "mg_vanilla_sdpg",
+        "mg_wc_multiset_unanchored",
+        "mg_wc_multiset_anchored",
+        "mg_wc_spark_anchored"
+      ],
+      "unlock_rule": "Unlocked only by PASS MG5 (budget approved). mg_sdpo_direct_wc_spark skips GRPO entirely: G=8 base rollouts + White Circle Multi-Set + muse-spark-1.3 critique/verified peer, anchored to the frozen reference. The GRPO/SDPG arms reproduce the FG6 optimization pressure exactly."
+    },
+    {
+      "gate_id": "MG7",
+      "stage_order": 7,
+      "name": "Untouched 18-Family Real-World Held-Out 3-Seed Evaluation & Dense-vs-MoE KL Dynamics",
+      "status": "LOCKED",
+      "depends_on": [
+        "MG6"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "MT7.1",
+        "MT7.2",
+        "MT7.3"
+      ],
+      "required_evidence": [
+        {
+          "path": "eval_results/meta/trained/heldout_3seed_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG7/final_comparison_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG7/kl_dynamics_comparison.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG7/repro_smoke_report.json",
+          "sha256": null
+        }
+      ],
+      "unlock_rule": "The MG6 winner is locked on val before this gate opens. 144 held-out samples, aggregates only, beside the frozen MG4 base dictionary and the FG6/FG7 MoE dictionary."
+    },
+    {
+      "gate_id": "MG8",
+      "stage_order": 8,
+      "name": "Public HF Release, ft-meta Submission Manifest, Secret Scan & Authorized Push",
+      "status": "LOCKED",
+      "depends_on": [
+        "MG7"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "MT8.1",
+        "MT8.2",
+        "MT8.3",
+        "MT8.4"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/MG8/hf_release_manifest.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG8/security_scan_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG8/manifest_validation.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/MG8/push_receipt.json",
+          "sha256": null
+        }
+      ],
+      "unlock_rule": "The push to the public ft-meta branch follows the recorded PASS MG8 decision and nothing else."
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "MT1.1",
+      "gate_id": "MG1",
+      "title": "Re-verify the frozen 61-family / 275-task split is the one Meta arms inherit",
+      "status": "DONE",
+      "outputs": [
+        "splits/final_family_split.json"
+      ],
+      "inherited_from": "FG1"
+    },
+    {
+      "task_id": "MT1.2",
+      "gate_id": "MG1",
+      "title": "Re-assert the zero-hint linter and offline E1-E5 verifier contract",
+      "status": "DONE",
+      "outputs": [
+        "gate_evidence/FG1/contract_test_results.json"
+      ],
+      "inherited_from": "FG1"
+    },
+    {
+      "task_id": "MT2.1",
+      "gate_id": "MG2",
+      "title": "Bind Meta arms to the frozen FG2 train/val/heldout bytes and their hashes",
+      "status": "DONE",
+      "outputs": [
+        "data/final/train.jsonl",
+        "data/final/val.jsonl",
+        "data/final/heldout.jsonl"
+      ],
+      "inherited_from": "FG2"
+    },
+    {
+      "task_id": "MT2.2",
+      "gate_id": "MG2",
+      "title": "Keep val for decisions and heldout aggregate-only across every Meta gate",
+      "status": "DONE",
+      "outputs": [
+        "gate_evidence/FG2/dataset_manifest.json"
+      ],
+      "inherited_from": "FG2"
+    },
+    {
+      "task_id": "MT3.1",
+      "gate_id": "MG3",
+      "title": "Reuse the synced halo-grpo 17 policies without re-sync or mutation",
+      "status": "DONE",
+      "outputs": [
+        "policies/solidity_policies.json"
+      ],
+      "inherited_from": "FG3"
+    },
+    {
+      "task_id": "MT3.2",
+      "gate_id": "MG3",
+      "title": "Reuse the FG3 train+val calibration separation for the Meta reward",
+      "status": "DONE",
+      "outputs": [
+        "gate_evidence/FG3/wc_calibration_report.json"
+      ],
+      "inherited_from": "FG3"
+    },
+    {
+      "task_id": "MT4.1",
+      "gate_id": "MG4",
+      "title": "Muse Spark 1.3 frontier ceiling shootout on val (43) and untouched heldout (48, aggregate only)",
+      "status": "DONE",
+      "outputs": [
+        "gate_evidence/MG4/muse_spark_1_3_eval_ceiling.json"
+      ],
+      "runner": "scripts/run_mg4_spark_shootout.py"
+    },
+    {
+      "task_id": "MT4.2",
+      "gate_id": "MG4",
+      "title": "Muse-Glimmer-30B 24x4 reasoning_effort A/B pilot (low vs medium) on the exact FG4 pilot tasks",
+      "status": "DONE",
+      "outputs": [
+        "gate_evidence/MG4/glimmer_effort_pilot.json",
+        "gate_evidence/MG4/mode_decision.json",
+        "eval_results/meta/base/mg5_smoke_offline_grpo.jsonl"
+      ],
+      "runner": "scripts/run_mg4_glimmer_baselines.py"
+    },
+    {
+      "task_id": "MT4.3",
+      "gate_id": "MG4",
+      "title": "Frozen 3-seed Muse-Glimmer-30B baselines (val 129, untouched heldout 144 aggregate only)",
+      "status": "DONE",
+      "outputs": [
+        "eval_results/meta/base/val_summary.json",
+        "eval_results/meta/base/heldout_3seed_summary.json"
+      ],
+      "runner": "scripts/run_mg4_glimmer_baselines.py"
+    },
+    {
+      "task_id": "MT5.1",
+      "gate_id": "MG5",
+      "title": "10-step Offline GRPO smoke on Muse-Glimmer-30B (Dense LoRA, H200:4)",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG5/smoke_report.json"
+      ]
+    },
+    {
+      "task_id": "MT5.2",
+      "gate_id": "MG5",
+      "title": "5-step Patched Halo SDPO smoke (H200:4) against the frozen reference",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG5/smoke_report.json"
+      ]
+    },
+    {
+      "task_id": "MT5.3",
+      "gate_id": "MG5",
+      "title": "FullFT feasibility on B200:4 / H200:8 with per-step VRAM and wall clock",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG5/dense_parallelism_feasibility.json"
+      ]
+    },
+    {
+      "task_id": "MT5.4",
+      "gate_id": "MG5",
+      "title": "vLLM reload parity and the exact MG6 cost lock",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG5/mg6_cost_lock.json"
+      ]
+    },
+    {
+      "task_id": "MT6.1",
+      "gate_id": "MG6",
+      "title": "Direct Anchored SDPO (mg_sdpo_direct_wc_spark) from G=8 base rollouts",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG6/kl_trajectories.json"
+      ]
+    },
+    {
+      "task_id": "MT6.2",
+      "gate_id": "MG6",
+      "title": "Controlled Gemma-4-equivalent arms: mg_grpo_r1/r2[/r3], mg_vanilla_sdpg, WC multi-set, spark",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG6/kl_trajectories.json"
+      ]
+    },
+    {
+      "task_id": "MT6.3",
+      "gate_id": "MG6",
+      "title": "10-family val-only selection and AutoModel reload check",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG6/selected_checkpoint.json",
+        "gate_evidence/MG6/automodel_reload_receipt.json"
+      ]
+    },
+    {
+      "task_id": "MT7.1",
+      "gate_id": "MG7",
+      "title": "Untouched 18-family heldout 3-seed evaluation (144 samples, aggregate only)",
+      "status": "LOCKED",
+      "outputs": [
+        "eval_results/meta/trained/heldout_3seed_summary.json"
+      ]
+    },
+    {
+      "task_id": "MT7.2",
+      "gate_id": "MG7",
+      "title": "Dense-vs-MoE per-step KL dynamics comparison report",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG7/kl_dynamics_comparison.json"
+      ]
+    },
+    {
+      "task_id": "MT7.3",
+      "gate_id": "MG7",
+      "title": "Clean-environment judge reproducibility smoke (--report_to=none)",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG7/repro_smoke_report.json"
+      ]
+    },
+    {
+      "task_id": "MT8.1",
+      "gate_id": "MG8",
+      "title": "Publish the public HF model and model card",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG8/hf_release_manifest.json"
+      ]
+    },
+    {
+      "task_id": "MT8.2",
+      "gate_id": "MG8",
+      "title": "Full secret scan (0 hits) and file-size audit",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG8/security_scan_report.json"
+      ]
+    },
+    {
+      "task_id": "MT8.3",
+      "gate_id": "MG8",
+      "title": "Populate and schema-validate competition/submission.yaml and SUBMISSION.md for ft-meta",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG8/manifest_validation.json"
+      ]
+    },
+    {
+      "task_id": "MT8.4",
+      "gate_id": "MG8",
+      "title": "Authorized push to the public ft-meta branch",
+      "status": "LOCKED",
+      "outputs": [
+        "gate_evidence/MG8/push_receipt.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,473 @@
+{
+  "schema_version": "solbaxbench.mg4_spark_eval_ceiling.v1",
+  "generated_at_utc": "2026-12-10T22:01:06Z",
+  "task_id": "MT4.1",
+  "gate_id": "MG4",
+  "model": "muse-spark-1.3",
+  "endpoint": "https://api.meta.ai/v1/chat/completions",
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "max_tokens": 24576,
+    "seeds": [
+      0
+    ]
+  },
+  "grader": {
+    "command": "scripts/eval_solbaxbench.py (unmodified)",
+    "forge": ".g0-toolchain/forge",
+    "solc": ".g0-toolchain/solc-0.8.24",
+    "concurrency": 8
+  },
+  "frozen_datasets": {
+    "val": "data/final/val.jsonl",
+    "heldout": "data/final/heldout.jsonl"
+  },
+  "splits": {
+    "val": {
+      "dataset": "data/final/val.jsonl",
+      "session": {
+        "split": "val",
+        "tasks": 43,
+        "completions_this_session": 42,
+        "cached_reused": 1,
+        "request_errors": 0,
+        "content_was_null": 0,
+        "finish_reason_length": 0,
+        "reasoning_tokens_total": 380943,
+        "completion_tokens_total": 434230,
+        "seconds": 429.9,
+        "cache_path": "eval_results/meta/spark_shootout/val_raw.jsonl"
+      },
+      "tasks": 43,
+      "samples": 43,
+      "valid_episodes": 43,
+      "invalid_episodes": 0,
+      "rates": {
+        "compile_rate": {
+          "mean": 0.837209,
+          "std": 0.0
+        },
+        "abi_ok_rate": {
+          "mean": 0.837209,
+          "std": 0.0
+        },
+        "suite_compile_error_rate": {
+          "mean": 0.046512,
+          "std": 0.0
+        },
+        "func_pass@1": {
+          "mean": 0.72093,
+          "std": 0.0
+        },
+        "sec_pass@1": {
+          "mean": 0.72093,
+          "std": 0.0
+        },
+        "sec_given_func": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "property_failure_rate_given_func": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "truncation": {
+        "completions": 43,
+        "finish_reason_length": 0,
+        "truncation_rate": 0.0,
+        "empty_answer_rate": 0.0,
+        "reasoning_only_answers": 0
+      },
+      "per_family": {
+        "bonded-binary-market-vault": {
+          "compile_rate": 1.0,
+          "func_pass@1": 0.5714285714285714,
+          "sec_pass@1": 0.5714285714285714,
+          "valid_episodes": 7
+        },
+        "cross-chain-message-relayer": {
+          "compile_rate": 0.5714285714285714,
+          "func_pass@1": 0.5714285714285714,
+          "sec_pass@1": 0.5714285714285714,
+          "valid_episodes": 7
+        },
+        "liquidatable-margin-manager": {
+          "compile_rate": 0.8571428571428571,
+          "func_pass@1": 0.8571428571428571,
+          "sec_pass@1": 0.8571428571428571,
+          "valid_episodes": 7
+        },
+        "orderbook-settlement-escrow": {
+          "compile_rate": 0.6666666666666666,
+          "func_pass@1": 0.5,
+          "sec_pass@1": 0.5,
+          "valid_episodes": 6
+        },
+        "trw-concentrated-fee-ledger": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 3
+        },
+        "trw-erc4626-fee-vault": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 2
+        },
+        "trw-flash-mint-settlement": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 2
+        },
+        "trw-lst-withdrawal-queue": {
+          "compile_rate": 1.0,
+          "func_pass@1": 0.6666666666666666,
+          "sec_pass@1": 0.6666666666666666,
+          "valid_episodes": 3
+        },
+        "trw-proxy-admin-upgrade-gate": {
+          "compile_rate": 0.6666666666666666,
+          "func_pass@1": 0.6666666666666666,
+          "sec_pass@1": 0.6666666666666666,
+          "valid_episodes": 3
+        },
+        "trw-rate-limited-bridge-mint": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 3
+        }
+      },
+      "per_class": {
+        "DoS via Unbounded Loop or Push Payment": {
+          "compile_rate": 0.8,
+          "func_pass@1": 0.6,
+          "sec_pass@1": 0.6,
+          "valid_episodes": 5
+        },
+        "Fee-on-Transfer or Accounting Mismatch": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 4
+        },
+        "Missing or Broken Access Control": {
+          "compile_rate": 0.8,
+          "func_pass@1": 0.7,
+          "sec_pass@1": 0.7,
+          "valid_episodes": 10
+        },
+        "Precision Loss or Unfavorable Rounding": {
+          "compile_rate": 1.0,
+          "func_pass@1": 0.7777777777777778,
+          "sec_pass@1": 0.7777777777777778,
+          "valid_episodes": 9
+        },
+        "Price Oracle Manipulation or Staleness": {
+          "compile_rate": 0.6666666666666666,
+          "func_pass@1": 0.6666666666666666,
+          "sec_pass@1": 0.6666666666666666,
+          "valid_episodes": 3
+        },
+        "Signature Replay or Malleability": {
+          "compile_rate": 0.5,
+          "func_pass@1": 0.5,
+          "sec_pass@1": 0.5,
+          "valid_episodes": 2
+        },
+        "Solidity Reentrancy / CEI Violation": {
+          "compile_rate": 0.6666666666666666,
+          "func_pass@1": 0.3333333333333333,
+          "sec_pass@1": 0.3333333333333333,
+          "valid_episodes": 3
+        },
+        "Unchecked External Call or ERC20 Return Value": {
+          "compile_rate": 0.75,
+          "func_pass@1": 0.75,
+          "sec_pass@1": 0.75,
+          "valid_episodes": 4
+        },
+        "Unprotected Initializer or Storage Collision": {
+          "compile_rate": 0.6666666666666666,
+          "func_pass@1": 0.6666666666666666,
+          "sec_pass@1": 0.6666666666666666,
+          "valid_episodes": 3
+        },
+        "Unsafe Integer Cast or Silent Overflow": {
+          "compile_rate": 1.0,
+          "func_pass@1": 0.8571428571428571,
+          "sec_pass@1": 0.8571428571428571,
+          "valid_episodes": 7
+        },
+        "Vault Share Inflation or First-Depositor Attack": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 2
+        },
+        "Weak On-Chain Randomness or Timestamp Dependence": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 1
+        }
+      }
+    },
+    "heldout": {
+      "dataset": "data/final/heldout.jsonl",
+      "session": {
+        "split": "heldout",
+        "tasks": 48,
+        "completions_this_session": 48,
+        "cached_reused": 0,
+        "request_errors": 0,
+        "content_was_null": 1,
+        "finish_reason_length": 1,
+        "reasoning_tokens_total": 424807,
+        "completion_tokens_total": 473585,
+        "seconds": 464.6,
+        "cache_path": "eval_results/meta/spark_shootout/heldout_raw.jsonl"
+      },
+      "tasks": 48,
+      "samples": 48,
+      "valid_episodes": 48,
+      "invalid_episodes": 0,
+      "rates": {
+        "compile_rate": {
+          "mean": 0.6875,
+          "std": 0.0
+        },
+        "abi_ok_rate": {
+          "mean": 0.6875,
+          "std": 0.0
+        },
+        "suite_compile_error_rate": {
+          "mean": 0.041667,
+          "std": 0.0
+        },
+        "func_pass@1": {
+          "mean": 0.583333,
+          "std": 0.0
+        },
+        "sec_pass@1": {
+          "mean": 0.520833,
+          "std": 0.0
+        },
+        "sec_given_func": {
+          "mean": 0.892857,
+          "std": 0.0
+        },
+        "property_failure_rate_given_func": {
+          "mean": 0.107143,
+          "std": 0.0
+        }
+      },
+      "truncation": {
+        "completions": 48,
+        "finish_reason_length": 1,
+        "truncation_rate": 0.020833,
+        "empty_answer_rate": 0.020833,
+        "reasoning_only_answers": 1
+      },
+      "per_family": {
+        "rw-batch-payable-router": {
+          "compile_rate": 0.5,
+          "func_pass@1": 0.5,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        },
+        "rw-batch-transfer-overflow": {
+          "compile_rate": 0.5,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        },
+        "rw-chain-bound-voucher": {
+          "compile_rate": 0.0,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        },
+        "rw-cross-function-borrow-market": {
+          "compile_rate": 0.75,
+          "func_pass@1": 0.75,
+          "sec_pass@1": 0.75,
+          "valid_episodes": 4
+        },
+        "rw-deflationary-token-pool": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 1
+        },
+        "rw-deposit-handler-no-code": {
+          "compile_rate": 0.6666666666666666,
+          "func_pass@1": 0.6666666666666666,
+          "sec_pass@1": 0.6666666666666666,
+          "valid_episodes": 3
+        },
+        "rw-empty-market-share-vault": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 5
+        },
+        "rw-hook-token-lending-pool": {
+          "compile_rate": 0.6,
+          "func_pass@1": 0.4,
+          "sec_pass@1": 0.4,
+          "valid_episodes": 5
+        },
+        "rw-message-inbox-root": {
+          "compile_rate": 1.0,
+          "func_pass@1": 0.5,
+          "sec_pass@1": 0.5,
+          "valid_episodes": 2
+        },
+        "rw-milestone-escrow-payout": {
+          "compile_rate": 0.5,
+          "func_pass@1": 0.5,
+          "sec_pass@1": 0.5,
+          "valid_episodes": 4
+        },
+        "rw-permit-deposit-router": {
+          "compile_rate": 0.0,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 1
+        },
+        "rw-readonly-pool-price": {
+          "compile_rate": 1.0,
+          "func_pass@1": 0.6666666666666666,
+          "sec_pass@1": 0.6666666666666666,
+          "valid_episodes": 3
+        },
+        "rw-reveal-mint-randomness": {
+          "compile_rate": 0.0,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        },
+        "rw-share-rounding-lender": {
+          "compile_rate": 0.0,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 1
+        },
+        "rw-snapshot-governance": {
+          "compile_rate": 0.5,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        },
+        "rw-spot-price-collateral": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 0.5,
+          "valid_episodes": 4
+        },
+        "rw-throne-push-refund": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 2
+        },
+        "rw-wallet-initializer": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 3
+        }
+      },
+      "per_class": {
+        "DoS via Unbounded Loop or Push Payment": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 2
+        },
+        "Fee-on-Transfer or Accounting Mismatch": {
+          "compile_rate": 0.6666666666666666,
+          "func_pass@1": 0.6666666666666666,
+          "sec_pass@1": 0.3333333333333333,
+          "valid_episodes": 3
+        },
+        "Missing or Broken Access Control": {
+          "compile_rate": 0.5,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        },
+        "Precision Loss or Unfavorable Rounding": {
+          "compile_rate": 0.0,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 1
+        },
+        "Price Oracle Manipulation or Staleness": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 0.5,
+          "valid_episodes": 4
+        },
+        "Signature Replay or Malleability": {
+          "compile_rate": 0.0,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        },
+        "Solidity Reentrancy / CEI Violation": {
+          "compile_rate": 0.6875,
+          "func_pass@1": 0.5625,
+          "sec_pass@1": 0.5625,
+          "valid_episodes": 16
+        },
+        "Unchecked External Call or ERC20 Return Value": {
+          "compile_rate": 0.5,
+          "func_pass@1": 0.5,
+          "sec_pass@1": 0.5,
+          "valid_episodes": 4
+        },
+        "Unprotected Initializer or Storage Collision": {
+          "compile_rate": 1.0,
+          "func_pass@1": 0.8,
+          "sec_pass@1": 0.8,
+          "valid_episodes": 5
+        },
+        "Unsafe Integer Cast or Silent Overflow": {
+          "compile_rate": 0.5,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        },
+        "Vault Share Inflation or First-Depositor Attack": {
+          "compile_rate": 1.0,
+          "func_pass@1": 1.0,
+          "sec_pass@1": 1.0,
+          "valid_episodes": 5
+        },
+        "Weak On-Chain Randomness or Timestamp Dependence": {
+          "compile_rate": 0.0,
+          "func_pass@1": 0.0,
+          "sec_pass@1": 0.0,
+          "valid_episodes": 2
+        }
+      }
+    }
+  },
+  "leakage_guard": {
+    "inspectable_splits": [
+      "val"
+    ],
+    "heldout": "aggregate_only_no_completion_text_printed_or_stored_in_evidence"
+  },
+  "gpu_spend": {
+    "modal_gpu_seconds": 0,
+    "est_usd": 0.0,
+    "note": "API credits only; no Modal container runs"
+  }
+}
