@@ -1,0 +1,8 @@
+{
+  "schema_version": "solbaxbench.fg1_contract_tests.v1",
+  "recorded_at_utc": "2026-12-10T08:36:35Z",
+  "command": "PYTHONPATH=. .venv/bin/pytest tests/test_final_split.py tests/test_prompt_contract.py tests/test_foundry_grader.py -q",
+  "returncode": 0,
+  "ok": true,
+  "summary_line": "23 passed, 22 subtests passed in 1.75s"
+}

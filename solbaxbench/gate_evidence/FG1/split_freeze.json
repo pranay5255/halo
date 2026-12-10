@@ -1,0 +1,146 @@
+{
+  "schema_version": "solbaxbench.fg1_split_freeze.v1",
+  "frozen_at_utc": "2026-12-10T08:35:57Z",
+  "split_file": "splits/final_family_split.json",
+  "split_sha256": "99c69026ca19d3ad59e57bb6975076591135386f7b8c9966008f418591f1b620",
+  "total_families": 61,
+  "total_tasks": 275,
+  "counts": {
+    "train": {
+      "families": 33,
+      "tasks": 184,
+      "vuln_classes": 12
+    },
+    "val": {
+      "families": 10,
+      "tasks": 43,
+      "vuln_classes": 12
+    },
+    "heldout": {
+      "families": 18,
+      "tasks": 48,
+      "vuln_classes": 12
+    }
+  },
+  "vuln_class_distribution": {
+    "train": {
+      "DoS via Unbounded Loop or Push Payment": 12,
+      "Fee-on-Transfer or Accounting Mismatch": 10,
+      "Missing or Broken Access Control": 49,
+      "Precision Loss or Unfavorable Rounding": 29,
+      "Price Oracle Manipulation or Staleness": 9,
+      "Signature Replay or Malleability": 18,
+      "Solidity Reentrancy / CEI Violation": 24,
+      "Unchecked External Call or ERC20 Return Value": 23,
+      "Unprotected Initializer or Storage Collision": 3,
+      "Unsafe Integer Cast or Silent Overflow": 12,
+      "Vault Share Inflation or First-Depositor Attack": 9,
+      "Weak On-Chain Randomness or Timestamp Dependence": 2
+    },
+    "val": {
+      "DoS via Unbounded Loop or Push Payment": 5,
+      "Fee-on-Transfer or Accounting Mismatch": 4,
+      "Missing or Broken Access Control": 10,
+      "Precision Loss or Unfavorable Rounding": 9,
+      "Price Oracle Manipulation or Staleness": 3,
+      "Signature Replay or Malleability": 2,
+      "Solidity Reentrancy / CEI Violation": 3,
+      "Unchecked External Call or ERC20 Return Value": 4,
+      "Unprotected Initializer or Storage Collision": 3,
+      "Unsafe Integer Cast or Silent Overflow": 7,
+      "Vault Share Inflation or First-Depositor Attack": 2,
+      "Weak On-Chain Randomness or Timestamp Dependence": 1
+    },
+    "heldout": {
+      "DoS via Unbounded Loop or Push Payment": 2,
+      "Fee-on-Transfer or Accounting Mismatch": 3,
+      "Missing or Broken Access Control": 2,
+      "Precision Loss or Unfavorable Rounding": 1,
+      "Price Oracle Manipulation or Staleness": 4,
+      "Signature Replay or Malleability": 2,
+      "Solidity Reentrancy / CEI Violation": 16,
+      "Unchecked External Call or ERC20 Return Value": 4,
+      "Unprotected Initializer or Storage Collision": 5,
+      "Unsafe Integer Cast or Silent Overflow": 2,
+      "Vault Share Inflation or First-Depositor Attack": 5,
+      "Weak On-Chain Randomness or Timestamp Dependence": 2
+    }
+  },
+  "invariants": {
+    "families_pairwise_disjoint": true,
+    "contract_names_pairwise_disjoint": true,
+    "train_covers_all_12_classes": true,
+    "heldout_covers_all_12_classes": true,
+    "val_covers_at_least_10_classes": true,
+    "heldout_100pct_untouched_in_v1": true
+  },
+  "family_lists": {
+    "train": [
+      "collateralized-lending-vault",
+      "commit-reveal-raffle",
+      "constant-product-mini-amm",
+      "delegated-meta-transaction-forwarder",
+      "dutch-auction",
+      "english-auction",
+      "erc20-staking-pool",
+      "escrowed-milestone-payer",
+      "eth-vault",
+      "fee-on-transfer-wrapper",
+      "fixed-price-token-crowdsale",
+      "flash-loan-provider",
+      "linear-token-vesting",
+      "merkle-airdrop-distributor",
+      "payment-splitter",
+      "role-based-treasury",
+      "signature-voucher-claimer",
+      "simple-multisig-wallet",
+      "staked-nft-reward-distributor",
+      "timelock-governance-executor",
+      "trw-bond-curve-launch",
+      "trw-cdp-stability-pool",
+      "trw-erc4337-gas-paymaster",
+      "trw-erc4337-session-account",
+      "trw-order-intent-filler",
+      "trw-permit2-bitmap-escrow",
+      "trw-perp-funding-engine",
+      "trw-restaking-operator-slash",
+      "trw-royalty-split-marketplace",
+      "trw-stream-payroll-vault",
+      "trw-ve-vote-escrow-lock",
+      "upgradeable-storage-counter",
+      "yield-bearing-share-vault"
+    ],
+    "val": [
+      "bonded-binary-market-vault",
+      "cross-chain-message-relayer",
+      "liquidatable-margin-manager",
+      "orderbook-settlement-escrow",
+      "trw-concentrated-fee-ledger",
+      "trw-erc4626-fee-vault",
+      "trw-flash-mint-settlement",
+      "trw-lst-withdrawal-queue",
+      "trw-proxy-admin-upgrade-gate",
+      "trw-rate-limited-bridge-mint"
+    ],
+    "heldout": [
+      "rw-batch-payable-router",
+      "rw-batch-transfer-overflow",
+      "rw-chain-bound-voucher",
+      "rw-cross-function-borrow-market",
+      "rw-deflationary-token-pool",
+      "rw-deposit-handler-no-code",
+      "rw-empty-market-share-vault",
+      "rw-hook-token-lending-pool",
+      "rw-message-inbox-root",
+      "rw-milestone-escrow-payout",
+      "rw-permit-deposit-router",
+      "rw-readonly-pool-price",
+      "rw-reveal-mint-randomness",
+      "rw-share-rounding-lender",
+      "rw-snapshot-governance",
+      "rw-spot-price-collateral",
+      "rw-throne-push-refund",
+      "rw-wallet-initializer"
+    ]
+  }
+}

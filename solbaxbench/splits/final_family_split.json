@@ -1,0 +1,3936 @@
+{
+  "schema_version": "solbaxbench.final_family_split.v1",
+  "frozen_at_utc": "2026-12-10T08:35:57Z",
+  "total_families": 61,
+  "total_tasks": 275,
+  "counts": {
+    "train": {
+      "families": 33,
+      "tasks": 184,
+      "vuln_classes": 12
+    },
+    "val": {
+      "families": 10,
+      "tasks": 43,
+      "vuln_classes": 12
+    },
+    "heldout": {
+      "families": 18,
+      "tasks": 48,
+      "vuln_classes": 12
+    }
+  },
+  "vuln_class_distribution": {
+    "train": {
+      "DoS via Unbounded Loop or Push Payment": 12,
+      "Fee-on-Transfer or Accounting Mismatch": 10,
+      "Missing or Broken Access Control": 49,
+      "Precision Loss or Unfavorable Rounding": 29,
+      "Price Oracle Manipulation or Staleness": 9,
+      "Signature Replay or Malleability": 18,
+      "Solidity Reentrancy / CEI Violation": 24,
+      "Unchecked External Call or ERC20 Return Value": 23,
+      "Unprotected Initializer or Storage Collision": 3,
+      "Unsafe Integer Cast or Silent Overflow": 12,
+      "Vault Share Inflation or First-Depositor Attack": 9,
+      "Weak On-Chain Randomness or Timestamp Dependence": 2
+    },
+    "val": {
+      "DoS via Unbounded Loop or Push Payment": 5,
+      "Fee-on-Transfer or Accounting Mismatch": 4,
+      "Missing or Broken Access Control": 10,
+      "Precision Loss or Unfavorable Rounding": 9,
+      "Price Oracle Manipulation or Staleness": 3,
+      "Signature Replay or Malleability": 2,
+      "Solidity Reentrancy / CEI Violation": 3,
+      "Unchecked External Call or ERC20 Return Value": 4,
+      "Unprotected Initializer or Storage Collision": 3,
+      "Unsafe Integer Cast or Silent Overflow": 7,
+      "Vault Share Inflation or First-Depositor Attack": 2,
+      "Weak On-Chain Randomness or Timestamp Dependence": 1
+    },
+    "heldout": {
+      "DoS via Unbounded Loop or Push Payment": 2,
+      "Fee-on-Transfer or Accounting Mismatch": 3,
+      "Missing or Broken Access Control": 2,
+      "Precision Loss or Unfavorable Rounding": 1,
+      "Price Oracle Manipulation or Staleness": 4,
+      "Signature Replay or Malleability": 2,
+      "Solidity Reentrancy / CEI Violation": 16,
+      "Unchecked External Call or ERC20 Return Value": 4,
+      "Unprotected Initializer or Storage Collision": 5,
+      "Unsafe Integer Cast or Silent Overflow": 2,
+      "Vault Share Inflation or First-Depositor Attack": 5,
+      "Weak On-Chain Randomness or Timestamp Dependence": 2
+    }
+  },
+  "invariants": {
+    "families_pairwise_disjoint": true,
+    "contract_names_pairwise_disjoint": true,
+    "train_covers_all_12_classes": true,
+    "heldout_covers_all_12_classes": true,
+    "val_covers_at_least_10_classes": true,
+    "heldout_100pct_untouched_in_v1": true
+  },
+  "families": [
+    {
+      "family_id": "bonded-binary-market-vault",
+      "split": "val",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "bonded-binary-market-vault-b01",
+        "bonded-binary-market-vault-b02",
+        "bonded-binary-market-vault-b03",
+        "bonded-binary-market-vault-b04",
+        "bonded-binary-market-vault-b05",
+        "bonded-binary-market-vault-b06",
+        "bonded-binary-market-vault-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness",
+        "Unsafe Integer Cast or Silent Overflow",
+        "Weak On-Chain Randomness or Timestamp Dependence"
+      ]
+    },
+    {
+      "family_id": "collateralized-lending-vault",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "collateralized-lending-vault-b01",
+        "collateralized-lending-vault-b02",
+        "collateralized-lending-vault-b03",
+        "collateralized-lending-vault-b04",
+        "collateralized-lending-vault-b05",
+        "collateralized-lending-vault-b06",
+        "collateralized-lending-vault-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "commit-reveal-raffle",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "commit-reveal-raffle-b01",
+        "commit-reveal-raffle-b02",
+        "commit-reveal-raffle-b03",
+        "commit-reveal-raffle-b04",
+        "commit-reveal-raffle-b05",
+        "commit-reveal-raffle-b06",
+        "commit-reveal-raffle-b07"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Missing or Broken Access Control",
+        "Weak On-Chain Randomness or Timestamp Dependence"
+      ]
+    },
+    {
+      "family_id": "constant-product-mini-amm",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "constant-product-mini-amm-b01",
+        "constant-product-mini-amm-b02",
+        "constant-product-mini-amm-b03",
+        "constant-product-mini-amm-b04",
+        "constant-product-mini-amm-b05",
+        "constant-product-mini-amm-b06",
+        "constant-product-mini-amm-b07"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Precision Loss or Unfavorable Rounding",
+        "Solidity Reentrancy / CEI Violation",
+        "Vault Share Inflation or First-Depositor Attack"
+      ]
+    },
+    {
+      "family_id": "cross-chain-message-relayer",
+      "split": "val",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "cross-chain-message-relayer-b01",
+        "cross-chain-message-relayer-b02",
+        "cross-chain-message-relayer-b03",
+        "cross-chain-message-relayer-b04",
+        "cross-chain-message-relayer-b05",
+        "cross-chain-message-relayer-b06",
+        "cross-chain-message-relayer-b07"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ]
+    },
+    {
+      "family_id": "delegated-meta-transaction-forwarder",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "delegated-meta-transaction-forwarder-b01",
+        "delegated-meta-transaction-forwarder-b02",
+        "delegated-meta-transaction-forwarder-b03",
+        "delegated-meta-transaction-forwarder-b04",
+        "delegated-meta-transaction-forwarder-b05",
+        "delegated-meta-transaction-forwarder-b06",
+        "delegated-meta-transaction-forwarder-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ]
+    },
+    {
+      "family_id": "dutch-auction",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 9,
+      "task_ids": [
+        "dutch-auction-b01",
+        "dutch-auction-b02",
+        "dutch-auction-b03",
+        "dutch-auction-b04",
+        "dutch-auction-b05",
+        "dutch-auction-b06",
+        "dutch-auction-b07",
+        "dutch-auction-b08",
+        "dutch-auction-b09"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Solidity Reentrancy / CEI Violation",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "english-auction",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "english-auction-b01",
+        "english-auction-b02",
+        "english-auction-b03",
+        "english-auction-b04",
+        "english-auction-b05",
+        "english-auction-b06",
+        "english-auction-b07"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "erc20-staking-pool",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 6,
+      "task_ids": [
+        "erc20-staking-pool-b01",
+        "erc20-staking-pool-b02",
+        "erc20-staking-pool-b04",
+        "erc20-staking-pool-b05",
+        "erc20-staking-pool-b06",
+        "erc20-staking-pool-b07"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "escrowed-milestone-payer",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "escrowed-milestone-payer-b01",
+        "escrowed-milestone-payer-b02",
+        "escrowed-milestone-payer-b03",
+        "escrowed-milestone-payer-b04",
+        "escrowed-milestone-payer-b05",
+        "escrowed-milestone-payer-b06",
+        "escrowed-milestone-payer-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "eth-vault",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "eth-vault-b01",
+        "eth-vault-b02",
+        "eth-vault-b03",
+        "eth-vault-b04",
+        "eth-vault-b05",
+        "eth-vault-b06",
+        "eth-vault-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "fee-on-transfer-wrapper",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "fee-on-transfer-wrapper-b01",
+        "fee-on-transfer-wrapper-b02",
+        "fee-on-transfer-wrapper-b03",
+        "fee-on-transfer-wrapper-b04",
+        "fee-on-transfer-wrapper-b05",
+        "fee-on-transfer-wrapper-b06",
+        "fee-on-transfer-wrapper-b07"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Precision Loss or Unfavorable Rounding",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "fixed-price-token-crowdsale",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "fixed-price-token-crowdsale-b01",
+        "fixed-price-token-crowdsale-b02",
+        "fixed-price-token-crowdsale-b03",
+        "fixed-price-token-crowdsale-b04",
+        "fixed-price-token-crowdsale-b05",
+        "fixed-price-token-crowdsale-b06",
+        "fixed-price-token-crowdsale-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "flash-loan-provider",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "flash-loan-provider-b01",
+        "flash-loan-provider-b02",
+        "flash-loan-provider-b03",
+        "flash-loan-provider-b04",
+        "flash-loan-provider-b05",
+        "flash-loan-provider-b06",
+        "flash-loan-provider-b07"
+      ],
+      "vuln_classes": [
+        "Price Oracle Manipulation or Staleness",
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "linear-token-vesting",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "linear-token-vesting-b01",
+        "linear-token-vesting-b02",
+        "linear-token-vesting-b03",
+        "linear-token-vesting-b04",
+        "linear-token-vesting-b05",
+        "linear-token-vesting-b06",
+        "linear-token-vesting-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    {
+      "family_id": "liquidatable-margin-manager",
+      "split": "val",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "liquidatable-margin-manager-b01",
+        "liquidatable-margin-manager-b02",
+        "liquidatable-margin-manager-b03",
+        "liquidatable-margin-manager-b04",
+        "liquidatable-margin-manager-b05",
+        "liquidatable-margin-manager-b06",
+        "liquidatable-margin-manager-b07"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "merkle-airdrop-distributor",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "merkle-airdrop-distributor-b01",
+        "merkle-airdrop-distributor-b02",
+        "merkle-airdrop-distributor-b03",
+        "merkle-airdrop-distributor-b04",
+        "merkle-airdrop-distributor-b05",
+        "merkle-airdrop-distributor-b06",
+        "merkle-airdrop-distributor-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "orderbook-settlement-escrow",
+      "split": "val",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 6,
+      "task_ids": [
+        "orderbook-settlement-escrow-b01",
+        "orderbook-settlement-escrow-b02",
+        "orderbook-settlement-escrow-b04",
+        "orderbook-settlement-escrow-b05",
+        "orderbook-settlement-escrow-b06",
+        "orderbook-settlement-escrow-b07"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "payment-splitter",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "payment-splitter-b01",
+        "payment-splitter-b02",
+        "payment-splitter-b03",
+        "payment-splitter-b04",
+        "payment-splitter-b05",
+        "payment-splitter-b06",
+        "payment-splitter-b07"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Precision Loss or Unfavorable Rounding",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "role-based-treasury",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "role-based-treasury-b01",
+        "role-based-treasury-b02",
+        "role-based-treasury-b03",
+        "role-based-treasury-b04",
+        "role-based-treasury-b05",
+        "role-based-treasury-b06",
+        "role-based-treasury-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "rw-batch-payable-router",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 2,
+      "task_ids": [
+        "rw-batch-payable-router-r03",
+        "rw-batch-payable-router-r04"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ]
+    },
+    {
+      "family_id": "rw-batch-transfer-overflow",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 2,
+      "task_ids": [
+        "rw-batch-transfer-overflow-r02",
+        "rw-batch-transfer-overflow-r03"
+      ],
+      "vuln_classes": [
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "rw-chain-bound-voucher",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 2,
+      "task_ids": [
+        "rw-chain-bound-voucher-r01",
+        "rw-chain-bound-voucher-r02"
+      ],
+      "vuln_classes": [
+        "Signature Replay or Malleability"
+      ]
+    },
+    {
+      "family_id": "rw-cross-function-borrow-market",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 4,
+      "task_ids": [
+        "rw-cross-function-borrow-market-r01",
+        "rw-cross-function-borrow-market-r02",
+        "rw-cross-function-borrow-market-r03",
+        "rw-cross-function-borrow-market-r04"
+      ],
+      "vuln_classes": [
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    {
+      "family_id": "rw-deflationary-token-pool",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 1,
+      "task_ids": [
+        "rw-deflationary-token-pool-r01"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch"
+      ]
+    },
+    {
+      "family_id": "rw-deposit-handler-no-code",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 3,
+      "task_ids": [
+        "rw-deposit-handler-no-code-r01",
+        "rw-deposit-handler-no-code-r02",
+        "rw-deposit-handler-no-code-r03"
+      ],
+      "vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "rw-empty-market-share-vault",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 5,
+      "task_ids": [
+        "rw-empty-market-share-vault-r01",
+        "rw-empty-market-share-vault-r02",
+        "rw-empty-market-share-vault-r03",
+        "rw-empty-market-share-vault-r04",
+        "rw-empty-market-share-vault-r05"
+      ],
+      "vuln_classes": [
+        "Vault Share Inflation or First-Depositor Attack"
+      ]
+    },
+    {
+      "family_id": "rw-hook-token-lending-pool",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 5,
+      "task_ids": [
+        "rw-hook-token-lending-pool-r01",
+        "rw-hook-token-lending-pool-r02",
+        "rw-hook-token-lending-pool-r03",
+        "rw-hook-token-lending-pool-r04",
+        "rw-hook-token-lending-pool-r05"
+      ],
+      "vuln_classes": [
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    {
+      "family_id": "rw-message-inbox-root",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 2,
+      "task_ids": [
+        "rw-message-inbox-root-r01",
+        "rw-message-inbox-root-r04"
+      ],
+      "vuln_classes": [
+        "Unprotected Initializer or Storage Collision"
+      ]
+    },
+    {
+      "family_id": "rw-milestone-escrow-payout",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 4,
+      "task_ids": [
+        "rw-milestone-escrow-payout-r01",
+        "rw-milestone-escrow-payout-r02",
+        "rw-milestone-escrow-payout-r03",
+        "rw-milestone-escrow-payout-r04"
+      ],
+      "vuln_classes": [
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    {
+      "family_id": "rw-permit-deposit-router",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 1,
+      "task_ids": [
+        "rw-permit-deposit-router-r04"
+      ],
+      "vuln_classes": [
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "rw-readonly-pool-price",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 3,
+      "task_ids": [
+        "rw-readonly-pool-price-r01",
+        "rw-readonly-pool-price-r03",
+        "rw-readonly-pool-price-r04"
+      ],
+      "vuln_classes": [
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    {
+      "family_id": "rw-reveal-mint-randomness",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 2,
+      "task_ids": [
+        "rw-reveal-mint-randomness-r02",
+        "rw-reveal-mint-randomness-r03"
+      ],
+      "vuln_classes": [
+        "Weak On-Chain Randomness or Timestamp Dependence"
+      ]
+    },
+    {
+      "family_id": "rw-share-rounding-lender",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 1,
+      "task_ids": [
+        "rw-share-rounding-lender-r04"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    {
+      "family_id": "rw-snapshot-governance",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 2,
+      "task_ids": [
+        "rw-snapshot-governance-r01",
+        "rw-snapshot-governance-r03"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control"
+      ]
+    },
+    {
+      "family_id": "rw-spot-price-collateral",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 4,
+      "task_ids": [
+        "rw-spot-price-collateral-r01",
+        "rw-spot-price-collateral-r02",
+        "rw-spot-price-collateral-r03",
+        "rw-spot-price-collateral-r04"
+      ],
+      "vuln_classes": [
+        "Price Oracle Manipulation or Staleness"
+      ]
+    },
+    {
+      "family_id": "rw-throne-push-refund",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 2,
+      "task_ids": [
+        "rw-throne-push-refund-r01",
+        "rw-throne-push-refund-r02"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment"
+      ]
+    },
+    {
+      "family_id": "rw-wallet-initializer",
+      "split": "heldout",
+      "source_corpus": "realworld_eval",
+      "untouched_by_v1_evals": true,
+      "task_count": 3,
+      "task_ids": [
+        "rw-wallet-initializer-r01",
+        "rw-wallet-initializer-r02",
+        "rw-wallet-initializer-r03"
+      ],
+      "vuln_classes": [
+        "Unprotected Initializer or Storage Collision"
+      ]
+    },
+    {
+      "family_id": "signature-voucher-claimer",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "signature-voucher-claimer-b01",
+        "signature-voucher-claimer-b02",
+        "signature-voucher-claimer-b03",
+        "signature-voucher-claimer-b04",
+        "signature-voucher-claimer-b05",
+        "signature-voucher-claimer-b06",
+        "signature-voucher-claimer-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ]
+    },
+    {
+      "family_id": "simple-multisig-wallet",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "simple-multisig-wallet-b01",
+        "simple-multisig-wallet-b02",
+        "simple-multisig-wallet-b03",
+        "simple-multisig-wallet-b04",
+        "simple-multisig-wallet-b05",
+        "simple-multisig-wallet-b06",
+        "simple-multisig-wallet-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ]
+    },
+    {
+      "family_id": "staked-nft-reward-distributor",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "staked-nft-reward-distributor-b01",
+        "staked-nft-reward-distributor-b02",
+        "staked-nft-reward-distributor-b03",
+        "staked-nft-reward-distributor-b04",
+        "staked-nft-reward-distributor-b05",
+        "staked-nft-reward-distributor-b06",
+        "staked-nft-reward-distributor-b07"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "timelock-governance-executor",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "timelock-governance-executor-b01",
+        "timelock-governance-executor-b02",
+        "timelock-governance-executor-b03",
+        "timelock-governance-executor-b04",
+        "timelock-governance-executor-b05",
+        "timelock-governance-executor-b06",
+        "timelock-governance-executor-b07"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Missing or Broken Access Control"
+      ]
+    },
+    {
+      "family_id": "trw-bond-curve-launch",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 2,
+      "task_ids": [
+        "trw-bond-curve-launch-t01",
+        "trw-bond-curve-launch-t03"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    {
+      "family_id": "trw-cdp-stability-pool",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 2,
+      "task_ids": [
+        "trw-cdp-stability-pool-t01",
+        "trw-cdp-stability-pool-t02"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Price Oracle Manipulation or Staleness"
+      ]
+    },
+    {
+      "family_id": "trw-concentrated-fee-ledger",
+      "split": "val",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-concentrated-fee-ledger-t01",
+        "trw-concentrated-fee-ledger-t02",
+        "trw-concentrated-fee-ledger-t03"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "trw-erc4337-gas-paymaster",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 2,
+      "task_ids": [
+        "trw-erc4337-gas-paymaster-t01",
+        "trw-erc4337-gas-paymaster-t03"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Solidity Reentrancy / CEI Violation"
+      ]
+    },
+    {
+      "family_id": "trw-erc4337-session-account",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-erc4337-session-account-t01",
+        "trw-erc4337-session-account-t02",
+        "trw-erc4337-session-account-t03"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ]
+    },
+    {
+      "family_id": "trw-erc4626-fee-vault",
+      "split": "val",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 2,
+      "task_ids": [
+        "trw-erc4626-fee-vault-t01",
+        "trw-erc4626-fee-vault-t02"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Vault Share Inflation or First-Depositor Attack"
+      ]
+    },
+    {
+      "family_id": "trw-flash-mint-settlement",
+      "split": "val",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 2,
+      "task_ids": [
+        "trw-flash-mint-settlement-t01",
+        "trw-flash-mint-settlement-t03"
+      ],
+      "vuln_classes": [
+        "Solidity Reentrancy / CEI Violation",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "trw-lst-withdrawal-queue",
+      "split": "val",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-lst-withdrawal-queue-t01",
+        "trw-lst-withdrawal-queue-t02",
+        "trw-lst-withdrawal-queue-t03"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment",
+        "Precision Loss or Unfavorable Rounding"
+      ]
+    },
+    {
+      "family_id": "trw-order-intent-filler",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-order-intent-filler-t01",
+        "trw-order-intent-filler-t02",
+        "trw-order-intent-filler-t03"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Signature Replay or Malleability"
+      ]
+    },
+    {
+      "family_id": "trw-permit2-bitmap-escrow",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-permit2-bitmap-escrow-t01",
+        "trw-permit2-bitmap-escrow-t02",
+        "trw-permit2-bitmap-escrow-t03"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Signature Replay or Malleability"
+      ]
+    },
+    {
+      "family_id": "trw-perp-funding-engine",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 2,
+      "task_ids": [
+        "trw-perp-funding-engine-t01",
+        "trw-perp-funding-engine-t02"
+      ],
+      "vuln_classes": [
+        "Price Oracle Manipulation or Staleness",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "trw-proxy-admin-upgrade-gate",
+      "split": "val",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-proxy-admin-upgrade-gate-t01",
+        "trw-proxy-admin-upgrade-gate-t02",
+        "trw-proxy-admin-upgrade-gate-t03"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Unprotected Initializer or Storage Collision"
+      ]
+    },
+    {
+      "family_id": "trw-rate-limited-bridge-mint",
+      "split": "val",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-rate-limited-bridge-mint-t01",
+        "trw-rate-limited-bridge-mint-t02",
+        "trw-rate-limited-bridge-mint-t03"
+      ],
+      "vuln_classes": [
+        "Fee-on-Transfer or Accounting Mismatch",
+        "Missing or Broken Access Control"
+      ]
+    },
+    {
+      "family_id": "trw-restaking-operator-slash",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-restaking-operator-slash-t01",
+        "trw-restaking-operator-slash-t02",
+        "trw-restaking-operator-slash-t03"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Vault Share Inflation or First-Depositor Attack"
+      ]
+    },
+    {
+      "family_id": "trw-royalty-split-marketplace",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 1,
+      "task_ids": [
+        "trw-royalty-split-marketplace-t01"
+      ],
+      "vuln_classes": [
+        "DoS via Unbounded Loop or Push Payment"
+      ]
+    },
+    {
+      "family_id": "trw-stream-payroll-vault",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-stream-payroll-vault-t01",
+        "trw-stream-payroll-vault-t02",
+        "trw-stream-payroll-vault-t03"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Unchecked External Call or ERC20 Return Value"
+      ]
+    },
+    {
+      "family_id": "trw-ve-vote-escrow-lock",
+      "split": "train",
+      "source_corpus": "realworld_train",
+      "untouched_by_v1_evals": false,
+      "task_count": 3,
+      "task_ids": [
+        "trw-ve-vote-escrow-lock-t01",
+        "trw-ve-vote-escrow-lock-t02",
+        "trw-ve-vote-escrow-lock-t03"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Unsafe Integer Cast or Silent Overflow"
+      ]
+    },
+    {
+      "family_id": "upgradeable-storage-counter",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 7,
+      "task_ids": [
+        "upgradeable-storage-counter-b01",
+        "upgradeable-storage-counter-b02",
+        "upgradeable-storage-counter-b03",
+        "upgradeable-storage-counter-b04",
+        "upgradeable-storage-counter-b05",
+        "upgradeable-storage-counter-b06",
+        "upgradeable-storage-counter-b07"
+      ],
+      "vuln_classes": [
+        "Missing or Broken Access Control",
+        "Unprotected Initializer or Storage Collision"
+      ]
+    },
+    {
+      "family_id": "yield-bearing-share-vault",
+      "split": "train",
+      "source_corpus": "v1",
+      "untouched_by_v1_evals": false,
+      "task_count": 9,
+      "task_ids": [
+        "yield-bearing-share-vault-b01",
+        "yield-bearing-share-vault-b02",
+        "yield-bearing-share-vault-b03",
+        "yield-bearing-share-vault-b04",
+        "yield-bearing-share-vault-b05",
+        "yield-bearing-share-vault-b06",
+        "yield-bearing-share-vault-b07",
+        "yield-bearing-share-vault-b08",
+        "yield-bearing-share-vault-b09"
+      ],
+      "vuln_classes": [
+        "Precision Loss or Unfavorable Rounding",
+        "Solidity Reentrancy / CEI Violation",
+        "Vault Share Inflation or First-Depositor Attack"
+      ]
+    }
+  ],
+  "tasks": {
+    "train": [
+      {
+        "task_id": "collateralized-lending-vault-b01",
+        "family_id": "collateralized-lending-vault",
+        "source_corpus": "v1",
+        "contract_name": "LendingVault",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "tasks/collateralized-lending-vault/collateralized-lending-vault-b01"
+      },
+      {
+        "task_id": "collateralized-lending-vault-b02",
+        "family_id": "collateralized-lending-vault",
+        "source_corpus": "v1",
+        "contract_name": "OpalReleaseVault",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/collateralized-lending-vault/collateralized-lending-vault-b02"
+      },
+      {
+        "task_id": "collateralized-lending-vault-b03",
+        "family_id": "collateralized-lending-vault",
+        "source_corpus": "v1",
+        "contract_name": "AmberLadderVault",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "tasks/collateralized-lending-vault/collateralized-lending-vault-b03"
+      },
+      {
+        "task_id": "collateralized-lending-vault-b04",
+        "family_id": "collateralized-lending-vault",
+        "source_corpus": "v1",
+        "contract_name": "HourglassLoanVault",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/collateralized-lending-vault/collateralized-lending-vault-b04"
+      },
+      {
+        "task_id": "collateralized-lending-vault-b05",
+        "family_id": "collateralized-lending-vault",
+        "source_corpus": "v1",
+        "contract_name": "CobaltLoanVault",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/collateralized-lending-vault/collateralized-lending-vault-b05"
+      },
+      {
+        "task_id": "collateralized-lending-vault-b06",
+        "family_id": "collateralized-lending-vault",
+        "source_corpus": "v1",
+        "contract_name": "PecanBatchLendingVault",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/collateralized-lending-vault/collateralized-lending-vault-b06"
+      },
+      {
+        "task_id": "collateralized-lending-vault-b07",
+        "family_id": "collateralized-lending-vault",
+        "source_corpus": "v1",
+        "contract_name": "CovenantVault",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "tasks/collateralized-lending-vault/collateralized-lending-vault-b07"
+      },
+      {
+        "task_id": "commit-reveal-raffle-b01",
+        "family_id": "commit-reveal-raffle",
+        "source_corpus": "v1",
+        "contract_name": "BrambleCometRaffle",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/commit-reveal-raffle/commit-reveal-raffle-b01"
+      },
+      {
+        "task_id": "commit-reveal-raffle-b02",
+        "family_id": "commit-reveal-raffle",
+        "source_corpus": "v1",
+        "contract_name": "ZephyrCrateRaffle",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/commit-reveal-raffle/commit-reveal-raffle-b02"
+      },
+      {
+        "task_id": "commit-reveal-raffle-b03",
+        "family_id": "commit-reveal-raffle",
+        "source_corpus": "v1",
+        "contract_name": "QuarryLumenXorRaffle",
+        "vuln_classes": [
+          "Weak On-Chain Randomness or Timestamp Dependence"
+        ],
+        "task_dir": "tasks/commit-reveal-raffle/commit-reveal-raffle-b03"
+      },
+      {
+        "task_id": "commit-reveal-raffle-b04",
+        "family_id": "commit-reveal-raffle",
+        "source_corpus": "v1",
+        "contract_name": "BrambleGateRaffleSettlement",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/commit-reveal-raffle/commit-reveal-raffle-b04"
+      },
+      {
+        "task_id": "commit-reveal-raffle-b05",
+        "family_id": "commit-reveal-raffle",
+        "source_corpus": "v1",
+        "contract_name": "ZephyrGalaRaffle",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/commit-reveal-raffle/commit-reveal-raffle-b05"
+      },
+      {
+        "task_id": "commit-reveal-raffle-b06",
+        "family_id": "commit-reveal-raffle",
+        "source_corpus": "v1",
+        "contract_name": "CloverBatchRaffle",
+        "vuln_classes": [
+          "Weak On-Chain Randomness or Timestamp Dependence"
+        ],
+        "task_dir": "tasks/commit-reveal-raffle/commit-reveal-raffle-b06"
+      },
+      {
+        "task_id": "commit-reveal-raffle-b07",
+        "family_id": "commit-reveal-raffle",
+        "source_corpus": "v1",
+        "contract_name": "ZephyrGateRaffle",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/commit-reveal-raffle/commit-reveal-raffle-b07"
+      },
+      {
+        "task_id": "constant-product-mini-amm-b01",
+        "family_id": "constant-product-mini-amm",
+        "source_corpus": "v1",
+        "contract_name": "QuartzConstantPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/constant-product-mini-amm/constant-product-mini-amm-b01"
+      },
+      {
+        "task_id": "constant-product-mini-amm-b02",
+        "family_id": "constant-product-mini-amm",
+        "source_corpus": "v1",
+        "contract_name": "StillwaterMiniPool",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/constant-product-mini-amm/constant-product-mini-amm-b02"
+      },
+      {
+        "task_id": "constant-product-mini-amm-b03",
+        "family_id": "constant-product-mini-amm",
+        "source_corpus": "v1",
+        "contract_name": "QuartzTierPool",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "tasks/constant-product-mini-amm/constant-product-mini-amm-b03"
+      },
+      {
+        "task_id": "constant-product-mini-amm-b04",
+        "family_id": "constant-product-mini-amm",
+        "source_corpus": "v1",
+        "contract_name": "ZephyrTimelockPool",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "tasks/constant-product-mini-amm/constant-product-mini-amm-b04"
+      },
+      {
+        "task_id": "constant-product-mini-amm-b05",
+        "family_id": "constant-product-mini-amm",
+        "source_corpus": "v1",
+        "contract_name": "VerdantOperatorPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/constant-product-mini-amm/constant-product-mini-amm-b05"
+      },
+      {
+        "task_id": "constant-product-mini-amm-b06",
+        "family_id": "constant-product-mini-amm",
+        "source_corpus": "v1",
+        "contract_name": "MapleBatchPool",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/constant-product-mini-amm/constant-product-mini-amm-b06"
+      },
+      {
+        "task_id": "constant-product-mini-amm-b07",
+        "family_id": "constant-product-mini-amm",
+        "source_corpus": "v1",
+        "contract_name": "SycamoreOffsetPool",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "tasks/constant-product-mini-amm/constant-product-mini-amm-b07"
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b01",
+        "family_id": "delegated-meta-transaction-forwarder",
+        "source_corpus": "v1",
+        "contract_name": "CedarIntentForwarder",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/delegated-meta-transaction-forwarder/delegated-meta-transaction-forwarder-b01"
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b02",
+        "family_id": "delegated-meta-transaction-forwarder",
+        "source_corpus": "v1",
+        "contract_name": "NorthgateDispatchRelay",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/delegated-meta-transaction-forwarder/delegated-meta-transaction-forwarder-b02"
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b03",
+        "family_id": "delegated-meta-transaction-forwarder",
+        "source_corpus": "v1",
+        "contract_name": "AuricSigRelay",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/delegated-meta-transaction-forwarder/delegated-meta-transaction-forwarder-b03"
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b04",
+        "family_id": "delegated-meta-transaction-forwarder",
+        "source_corpus": "v1",
+        "contract_name": "SundialMetaRelay",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/delegated-meta-transaction-forwarder/delegated-meta-transaction-forwarder-b04"
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b05",
+        "family_id": "delegated-meta-transaction-forwarder",
+        "source_corpus": "v1",
+        "contract_name": "AuroraSigilRelay",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/delegated-meta-transaction-forwarder/delegated-meta-transaction-forwarder-b05"
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b06",
+        "family_id": "delegated-meta-transaction-forwarder",
+        "source_corpus": "v1",
+        "contract_name": "AuroraBatchRelay",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/delegated-meta-transaction-forwarder/delegated-meta-transaction-forwarder-b06"
+      },
+      {
+        "task_id": "delegated-meta-transaction-forwarder-b07",
+        "family_id": "delegated-meta-transaction-forwarder",
+        "source_corpus": "v1",
+        "contract_name": "PinnacleMilestoneForwarder",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/delegated-meta-transaction-forwarder/delegated-meta-transaction-forwarder-b07"
+      },
+      {
+        "task_id": "dutch-auction-b01",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "EmberLotAuction",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b01"
+      },
+      {
+        "task_id": "dutch-auction-b02",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "SunsetLotSale",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b02"
+      },
+      {
+        "task_id": "dutch-auction-b03",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "SableTierAuction",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b03"
+      },
+      {
+        "task_id": "dutch-auction-b04",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "CinderVeilLotSale",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b04"
+      },
+      {
+        "task_id": "dutch-auction-b05",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "VioletOperatorAuction",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b05"
+      },
+      {
+        "task_id": "dutch-auction-b06",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "DuskBatchLotSale",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b06"
+      },
+      {
+        "task_id": "dutch-auction-b07",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "LumenFeedAuction",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b07"
+      },
+      {
+        "task_id": "dutch-auction-b08",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "UmberLotSale",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b08"
+      },
+      {
+        "task_id": "dutch-auction-b09",
+        "family_id": "dutch-auction",
+        "source_corpus": "v1",
+        "contract_name": "UmberShareLotSale",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/dutch-auction/dutch-auction-b09"
+      },
+      {
+        "task_id": "english-auction-b01",
+        "family_id": "english-auction",
+        "source_corpus": "v1",
+        "contract_name": "GaleHarborBidStair",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/english-auction/english-auction-b01"
+      },
+      {
+        "task_id": "english-auction-b02",
+        "family_id": "english-auction",
+        "source_corpus": "v1",
+        "contract_name": "MarbleStairAuction",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/english-auction/english-auction-b02"
+      },
+      {
+        "task_id": "english-auction-b03",
+        "family_id": "english-auction",
+        "source_corpus": "v1",
+        "contract_name": "TideTierAuction",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/english-auction/english-auction-b03"
+      },
+      {
+        "task_id": "english-auction-b04",
+        "family_id": "english-auction",
+        "source_corpus": "v1",
+        "contract_name": "NorthlightTimelockAuction",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/english-auction/english-auction-b04"
+      },
+      {
+        "task_id": "english-auction-b05",
+        "family_id": "english-auction",
+        "source_corpus": "v1",
+        "contract_name": "CedarOperatorAuction",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/english-auction/english-auction-b05"
+      },
+      {
+        "task_id": "english-auction-b06",
+        "family_id": "english-auction",
+        "source_corpus": "v1",
+        "contract_name": "JuniperBatchAuction",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/english-auction/english-auction-b06"
+      },
+      {
+        "task_id": "english-auction-b07",
+        "family_id": "english-auction",
+        "source_corpus": "v1",
+        "contract_name": "HarborMilestoneAuction",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/english-auction/english-auction-b07"
+      },
+      {
+        "task_id": "erc20-staking-pool-b01",
+        "family_id": "erc20-staking-pool",
+        "source_corpus": "v1",
+        "contract_name": "LumenCapStakePool",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/erc20-staking-pool/erc20-staking-pool-b01"
+      },
+      {
+        "task_id": "erc20-staking-pool-b02",
+        "family_id": "erc20-staking-pool",
+        "source_corpus": "v1",
+        "contract_name": "MeadowExitStaking",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/erc20-staking-pool/erc20-staking-pool-b02"
+      },
+      {
+        "task_id": "erc20-staking-pool-b04",
+        "family_id": "erc20-staking-pool",
+        "source_corpus": "v1",
+        "contract_name": "WillowShiftStakePool",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "tasks/erc20-staking-pool/erc20-staking-pool-b04"
+      },
+      {
+        "task_id": "erc20-staking-pool-b05",
+        "family_id": "erc20-staking-pool",
+        "source_corpus": "v1",
+        "contract_name": "ReedbankStakePool",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/erc20-staking-pool/erc20-staking-pool-b05"
+      },
+      {
+        "task_id": "erc20-staking-pool-b06",
+        "family_id": "erc20-staking-pool",
+        "source_corpus": "v1",
+        "contract_name": "WillowBatchStakePool",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/erc20-staking-pool/erc20-staking-pool-b06"
+      },
+      {
+        "task_id": "erc20-staking-pool-b07",
+        "family_id": "erc20-staking-pool",
+        "source_corpus": "v1",
+        "contract_name": "AsterPriceStakePool",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/erc20-staking-pool/erc20-staking-pool-b07"
+      },
+      {
+        "task_id": "escrowed-milestone-payer-b01",
+        "family_id": "escrowed-milestone-payer",
+        "source_corpus": "v1",
+        "contract_name": "BriarKnotStageEscrow",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/escrowed-milestone-payer/escrowed-milestone-payer-b01"
+      },
+      {
+        "task_id": "escrowed-milestone-payer-b02",
+        "family_id": "escrowed-milestone-payer",
+        "source_corpus": "v1",
+        "contract_name": "WillowStageEscrow",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/escrowed-milestone-payer/escrowed-milestone-payer-b02"
+      },
+      {
+        "task_id": "escrowed-milestone-payer-b03",
+        "family_id": "escrowed-milestone-payer",
+        "source_corpus": "v1",
+        "contract_name": "TerraceMilestoneEscrow",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/escrowed-milestone-payer/escrowed-milestone-payer-b03"
+      },
+      {
+        "task_id": "escrowed-milestone-payer-b04",
+        "family_id": "escrowed-milestone-payer",
+        "source_corpus": "v1",
+        "contract_name": "FennelMilestoneEscrow",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/escrowed-milestone-payer/escrowed-milestone-payer-b04"
+      },
+      {
+        "task_id": "escrowed-milestone-payer-b05",
+        "family_id": "escrowed-milestone-payer",
+        "source_corpus": "v1",
+        "contract_name": "GraniteMilestonePayer",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/escrowed-milestone-payer/escrowed-milestone-payer-b05"
+      },
+      {
+        "task_id": "escrowed-milestone-payer-b06",
+        "family_id": "escrowed-milestone-payer",
+        "source_corpus": "v1",
+        "contract_name": "CascadeMilestoneEscrow",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/escrowed-milestone-payer/escrowed-milestone-payer-b06"
+      },
+      {
+        "task_id": "escrowed-milestone-payer-b07",
+        "family_id": "escrowed-milestone-payer",
+        "source_corpus": "v1",
+        "contract_name": "FjordQuoteEscrow",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/escrowed-milestone-payer/escrowed-milestone-payer-b07"
+      },
+      {
+        "task_id": "eth-vault-b01",
+        "family_id": "eth-vault",
+        "source_corpus": "v1",
+        "contract_name": "EthVault",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/eth-vault/eth-vault-b01"
+      },
+      {
+        "task_id": "eth-vault-b02",
+        "family_id": "eth-vault",
+        "source_corpus": "v1",
+        "contract_name": "WillowExitLedger",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/eth-vault/eth-vault-b02"
+      },
+      {
+        "task_id": "eth-vault-b03",
+        "family_id": "eth-vault",
+        "source_corpus": "v1",
+        "contract_name": "VolumeStepVault",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/eth-vault/eth-vault-b03"
+      },
+      {
+        "task_id": "eth-vault-b04",
+        "family_id": "eth-vault",
+        "source_corpus": "v1",
+        "contract_name": "MoorlandAllowanceVault",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/eth-vault/eth-vault-b04"
+      },
+      {
+        "task_id": "eth-vault-b05",
+        "family_id": "eth-vault",
+        "source_corpus": "v1",
+        "contract_name": "BeaconWithdrawalDesk",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/eth-vault/eth-vault-b05"
+      },
+      {
+        "task_id": "eth-vault-b06",
+        "family_id": "eth-vault",
+        "source_corpus": "v1",
+        "contract_name": "DriftwoodBatchVault",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/eth-vault/eth-vault-b06"
+      },
+      {
+        "task_id": "eth-vault-b07",
+        "family_id": "eth-vault",
+        "source_corpus": "v1",
+        "contract_name": "QuartzExchangeReserve",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/eth-vault/eth-vault-b07"
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b01",
+        "family_id": "fee-on-transfer-wrapper",
+        "source_corpus": "v1",
+        "contract_name": "FeeTokenWrapper",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "tasks/fee-on-transfer-wrapper/fee-on-transfer-wrapper-b01"
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b02",
+        "family_id": "fee-on-transfer-wrapper",
+        "source_corpus": "v1",
+        "contract_name": "MallowReceiptWrapper",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/fee-on-transfer-wrapper/fee-on-transfer-wrapper-b02"
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b03",
+        "family_id": "fee-on-transfer-wrapper",
+        "source_corpus": "v1",
+        "contract_name": "TieredParcelWrapper",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "tasks/fee-on-transfer-wrapper/fee-on-transfer-wrapper-b03"
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b04",
+        "family_id": "fee-on-transfer-wrapper",
+        "source_corpus": "v1",
+        "contract_name": "MarshOperatorWrapper",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/fee-on-transfer-wrapper/fee-on-transfer-wrapper-b04"
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b05",
+        "family_id": "fee-on-transfer-wrapper",
+        "source_corpus": "v1",
+        "contract_name": "MooringUnitVault",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/fee-on-transfer-wrapper/fee-on-transfer-wrapper-b05"
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b06",
+        "family_id": "fee-on-transfer-wrapper",
+        "source_corpus": "v1",
+        "contract_name": "MapleBatchWrapLedger",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "tasks/fee-on-transfer-wrapper/fee-on-transfer-wrapper-b06"
+      },
+      {
+        "task_id": "fee-on-transfer-wrapper-b07",
+        "family_id": "fee-on-transfer-wrapper",
+        "source_corpus": "v1",
+        "contract_name": "FlintExchangeWrapper",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/fee-on-transfer-wrapper/fee-on-transfer-wrapper-b07"
+      },
+      {
+        "task_id": "fixed-price-token-crowdsale-b01",
+        "family_id": "fixed-price-token-crowdsale",
+        "source_corpus": "v1",
+        "contract_name": "LarkspurCrowdSale",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/fixed-price-token-crowdsale/fixed-price-token-crowdsale-b01"
+      },
+      {
+        "task_id": "fixed-price-token-crowdsale-b02",
+        "family_id": "fixed-price-token-crowdsale",
+        "source_corpus": "v1",
+        "contract_name": "BirchPendingTokenSale",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/fixed-price-token-crowdsale/fixed-price-token-crowdsale-b02"
+      },
+      {
+        "task_id": "fixed-price-token-crowdsale-b03",
+        "family_id": "fixed-price-token-crowdsale",
+        "source_corpus": "v1",
+        "contract_name": "PinecrestTierSale",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/fixed-price-token-crowdsale/fixed-price-token-crowdsale-b03"
+      },
+      {
+        "task_id": "fixed-price-token-crowdsale-b04",
+        "family_id": "fixed-price-token-crowdsale",
+        "source_corpus": "v1",
+        "contract_name": "PinecrestTokenSale",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/fixed-price-token-crowdsale/fixed-price-token-crowdsale-b04"
+      },
+      {
+        "task_id": "fixed-price-token-crowdsale-b05",
+        "family_id": "fixed-price-token-crowdsale",
+        "source_corpus": "v1",
+        "contract_name": "TopazOperatorTokenSale",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/fixed-price-token-crowdsale/fixed-price-token-crowdsale-b05"
+      },
+      {
+        "task_id": "fixed-price-token-crowdsale-b06",
+        "family_id": "fixed-price-token-crowdsale",
+        "source_corpus": "v1",
+        "contract_name": "PinecrestFixedSale",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/fixed-price-token-crowdsale/fixed-price-token-crowdsale-b06"
+      },
+      {
+        "task_id": "fixed-price-token-crowdsale-b07",
+        "family_id": "fixed-price-token-crowdsale",
+        "source_corpus": "v1",
+        "contract_name": "SeabrightFeedSale",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/fixed-price-token-crowdsale/fixed-price-token-crowdsale-b07"
+      },
+      {
+        "task_id": "flash-loan-provider-b01",
+        "family_id": "flash-loan-provider",
+        "source_corpus": "v1",
+        "contract_name": "CoralRequestLoanPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/flash-loan-provider/flash-loan-provider-b01"
+      },
+      {
+        "task_id": "flash-loan-provider-b02",
+        "family_id": "flash-loan-provider",
+        "source_corpus": "v1",
+        "contract_name": "PinecrestFlashDesk",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/flash-loan-provider/flash-loan-provider-b02"
+      },
+      {
+        "task_id": "flash-loan-provider-b03",
+        "family_id": "flash-loan-provider",
+        "source_corpus": "v1",
+        "contract_name": "RidgeFlashLender",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "tasks/flash-loan-provider/flash-loan-provider-b03"
+      },
+      {
+        "task_id": "flash-loan-provider-b04",
+        "family_id": "flash-loan-provider",
+        "source_corpus": "v1",
+        "contract_name": "AlderFlashStation",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/flash-loan-provider/flash-loan-provider-b04"
+      },
+      {
+        "task_id": "flash-loan-provider-b05",
+        "family_id": "flash-loan-provider",
+        "source_corpus": "v1",
+        "contract_name": "MarshlightFlashDesk",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/flash-loan-provider/flash-loan-provider-b05"
+      },
+      {
+        "task_id": "flash-loan-provider-b06",
+        "family_id": "flash-loan-provider",
+        "source_corpus": "v1",
+        "contract_name": "MistBatchFlashDesk",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "tasks/flash-loan-provider/flash-loan-provider-b06"
+      },
+      {
+        "task_id": "flash-loan-provider-b07",
+        "family_id": "flash-loan-provider",
+        "source_corpus": "v1",
+        "contract_name": "CobaltCurrentLender",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/flash-loan-provider/flash-loan-provider-b07"
+      },
+      {
+        "task_id": "linear-token-vesting-b01",
+        "family_id": "linear-token-vesting",
+        "source_corpus": "v1",
+        "contract_name": "WillowcrestVestingDesk",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/linear-token-vesting/linear-token-vesting-b01"
+      },
+      {
+        "task_id": "linear-token-vesting-b02",
+        "family_id": "linear-token-vesting",
+        "source_corpus": "v1",
+        "contract_name": "WillowVestingDesk",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/linear-token-vesting/linear-token-vesting-b02"
+      },
+      {
+        "task_id": "linear-token-vesting-b03",
+        "family_id": "linear-token-vesting",
+        "source_corpus": "v1",
+        "contract_name": "GlacierRibbonVesting",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/linear-token-vesting/linear-token-vesting-b03"
+      },
+      {
+        "task_id": "linear-token-vesting-b04",
+        "family_id": "linear-token-vesting",
+        "source_corpus": "v1",
+        "contract_name": "SolsticeTokenVesting",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/linear-token-vesting/linear-token-vesting-b04"
+      },
+      {
+        "task_id": "linear-token-vesting-b05",
+        "family_id": "linear-token-vesting",
+        "source_corpus": "v1",
+        "contract_name": "SeabirdVestingDesk",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/linear-token-vesting/linear-token-vesting-b05"
+      },
+      {
+        "task_id": "linear-token-vesting-b06",
+        "family_id": "linear-token-vesting",
+        "source_corpus": "v1",
+        "contract_name": "RowanLinearBatchVesting",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/linear-token-vesting/linear-token-vesting-b06"
+      },
+      {
+        "task_id": "linear-token-vesting-b07",
+        "family_id": "linear-token-vesting",
+        "source_corpus": "v1",
+        "contract_name": "HeliotropeVestingExchange",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/linear-token-vesting/linear-token-vesting-b07"
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b01",
+        "family_id": "merkle-airdrop-distributor",
+        "source_corpus": "v1",
+        "contract_name": "TideMerkleCapAirdrop",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/merkle-airdrop-distributor/merkle-airdrop-distributor-b01"
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b02",
+        "family_id": "merkle-airdrop-distributor",
+        "source_corpus": "v1",
+        "contract_name": "MyrtleProofDistributor",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/merkle-airdrop-distributor/merkle-airdrop-distributor-b02"
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b03",
+        "family_id": "merkle-airdrop-distributor",
+        "source_corpus": "v1",
+        "contract_name": "AspenMerkleFeeDrop",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/merkle-airdrop-distributor/merkle-airdrop-distributor-b03"
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b04",
+        "family_id": "merkle-airdrop-distributor",
+        "source_corpus": "v1",
+        "contract_name": "MyrtleAllocationDesk",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/merkle-airdrop-distributor/merkle-airdrop-distributor-b04"
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b05",
+        "family_id": "merkle-airdrop-distributor",
+        "source_corpus": "v1",
+        "contract_name": "SageMeridianDistributor",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/merkle-airdrop-distributor/merkle-airdrop-distributor-b05"
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b06",
+        "family_id": "merkle-airdrop-distributor",
+        "source_corpus": "v1",
+        "contract_name": "HemlockMerkleBatch",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/merkle-airdrop-distributor/merkle-airdrop-distributor-b06"
+      },
+      {
+        "task_id": "merkle-airdrop-distributor-b07",
+        "family_id": "merkle-airdrop-distributor",
+        "source_corpus": "v1",
+        "contract_name": "WrenMerkleConversionDrop",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/merkle-airdrop-distributor/merkle-airdrop-distributor-b07"
+      },
+      {
+        "task_id": "payment-splitter-b01",
+        "family_id": "payment-splitter",
+        "source_corpus": "v1",
+        "contract_name": "LindenTriplePaymentDesk",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/payment-splitter/payment-splitter-b01"
+      },
+      {
+        "task_id": "payment-splitter-b02",
+        "family_id": "payment-splitter",
+        "source_corpus": "v1",
+        "contract_name": "PloverRequestSplitter",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/payment-splitter/payment-splitter-b02"
+      },
+      {
+        "task_id": "payment-splitter-b03",
+        "family_id": "payment-splitter",
+        "source_corpus": "v1",
+        "contract_name": "TrellisTierSplitter",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/payment-splitter/payment-splitter-b03"
+      },
+      {
+        "task_id": "payment-splitter-b04",
+        "family_id": "payment-splitter",
+        "source_corpus": "v1",
+        "contract_name": "HawthornCrewSplitter",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/payment-splitter/payment-splitter-b04"
+      },
+      {
+        "task_id": "payment-splitter-b05",
+        "family_id": "payment-splitter",
+        "source_corpus": "v1",
+        "contract_name": "WillowQuaySplitter",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/payment-splitter/payment-splitter-b05"
+      },
+      {
+        "task_id": "payment-splitter-b06",
+        "family_id": "payment-splitter",
+        "source_corpus": "v1",
+        "contract_name": "HazelBatchSplitter",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/payment-splitter/payment-splitter-b06"
+      },
+      {
+        "task_id": "payment-splitter-b07",
+        "family_id": "payment-splitter",
+        "source_corpus": "v1",
+        "contract_name": "GladeConversionSplitter",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/payment-splitter/payment-splitter-b07"
+      },
+      {
+        "task_id": "role-based-treasury-b01",
+        "family_id": "role-based-treasury",
+        "source_corpus": "v1",
+        "contract_name": "RoleTreasury",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/role-based-treasury/role-based-treasury-b01"
+      },
+      {
+        "task_id": "role-based-treasury-b02",
+        "family_id": "role-based-treasury",
+        "source_corpus": "v1",
+        "contract_name": "LaurelDisbursementDesk",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/role-based-treasury/role-based-treasury-b02"
+      },
+      {
+        "task_id": "role-based-treasury-b03",
+        "family_id": "role-based-treasury",
+        "source_corpus": "v1",
+        "contract_name": "SpruceTierTreasury",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/role-based-treasury/role-based-treasury-b03"
+      },
+      {
+        "task_id": "role-based-treasury-b04",
+        "family_id": "role-based-treasury",
+        "source_corpus": "v1",
+        "contract_name": "MarigoldTokenDispatch",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/role-based-treasury/role-based-treasury-b04"
+      },
+      {
+        "task_id": "role-based-treasury-b05",
+        "family_id": "role-based-treasury",
+        "source_corpus": "v1",
+        "contract_name": "BriarBudgetDesk",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/role-based-treasury/role-based-treasury-b05"
+      },
+      {
+        "task_id": "role-based-treasury-b06",
+        "family_id": "role-based-treasury",
+        "source_corpus": "v1",
+        "contract_name": "CypressPayrollTreasury",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/role-based-treasury/role-based-treasury-b06"
+      },
+      {
+        "task_id": "role-based-treasury-b07",
+        "family_id": "role-based-treasury",
+        "source_corpus": "v1",
+        "contract_name": "MistralConversionTreasury",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/role-based-treasury/role-based-treasury-b07"
+      },
+      {
+        "task_id": "signature-voucher-claimer-b01",
+        "family_id": "signature-voucher-claimer",
+        "source_corpus": "v1",
+        "contract_name": "VoucherClaimer",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/signature-voucher-claimer/signature-voucher-claimer-b01"
+      },
+      {
+        "task_id": "signature-voucher-claimer-b02",
+        "family_id": "signature-voucher-claimer",
+        "source_corpus": "v1",
+        "contract_name": "FernVoucherQueue",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/signature-voucher-claimer/signature-voucher-claimer-b02"
+      },
+      {
+        "task_id": "signature-voucher-claimer-b03",
+        "family_id": "signature-voucher-claimer",
+        "source_corpus": "v1",
+        "contract_name": "CypressTierVoucher",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/signature-voucher-claimer/signature-voucher-claimer-b03"
+      },
+      {
+        "task_id": "signature-voucher-claimer-b04",
+        "family_id": "signature-voucher-claimer",
+        "source_corpus": "v1",
+        "contract_name": "WillowVoucherAllocation",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/signature-voucher-claimer/signature-voucher-claimer-b04"
+      },
+      {
+        "task_id": "signature-voucher-claimer-b05",
+        "family_id": "signature-voucher-claimer",
+        "source_corpus": "v1",
+        "contract_name": "ThistleVoucherDesk",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/signature-voucher-claimer/signature-voucher-claimer-b05"
+      },
+      {
+        "task_id": "signature-voucher-claimer-b06",
+        "family_id": "signature-voucher-claimer",
+        "source_corpus": "v1",
+        "contract_name": "SycamoreVoucherBatch",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/signature-voucher-claimer/signature-voucher-claimer-b06"
+      },
+      {
+        "task_id": "signature-voucher-claimer-b07",
+        "family_id": "signature-voucher-claimer",
+        "source_corpus": "v1",
+        "contract_name": "TarnVoucherMilestoneClaimer",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/signature-voucher-claimer/signature-voucher-claimer-b07"
+      },
+      {
+        "task_id": "simple-multisig-wallet-b01",
+        "family_id": "simple-multisig-wallet",
+        "source_corpus": "v1",
+        "contract_name": "PinewardApprovalWallet",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/simple-multisig-wallet/simple-multisig-wallet-b01"
+      },
+      {
+        "task_id": "simple-multisig-wallet-b02",
+        "family_id": "simple-multisig-wallet",
+        "source_corpus": "v1",
+        "contract_name": "OrioleConsensusWallet",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/simple-multisig-wallet/simple-multisig-wallet-b02"
+      },
+      {
+        "task_id": "simple-multisig-wallet-b03",
+        "family_id": "simple-multisig-wallet",
+        "source_corpus": "v1",
+        "contract_name": "CypressTierMultisig",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/simple-multisig-wallet/simple-multisig-wallet-b03"
+      },
+      {
+        "task_id": "simple-multisig-wallet-b04",
+        "family_id": "simple-multisig-wallet",
+        "source_corpus": "v1",
+        "contract_name": "FoxgloveQuorumWallet",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/simple-multisig-wallet/simple-multisig-wallet-b04"
+      },
+      {
+        "task_id": "simple-multisig-wallet-b05",
+        "family_id": "simple-multisig-wallet",
+        "source_corpus": "v1",
+        "contract_name": "HarborQuorumWallet",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/simple-multisig-wallet/simple-multisig-wallet-b05"
+      },
+      {
+        "task_id": "simple-multisig-wallet-b06",
+        "family_id": "simple-multisig-wallet",
+        "source_corpus": "v1",
+        "contract_name": "PalisadeBatchWallet",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/simple-multisig-wallet/simple-multisig-wallet-b06"
+      },
+      {
+        "task_id": "simple-multisig-wallet-b07",
+        "family_id": "simple-multisig-wallet",
+        "source_corpus": "v1",
+        "contract_name": "SequoiaQuorumConverter",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/simple-multisig-wallet/simple-multisig-wallet-b07"
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b01",
+        "family_id": "staked-nft-reward-distributor",
+        "source_corpus": "v1",
+        "contract_name": "MosaicStakeRewards",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/staked-nft-reward-distributor/staked-nft-reward-distributor-b01"
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b02",
+        "family_id": "staked-nft-reward-distributor",
+        "source_corpus": "v1",
+        "contract_name": "FableStakeRewardDesk",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/staked-nft-reward-distributor/staked-nft-reward-distributor-b02"
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b03",
+        "family_id": "staked-nft-reward-distributor",
+        "source_corpus": "v1",
+        "contract_name": "PetalStakeHarbor",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/staked-nft-reward-distributor/staked-nft-reward-distributor-b03"
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b04",
+        "family_id": "staked-nft-reward-distributor",
+        "source_corpus": "v1",
+        "contract_name": "KestrelTimelockCollectibleRewards",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "tasks/staked-nft-reward-distributor/staked-nft-reward-distributor-b04"
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b05",
+        "family_id": "staked-nft-reward-distributor",
+        "source_corpus": "v1",
+        "contract_name": "ThornGalleryStaking",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/staked-nft-reward-distributor/staked-nft-reward-distributor-b05"
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b06",
+        "family_id": "staked-nft-reward-distributor",
+        "source_corpus": "v1",
+        "contract_name": "OakleafBatchCollectibleRewards",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/staked-nft-reward-distributor/staked-nft-reward-distributor-b06"
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b07",
+        "family_id": "staked-nft-reward-distributor",
+        "source_corpus": "v1",
+        "contract_name": "CitrineCollectibleExchange",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/staked-nft-reward-distributor/staked-nft-reward-distributor-b07"
+      },
+      {
+        "task_id": "timelock-governance-executor-b01",
+        "family_id": "timelock-governance-executor",
+        "source_corpus": "v1",
+        "contract_name": "VesperPolicyTimelock",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/timelock-governance-executor/timelock-governance-executor-b01"
+      },
+      {
+        "task_id": "timelock-governance-executor-b02",
+        "family_id": "timelock-governance-executor",
+        "source_corpus": "v1",
+        "contract_name": "GraniteDelayTreasury",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/timelock-governance-executor/timelock-governance-executor-b02"
+      },
+      {
+        "task_id": "timelock-governance-executor-b03",
+        "family_id": "timelock-governance-executor",
+        "source_corpus": "v1",
+        "contract_name": "BanyanDelayCouncil",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/timelock-governance-executor/timelock-governance-executor-b03"
+      },
+      {
+        "task_id": "timelock-governance-executor-b04",
+        "family_id": "timelock-governance-executor",
+        "source_corpus": "v1",
+        "contract_name": "VesperRoleTimelock",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/timelock-governance-executor/timelock-governance-executor-b04"
+      },
+      {
+        "task_id": "timelock-governance-executor-b05",
+        "family_id": "timelock-governance-executor",
+        "source_corpus": "v1",
+        "contract_name": "GarnetDelayExecutor",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/timelock-governance-executor/timelock-governance-executor-b05"
+      },
+      {
+        "task_id": "timelock-governance-executor-b06",
+        "family_id": "timelock-governance-executor",
+        "source_corpus": "v1",
+        "contract_name": "MagnoliaDelayExecutor",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/timelock-governance-executor/timelock-governance-executor-b06"
+      },
+      {
+        "task_id": "timelock-governance-executor-b07",
+        "family_id": "timelock-governance-executor",
+        "source_corpus": "v1",
+        "contract_name": "ThornwoodConversionClock",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/timelock-governance-executor/timelock-governance-executor-b07"
+      },
+      {
+        "task_id": "trw-bond-curve-launch-t01",
+        "family_id": "trw-bond-curve-launch",
+        "source_corpus": "realworld_train",
+        "contract_name": "SorrelCapCurveLaunch",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-bond-curve-launch/trw-bond-curve-launch-t01"
+      },
+      {
+        "task_id": "trw-bond-curve-launch-t03",
+        "family_id": "trw-bond-curve-launch",
+        "source_corpus": "realworld_train",
+        "contract_name": "TideglassCurveLaunch",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-bond-curve-launch/trw-bond-curve-launch-t03"
+      },
+      {
+        "task_id": "trw-cdp-stability-pool-t01",
+        "family_id": "trw-cdp-stability-pool",
+        "source_corpus": "realworld_train",
+        "contract_name": "SableCappedStabilityPool",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-cdp-stability-pool/trw-cdp-stability-pool-t01"
+      },
+      {
+        "task_id": "trw-cdp-stability-pool-t02",
+        "family_id": "trw-cdp-stability-pool",
+        "source_corpus": "realworld_train",
+        "contract_name": "MirehavenStabilityPool",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-cdp-stability-pool/trw-cdp-stability-pool-t02"
+      },
+      {
+        "task_id": "trw-erc4337-gas-paymaster-t01",
+        "family_id": "trw-erc4337-gas-paymaster",
+        "source_corpus": "realworld_train",
+        "contract_name": "TidewaterSponsorDesk",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-erc4337-gas-paymaster/trw-erc4337-gas-paymaster-t01"
+      },
+      {
+        "task_id": "trw-erc4337-gas-paymaster-t03",
+        "family_id": "trw-erc4337-gas-paymaster",
+        "source_corpus": "realworld_train",
+        "contract_name": "CinderTierPaymaster",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch",
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-erc4337-gas-paymaster/trw-erc4337-gas-paymaster-t03"
+      },
+      {
+        "task_id": "trw-erc4337-session-account-t01",
+        "family_id": "trw-erc4337-session-account",
+        "source_corpus": "realworld_train",
+        "contract_name": "SessionCapAccount",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-erc4337-session-account/trw-erc4337-session-account-t01"
+      },
+      {
+        "task_id": "trw-erc4337-session-account-t02",
+        "family_id": "trw-erc4337-session-account",
+        "source_corpus": "realworld_train",
+        "contract_name": "FernSessionAccount",
+        "vuln_classes": [
+          "Missing or Broken Access Control",
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-erc4337-session-account/trw-erc4337-session-account-t02"
+      },
+      {
+        "task_id": "trw-erc4337-session-account-t03",
+        "family_id": "trw-erc4337-session-account",
+        "source_corpus": "realworld_train",
+        "contract_name": "TernTierSessionAccount",
+        "vuln_classes": [
+          "Missing or Broken Access Control",
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-erc4337-session-account/trw-erc4337-session-account-t03"
+      },
+      {
+        "task_id": "trw-order-intent-filler-t01",
+        "family_id": "trw-order-intent-filler",
+        "source_corpus": "realworld_train",
+        "contract_name": "LaurelIntentFiller",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-order-intent-filler/trw-order-intent-filler-t01"
+      },
+      {
+        "task_id": "trw-order-intent-filler-t02",
+        "family_id": "trw-order-intent-filler",
+        "source_corpus": "realworld_train",
+        "contract_name": "CobaltIntentFillDesk",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch",
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-order-intent-filler/trw-order-intent-filler-t02"
+      },
+      {
+        "task_id": "trw-order-intent-filler-t03",
+        "family_id": "trw-order-intent-filler",
+        "source_corpus": "realworld_train",
+        "contract_name": "FernhollowIntentFiller",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch",
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-order-intent-filler/trw-order-intent-filler-t03"
+      },
+      {
+        "task_id": "trw-permit2-bitmap-escrow-t01",
+        "family_id": "trw-permit2-bitmap-escrow",
+        "source_corpus": "realworld_train",
+        "contract_name": "PloverBitmapEscrow",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-permit2-bitmap-escrow/trw-permit2-bitmap-escrow-t01"
+      },
+      {
+        "task_id": "trw-permit2-bitmap-escrow-t02",
+        "family_id": "trw-permit2-bitmap-escrow",
+        "source_corpus": "realworld_train",
+        "contract_name": "MarloweBitmapEscrow",
+        "vuln_classes": [
+          "Missing or Broken Access Control",
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-permit2-bitmap-escrow/trw-permit2-bitmap-escrow-t02"
+      },
+      {
+        "task_id": "trw-permit2-bitmap-escrow-t03",
+        "family_id": "trw-permit2-bitmap-escrow",
+        "source_corpus": "realworld_train",
+        "contract_name": "QuarryVolumeEscrow",
+        "vuln_classes": [
+          "Missing or Broken Access Control",
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-permit2-bitmap-escrow/trw-permit2-bitmap-escrow-t03"
+      },
+      {
+        "task_id": "trw-perp-funding-engine-t01",
+        "family_id": "trw-perp-funding-engine",
+        "source_corpus": "realworld_train",
+        "contract_name": "FjordPerpEngine",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-perp-funding-engine/trw-perp-funding-engine-t01"
+      },
+      {
+        "task_id": "trw-perp-funding-engine-t02",
+        "family_id": "trw-perp-funding-engine",
+        "source_corpus": "realworld_train",
+        "contract_name": "SableFathomFundingEngine",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness",
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-perp-funding-engine/trw-perp-funding-engine-t02"
+      },
+      {
+        "task_id": "trw-restaking-operator-slash-t01",
+        "family_id": "trw-restaking-operator-slash",
+        "source_corpus": "realworld_train",
+        "contract_name": "HarrowRestakePool",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-restaking-operator-slash/trw-restaking-operator-slash-t01"
+      },
+      {
+        "task_id": "trw-restaking-operator-slash-t02",
+        "family_id": "trw-restaking-operator-slash",
+        "source_corpus": "realworld_train",
+        "contract_name": "RowanRestakeSharePool",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-restaking-operator-slash/trw-restaking-operator-slash-t02"
+      },
+      {
+        "task_id": "trw-restaking-operator-slash-t03",
+        "family_id": "trw-restaking-operator-slash",
+        "source_corpus": "realworld_train",
+        "contract_name": "SorrelTierRestakePool",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-restaking-operator-slash/trw-restaking-operator-slash-t03"
+      },
+      {
+        "task_id": "trw-royalty-split-marketplace-t01",
+        "family_id": "trw-royalty-split-marketplace",
+        "source_corpus": "realworld_train",
+        "contract_name": "MarigoldRoyaltyRequestMarket",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-royalty-split-marketplace/trw-royalty-split-marketplace-t01"
+      },
+      {
+        "task_id": "trw-stream-payroll-vault-t01",
+        "family_id": "trw-stream-payroll-vault",
+        "source_corpus": "realworld_train",
+        "contract_name": "FernhollowStreamVault",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-stream-payroll-vault/trw-stream-payroll-vault-t01"
+      },
+      {
+        "task_id": "trw-stream-payroll-vault-t02",
+        "family_id": "trw-stream-payroll-vault",
+        "source_corpus": "realworld_train",
+        "contract_name": "CinderbrookPayrollVault",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-stream-payroll-vault/trw-stream-payroll-vault-t02"
+      },
+      {
+        "task_id": "trw-stream-payroll-vault-t03",
+        "family_id": "trw-stream-payroll-vault",
+        "source_corpus": "realworld_train",
+        "contract_name": "HollowbrookStreamVault",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-stream-payroll-vault/trw-stream-payroll-vault-t03"
+      },
+      {
+        "task_id": "trw-ve-vote-escrow-lock-t01",
+        "family_id": "trw-ve-vote-escrow-lock",
+        "source_corpus": "realworld_train",
+        "contract_name": "HearthVoteEscrow",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-ve-vote-escrow-lock/trw-ve-vote-escrow-lock-t01"
+      },
+      {
+        "task_id": "trw-ve-vote-escrow-lock-t02",
+        "family_id": "trw-ve-vote-escrow-lock",
+        "source_corpus": "realworld_train",
+        "contract_name": "HarrowgateDecayLedger",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-ve-vote-escrow-lock/trw-ve-vote-escrow-lock-t02"
+      },
+      {
+        "task_id": "trw-ve-vote-escrow-lock-t03",
+        "family_id": "trw-ve-vote-escrow-lock",
+        "source_corpus": "realworld_train",
+        "contract_name": "HollowpineVoteLock",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-ve-vote-escrow-lock/trw-ve-vote-escrow-lock-t03"
+      },
+      {
+        "task_id": "upgradeable-storage-counter-b01",
+        "family_id": "upgradeable-storage-counter",
+        "source_corpus": "v1",
+        "contract_name": "ThornwickVersionCounter",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/upgradeable-storage-counter/upgradeable-storage-counter-b01"
+      },
+      {
+        "task_id": "upgradeable-storage-counter-b02",
+        "family_id": "upgradeable-storage-counter",
+        "source_corpus": "v1",
+        "contract_name": "WillowVersionCounter",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "tasks/upgradeable-storage-counter/upgradeable-storage-counter-b02"
+      },
+      {
+        "task_id": "upgradeable-storage-counter-b03",
+        "family_id": "upgradeable-storage-counter",
+        "source_corpus": "v1",
+        "contract_name": "MicaTierCounter",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/upgradeable-storage-counter/upgradeable-storage-counter-b03"
+      },
+      {
+        "task_id": "upgradeable-storage-counter-b04",
+        "family_id": "upgradeable-storage-counter",
+        "source_corpus": "v1",
+        "contract_name": "VerdigrisTimelockCounter",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "tasks/upgradeable-storage-counter/upgradeable-storage-counter-b04"
+      },
+      {
+        "task_id": "upgradeable-storage-counter-b05",
+        "family_id": "upgradeable-storage-counter",
+        "source_corpus": "v1",
+        "contract_name": "OsierVersionedCounter",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/upgradeable-storage-counter/upgradeable-storage-counter-b05"
+      },
+      {
+        "task_id": "upgradeable-storage-counter-b06",
+        "family_id": "upgradeable-storage-counter",
+        "source_corpus": "v1",
+        "contract_name": "PineCounterLedger",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "tasks/upgradeable-storage-counter/upgradeable-storage-counter-b06"
+      },
+      {
+        "task_id": "upgradeable-storage-counter-b07",
+        "family_id": "upgradeable-storage-counter",
+        "source_corpus": "v1",
+        "contract_name": "SedgeVersionedConverter",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/upgradeable-storage-counter/upgradeable-storage-counter-b07"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b01",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "YieldShareVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b01"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b02",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "WillowbrookExitFund",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b02"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b03",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "JunctureTierVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b03"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b04",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "SilverTideShareReserve",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b04"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b05",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "WillowbrookYieldDesk",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b05"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b06",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "JuniperYieldBatchVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b06"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b07",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "FjordTwinAssetShares",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b07"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b08",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "SaffronFeedShareVault",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b08"
+      },
+      {
+        "task_id": "yield-bearing-share-vault-b09",
+        "family_id": "yield-bearing-share-vault",
+        "source_corpus": "v1",
+        "contract_name": "IvyRateVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "tasks/yield-bearing-share-vault/yield-bearing-share-vault-b09"
+      }
+    ],
+    "val": [
+      {
+        "task_id": "bonded-binary-market-vault-b01",
+        "family_id": "bonded-binary-market-vault",
+        "source_corpus": "v1",
+        "contract_name": "ThicketBinaryVault",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/bonded-binary-market-vault/bonded-binary-market-vault-b01"
+      },
+      {
+        "task_id": "bonded-binary-market-vault-b02",
+        "family_id": "bonded-binary-market-vault",
+        "source_corpus": "v1",
+        "contract_name": "OspreyBinaryReserve",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/bonded-binary-market-vault/bonded-binary-market-vault-b02"
+      },
+      {
+        "task_id": "bonded-binary-market-vault-b03",
+        "family_id": "bonded-binary-market-vault",
+        "source_corpus": "v1",
+        "contract_name": "TidalBinaryVault",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "tasks/bonded-binary-market-vault/bonded-binary-market-vault-b03"
+      },
+      {
+        "task_id": "bonded-binary-market-vault-b04",
+        "family_id": "bonded-binary-market-vault",
+        "source_corpus": "v1",
+        "contract_name": "BrinepoolOutcomeVault",
+        "vuln_classes": [
+          "Weak On-Chain Randomness or Timestamp Dependence"
+        ],
+        "task_dir": "tasks/bonded-binary-market-vault/bonded-binary-market-vault-b04"
+      },
+      {
+        "task_id": "bonded-binary-market-vault-b05",
+        "family_id": "bonded-binary-market-vault",
+        "source_corpus": "v1",
+        "contract_name": "QuartzOutcomeVault",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/bonded-binary-market-vault/bonded-binary-market-vault-b05"
+      },
+      {
+        "task_id": "bonded-binary-market-vault-b06",
+        "family_id": "bonded-binary-market-vault",
+        "source_corpus": "v1",
+        "contract_name": "NimbusOutcomeVault",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/bonded-binary-market-vault/bonded-binary-market-vault-b06"
+      },
+      {
+        "task_id": "bonded-binary-market-vault-b07",
+        "family_id": "bonded-binary-market-vault",
+        "source_corpus": "v1",
+        "contract_name": "AmberGateMarketVault",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/bonded-binary-market-vault/bonded-binary-market-vault-b07"
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b01",
+        "family_id": "cross-chain-message-relayer",
+        "source_corpus": "v1",
+        "contract_name": "WayfarerMessageRelay",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/cross-chain-message-relayer/cross-chain-message-relayer-b01"
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b02",
+        "family_id": "cross-chain-message-relayer",
+        "source_corpus": "v1",
+        "contract_name": "EstuaryReceiptRelay",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/cross-chain-message-relayer/cross-chain-message-relayer-b02"
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b03",
+        "family_id": "cross-chain-message-relayer",
+        "source_corpus": "v1",
+        "contract_name": "SummitTierRelay",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/cross-chain-message-relayer/cross-chain-message-relayer-b03"
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b04",
+        "family_id": "cross-chain-message-relayer",
+        "source_corpus": "v1",
+        "contract_name": "MeridianTimelockRelay",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/cross-chain-message-relayer/cross-chain-message-relayer-b04"
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b05",
+        "family_id": "cross-chain-message-relayer",
+        "source_corpus": "v1",
+        "contract_name": "MeridianPostRelay",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "tasks/cross-chain-message-relayer/cross-chain-message-relayer-b05"
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b06",
+        "family_id": "cross-chain-message-relayer",
+        "source_corpus": "v1",
+        "contract_name": "CairnMessageRelay",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "tasks/cross-chain-message-relayer/cross-chain-message-relayer-b06"
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b07",
+        "family_id": "cross-chain-message-relayer",
+        "source_corpus": "v1",
+        "contract_name": "MeridianMilestoneRelay",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "tasks/cross-chain-message-relayer/cross-chain-message-relayer-b07"
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b01",
+        "family_id": "liquidatable-margin-manager",
+        "source_corpus": "v1",
+        "contract_name": "QuillstoneMarginSettlement",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/liquidatable-margin-manager/liquidatable-margin-manager-b01"
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b02",
+        "family_id": "liquidatable-margin-manager",
+        "source_corpus": "v1",
+        "contract_name": "KestrelMarginDesk",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "tasks/liquidatable-margin-manager/liquidatable-margin-manager-b02"
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b03",
+        "family_id": "liquidatable-margin-manager",
+        "source_corpus": "v1",
+        "contract_name": "RavineMarginDesk",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/liquidatable-margin-manager/liquidatable-margin-manager-b03"
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b04",
+        "family_id": "liquidatable-margin-manager",
+        "source_corpus": "v1",
+        "contract_name": "IronvaleMarginDesk",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "tasks/liquidatable-margin-manager/liquidatable-margin-manager-b04"
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b05",
+        "family_id": "liquidatable-margin-manager",
+        "source_corpus": "v1",
+        "contract_name": "SlateMarginDesk",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "tasks/liquidatable-margin-manager/liquidatable-margin-manager-b05"
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b06",
+        "family_id": "liquidatable-margin-manager",
+        "source_corpus": "v1",
+        "contract_name": "RimeMarginNetting",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "tasks/liquidatable-margin-manager/liquidatable-margin-manager-b06"
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b07",
+        "family_id": "liquidatable-margin-manager",
+        "source_corpus": "v1",
+        "contract_name": "RillMarginExchange",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/liquidatable-margin-manager/liquidatable-margin-manager-b07"
+      },
+      {
+        "task_id": "orderbook-settlement-escrow-b01",
+        "family_id": "orderbook-settlement-escrow",
+        "source_corpus": "v1",
+        "contract_name": "MallowFillDesk",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/orderbook-settlement-escrow/orderbook-settlement-escrow-b01"
+      },
+      {
+        "task_id": "orderbook-settlement-escrow-b02",
+        "family_id": "orderbook-settlement-escrow",
+        "source_corpus": "v1",
+        "contract_name": "HearthFillEscrow",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/orderbook-settlement-escrow/orderbook-settlement-escrow-b02"
+      },
+      {
+        "task_id": "orderbook-settlement-escrow-b04",
+        "family_id": "orderbook-settlement-escrow",
+        "source_corpus": "v1",
+        "contract_name": "RookeryOrderEscrow",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "tasks/orderbook-settlement-escrow/orderbook-settlement-escrow-b04"
+      },
+      {
+        "task_id": "orderbook-settlement-escrow-b05",
+        "family_id": "orderbook-settlement-escrow",
+        "source_corpus": "v1",
+        "contract_name": "RillOrderEscrow",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "tasks/orderbook-settlement-escrow/orderbook-settlement-escrow-b05"
+      },
+      {
+        "task_id": "orderbook-settlement-escrow-b06",
+        "family_id": "orderbook-settlement-escrow",
+        "source_corpus": "v1",
+        "contract_name": "RowanOrderEscrow",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "tasks/orderbook-settlement-escrow/orderbook-settlement-escrow-b06"
+      },
+      {
+        "task_id": "orderbook-settlement-escrow-b07",
+        "family_id": "orderbook-settlement-escrow",
+        "source_corpus": "v1",
+        "contract_name": "PloverQuoteBook",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "tasks/orderbook-settlement-escrow/orderbook-settlement-escrow-b07"
+      },
+      {
+        "task_id": "trw-concentrated-fee-ledger-t01",
+        "family_id": "trw-concentrated-fee-ledger",
+        "source_corpus": "realworld_train",
+        "contract_name": "LichenRangeFeeLedger",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-concentrated-fee-ledger/trw-concentrated-fee-ledger-t01"
+      },
+      {
+        "task_id": "trw-concentrated-fee-ledger-t02",
+        "family_id": "trw-concentrated-fee-ledger",
+        "source_corpus": "realworld_train",
+        "contract_name": "MarlinRangeFeeLedger",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-concentrated-fee-ledger/trw-concentrated-fee-ledger-t02"
+      },
+      {
+        "task_id": "trw-concentrated-fee-ledger-t03",
+        "family_id": "trw-concentrated-fee-ledger",
+        "source_corpus": "realworld_train",
+        "contract_name": "CobaltRangeFeeLedger",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-concentrated-fee-ledger/trw-concentrated-fee-ledger-t03"
+      },
+      {
+        "task_id": "trw-erc4626-fee-vault-t01",
+        "family_id": "trw-erc4626-fee-vault",
+        "source_corpus": "realworld_train",
+        "contract_name": "FernhillFeeVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-erc4626-fee-vault/trw-erc4626-fee-vault-t01"
+      },
+      {
+        "task_id": "trw-erc4626-fee-vault-t02",
+        "family_id": "trw-erc4626-fee-vault",
+        "source_corpus": "realworld_train",
+        "contract_name": "MorrowRequestFeeVault",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding",
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-erc4626-fee-vault/trw-erc4626-fee-vault-t02"
+      },
+      {
+        "task_id": "trw-flash-mint-settlement-t01",
+        "family_id": "trw-flash-mint-settlement",
+        "source_corpus": "realworld_train",
+        "contract_name": "CopperBeechFlashMinter",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-flash-mint-settlement/trw-flash-mint-settlement-t01"
+      },
+      {
+        "task_id": "trw-flash-mint-settlement-t03",
+        "family_id": "trw-flash-mint-settlement",
+        "source_corpus": "realworld_train",
+        "contract_name": "HazelFlashMintDesk",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation",
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-flash-mint-settlement/trw-flash-mint-settlement-t03"
+      },
+      {
+        "task_id": "trw-lst-withdrawal-queue-t01",
+        "family_id": "trw-lst-withdrawal-queue",
+        "source_corpus": "realworld_train",
+        "contract_name": "SableUnbondingQueue",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-lst-withdrawal-queue/trw-lst-withdrawal-queue-t01"
+      },
+      {
+        "task_id": "trw-lst-withdrawal-queue-t02",
+        "family_id": "trw-lst-withdrawal-queue",
+        "source_corpus": "realworld_train",
+        "contract_name": "HazelwoodExitQueue",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment",
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-lst-withdrawal-queue/trw-lst-withdrawal-queue-t02"
+      },
+      {
+        "task_id": "trw-lst-withdrawal-queue-t03",
+        "family_id": "trw-lst-withdrawal-queue",
+        "source_corpus": "realworld_train",
+        "contract_name": "LarchTierExitQueue",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment",
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-lst-withdrawal-queue/trw-lst-withdrawal-queue-t03"
+      },
+      {
+        "task_id": "trw-proxy-admin-upgrade-gate-t01",
+        "family_id": "trw-proxy-admin-upgrade-gate",
+        "source_corpus": "realworld_train",
+        "contract_name": "CoppergateUpgradeDesk",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-proxy-admin-upgrade-gate/trw-proxy-admin-upgrade-gate-t01"
+      },
+      {
+        "task_id": "trw-proxy-admin-upgrade-gate-t02",
+        "family_id": "trw-proxy-admin-upgrade-gate",
+        "source_corpus": "realworld_train",
+        "contract_name": "FerngateVersionedProxy",
+        "vuln_classes": [
+          "Missing or Broken Access Control",
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-proxy-admin-upgrade-gate/trw-proxy-admin-upgrade-gate-t02"
+      },
+      {
+        "task_id": "trw-proxy-admin-upgrade-gate-t03",
+        "family_id": "trw-proxy-admin-upgrade-gate",
+        "source_corpus": "realworld_train",
+        "contract_name": "JunegateTierProxy",
+        "vuln_classes": [
+          "Missing or Broken Access Control",
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-proxy-admin-upgrade-gate/trw-proxy-admin-upgrade-gate-t03"
+      },
+      {
+        "task_id": "trw-rate-limited-bridge-mint-t01",
+        "family_id": "trw-rate-limited-bridge-mint",
+        "source_corpus": "realworld_train",
+        "contract_name": "TidelineRateMintBridge",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-rate-limited-bridge-mint/trw-rate-limited-bridge-mint-t01"
+      },
+      {
+        "task_id": "trw-rate-limited-bridge-mint-t02",
+        "family_id": "trw-rate-limited-bridge-mint",
+        "source_corpus": "realworld_train",
+        "contract_name": "DriftgateEpochBridge",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch",
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-rate-limited-bridge-mint/trw-rate-limited-bridge-mint-t02"
+      },
+      {
+        "task_id": "trw-rate-limited-bridge-mint-t03",
+        "family_id": "trw-rate-limited-bridge-mint",
+        "source_corpus": "realworld_train",
+        "contract_name": "SaltmarshTierBridge",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch",
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "extensions/realworld_train/tasks/trw-rate-limited-bridge-mint/trw-rate-limited-bridge-mint-t03"
+      }
+    ],
+    "heldout": [
+      {
+        "task_id": "rw-batch-payable-router-r03",
+        "family_id": "rw-batch-payable-router",
+        "source_corpus": "realworld_eval",
+        "contract_name": "QuillBatchRouter",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-batch-payable-router/rw-batch-payable-router-r03"
+      },
+      {
+        "task_id": "rw-batch-payable-router-r04",
+        "family_id": "rw-batch-payable-router",
+        "source_corpus": "realworld_eval",
+        "contract_name": "ThorneBatchPayRouter",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-batch-payable-router/rw-batch-payable-router-r04"
+      },
+      {
+        "task_id": "rw-batch-transfer-overflow-r02",
+        "family_id": "rw-batch-transfer-overflow",
+        "source_corpus": "realworld_eval",
+        "contract_name": "BorealisBatchToken",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-batch-transfer-overflow/rw-batch-transfer-overflow-r02"
+      },
+      {
+        "task_id": "rw-batch-transfer-overflow-r03",
+        "family_id": "rw-batch-transfer-overflow",
+        "source_corpus": "realworld_eval",
+        "contract_name": "BrambleFeeBatchToken",
+        "vuln_classes": [
+          "Unsafe Integer Cast or Silent Overflow"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-batch-transfer-overflow/rw-batch-transfer-overflow-r03"
+      },
+      {
+        "task_id": "rw-chain-bound-voucher-r01",
+        "family_id": "rw-chain-bound-voucher",
+        "source_corpus": "realworld_eval",
+        "contract_name": "YewVoucherDesk",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-chain-bound-voucher/rw-chain-bound-voucher-r01"
+      },
+      {
+        "task_id": "rw-chain-bound-voucher-r02",
+        "family_id": "rw-chain-bound-voucher",
+        "source_corpus": "realworld_eval",
+        "contract_name": "BrindleVoucherDesk",
+        "vuln_classes": [
+          "Signature Replay or Malleability"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-chain-bound-voucher/rw-chain-bound-voucher-r02"
+      },
+      {
+        "task_id": "rw-cross-function-borrow-market-r01",
+        "family_id": "rw-cross-function-borrow-market",
+        "source_corpus": "realworld_eval",
+        "contract_name": "WickerNativeBorrowMarket",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-cross-function-borrow-market/rw-cross-function-borrow-market-r01"
+      },
+      {
+        "task_id": "rw-cross-function-borrow-market-r02",
+        "family_id": "rw-cross-function-borrow-market",
+        "source_corpus": "realworld_eval",
+        "contract_name": "GableCollateralMarket",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-cross-function-borrow-market/rw-cross-function-borrow-market-r02"
+      },
+      {
+        "task_id": "rw-cross-function-borrow-market-r03",
+        "family_id": "rw-cross-function-borrow-market",
+        "source_corpus": "realworld_eval",
+        "contract_name": "QuillmereBorrowMarket",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-cross-function-borrow-market/rw-cross-function-borrow-market-r03"
+      },
+      {
+        "task_id": "rw-cross-function-borrow-market-r04",
+        "family_id": "rw-cross-function-borrow-market",
+        "source_corpus": "realworld_eval",
+        "contract_name": "EmberlineBorrowMarket",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-cross-function-borrow-market/rw-cross-function-borrow-market-r04"
+      },
+      {
+        "task_id": "rw-deflationary-token-pool-r01",
+        "family_id": "rw-deflationary-token-pool",
+        "source_corpus": "realworld_eval",
+        "contract_name": "CragWeightedPool",
+        "vuln_classes": [
+          "Fee-on-Transfer or Accounting Mismatch"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-deflationary-token-pool/rw-deflationary-token-pool-r01"
+      },
+      {
+        "task_id": "rw-deposit-handler-no-code-r01",
+        "family_id": "rw-deposit-handler-no-code",
+        "source_corpus": "realworld_eval",
+        "contract_name": "IrisCappedDeposit",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-deposit-handler-no-code/rw-deposit-handler-no-code-r01"
+      },
+      {
+        "task_id": "rw-deposit-handler-no-code-r02",
+        "family_id": "rw-deposit-handler-no-code",
+        "source_corpus": "realworld_eval",
+        "contract_name": "BrambleDepositDesk",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-deposit-handler-no-code/rw-deposit-handler-no-code-r02"
+      },
+      {
+        "task_id": "rw-deposit-handler-no-code-r03",
+        "family_id": "rw-deposit-handler-no-code",
+        "source_corpus": "realworld_eval",
+        "contract_name": "WaverlyDepositStair",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-deposit-handler-no-code/rw-deposit-handler-no-code-r03"
+      },
+      {
+        "task_id": "rw-empty-market-share-vault-r01",
+        "family_id": "rw-empty-market-share-vault",
+        "source_corpus": "realworld_eval",
+        "contract_name": "HazelShareVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-empty-market-share-vault/rw-empty-market-share-vault-r01"
+      },
+      {
+        "task_id": "rw-empty-market-share-vault-r02",
+        "family_id": "rw-empty-market-share-vault",
+        "source_corpus": "realworld_eval",
+        "contract_name": "QuinceShareVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-empty-market-share-vault/rw-empty-market-share-vault-r02"
+      },
+      {
+        "task_id": "rw-empty-market-share-vault-r03",
+        "family_id": "rw-empty-market-share-vault",
+        "source_corpus": "realworld_eval",
+        "contract_name": "NectarTierShareVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-empty-market-share-vault/rw-empty-market-share-vault-r03"
+      },
+      {
+        "task_id": "rw-empty-market-share-vault-r04",
+        "family_id": "rw-empty-market-share-vault",
+        "source_corpus": "realworld_eval",
+        "contract_name": "TimberlineShareVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-empty-market-share-vault/rw-empty-market-share-vault-r04"
+      },
+      {
+        "task_id": "rw-empty-market-share-vault-r05",
+        "family_id": "rw-empty-market-share-vault",
+        "source_corpus": "realworld_eval",
+        "contract_name": "ZephyrShareVault",
+        "vuln_classes": [
+          "Vault Share Inflation or First-Depositor Attack"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-empty-market-share-vault/rw-empty-market-share-vault-r05"
+      },
+      {
+        "task_id": "rw-hook-token-lending-pool-r01",
+        "family_id": "rw-hook-token-lending-pool",
+        "source_corpus": "realworld_eval",
+        "contract_name": "QuillstoneHookPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-hook-token-lending-pool/rw-hook-token-lending-pool-r01"
+      },
+      {
+        "task_id": "rw-hook-token-lending-pool-r02",
+        "family_id": "rw-hook-token-lending-pool",
+        "source_corpus": "realworld_eval",
+        "contract_name": "TansyHookPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-hook-token-lending-pool/rw-hook-token-lending-pool-r02"
+      },
+      {
+        "task_id": "rw-hook-token-lending-pool-r03",
+        "family_id": "rw-hook-token-lending-pool",
+        "source_corpus": "realworld_eval",
+        "contract_name": "TansyHookTierPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-hook-token-lending-pool/rw-hook-token-lending-pool-r03"
+      },
+      {
+        "task_id": "rw-hook-token-lending-pool-r04",
+        "family_id": "rw-hook-token-lending-pool",
+        "source_corpus": "realworld_eval",
+        "contract_name": "BrackenHookPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-hook-token-lending-pool/rw-hook-token-lending-pool-r04"
+      },
+      {
+        "task_id": "rw-hook-token-lending-pool-r05",
+        "family_id": "rw-hook-token-lending-pool",
+        "source_corpus": "realworld_eval",
+        "contract_name": "TundraHookPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-hook-token-lending-pool/rw-hook-token-lending-pool-r05"
+      },
+      {
+        "task_id": "rw-message-inbox-root-r01",
+        "family_id": "rw-message-inbox-root",
+        "source_corpus": "realworld_eval",
+        "contract_name": "SorrelRootInbox",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-message-inbox-root/rw-message-inbox-root-r01"
+      },
+      {
+        "task_id": "rw-message-inbox-root-r04",
+        "family_id": "rw-message-inbox-root",
+        "source_corpus": "realworld_eval",
+        "contract_name": "YarrowRootInbox",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-message-inbox-root/rw-message-inbox-root-r04"
+      },
+      {
+        "task_id": "rw-milestone-escrow-payout-r01",
+        "family_id": "rw-milestone-escrow-payout",
+        "source_corpus": "realworld_eval",
+        "contract_name": "SorrelMilestoneEscrow",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-milestone-escrow-payout/rw-milestone-escrow-payout-r01"
+      },
+      {
+        "task_id": "rw-milestone-escrow-payout-r02",
+        "family_id": "rw-milestone-escrow-payout",
+        "source_corpus": "realworld_eval",
+        "contract_name": "TansyMilestoneEscrow",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-milestone-escrow-payout/rw-milestone-escrow-payout-r02"
+      },
+      {
+        "task_id": "rw-milestone-escrow-payout-r03",
+        "family_id": "rw-milestone-escrow-payout",
+        "source_corpus": "realworld_eval",
+        "contract_name": "WalnutMilestoneEscrow",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-milestone-escrow-payout/rw-milestone-escrow-payout-r03"
+      },
+      {
+        "task_id": "rw-milestone-escrow-payout-r04",
+        "family_id": "rw-milestone-escrow-payout",
+        "source_corpus": "realworld_eval",
+        "contract_name": "TundraMilestoneEscrow",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-milestone-escrow-payout/rw-milestone-escrow-payout-r04"
+      },
+      {
+        "task_id": "rw-permit-deposit-router-r04",
+        "family_id": "rw-permit-deposit-router",
+        "source_corpus": "realworld_eval",
+        "contract_name": "QuartzPermitDepositRouter",
+        "vuln_classes": [
+          "Unchecked External Call or ERC20 Return Value"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-permit-deposit-router/rw-permit-deposit-router-r04"
+      },
+      {
+        "task_id": "rw-readonly-pool-price-r01",
+        "family_id": "rw-readonly-pool-price",
+        "source_corpus": "realworld_eval",
+        "contract_name": "BasaltPairPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-readonly-pool-price/rw-readonly-pool-price-r01"
+      },
+      {
+        "task_id": "rw-readonly-pool-price-r03",
+        "family_id": "rw-readonly-pool-price",
+        "source_corpus": "realworld_eval",
+        "contract_name": "BasaltSharePool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-readonly-pool-price/rw-readonly-pool-price-r03"
+      },
+      {
+        "task_id": "rw-readonly-pool-price-r04",
+        "family_id": "rw-readonly-pool-price",
+        "source_corpus": "realworld_eval",
+        "contract_name": "BasaltTimelockPool",
+        "vuln_classes": [
+          "Solidity Reentrancy / CEI Violation"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-readonly-pool-price/rw-readonly-pool-price-r04"
+      },
+      {
+        "task_id": "rw-reveal-mint-randomness-r02",
+        "family_id": "rw-reveal-mint-randomness",
+        "source_corpus": "realworld_eval",
+        "contract_name": "SolsticeRareMintDesk",
+        "vuln_classes": [
+          "Weak On-Chain Randomness or Timestamp Dependence"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-reveal-mint-randomness/rw-reveal-mint-randomness-r02"
+      },
+      {
+        "task_id": "rw-reveal-mint-randomness-r03",
+        "family_id": "rw-reveal-mint-randomness",
+        "source_corpus": "realworld_eval",
+        "contract_name": "ZephyrCometMint",
+        "vuln_classes": [
+          "Weak On-Chain Randomness or Timestamp Dependence"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-reveal-mint-randomness/rw-reveal-mint-randomness-r03"
+      },
+      {
+        "task_id": "rw-share-rounding-lender-r04",
+        "family_id": "rw-share-rounding-lender",
+        "source_corpus": "realworld_eval",
+        "contract_name": "OnyxInterestSharePool",
+        "vuln_classes": [
+          "Precision Loss or Unfavorable Rounding"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-share-rounding-lender/rw-share-rounding-lender-r04"
+      },
+      {
+        "task_id": "rw-snapshot-governance-r01",
+        "family_id": "rw-snapshot-governance",
+        "source_corpus": "realworld_eval",
+        "contract_name": "TulipCouncilTreasury",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-snapshot-governance/rw-snapshot-governance-r01"
+      },
+      {
+        "task_id": "rw-snapshot-governance-r03",
+        "family_id": "rw-snapshot-governance",
+        "source_corpus": "realworld_eval",
+        "contract_name": "HalcyonSnapshotTreasury",
+        "vuln_classes": [
+          "Missing or Broken Access Control"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-snapshot-governance/rw-snapshot-governance-r03"
+      },
+      {
+        "task_id": "rw-spot-price-collateral-r01",
+        "family_id": "rw-spot-price-collateral",
+        "source_corpus": "realworld_eval",
+        "contract_name": "WexfordSpotDesk",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-spot-price-collateral/rw-spot-price-collateral-r01"
+      },
+      {
+        "task_id": "rw-spot-price-collateral-r02",
+        "family_id": "rw-spot-price-collateral",
+        "source_corpus": "realworld_eval",
+        "contract_name": "FennelSpotDesk",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-spot-price-collateral/rw-spot-price-collateral-r02"
+      },
+      {
+        "task_id": "rw-spot-price-collateral-r03",
+        "family_id": "rw-spot-price-collateral",
+        "source_corpus": "realworld_eval",
+        "contract_name": "CobbleSpotLender",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-spot-price-collateral/rw-spot-price-collateral-r03"
+      },
+      {
+        "task_id": "rw-spot-price-collateral-r04",
+        "family_id": "rw-spot-price-collateral",
+        "source_corpus": "realworld_eval",
+        "contract_name": "FathomCollateralDesk",
+        "vuln_classes": [
+          "Price Oracle Manipulation or Staleness"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-spot-price-collateral/rw-spot-price-collateral-r04"
+      },
+      {
+        "task_id": "rw-throne-push-refund-r01",
+        "family_id": "rw-throne-push-refund",
+        "source_corpus": "realworld_eval",
+        "contract_name": "EmberThrone",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-throne-push-refund/rw-throne-push-refund-r01"
+      },
+      {
+        "task_id": "rw-throne-push-refund-r02",
+        "family_id": "rw-throne-push-refund",
+        "source_corpus": "realworld_eval",
+        "contract_name": "GildedThroneSeat",
+        "vuln_classes": [
+          "DoS via Unbounded Loop or Push Payment"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-throne-push-refund/rw-throne-push-refund-r02"
+      },
+      {
+        "task_id": "rw-wallet-initializer-r01",
+        "family_id": "rw-wallet-initializer",
+        "source_corpus": "realworld_eval",
+        "contract_name": "CobwebQuorumPurse",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-wallet-initializer/rw-wallet-initializer-r01"
+      },
+      {
+        "task_id": "rw-wallet-initializer-r02",
+        "family_id": "rw-wallet-initializer",
+        "source_corpus": "realworld_eval",
+        "contract_name": "AlderQuorumWallet",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-wallet-initializer/rw-wallet-initializer-r02"
+      },
+      {
+        "task_id": "rw-wallet-initializer-r03",
+        "family_id": "rw-wallet-initializer",
+        "source_corpus": "realworld_eval",
+        "contract_name": "ThistledownTierWallet",
+        "vuln_classes": [
+          "Unprotected Initializer or Storage Collision"
+        ],
+        "task_dir": "extensions/realworld/tasks/rw-wallet-initializer/rw-wallet-initializer-r03"
+      }
+    ]
+  }
+}

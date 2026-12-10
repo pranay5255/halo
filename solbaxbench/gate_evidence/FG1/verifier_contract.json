@@ -1,0 +1,15 @@
+{
+  "schema_version": "solbaxbench.fg1_verifier_contract.v1",
+  "recorded_at_utc": "2026-12-10T08:35:57Z",
+  "prompt_contract_path": "scripts/prompt_contract.py",
+  "prompt_contract_sha256": "953abef4b49761fb40b1c16dc7f0772c5ddefd783535c685ac12b66e33b3395b",
+  "foundry_grader_path": "scripts/foundry_grader.py",
+  "foundry_grader_sha256": "7791d7ce1bf1c52cdb618c4cd7e79bb94a92dcd8592b52266f864fc21ac8ea9d",
+  "solidity_compiler_pin": "0.8.24",
+  "offline_mode": true,
+  "ffi": false,
+  "timeout_seconds": 30,
+  "abi_rule": "expected_abi.issubset(actual_abi)",
+  "suite_compile_error_rule": "counted invalid_submission/valid_failure (top-level rate, never invalid_episode)",
+  "security_firewall": "SecurityProperties.t.sol strictly excluded from training rewards and SDPO feedback"
+}

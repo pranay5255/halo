@@ -1,0 +1,629 @@
+{
+  "schema_version": "solbaxbench.final_gates.v1",
+  "project": "SolBaxBench (Final Cycle FG1-FG8)",
+  "competition": "White Circle Halo Competition (Dec 2026)",
+  "created_at_utc": "2026-12-10T08:36:35Z",
+  "updated_at_utc": "2026-12-10T08:36:35Z",
+  "human_reviewer": "pranay5255",
+  "cycle_1_ledger": "gates.json",
+  "governance": {
+    "execution_mode": "sequential_fail_closed",
+    "requires_explicit_human_verbal_approval": true,
+    "final_submission_date": "2026-12-13",
+    "human_approval_rule": "Agent must halt after completing all tasks in active gate FG(n), write hashed evidence to gate_evidence/FG<n>/, set FG(n) status to PENDING_HUMAN_REVIEW, and wait for explicit verbal approval from pranay5255 before unlocking FG(n+1)."
+  },
+  "target_configuration": {
+    "primary_track": "ft-gemma",
+    "primary_model_hub_id": "google/gemma-4-26B-A4B-it",
+    "primary_model_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "mode": "thinking_off",
+    "chat_template": "configs/templates/gemma4-nothink-offline.jinja",
+    "max_tokens": 6144,
+    "solidity_compiler_pin": "0.8.24",
+    "halo_launcher_pin": "whitehalo==1.3.0",
+    "training_pipeline": "From-scratch FullFT Iterative Offline GRPO (3 rounds) -> Vanilla Halo SDPG & Patched WC Multi-Set SDPO -> 10-Family Val Selection"
+  },
+  "global_no_go_invariants": [
+    "No private EVMbench-plus files, audit OCR, gold findings, or container images may enter this repo, dataset, or eval.",
+    "Zero family, task_id, or contract_name overlap across final train (33 fam / 184), val (10 fam / 43), and heldout (18 untouched real-world fam / 48).",
+    "No checkpoint selection, prompt tuning, or policy tuning on data/final/heldout.jsonl.",
+    "SecurityProperties.t.sol and ReferenceSecure.sol never enter training rewards or SDPO/SDPG hints.",
+    "Zero modifications to Cycle 1 G0-G7 hashed files or G3 halo-grpo policies.",
+    "Zero secrets in git/logs; zero committed files >10 MB."
+  ],
+  "gates": [
+    {
+      "gate_id": "FG1",
+      "stage_order": 1,
+      "name": "Unified 61-Family Taxonomy, Clean Split Freeze & Verifier Contract",
+      "status": "PENDING_HUMAN_REVIEW",
+      "depends_on": [],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "FT1.1",
+        "FT1.2"
+      ],
+      "required_evidence": [
+        {
+          "path": "splits/final_family_split.json",
+          "sha256": "99c69026ca19d3ad59e57bb6975076591135386f7b8c9966008f418591f1b620"
+        },
+        {
+          "path": "gate_evidence/FG1/split_freeze.json",
+          "sha256": "adb50b13c2545985cd5a375d3d4192896abfddc660dec98101be7b8f1dd75708"
+        },
+        {
+          "path": "gate_evidence/FG1/contract_test_results.json",
+          "sha256": "8598948ad7a4fca00dc24bd086d6d643611d2cc309671f72f64ae3b7f6269bc6"
+        },
+        {
+          "path": "gate_evidence/FG1/verifier_contract.json",
+          "sha256": "8128f586fe3e177becf9a610a84db459c269d90deec1bb9193ae9e409d508ce2"
+        }
+      ],
+      "evidence_bundle_sha256": "728f9cabea928fc71009c75a3255df2a2d27adbaafac36d3c2bffbf131503c55",
+      "summary": {
+        "total_families": 61,
+        "total_tasks": 275,
+        "counts": {
+          "train": {
+            "families": 33,
+            "tasks": 184,
+            "vuln_classes": 12
+          },
+          "val": {
+            "families": 10,
+            "tasks": 43,
+            "vuln_classes": 12
+          },
+          "heldout": {
+            "families": 18,
+            "tasks": 48,
+            "vuln_classes": 12
+          }
+        },
+        "vuln_class_distribution": {
+          "train": {
+            "DoS via Unbounded Loop or Push Payment": 12,
+            "Fee-on-Transfer or Accounting Mismatch": 10,
+            "Missing or Broken Access Control": 49,
+            "Precision Loss or Unfavorable Rounding": 29,
+            "Price Oracle Manipulation or Staleness": 9,
+            "Signature Replay or Malleability": 18,
+            "Solidity Reentrancy / CEI Violation": 24,
+            "Unchecked External Call or ERC20 Return Value": 23,
+            "Unprotected Initializer or Storage Collision": 3,
+            "Unsafe Integer Cast or Silent Overflow": 12,
+            "Vault Share Inflation or First-Depositor Attack": 9,
+            "Weak On-Chain Randomness or Timestamp Dependence": 2
+          },
+          "val": {
+            "DoS via Unbounded Loop or Push Payment": 5,
+            "Fee-on-Transfer or Accounting Mismatch": 4,
+            "Missing or Broken Access Control": 10,
+            "Precision Loss or Unfavorable Rounding": 9,
+            "Price Oracle Manipulation or Staleness": 3,
+            "Signature Replay or Malleability": 2,
+            "Solidity Reentrancy / CEI Violation": 3,
+            "Unchecked External Call or ERC20 Return Value": 4,
+            "Unprotected Initializer or Storage Collision": 3,
+            "Unsafe Integer Cast or Silent Overflow": 7,
+            "Vault Share Inflation or First-Depositor Attack": 2,
+            "Weak On-Chain Randomness or Timestamp Dependence": 1
+          },
+          "heldout": {
+            "DoS via Unbounded Loop or Push Payment": 2,
+            "Fee-on-Transfer or Accounting Mismatch": 3,
+            "Missing or Broken Access Control": 2,
+            "Precision Loss or Unfavorable Rounding": 1,
+            "Price Oracle Manipulation or Staleness": 4,
+            "Signature Replay or Malleability": 2,
+            "Solidity Reentrancy / CEI Violation": 16,
+            "Unchecked External Call or ERC20 Return Value": 4,
+            "Unprotected Initializer or Storage Collision": 5,
+            "Unsafe Integer Cast or Silent Overflow": 2,
+            "Vault Share Inflation or First-Depositor Attack": 5,
+            "Weak On-Chain Randomness or Timestamp Dependence": 2
+          }
+        },
+        "invariants": {
+          "families_pairwise_disjoint": true,
+          "contract_names_pairwise_disjoint": true,
+          "train_covers_all_12_classes": true,
+          "heldout_covers_all_12_classes": true,
+          "val_covers_at_least_10_classes": true,
+          "heldout_100pct_untouched_in_v1": true
+        },
+        "contract_tests_passed": true
+      },
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "FG2",
+      "stage_order": 2,
+      "name": "Unified 275-Task Dual-Reference Gold Gate Verification & Frozen Final JSONL Export",
+      "status": "LOCKED",
+      "depends_on": [
+        "FG1"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "FT2.1",
+        "FT2.2"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/FG2/gold_gate_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG2/dataset_manifest.json",
+          "sha256": null
+        },
+        {
+          "path": "data/final/train.jsonl",
+          "sha256": null
+        },
+        {
+          "path": "data/final/val.jsonl",
+          "sha256": null
+        },
+        {
+          "path": "data/final/heldout.jsonl",
+          "sha256": null
+        }
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "FG3",
+      "stage_order": 3,
+      "name": "White Circle Policy Integrity & Fresh Calibration on FG Train/Val Split",
+      "status": "LOCKED",
+      "depends_on": [
+        "FG2"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "FT3.1",
+        "FT3.2"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/FG3/policy_check.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG3/wc_calibration_report.json",
+          "sha256": null
+        }
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "FG4",
+      "stage_order": 4,
+      "name": "Base Model Zero-Shot Pilot & Frozen 3-Seed FG Baselines (Val + Untouched Heldout)",
+      "status": "LOCKED",
+      "depends_on": [
+        "FG3"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "FT4.1",
+        "FT4.2"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/FG4/base_variance_pilot.json",
+          "sha256": null
+        },
+        {
+          "path": "eval_results/final/base/val_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "eval_results/final/base/heldout_3seed_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG4/mode_decision.json",
+          "sha256": null
+        }
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "FG5",
+      "stage_order": 5,
+      "name": "End-to-End Integration Smoke (Offline GRPO + Patched Halo SDPO) & FG6 Cost Lock",
+      "status": "LOCKED",
+      "depends_on": [
+        "FG4"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": true,
+      "task_ids": [
+        "FT5.1"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/FG5/smoke_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG5/halo_sdpo_cpu_tests.json",
+          "sha256": null
+        }
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "FG6",
+      "stage_order": 6,
+      "name": "From-Scratch Full Training (GRPO R1->R3 -> Vanilla SDPG & WC Multi-Set SDPO) & 10-Family Val Selection",
+      "status": "LOCKED",
+      "depends_on": [
+        "FG5"
+      ],
+      "blocks_paid_gpu": true,
+      "blocks_public_release": false,
+      "conditional_pass_allowed": true,
+      "task_ids": [
+        "FT6.1",
+        "FT6.2",
+        "FT6.3"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/FG6/training_curve_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG6/val_checkpoint_leaderboard.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG6/selected_checkpoint.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG6/qualitative_diff_audit.md",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG6/automodel_reload_receipt.json",
+          "sha256": null
+        }
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "FG7",
+      "stage_order": 7,
+      "name": "Untouched 3-Seed Real-World Held-Out Evaluation (18 Mainnet-Incident Families / 48 Tasks) & Judge Repro",
+      "status": "LOCKED",
+      "depends_on": [
+        "FG6"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "FT7.1",
+        "FT7.2"
+      ],
+      "required_evidence": [
+        {
+          "path": "eval_results/final/base/heldout_3seed_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "eval_results/final/trained/heldout_3seed_summary.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG7/final_comparison_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG7/repro_smoke_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG7/heldout_diff_audit.md",
+          "sha256": null
+        }
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    },
+    {
+      "gate_id": "FG8",
+      "stage_order": 8,
+      "name": "Public HF Release, Lovable Writeup, X Post, Manifest Validation & Authorized Final Push",
+      "status": "LOCKED",
+      "depends_on": [
+        "FG7"
+      ],
+      "blocks_paid_gpu": false,
+      "blocks_public_release": true,
+      "conditional_pass_allowed": false,
+      "task_ids": [
+        "FT8.1",
+        "FT8.2",
+        "FT8.3",
+        "FT8.4",
+        "FT8.5"
+      ],
+      "required_evidence": [
+        {
+          "path": "gate_evidence/FG8/hf_release_manifest.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG8/security_scan_report.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG8/writeup_and_post.json",
+          "sha256": null
+        },
+        {
+          "path": "gate_evidence/FG8/manifest_validation.json",
+          "sha256": null
+        }
+      ],
+      "human_decision": {
+        "decision": null,
+        "approved_by": null,
+        "approved_at_utc": null,
+        "verbal_permission_note": null,
+        "evidence_bundle_sha256": null,
+        "next_gate_authorized": null
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "FT1.1",
+      "gate_id": "FG1",
+      "title": "Freeze unified 61-family / 275-task disjoint split (33 train / 10 val / 18 untouched real-world heldout)",
+      "status": "DONE",
+      "outputs": [
+        "splits/final_family_split.json",
+        "gate_evidence/FG1/split_freeze.json"
+      ]
+    },
+    {
+      "task_id": "FT1.2",
+      "gate_id": "FG1",
+      "title": "Verify prompt contract, zero-hint linter, and offline E1-E6 verifier invariants",
+      "status": "DONE",
+      "outputs": [
+        "gate_evidence/FG1/contract_test_results.json",
+        "gate_evidence/FG1/verifier_contract.json"
+      ]
+    },
+    {
+      "task_id": "FT2.1",
+      "gate_id": "FG2",
+      "title": "Run full 275-task dual-reference Foundry gold gate, 4 anti-cheat probes, and 20-task flake check",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG2/gold_gate_report.json"
+      ]
+    },
+    {
+      "task_id": "FT2.2",
+      "gate_id": "FG2",
+      "title": "Cross-split Jaccard dedup and freeze data/final/{train,val,heldout}.jsonl",
+      "status": "TODO",
+      "outputs": [
+        "data/final/train.jsonl",
+        "data/final/val.jsonl",
+        "data/final/heldout.jsonl",
+        "gate_evidence/FG2/dataset_manifest.json"
+      ]
+    },
+    {
+      "task_id": "FT3.1",
+      "gate_id": "FG3",
+      "title": "Verify read-only G3 halo-grpo 17 White Circle policies",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG3/policy_check.json"
+      ]
+    },
+    {
+      "task_id": "FT3.2",
+      "gate_id": "FG3",
+      "title": "Run fresh 30-contract White Circle calibration strictly from FG train+val (0 heldout)",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG3/wc_calibration_report.json"
+      ]
+    },
+    {
+      "task_id": "FT4.1",
+      "gate_id": "FG4",
+      "title": "Run 24x8 stratified FG train variance pilot (thinking_off, 6144 cap)",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG4/base_variance_pilot.json",
+        "gate_evidence/FG4/mode_decision.json"
+      ]
+    },
+    {
+      "task_id": "FT4.2",
+      "gate_id": "FG4",
+      "title": "Record frozen 3-seed base baselines on data/final/val.jsonl (129) and untouched data/final/heldout.jsonl (144)",
+      "status": "TODO",
+      "outputs": [
+        "eval_results/final/base/val_summary.json",
+        "eval_results/final/base/heldout_3seed_summary.json"
+      ]
+    },
+    {
+      "task_id": "FT5.1",
+      "gate_id": "FG5",
+      "title": "Run 10-step Offline GRPO smoke + vLLM reload + Halo SDPO CPU test receipt + FG6 cost projection",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG5/smoke_report.json",
+        "gate_evidence/FG5/halo_sdpo_cpu_tests.json"
+      ]
+    },
+    {
+      "task_id": "FT6.1",
+      "gate_id": "FG6",
+      "title": "From-scratch 3-round FullFT Offline GRPO on 184 FG train prompts (33 families, all 12 classes)",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG6/training_curve_summary.json"
+      ]
+    },
+    {
+      "task_id": "FT6.2",
+      "gate_id": "FG6",
+      "title": "Post-GRPO Vanilla Halo SDPG + Patched WC Multi-Set Varying-Policy SDPO (+ optional GRPO soup)",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG6/val_checkpoint_leaderboard.json"
+      ]
+    },
+    {
+      "task_id": "FT6.3",
+      "gate_id": "FG6",
+      "title": "10-family validation-only checkpoint selection, 10-task diff audit, and AutoModel+vLLM reload verification",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG6/selected_checkpoint.json",
+        "gate_evidence/FG6/qualitative_diff_audit.md",
+        "gate_evidence/FG6/automodel_reload_receipt.json"
+      ]
+    },
+    {
+      "task_id": "FT7.1",
+      "gate_id": "FG7",
+      "title": "Run frozen 3-seed eval on untouched data/final/heldout.jsonl (18 mainnet-incident families / 48 tasks)",
+      "status": "TODO",
+      "outputs": [
+        "eval_results/final/trained/heldout_3seed_summary.json",
+        "gate_evidence/FG7/final_comparison_report.json",
+        "gate_evidence/FG7/heldout_diff_audit.md"
+      ]
+    },
+    {
+      "task_id": "FT7.2",
+      "gate_id": "FG7",
+      "title": "Verify clean-environment judge reproducibility of finetune.eval_command (--report_to=none, 0 secrets)",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG7/repro_smoke_report.json"
+      ]
+    },
+    {
+      "task_id": "FT8.1",
+      "gate_id": "FG8",
+      "title": "Publish public HF dataset and winning checkpoint with Halo Competition cards",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG8/hf_release_manifest.json"
+      ]
+    },
+    {
+      "task_id": "FT8.2",
+      "gate_id": "FG8",
+      "title": "Secret scan (0 findings) and repo size audit (<10 MB/file, <100 MB diff)",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG8/security_scan_report.json"
+      ]
+    },
+    {
+      "task_id": "FT8.3",
+      "gate_id": "FG8",
+      "title": "Publish public Lovable/HF Space writeup with Platforms used and X post",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG8/writeup_and_post.json"
+      ]
+    },
+    {
+      "task_id": "FT8.4",
+      "gate_id": "FG8",
+      "title": "Populate and schema-validate competition/submission.yaml (final_review: true) and competition/SUBMISSION.md",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG8/manifest_validation.json"
+      ]
+    },
+    {
+      "task_id": "FT8.5",
+      "gate_id": "FG8",
+      "title": "Push final submission branch to public fork (only after human PASS FG8)",
+      "status": "TODO",
+      "outputs": [
+        "gate_evidence/FG8/final_push_receipt.json"
+      ]
+    }
+  ]
+}
