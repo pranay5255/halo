@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T16:43:26Z",
+  "updated_at_utc": "2026-12-10T18:26:42Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -722,11 +722,11 @@
         },
         {
           "path": "gate_evidence/FG8/writeup_and_post.json",
-          "sha256": "95ddad6598c743c48ef0a4dd1447dc55cb1f8b34f2bd5186a0fe10f4b2f6411a"
+          "sha256": "1c0d2c1b41d620d68fce2f2de7da97937bf21870271e2b77e57ae029576ebcff"
         },
         {
           "path": "gate_evidence/FG8/manifest_validation.json",
-          "sha256": "97a2a6db667861085870a58dc93d547285273d59a9ec3e0f349d26223b6e9884"
+          "sha256": "1db588d1bf219d390999dafb9906da0371fa763f0f2339438e32e6950fcec9a0"
         }
       ],
       "human_decision": {
@@ -737,7 +737,7 @@
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
       },
-      "evidence_bundle_sha256": "e33e67d2a984706373f0d4e71cd863ddfef7b9690728af132a5db88d6e82cae8",
+      "evidence_bundle_sha256": "312a62ea4ab6e6267df92c1fd69bcb6bf4c54e76c27eeb4112d68253594362af",
       "summary": {
         "generated_at_utc": "2026-12-10T16:43:26Z",
         "hf_all_public": true,
