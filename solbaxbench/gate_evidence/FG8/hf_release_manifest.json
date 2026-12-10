@@ -1,36 +1,34 @@
 {
   "schema_version": "solbaxbench.fg8_hf_release.v1",
-  "generated_at_utc": "2026-12-10T19:37:00Z",
+  "generated_at_utc": "2026-12-10T19:47:28Z",
   "all_public": true,
   "anchored_automodel_reload_ok": true,
   "anchored_repro_bit_identical": true,
   "dataset": {
-    "schema_version": "solbaxbench.fg8_hf_dataset.v1",
-    "published_at_utc": "2026-12-10T16:40:01Z",
-    "repo_id": "pranay5255/solbaxbench-final",
-    "url": "https://huggingface.co/datasets/pranay5255/solbaxbench-final",
+    "schema_version": "solbaxbench.fg8_hf_dataset.v2",
+    "published_at_utc": "2026-12-10T19:46:03Z",
+    "repo_id": "pranay5255/SolBaxBench",
+    "url": "https://huggingface.co/datasets/pranay5255/SolBaxBench",
+    "legacy_mirror_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-final",
     "private": false,
-    "sha": "d88bc18e6f1b324d28d5fe13c3b8f6471d6a67b3",
-    "commit_oid": "04011e7d99c1ff54c71da14e6a842577ac226ac2",
+    "sha": "e4c48f1176914ace9f36c4fb9d92e8bcf2d4eff7",
+    "commit_oid": "e4c48f1176914ace9f36c4fb9d92e8bcf2d4eff7",
+    "families_total": 61,
     "tasks_uploaded": 275,
-    "total_bytes": 46663971,
-    "total_mb": 44.5,
-    "elapsed_seconds": 20.6,
-    "trajectories_archive": {
-      "uploaded_at_utc": "2026-12-10T19:37:00Z",
-      "path_in_repo": "trajectories.tar.gz",
-      "url": "https://huggingface.co/datasets/pranay5255/solbaxbench-final/resolve/main/trajectories.tar.gz",
-      "commit_oid": "f876e8b8bca1f8ac48d41071eb5a9feb74fde62f",
-      "sha256": "0d0a48603ace9b1fb8432a9b173b4bcc5a519d44d2bed59939cb89196be55f34",
-      "bytes": 21028213,
-      "mb": 20.05,
-      "harnesses": 5,
-      "sessions": 38,
-      "jsonl_files": 42,
-      "jsonl_lines": 14968,
-      "trufflehog_version": "3.100.1",
-      "trufflehog_verified_secrets": 0
-    }
+    "splits": {
+      "train": 184,
+      "validation": 43,
+      "test_realworld_heldout": 48
+    },
+    "configs": [
+      "eval_suite",
+      "prompts",
+      "grpo",
+      "sdpo"
+    ],
+    "total_bytes": 56614288,
+    "total_mb": 53.99,
+    "elapsed_seconds": 24.9
   },
   "models": [
     {
@@ -78,5 +76,26 @@
       "elapsed_seconds": 63.1,
       "est_usd": 0.0252
     }
-  ]
+  ],
+  "trajectories": {
+    "schema_version": "solbaxbench.fg8_hf_trajectories.v1",
+    "published_at_utc": "2026-12-10T19:46:45Z",
+    "repo_id": "pranay5255/solbaxbench-trajectories",
+    "repo_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories",
+    "archive_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories/resolve/main/trajectories.tar.gz",
+    "private": false,
+    "sha": "007f55d4c1cb15001c305600663adecd597566e5",
+    "commit_oid": "007f55d4c1cb15001c305600663adecd597566e5",
+    "tar_sha256": "212b9efee6af8d45bb005759cd40d99fc2ea588c7eb6576bc53611409a5994d4",
+    "tar_bytes": 21164258,
+    "tar_mb": 20.18,
+    "harnesses": 5,
+    "sessions": 38,
+    "jsonl_files": 42,
+    "jsonl_lines": 14986,
+    "trufflehog_version": "3.100.1",
+    "trufflehog_bytes_scanned": 100986524,
+    "trufflehog_verified_secrets": 0,
+    "elapsed_seconds": 8.3
+  }
 }

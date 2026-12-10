@@ -1,12 +1,12 @@
 {
   "schema_version": "solbaxbench.fg8_security_scan.v1",
-  "scanned_at_utc": "2026-12-10T19:37:00Z",
+  "scanned_at_utc": "2026-12-10T19:47:28Z",
   "base_commit": "70cd62be9e925056afac9b8fa005bb72573079f8",
   "base_commit_is_ancestor": true,
-  "tracked_files_total": 6013,
-  "changed_files_vs_base_scanned": 2748,
+  "tracked_files_total": 6016,
+  "changed_files_vs_base_scanned": 2751,
   "local_env_secrets_checked_for_literal_leak": 3,
-  "changed_files_total_mb": 60.48,
+  "changed_files_total_mb": 60.53,
   "diff_under_100mb": true,
   "max_tracked_file": {
     "path": "solbaxbench/eval_results/g6_val/round_1_val_samples.jsonl",

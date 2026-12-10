@@ -57,7 +57,7 @@ finetune:
   checkpoint: "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored"
   recipe: "solbaxbench/configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml"
   command: "PYTHONPATH=. python -m scripts.run_fg6_grpo --rounds 1,2,3 && PYTHONPATH=. python -m scripts.run_fg6_distill_and_select"
-  dataset: "https://huggingface.co/datasets/pranay5255/solbaxbench-final"
+  dataset: "https://huggingface.co/datasets/pranay5255/SolBaxBench"
   dataset_code: "solbaxbench/scripts/build_final_split.py"
   generated_with:
     - "OpenAI: gpt-5.4"
@@ -67,7 +67,7 @@ finetune:
     - "Mistral: mistral-large-4-0"
     - "Mistral: deepseek-v4-1-flash-1017"
   eval_command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none"
-  eval_data: "https://huggingface.co/datasets/pranay5255/solbaxbench-final"
+  eval_data: "https://huggingface.co/datasets/pranay5255/SolBaxBench"
   post: ""
 
 # 6. Best-use tracks
@@ -79,7 +79,7 @@ partner:
 # 7. Which submission is judged, and the rest
 final_review: false
 trajectories:
-  - "https://huggingface.co/datasets/pranay5255/solbaxbench-final/resolve/main/trajectories.tar.gz"
+  - "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories/resolve/main/trajectories.tar.gz"
 builds_on:
   - "https://github.com/whitecircle/halo"
   - "https://huggingface.co/google/gemma-4-26B-A4B-it"

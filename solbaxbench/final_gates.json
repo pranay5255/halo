@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T19:37:00Z",
+  "updated_at_utc": "2026-12-10T19:47:28Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -714,11 +714,11 @@
       "required_evidence": [
         {
           "path": "gate_evidence/FG8/hf_release_manifest.json",
-          "sha256": "6689cf75f3cc91183d1c8fd05fa6a64713db06310bb63e2ea77ac0f1a9f764a9"
+          "sha256": "cc8d823055c7e49cc125f7965d0fed30fcc6f54afde839ff32129d3013e5f352"
         },
         {
           "path": "gate_evidence/FG8/security_scan_report.json",
-          "sha256": "ffc49e250325c756327d9adbf76574708765f778e885e0d95f13fe9e87d95db3"
+          "sha256": "d29cbf461bb9245b4f44ed08c6726d2bf27f8ce3cd3a1238982777e0d6116f68"
         },
         {
           "path": "gate_evidence/FG8/writeup_and_post.json",
@@ -726,7 +726,7 @@
         },
         {
           "path": "gate_evidence/FG8/manifest_validation.json",
-          "sha256": "d1e42a04b59159125f0e8c2c2ea8225ffd99b26700234f5d682c5a45b1d0290e"
+          "sha256": "a66420f87936261bcdfafd15ff61322613dc9001ed0721874a8a9cac2f57ae79"
         }
       ],
       "human_decision": {
@@ -737,11 +737,11 @@
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
       },
-      "evidence_bundle_sha256": "2f843e0791ceb5d613c0b04d3b6fd189218ccf1149907bef9147fe539bae7202",
+      "evidence_bundle_sha256": "615364c3aae079269e278d79bfc6e19000248724b180f7aa9eff620d5f5eafcf",
       "summary": {
-        "generated_at_utc": "2026-12-10T19:37:00Z",
+        "generated_at_utc": "2026-12-10T19:47:28Z",
         "hf_all_public": true,
-        "hf_dataset_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-final",
+        "hf_dataset_url": "https://huggingface.co/datasets/pranay5255/SolBaxBench",
         "hf_model_urls": [
           "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored",
           "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-grpo-r3",
@@ -757,7 +757,8 @@
           "partner.url"
         ],
         "public_push_status": "BLOCKED_AWAITING_URLS_AND_EXPLICIT_PASS_FG8",
-        "hf_trajectories_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-final/resolve/main/trajectories.tar.gz"
+        "hf_trajectories_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories/resolve/main/trajectories.tar.gz",
+        "hf_trajectories_repo_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories"
       }
     }
   ],
