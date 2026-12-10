@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T08:52:43Z",
+  "updated_at_utc": "2026-12-10T09:09:37Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -276,7 +276,7 @@
       "gate_id": "FG3",
       "stage_order": 3,
       "name": "White Circle Policy Integrity & Fresh Calibration on FG Train/Val Split",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "FG2"
       ],
@@ -302,12 +302,12 @@
         }
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T08:54:02Z",
+        "verbal_permission_note": "PASS FG3 \u2014 proceed to FG4",
+        "evidence_bundle_sha256": "21478d2d4f6a62e81de873f46108ee7a3cba9546f7163a51c7779d35928c8847",
+        "next_gate_authorized": "FG4"
       },
       "evidence_bundle_sha256": "21478d2d4f6a62e81de873f46108ee7a3cba9546f7163a51c7779d35928c8847",
       "summary": {
@@ -343,7 +343,7 @@
       "gate_id": "FG4",
       "stage_order": 4,
       "name": "Base Model Zero-Shot Pilot & Frozen 3-Seed FG Baselines (Val + Untouched Heldout)",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "FG3"
       ],
@@ -357,19 +357,19 @@
       "required_evidence": [
         {
           "path": "gate_evidence/FG4/base_variance_pilot.json",
-          "sha256": null
+          "sha256": "7df4b4472e35d3a5c4dfaa89c10fec1261702d9802dbdf15c6f4ce4bc27fbe66"
         },
         {
           "path": "eval_results/final/base/val_summary.json",
-          "sha256": null
+          "sha256": "3d985b839fa0fa452d4581a26130571ffcd8b174c5f6a6daf20e185f8b15a37e"
         },
         {
           "path": "eval_results/final/base/heldout_3seed_summary.json",
-          "sha256": null
+          "sha256": "babfe32256093acb740ce564735ad4c02b79a631e54f154c6375ef88954a8191"
         },
         {
           "path": "gate_evidence/FG4/mode_decision.json",
-          "sha256": null
+          "sha256": "8eeacff200daa281ef407ed5d27d4ed8a1a16101b33851c99372604bf52306df"
         }
       ],
       "human_decision": {
@@ -379,6 +379,68 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "evidence_bundle_sha256": "5c7533d56d35328a8541431c6ef324c53c8b794457ff7b5c4dd4739ca917b881",
+      "summary": {
+        "generated_at_utc": "2026-12-10T09:09:37Z",
+        "locked_mode": "thinking_off",
+        "selected_training_path": "1B_offline_grpo_ti2_plus_post_grpo_distillation",
+        "total_fg4_est_usd": 1.3141,
+        "pilot": {
+          "tasks": 24,
+          "completions": 192,
+          "token_ids_captured_rate": 1.0,
+          "template_parity_rate": 1.0,
+          "truncation_rate": 0.03125,
+          "mean_completion_tokens": 1859.5,
+          "compile_rate": 0.385417,
+          "abi_rate": 0.385417,
+          "func_pass_at_1": 0.208333,
+          "sec_pass_at_1": 0.192708,
+          "sec_given_func": 0.925,
+          "func_pass_at_8": 0.416667,
+          "sec_pass_at_8": 0.375,
+          "mean_ti2_reward": 0.59779,
+          "nonzero_ti2_groups": 15,
+          "ti2_degenerate_group_frac": 0.375,
+          "nonzero_wc_groups": 15,
+          "wc_degenerate_group_frac": 0.375,
+          "ti2_vs_foundry_sec_pearson": 0.717156,
+          "ti2_vs_foundry_sec_spearman": 0.687632,
+          "wc_vs_foundry_sec_given_func_pearson": 0.353562,
+          "func_pass_completions_for_wc_corr": 40
+        },
+        "base_val_3seed": {
+          "tasks": 43,
+          "samples": 129,
+          "compile_rate": 0.302326,
+          "abi_ok_rate": 0.302326,
+          "func_pass@1": 0.20155,
+          "sec_pass@1": 0.186047,
+          "sec_pass_std": 0.061529,
+          "sec_pass_per_seed": {
+            "0": 0.20930232558139536,
+            "1": 0.11627906976744186,
+            "2": 0.23255813953488372
+          },
+          "sec_given_func": 0.911111
+        },
+        "base_heldout_3seed_aggregate_only": {
+          "tasks": 48,
+          "samples": 144,
+          "compile_rate": 0.375,
+          "abi_ok_rate": 0.319444,
+          "func_pass@1": 0.194444,
+          "sec_pass@1": 0.131944,
+          "sec_pass_std": 0.031823,
+          "sec_pass_per_seed": {
+            "0": 0.125,
+            "1": 0.10416666666666667,
+            "2": 0.16666666666666666
+          },
+          "sec_given_func": 0.674074
+        },
+        "fg5_smoke_active_groups": 15
       }
     },
     {
@@ -617,7 +679,7 @@
       "task_id": "FT4.1",
       "gate_id": "FG4",
       "title": "Run 24x8 stratified FG train variance pilot (thinking_off, 6144 cap)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG4/base_variance_pilot.json",
         "gate_evidence/FG4/mode_decision.json"
@@ -627,7 +689,7 @@
       "task_id": "FT4.2",
       "gate_id": "FG4",
       "title": "Record frozen 3-seed base baselines on data/final/val.jsonl (129) and untouched data/final/heldout.jsonl (144)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "eval_results/final/base/val_summary.json",
         "eval_results/final/base/heldout_3seed_summary.json"

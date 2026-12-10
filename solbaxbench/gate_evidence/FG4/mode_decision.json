@@ -1,0 +1,18 @@
+{
+  "schema_version": "solbaxbench.fg4_mode_decision.v1",
+  "decided_at_utc": "2026-12-10T09:07:49Z",
+  "locked_mode": "thinking_off",
+  "chat_template": "configs/templates/gemma4-nothink-offline.jinja",
+  "max_tokens": 6144,
+  "selected_training_path": "1B_offline_grpo_ti2_plus_post_grpo_distillation",
+  "rationale": "TI-2 gated hybrid reward (Functional.t.sol + White Circle halo-grpo, zero SecurityProperties.t.sol) produces non-degenerate within-group variance and positive correlation with Foundry sec_pass on the unified 33-family FG train distribution, with low truncation under thinking_off (6144 cap) and exact token-ID/template parity. Ready for FG5 10-step smoke and FG6 from-scratch GRPO R1->R3 -> SDPG/WC-SDPO.",
+  "pilot_checks": {
+    "ti2_degenerate_group_frac_lt_0_40": true,
+    "positive_ti2_vs_sec_corr": true,
+    "token_ids_captured_100pct": true,
+    "template_parity_ge_95pct": true,
+    "val_base_sec_pass_at_1": 0.186047,
+    "heldout_base_sec_pass_at_1": 0.131944
+  },
+  "total_fg4_est_usd": 1.3141
+}
