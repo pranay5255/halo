@@ -1,0 +1,93 @@
+{
+  "schema_version": "solbaxbench.mg5_mg6_cost_lock.v1",
+  "generated_at_utc": "2026-12-10T23:45:04Z",
+  "gate_id": "MG5",
+  "projection": {
+    "assumptions": {
+      "train_prompts": 184,
+      "generations_per_prompt": 8,
+      "completions_per_grpo_round": 1472,
+      "grpo_steps_per_round": 35,
+      "sdpo_steps": 20,
+      "val_samples": 129,
+      "rollout_container": "4 parallel 1x H200 shards (MG4 measured 2.85 wall-clock GPU-s/completion)",
+      "train_container": "B200:4 for FullFT GRPO (72.3% VRAM) + B200:8 for FullFT SDPO (safe ~55% VRAM vs 99.6% on B200:4)",
+      "usd_per_gpu_second": 0.001736,
+      "usd_basis": "b200_list_price_per_gpu_second",
+      "dense_grpo_lr_finding": "MG5 logged positive/kl_mean spike to 5.55 at lr=2.0e-6 on Dense 30B vs 0.155 on MoE Gemma 4 -> MG6 uses lr=6.0e-7 + grad_accum=8 for Dense GRPO",
+      "reuse": "mg_sdpo_direct_wc_spark and mg_grpo_r1 share Base G=8 rollouts; all post-GRPO arms reuse R2 rollouts ($0 extra rollouts)"
+    },
+    "rates": {
+      "grpo_seconds_per_step": 13.64,
+      "sdpo_seconds_per_step": 24.5,
+      "rollout_seconds_per_completion": 2.847,
+      "eval_seconds_per_sample": 2.847
+    },
+    "rate_sources": {
+      "grpo_seconds_per_step": "measured",
+      "sdpo_seconds_per_step": "measured",
+      "rollout_seconds_per_completion": "measured_mg4_wall_clock",
+      "eval_seconds_per_sample": "measured_mg4_wall_clock"
+    },
+    "arms": {
+      "mg_sdpo_direct_wc_spark": {
+        "description": "Shared Base G=8 rollouts (1,472) + Direct Anchored WC + muse-spark-1.3 critique/peer SDPO (B200:8, skips GRPO)",
+        "rollout_usd": 5.81,
+        "train_usd": 6.18,
+        "val_usd": 0.51,
+        "subtotal_usd": 12.5
+      },
+      "mg_grpo_r1": {
+        "description": "Matched Gemma 4 FullFT GRPO R1 reusing shared Base G=8 rollouts (B200:4, lr=6e-7, kl=0.08, bce=2.0)",
+        "rollout_usd": 0.0,
+        "train_usd": 4.7,
+        "val_usd": 0.51,
+        "subtotal_usd": 5.21
+      },
+      "mg_grpo_r2": {
+        "description": "Round 2 FullFT GRPO warm-started from R1 (fresh R1 G=8 rollouts + B200:4 train + 3-seed val)",
+        "rollout_usd": 5.81,
+        "train_usd": 4.7,
+        "val_usd": 0.51,
+        "subtotal_usd": 11.02
+      },
+      "mg_vanilla_sdpg": {
+        "description": "Stock Halo SDPG on cached R2 rollouts (B200:8, $0 new rollouts)",
+        "rollout_usd": 0.0,
+        "train_usd": 5.5,
+        "val_usd": 0.51,
+        "subtotal_usd": 6.01
+      },
+      "mg_wc_multiset_unanchored": {
+        "description": "WC Multi-Set SDPO, JSD, no reference KL anchor (B200:8, $0 new rollouts)",
+        "rollout_usd": 0.0,
+        "train_usd": 6.18,
+        "val_usd": 0.51,
+        "subtotal_usd": 6.69
+      },
+      "mg_wc_multiset_anchored": {
+        "description": "WC Multi-Set SDPO, JSD + anchored reference KL 0.05 (B200:8, $0 new rollouts)",
+        "rollout_usd": 0.0,
+        "train_usd": 6.18,
+        "val_usd": 0.51,
+        "subtotal_usd": 6.69
+      },
+      "mg_wc_spark_anchored": {
+        "description": "WC Multi-Set SDPO, JSD + anchor 0.05 + muse-spark-1.3 critique/peer (B200:8, $0 new rollouts)",
+        "rollout_usd": 0.0,
+        "train_usd": 6.18,
+        "val_usd": 0.51,
+        "subtotal_usd": 6.69
+      },
+      "val_selection_and_automodel_reload": {
+        "description": "10-family val leaderboard + AutoModelForConditionalGeneration reload verification (1x H200)",
+        "rollout_usd": 0.0,
+        "train_usd": 0.0,
+        "val_usd": 0.12,
+        "subtotal_usd": 0.12
+      }
+    },
+    "total_projected_mg6_usd": 54.93,
+    "recommended_hard_cap_usd": 64.82
+  }
+}

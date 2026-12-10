@@ -26,9 +26,12 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from scripts import halo_config_schema as schema
 from scripts import modal_mg_runner as mg_modal
 from scripts import run_mg4_glimmer_baselines as mg4
 from scripts import run_mg4_spark_shootout as spark
+from scripts import run_mg5_smoke as mg5
+from scripts import runtime_settings as runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER_PATH = ROOT / "meta_gates.json"
@@ -36,6 +39,7 @@ CYCLE_ONE_PATH = ROOT / "gates.json"
 FINAL_PATH = ROOT / "final_gates.json"
 
 MUSE_TEMPLATE = ROOT.parent / "jinja-templates" / "muse-glimmer" / "muse-glimmer-reasoning-effort.jinja"
+MUSE_LOW_TEMPLATE = ROOT / "configs" / "templates" / "muse-glimmer-low-offline.jinja"
 
 # The frozen artifacts MG1-MG3 inherit, with the gate that owns them.
 INHERITED_EVIDENCE = {
@@ -73,6 +77,21 @@ def _gate(ledger: dict, gate_id: str) -> dict:
     return next(gate for gate in ledger["gates"] if gate["gate_id"] == gate_id)
 
 
+def _function_source(function_name: str) -> str:
+    """The source of one ``modal_mg_runner`` function, read off the module's AST.
+
+    A Modal-decorated function is a ``Function`` object, which ``inspect.getsource`` refuses; the module's source is
+    what a reviewer reads anyway.
+    """
+    import ast
+
+    source = (ROOT / "scripts" / "modal_mg_runner.py").read_text(encoding="utf-8")
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.FunctionDef) and node.name == function_name:
+            return ast.get_source_segment(source, node) or ""
+    raise AssertionError(f"{function_name} is not defined in modal_mg_runner.py")
+
+
 def _modal_decorators(function_name: str) -> dict:
     """The keyword arguments of one ``@app.function(...)`` decorator, read off the module's AST.
 
@@ -83,20 +102,33 @@ def _modal_decorators(function_name: str) -> dict:
 
     source = (ROOT / "scripts" / "modal_mg_runner.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
+    # ``cpu=TRAIN_CPU`` is a name, not a literal, so the module's own constants are resolved first: the value a reviewer
+    # has to check is the number the container is sized with, not the spelling of the constant.
+    constants = {
+        statement.targets[0].id: statement.value.value
+        for statement in tree.body
+        if isinstance(statement, ast.Assign)
+        and len(statement.targets) == 1
+        and isinstance(statement.targets[0], ast.Name)
+        and isinstance(statement.value, ast.Constant)
+    }
     for node in tree.body:
         if not isinstance(node, ast.FunctionDef) or node.name != function_name:
             continue
         for decorator in node.decorator_list:
             if isinstance(decorator, ast.Call):
-                return {
-                    keyword.arg: (
-                        keyword.value.value
-                        if isinstance(keyword.value, ast.Constant)
-                        else ast.unparse(keyword.value)
-                    )
-                    for keyword in decorator.keywords
-                    if keyword.arg
-                }
+                resolved: dict[str, Any] = {}
+                for keyword in decorator.keywords:
+                    if not keyword.arg:
+                        continue
+                    value = keyword.value
+                    if isinstance(value, ast.Constant):
+                        resolved[keyword.arg] = value.value
+                    elif isinstance(value, ast.Name) and value.id in constants:
+                        resolved[keyword.arg] = constants[value.id]
+                    else:
+                        resolved[keyword.arg] = ast.unparse(value)
+                return resolved
     return {}
 
 
@@ -754,6 +786,499 @@ class TestGlimmerBaselines(unittest.TestCase):
         self.assertEqual(mg4.PILOT_MAX_TOKENS, 8192)
         self.assertEqual(mg4.TRUNCATION_CEILING, 0.20)
 
+
+class TestMuseLowOfflineTemplate(unittest.TestCase):
+    """The offline arm is the pinned template with one default changed, and renders the same bytes at ``low``."""
+
+    PROMPT = [
+        {"role": "system", "content": "You are an experienced Solidity smart contract engineer."},
+        {"role": "user", "content": "Implement `Foo` to the spec."},
+    ]
+
+    def _turn(self) -> dict:
+        return {
+            "role": "assistant",
+            "content": "<CODE>contract Foo {}</CODE>",
+            "reasoning_content": "I will write a minimal contract.",
+        }
+
+    def test_the_file_is_the_pinned_template_with_one_default_changed(self):
+        self.assertTrue(MUSE_LOW_TEMPLATE.is_file())
+        pinned = MUSE_TEMPLATE.read_text(encoding="utf-8").splitlines()
+        offline = MUSE_LOW_TEMPLATE.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(pinned), len(offline))
+        differing = [
+            (number, before, after)
+            for number, (before, after) in enumerate(zip(pinned, offline), start=1)
+            if before != after
+        ]
+        self.assertEqual(len(differing), 1)
+        number, before, after = differing[0]
+        self.assertEqual(number, 79)
+        self.assertIn("else 'high'", before)
+        self.assertIn("else 'low'", after)
+
+    def test_each_rendered_row_is_byte_for_byte_the_pinned_template_at_low(self):
+        cases = [[*self.PROMPT], [*self.PROMPT, self._turn()]]
+        for messages in cases:
+            for generation_prompt in (True, False):
+                with self.subTest(turn=len(messages), generation_prompt=generation_prompt):
+                    self.assertTrue(
+                        mg5.check_template_parity_case(messages, self.PROMPT, effort="low")["identical"]
+                    )
+
+    def test_the_default_level_is_low_and_an_explicit_level_still_wins(self):
+        offline = MUSE_LOW_TEMPLATE.read_text(encoding="utf-8")
+        default = runtime.render_conversation(
+            runtime.resolve_mode(), self.PROMPT, add_generation_prompt=True, source=offline, overrides={"tools": None}
+        )
+        self.assertIn("Reasoning strength: low.", default)
+        explicit = runtime.render_conversation(
+            runtime.resolve_mode(),
+            self.PROMPT,
+            add_generation_prompt=True,
+            source=offline,
+            overrides={"reasoning_effort": "medium", "tools": None},
+        )
+        self.assertIn("Reasoning strength: medium.", explicit)
+        self.assertNotIn("Reasoning strength: low.", explicit)
+
+    def test_the_runner_and_the_host_script_agree_on_the_template_path(self):
+        self.assertTrue(mg_modal.GLIMMER_LOW_TEMPLATE.is_file())
+        self.assertEqual(mg_modal.GLIMMER_LOW_TEMPLATE_REL, "jinja-templates/muse-glimmer/muse-glimmer-low-offline.jinja")
+        self.assertEqual(mg_modal.REMOTE_LOW_TEMPLATE, f"/workspace/{mg_modal.GLIMMER_LOW_TEMPLATE_REL}")
+        self.assertEqual(mg5.LOW_TEMPLATE_REL, mg_modal.GLIMMER_LOW_TEMPLATE_REL)
+        self.assertEqual(mg5.ASSISTANT_MESSAGE_TEMPLATE, "<|start|>assistant")
+
+    def test_both_training_images_carry_the_offline_template(self):
+        import inspect
+
+        source = inspect.getsource(mg_modal)
+        # One overlay for the two training images, one explicit file for the vLLM image.
+        self.assertEqual(source.count("add_local_file(str(GLIMMER_LOW_TEMPLATE), REMOTE_LOW_TEMPLATE)"), 2)
+        self.assertIn("blackwell_training_image = _with_halo_overlay(", source)
+        self.assertIn("training_image = _with_halo_overlay(", source)
+
+    def test_the_trainer_flags_a_yaml_that_names_a_template_the_image_lacks(self):
+        import yaml
+
+        absent = mg_modal._missing_chat_template(
+            {"runtime_config_text": yaml.safe_dump({"chat_template": "jinja-templates/absent.jinja"})}
+        )
+        # A relative name is resolved exactly where the container's ``torchrun`` runs, which is ``/workspace``.
+        self.assertEqual(absent, f"{mg_modal.WORKSPACE}/jinja-templates/absent.jinja")
+        present = mg_modal._missing_chat_template(
+            {"runtime_config_text": yaml.safe_dump({"chat_template": str(mg_modal.GLIMMER_LOW_TEMPLATE)})}
+        )
+        self.assertIsNone(present)
+        # A config that names no template at all falls back to the pinned one the images always carry.
+        self.assertEqual(
+            mg_modal._missing_chat_template({"runtime_config_text": yaml.safe_dump({"output_dir": "/x"})}),
+            mg_modal.REMOTE_TEMPLATE,
+        )
+
+
+class TestMg5ConfigSurface(unittest.TestCase):
+    """Both smoke YAMLs carry only keys the trainer's own script parses, audited on CPU before any container exists."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.grpo_text, cls.grpo_record, cls.grpo_audit = mg5.render_grpo_config()
+        cls.sdpo_text, cls.sdpo_record, cls.sdpo_audit = mg5.render_sdpo_config()
+        cls.grpo_keys = schema.resolve(schema.OFFLINE_ROOTS)
+        cls.sdpo_keys = schema.resolve(schema.SELF_DISTILL_ROOTS)
+
+    def _yaml(self, text: str) -> dict:
+        import yaml
+
+        return yaml.safe_load(text)
+
+    def test_both_configs_carry_zero_unknown_keys(self):
+        self.assertEqual(self.grpo_audit["unknown_keys"], [])
+        self.assertEqual(self.grpo_audit["verdict"], "PASS")
+        self.assertEqual(self.sdpo_audit["unknown_keys"], [])
+        self.assertEqual(self.sdpo_audit["verdict"], "PASS")
+
+    def test_every_grpo_key_is_a_declared_field_of_the_config_the_script_parses(self):
+        accepted = set(self.grpo_keys["accepted_keys"]) | set(self.grpo_keys["external_keys"])
+        for key in self._yaml(self.grpo_text):
+            with self.subTest(key=key):
+                self.assertIn(key, accepted)
+        self.assertIn("halo.configs.grpo_offline.OfflineGRPOConfig", self.grpo_keys["reachable_classes"])
+        self.assertIn("halo.configs.grpo_offline.OfflineGRPOScriptArguments", self.grpo_keys["reachable_classes"])
+
+    def test_every_sdpo_key_is_a_declared_field_of_the_config_the_script_parses(self):
+        accepted = set(self.sdpo_keys["accepted_keys"]) | set(self.sdpo_keys["external_keys"])
+        for key in self._yaml(self.sdpo_text):
+            with self.subTest(key=key):
+                self.assertIn(key, accepted)
+        self.assertIn("halo.configs.distillation.SelfDistillScriptArguments", self.sdpo_keys["reachable_classes"])
+        # ``self_distill.py`` parses TRL's ``SFTConfig``, so it is a root, and its TrainingArguments keys come with it.
+        self.assertEqual(self.sdpo_keys["external_bases"], ["ModelConfig", "SFTConfig"])
+        self.assertIn("output_dir", self.sdpo_keys["external_keys"])
+        self.assertIn("max_length", self.sdpo_keys["external_keys"])
+
+    def test_the_grpo_arm_carries_gemma_fours_pressure_and_not_the_sft_marker(self):
+        config = self._yaml(self.grpo_text)
+        self.assertEqual(config["model_name_or_path"], "meta-models/Muse-Glimmer-30B")
+        self.assertEqual(config["model_revision"], "1297fd7dfeac4598948a5d15886968435c81c2b7")
+        self.assertIs(config["use_peft"], False)
+        self.assertIs(config["use_liger_kernel"], False)
+        self.assertEqual(config["loss_type"], "grpo")
+        self.assertEqual(config["best_completion_emphasis"], 2.0)
+        self.assertEqual(config["kl_beta"], 0.08)
+        self.assertEqual(config["learning_rate"], 2.0e-6)
+        self.assertEqual(config["gradient_accumulation_steps"], 2)
+        self.assertEqual(config["num_train_epochs"], 2.0)
+        self.assertEqual(config["max_steps"], 10)
+        self.assertEqual(config["save_strategy"], "steps")
+        self.assertEqual(config["save_steps"], 10)
+        self.assertEqual(config["test_size"], 0.05)
+        self.assertEqual(config["warmup_steps"], 1)
+        self.assertEqual(config["max_grad_norm"], 1.0)
+        self.assertEqual(config["logging_steps"], 1)
+        self.assertEqual(config["report_to"], "none")
+        self.assertEqual(config["max_prompt_length"], 2560)
+        self.assertEqual(config["max_completion_length"], 8192)
+        self.assertEqual(config["chat_template"], "jinja-templates/muse-glimmer/muse-glimmer-low-offline.jinja")
+        self.assertIs(config["force_chat_template"], True)
+        self.assertEqual(config["output_dir"], "/mnt/halo/checkpoints/mg5-grpo-smoke")
+        self.assertEqual(config["dataset"], ["/mnt/halo/solbaxbench/meta/mg5/grpo_smoke.jsonl"])
+        # ``OfflineGRPOConfig`` declares no assistant marker; a GRPO YAML that carried one would be refused.
+        self.assertNotIn("assistant_message_template", config)
+        self.assertNotIn("assistant_message_template", self.grpo_keys["accepted_keys"])
+
+    def test_the_sdpo_arm_is_anchored_jsd_against_the_frozen_reference(self):
+        config = self._yaml(self.sdpo_text)
+        self.assertEqual(config["sft_loss_weight"], 0.0)
+        self.assertEqual(config["sdpg_teacher_source"], "reference")
+        self.assertEqual(config["sdpg_loss"], "jensen_shannon")
+        self.assertEqual(config["sdpg_jsd_beta"], 0.5)
+        self.assertEqual(config["reference_kl_coef"], 0.05)
+        self.assertEqual(config["reference_kl_loss"], "unnormalized_kl")
+        self.assertIs(config["use_chunked_distillation_loss"], True)
+        self.assertIs(config["use_liger_kernel"], False)
+        self.assertEqual(config["chat_template"], "jinja-templates/muse-glimmer/muse-glimmer-low-offline.jinja")
+        self.assertIs(config["force_chat_template"], True)
+        self.assertEqual(config["assistant_message_template"], "<|start|>assistant")
+        self.assertIs(config["train_on_completions_only"], True)
+        self.assertEqual(config["learning_rate"], 1.0e-6)
+        self.assertEqual(config["gradient_accumulation_steps"], 1)
+        self.assertEqual(config["max_steps"], 5)
+        self.assertEqual(config["save_strategy"], "steps")
+        self.assertEqual(config["save_steps"], 5)
+        self.assertEqual(config["test_size"], 0.05)
+        self.assertEqual(config["max_grad_norm"], 1.0)
+        self.assertEqual(config["logging_steps"], 1)
+        self.assertEqual(config["report_to"], "none")
+        self.assertEqual(config["max_length"], 12288)
+        self.assertEqual(config["output_dir"], "/mnt/halo/checkpoints/mg5-sdpo-smoke")
+        # The marker and the completion-only switch belong to this surface, and to the SFT dataclasses it inherits.
+        self.assertEqual(
+            self.sdpo_keys["accepted_keys"]["assistant_message_template"],
+            "halo.configs.sft.ConversationRenderArguments",
+        )
+
+    def test_both_configs_pin_the_offline_template_the_images_carry(self):
+        for text in (self.grpo_text, self.sdpo_text):
+            with self.subTest(config=text[:40]):
+                self.assertEqual(self._yaml(text)["chat_template"], mg5.LOW_TEMPLATE_REL)
+
+    def test_the_grpo_config_is_the_pinned_example_and_the_sdpo_config_is_built(self):
+        self.assertEqual(
+            self.grpo_record["pinned_source"]["path"],
+            "examples/grpo/offline/muse_glimmer/offline-grpo-muse-glimmer-30b-gsm8k.yaml",
+        )
+        self.assertEqual(self.grpo_record["pinned_source"]["sha256"], hashlib.sha256(mg5.GRPO_EXAMPLE.read_bytes()).hexdigest())
+        # The pinned example's own values survive where the arm does not override them.
+        pinned = self._yaml(mg5.GRPO_EXAMPLE.read_text(encoding="utf-8"))
+        effective = self._yaml(self.grpo_text)
+        self.assertEqual(effective["initial_min_log_prob"], pinned["initial_min_log_prob"])
+        self.assertEqual(effective["dataloader_drop_last"], pinned["dataloader_drop_last"])
+        self.assertNotIn("pinned_source", self.sdpo_record)
+
+
+class TestMg5Datasets(unittest.TestCase):
+    """The two smoke datasets build from MG4's own artifacts, leak nothing, and keep every turn's reasoning."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.temporary = tempfile.TemporaryDirectory()
+        cls.grpo_path = Path(cls.temporary.name) / "grpo_3col.jsonl"
+        cls.sdpo_path = Path(cls.temporary.name) / "sdpo.jsonl"
+        cls.grpo = mg5.build_grpo_smoke_dataset(destination=cls.grpo_path)
+        cls.sdpo = mg5.build_sdpo_smoke_dataset(destination=cls.sdpo_path)
+        cls.grpo_rows = [json.loads(line) for line in cls.grpo_path.read_text(encoding="utf-8").splitlines()]
+        cls.sdpo_rows = [json.loads(line) for line in cls.sdpo_path.read_text(encoding="utf-8").splitlines()]
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.temporary.cleanup()
+
+    def test_the_grpo_dataset_is_mg4s_thirteen_groups_in_three_columns(self):
+        self.assertEqual(self.grpo["groups"], 13)
+        self.assertEqual(self.grpo["completions"], 52)
+        self.assertEqual(self.grpo["columns"], ["completions", "prompt", "rewards"])
+        self.assertEqual(len(self.grpo_rows), 13)
+        for row in self.grpo_rows:
+            with self.subTest(task=row["prompt"][1]["content"][:40]):
+                self.assertEqual(sorted(row), ["completions", "prompt", "rewards"])
+                self.assertEqual(len(row["completions"]), len(row["rewards"]))
+                self.assertGreaterEqual(len({round(value, 4) for value in row["rewards"]}), 2)
+
+    def test_the_grpo_dataset_keeps_the_reasoning_segment_of_every_turn(self):
+        kept = [
+            message
+            for row in self.grpo_rows
+            for completion in row["completions"]
+            for message in completion
+            if (message.get("reasoning_content") or "").strip()
+        ]
+        self.assertEqual(len(kept), self.grpo["completions_with_reasoning_content"])
+        self.assertGreater(len(kept), 0)
+        for message in kept:
+            with self.subTest(task=message["content"][:40]):
+                self.assertEqual(message["role"], "assistant")
+                self.assertIn("<CODE>", message["content"])
+
+    def test_the_grpo_dataset_agrees_with_the_source_rewards_in_order(self):
+        source = [json.loads(line) for line in mg5.SMOKE_GRPO_SOURCE.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([row["rewards"] for row in self.grpo_rows], [row["rewards"] for row in source])
+        self.assertEqual([row["prompt"] for row in self.grpo_rows], [row["prompt"] for row in source])
+
+    def test_the_sdpo_dataset_is_the_target_row_count_with_auditable_hints(self):
+        self.assertEqual(self.sdpo["rows"], mg5.SDPO_TARGET_ROWS)
+        self.assertEqual(len(self.sdpo_rows), mg5.SDPO_TARGET_ROWS)
+        for row in self.sdpo_rows:
+            with self.subTest(task=row["task_id"], sample=row["sample_idx"]):
+                self.assertEqual(sorted(row), ["answer", "kind", "messages", "sample_idx", "task_id"])
+                self.assertIn("[Functional.t.sol]", row["answer"])
+                self.assertEqual(row["messages"][-1]["role"], "assistant")
+                self.assertNotIn("SecurityProperties", json.dumps(row))
+                self.assertNotIn("ReferenceSecure", json.dumps(row))
+
+    def test_every_sdpo_row_fits_max_length_with_its_marker_rendering(self):
+        self.assertLessEqual(self.sdpo["max_student_tokens_upper"], self.sdpo["student_budget"])
+        self.assertLessEqual(self.sdpo["max_teacher_tokens_upper"], self.sdpo["teacher_budget"])
+        self.assertEqual(self.sdpo["max_length"], 12288)
+        for row in self.sdpo_rows:
+            audit = mg5.audit_sdpo_row(
+                row["messages"],
+                [message for message in row["messages"] if message["role"] != "assistant"],
+                row["answer"],
+                completion_tokens=0,
+            )
+            with self.subTest(task=row["task_id"], sample=row["sample_idx"]):
+                self.assertTrue(audit["row_fits"])
+                self.assertTrue(audit["marker_renders"])
+                self.assertTrue(audit["turn_starts_with_marker"])
+                self.assertTrue(audit["hint_in_teacher_prompt"])
+                self.assertTrue(audit["response_aligned"])
+                self.assertEqual(audit["marker_occurrences"], 2)
+                self.assertTrue(audit["answer_segment_closed"])
+
+    def test_the_sdpo_rows_come_from_completions_the_functional_suite_did_not_pass(self):
+        aligned = mg5.smoke_groups()
+        for row in self.sdpo_rows:
+            with self.subTest(task=row["task_id"], sample=row["sample_idx"]):
+                grade = next(
+                    entry for entry in aligned[row["task_id"]] if int(entry["sample_idx"]) == int(row["sample_idx"])
+                )
+                self.assertFalse(grade["func_pass_full"])
+
+    def test_the_smoke_groups_are_the_pilot_and_are_never_held_out(self):
+        aligned = mg5.smoke_groups()
+        source = [json.loads(line) for line in mg5.SMOKE_GRPO_SOURCE.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(sorted(aligned), sorted(row["task_id"] for row in source))
+        self.assertEqual(len(aligned), self.grpo["groups"])
+        self.assertEqual(set(aligned) & mg5.heldout_task_ids(), set())
+
+    def test_a_prompt_that_is_not_the_frozen_train_prompt_is_refused(self):
+        task_id = next(iter(mg5.smoke_groups()))
+        frozen = mg5.frozen_train_prompts()[task_id]
+        # The positive path: the built dataset's own prompt is the frozen train prompt, byte for byte.
+        mg5.assert_frozen_train_prompt(task_id, frozen, source="a test")
+        with self.assertRaises(SystemExit):
+            mg5.assert_frozen_train_prompt(
+                task_id, [{"role": "user", "content": "Implement something else."}], source="a test"
+            )
+        with self.assertRaises(SystemExit):
+            mg5.assert_frozen_train_prompt("not-a-frozen-task", frozen, source="a test")
+
+    def test_both_firewalls_refuse_the_rows_they_name(self):
+        heldout = sorted(mg5.heldout_task_ids())[0]
+        with self.assertRaises(SystemExit):
+            mg5.assert_train_only([heldout], source="a test")
+        for needle in ("SecurityProperties.t.sol", "ReferenceSecure.sol"):
+            with self.subTest(needle=needle):
+                with self.assertRaises(SystemExit):
+                    mg5.assert_no_security_material(f"see {needle} for the answer", source="a test")
+        mg5.assert_train_only(sorted(next(iter(mg5.smoke_groups())))[:1], source="a test")
+
+    def test_a_misaligned_reward_vector_is_refused_rather_than_mislabelled(self):
+        rows = mg5._read_jsonl(mg5.SMOKE_GRPO_SOURCE)
+        broken = [dict(rows[0])]
+        broken[0]["rewards"] = [0.123, 0.456, 0.789, 0.321]
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "broken.jsonl"
+            mg5._write_jsonl(path, broken)
+            original = mg5.SMOKE_GRPO_SOURCE
+            mg5.SMOKE_GRPO_SOURCE = path
+            try:
+                with self.assertRaises(SystemExit):
+                    mg5.smoke_groups()
+            finally:
+                mg5.SMOKE_GRPO_SOURCE = original
+
+
+class TestMg5RunnerShapes(unittest.TestCase):
+    """The FullFT containers are sized for a 30B policy plus its frozen reference, and the report keeps the evidence."""
+
+    def test_a_b200_fullft_container_is_sized_for_two_30b_models(self):
+        self.assertEqual(mg_modal.B200_USD_PER_GPU_SECOND, 0.001736)
+        self.assertEqual(mg_modal.TRAIN_FUNCTION_TIMEOUT, 1800)
+        for name in ("train_grpo_h200x4", "train_sdpo_h200x4", "train_grpo_b200x4", "train_sdpo_b200x4"):
+            with self.subTest(function=name):
+                decorators = _modal_decorators(name)
+                self.assertEqual(decorators["cpu"], 32)
+                self.assertEqual(decorators["memory"], 327680)
+                self.assertEqual(decorators["timeout"], 1800)
+
+    def test_the_b200x8_fallback_exists_and_is_wider(self):
+        for name in ("train_grpo_b200x8", "train_sdpo_b200x8"):
+            with self.subTest(function=name):
+                decorators = _modal_decorators(name)
+                self.assertEqual(decorators["gpu"], "B200:8")
+                self.assertEqual(decorators["cpu"], 48)
+                self.assertEqual(decorators["memory"], 491520)
+                self.assertEqual(decorators["image"], "blackwell_training_image")
+                function = getattr(mg_modal, name)
+                self.assertTrue(hasattr(function, "remote"))
+                self.assertEqual(function.app.name, "solbaxbench-mg-runner")
+        self.assertEqual(mg5.GPU_CHOICES["b200x8"]["grpo"], "train_grpo_b200x8")
+        self.assertEqual(mg5.GPU_CHOICES["b200x4"]["label"], "B200:4")
+        self.assertEqual(tuple(mg5.GPU_CHOICES), ("b200x4", "b200x8", "h200x4"))
+
+    def test_a_fresh_container_reloads_the_volume_before_it_looks_for_the_dataset(self):
+        import inspect
+
+        body = inspect.getsource(mg_modal._train)
+        self.assertIn("volume.reload()", body)
+        self.assertLess(body.index("volume.reload()"), body.index("dataset_remote.is_file()"))
+        self.assertIn("volume.reload()", _function_source("verify_muse_automodel_reload"))
+        decorators = _modal_decorators("verify_muse_automodel_reload")
+        self.assertEqual(decorators["gpu"], "H200")
+        self.assertEqual(decorators["memory"], 131072)
+
+    def test_the_b200_arms_bill_at_the_b200_rate(self):
+        for name in ("train_grpo_b200x4", "train_sdpo_b200x4", "train_grpo_b200x8", "train_sdpo_b200x8"):
+            with self.subTest(function=name):
+                body = _function_source(name)
+                self.assertIn("usd_per_second=B200_USD_PER_GPU_SECOND", body)
+                self.assertIn('usd_basis="b200_list_price_per_gpu_second"', body)
+        for name in ("train_grpo_h200x4", "train_sdpo_h200x4"):
+            with self.subTest(function=name):
+                self.assertIn("usd_per_second=H200_USD_PER_GPU_SECOND", _function_source(name))
+
+    def test_the_report_keeps_both_trajectories_the_vram_the_deltas_and_the_reload(self):
+        def runtime_report(status: str, steps: int) -> dict:
+            step_rows = [
+                {"seconds": float(index), "loss": 1.0 - index / 20, "kl": 0.1 * index, "grad_norm": 1.5}
+                for index in range(steps)
+            ]
+            return {
+                "status": status,
+                "gpu": "B200:4",
+                "usd_basis": "b200_list_price_per_gpu_second",
+                "gpu_seconds": 600.0,
+                "est_usd": 4.17,
+                "run": {
+                    "metrics": step_rows,
+                    "metric_series": {"loss": [row["loss"] for row in step_rows], "kl": [row["kl"] for row in step_rows]},
+                    "memory": {"peak_mib": 163840, "peak_fraction": 0.78, "per_device_total_mib": [209715]},
+                },
+                "checkpoint": {
+                    "latest": "checkpoint-10",
+                    "latest_path": "/mnt/halo/checkpoints/mg5-grpo-smoke/checkpoint-10",
+                    "latest_step": 10,
+                    "gathered_hf_checkpoint": True,
+                    "tensor_count": 512,
+                    "weight_delta": {
+                        "compared": True,
+                        "tensors": [
+                            {"tensor": "model.layers.0.self_attn.q_proj.weight", "changed": True, "delta_norm": 0.5},
+                            {"tensor": "model.layers.0.mlp.down_proj.weight", "changed": True, "delta_norm": 0.75},
+                        ],
+                    },
+                },
+                "dataset": {"rows": 13},
+                "runtime_config": {"path": "/x.yaml", "sha256": "0" * 64, "overrides": {}},
+                "log_tail": "",
+            }
+
+        grpo = {"dataset": {"columns": ["completions", "prompt", "rewards"], "heldout_tasks": 0,
+                            "security_suite_mentions": 0},
+                "config_audit": {"verdict": "PASS"}, "report": mg5.step_section(runtime_report("succeeded", 10))}
+        sdpo = {"dataset": {"rows": 24, "heldout_tasks": 0, "security_suite_mentions": 0},
+                "config_audit": {"verdict": "PASS"}, "report": mg5.step_section(runtime_report("succeeded", 5))}
+        reload_section = {
+            "status": "succeeded",
+            "gpu_seconds": 240.0,
+            "est_usd": 0.33,
+            "parity": {"prompts_tested": 4, "valid_rows": 4, "code_block_rows": 4, "template_parity_rows": 4,
+                       "all_valid": True, "all_have_code_block": True, "all_parity": True},
+            "automodel_reload": {"status": "verified", "missing_keys": 0, "unexpected_keys": 0},
+        }
+        payload = mg5.assemble_report(gpu_key="b200x4", grpo=grpo, sdpo=sdpo, reload_section=reload_section)
+        self.assertTrue(payload["all_pass"], payload["checks"])
+        self.assertEqual(payload["chat_template"], mg5.LOW_TEMPLATE_REL)
+        grpo_runtime = payload["grpo_smoke"]["runtime"]
+        self.assertEqual(len(grpo_runtime["metric_series"]["kl"]), 10)
+        self.assertEqual(grpo_runtime["peak_vram"]["peak_gib"], 160.0)
+        self.assertEqual(grpo_runtime["peak_vram"]["peak_fraction"], 0.78)
+        self.assertTrue(grpo_runtime["weight_deltas"]["attention_changed"])
+        self.assertTrue(grpo_runtime["weight_deltas"]["mlp_changed"])
+        self.assertEqual(payload["vllm_reload"]["parity"]["template_parity_rows"], 4)
+        projection = payload["mg6_cost_projection"]
+        for arm in (
+            "mg_sdpo_direct_wc_spark",
+            "mg_grpo_r1",
+            "mg_grpo_r2",
+            "mg_vanilla_sdpg",
+            "mg_wc_multiset_unanchored",
+            "mg_wc_multiset_anchored",
+            "mg_wc_spark_anchored",
+        ):
+            with self.subTest(arm=arm):
+                self.assertIn(arm, projection["arms"])
+        self.assertEqual(projection["assumptions"]["usd_basis"], "b200_list_price_per_gpu_second")
+        self.assertGreater(projection["total_projected_mg6_usd"], 0.0)
+        self.assertGreater(projection["recommended_hard_cap_usd"], projection["total_projected_mg6_usd"])
+
+    def test_a_failed_smoke_keeps_the_artifact_from_passing(self):
+        payload = mg5.assemble_report(gpu_key="b200x4", grpo=None, sdpo=None, reload_section=None)
+        self.assertFalse(payload["all_pass"])
+        self.assertFalse(payload["checks"]["grpo_smoke_succeeded"])
+        self.assertEqual(payload["mg6_cost_projection"]["rate_sources"]["grpo_seconds_per_step"], "assumed")
+
+    def test_the_cost_projection_prices_a_measured_step_and_reuses_rollouts(self):
+        gpu = mg5.GPU_CHOICES["b200x4"]
+        projection = mg5.mg6_cost_projection(
+            grpo_seconds_per_step=4.0,
+            sdpo_seconds_per_step=8.0,
+            rollout_seconds_per_completion=2.0,
+            eval_seconds_per_sample=1.5,
+            gpu=gpu,
+        )
+        self.assertEqual(projection["rate_sources"]["grpo_seconds_per_step"], "measured")
+        self.assertEqual(projection["assumptions"]["completions_per_grpo_round"], 184 * 8)
+        self.assertEqual(projection["assumptions"]["grpo_steps_per_round"], 35)
+        # mg_grpo_r1 reuses shared base rollouts, and every post-GRPO distillation arm reuses R2 rollouts.
+        for arm in ("mg_grpo_r1", "mg_vanilla_sdpg", "mg_wc_multiset_anchored", "mg_wc_spark_anchored"):
+            with self.subTest(arm=arm):
+                self.assertEqual(projection["arms"][arm]["rollout_usd"], 0.0)
+        self.assertGreater(projection["total_projected_mg6_usd"], 20.0)
+        self.assertLess(projection["total_projected_mg6_usd"], 80.0)
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

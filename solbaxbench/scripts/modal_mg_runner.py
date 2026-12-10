@@ -1,10 +1,11 @@
 """MG's paid-GPU runner: Muse Glimmer serving and training, one container per call, nothing resident.
 
-The Meta Cycle needs three kinds of GPU container and nothing else, so this module owns the two images and the six
+The Meta Cycle needs three kinds of GPU container and nothing else, so this module owns the two images and the
 functions that use them:
 
     rollout_batch / eval_batch      one ``vllm serve`` session on ``H200``, answers a planned job list, stops vLLM
-    train_grpo_* / train_sdpo_*     ``torchrun`` on ``H200:4`` (Dense LoRA) or ``B200:4`` (FullFT), audits the save
+    train_grpo_* / train_sdpo_*     ``torchrun`` on ``H200:4`` (Dense LoRA) or ``B200:4`` (FullFT), with the
+                                    ``B200:8`` fallback the MG5 cost lock projects, audits the save
     verify_muse_automodel_reload    stock-transformers reload of a saved checkpoint or adapter, 0 missing/unexpected
 
 The host scripts that call them are ``scripts/run_mg4_glimmer_baselines.py`` (MG4) and, from MG5 on, the training
@@ -23,7 +24,10 @@ Five properties the Meta arms depend on, all of which differ from the Gemma 4 ru
    request body and is recorded with the row, so an A/B arm can never be mistaken for the other.
 3. **The training image carries our checkout.** The 1.3.0 image's own Halo predates Muse Glimmer and our
    backwards-compatible SDPO patch, so the local ``halo/``, ``scripts/`` and ``jinja-templates/muse-glimmer`` trees are
-   overlaid into ``/workspace``. ``PYTHONPATH=/workspace`` then resolves both.
+   overlaid into ``/workspace``, plus this project's ``muse-glimmer-low-offline.jinja``: the same bytes as the
+   pinned template with ``low`` as the reasoning default. Neither trainer passes ``reasoning_effort``, so that default
+   is what keeps the trainer's rows byte-identical to a ``reasoning_effort="low"`` engine sample.
+   ``PYTHONPATH=/workspace`` then resolves both.
 4. **Dense means dense.** No expert parallelism, no grouped adapters, no ``merge_expert_lora_on_save``: LoRA targets the
    language model's seven projections by regex and a PEFT save is merged by ``merge_and_unload`` before it is served.
 5. **Every step's KL is a first-class metric.** ``_parse_step_metrics`` reads ``kl``, ``kl_loss``,
@@ -59,11 +63,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 HALO_CHECKOUT = Path(os.environ.get("HALO_CHECKOUT") or REPO_ROOT.parent)
 GLIMMER_TEMPLATE = HALO_CHECKOUT / "jinja-templates" / "muse-glimmer" / "muse-glimmer-reasoning-effort.jinja"
 GLIMMER_TEMPLATE_REL = "jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja"
+# The trainer's own arm: the same bytes as the template above with ``low`` as the reasoning default, because neither
+# ``offline.py`` nor ``self_distill.py`` passes ``reasoning_effort``. It is the project's file, not the checkout's, so a
+# training container carries it beside the pinned template and a Muse Glimmer YAML pins it by this relative path.
+GLIMMER_LOW_TEMPLATE = REPO_ROOT / "configs" / "templates" / "muse-glimmer-low-offline.jinja"
+GLIMMER_LOW_TEMPLATE_REL = "jinja-templates/muse-glimmer/muse-glimmer-low-offline.jinja"
 
 VOLUME_NAME = "halo-runs"
 VOLUME_PATH = "/mnt/halo"
 REMOTE_DATA_ROOT = f"{VOLUME_PATH}/solbaxbench"
 REMOTE_TEMPLATE = f"/workspace/{GLIMMER_TEMPLATE_REL}"
+REMOTE_LOW_TEMPLATE = f"/workspace/{GLIMMER_LOW_TEMPLATE_REL}"
+WORKSPACE = "/workspace"
 
 MODEL_ID = "meta-models/Muse-Glimmer-30B"
 MODEL_REVISION = "1297fd7dfeac4598948a5d15886968435c81c2b7"
@@ -72,17 +83,24 @@ TRAINING_IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"
 BLACKWELL_TRAINING_IMAGE = "public.ecr.aws/whitecircle/halo:blackwell-1.3.0"
 SERVED_MODEL_NAME = "muse-glimmer-30b-mg"
 
-# Modal's H200 list price per GPU-second, read the same way the G4/G5/G6 runners read it, so every report in this
-# project is comparable. The B200 arms quote the same constant and say so in ``usd_basis``: a like-for-like
-# GPU-second count is what MG5's cost lock needs, and no B200 list price is pinned in this repo yet.
+# Modal's H200 and B200 on-demand list prices per GPU-second, read the way the G4/G5/G6 runners read theirs, so every
+# report in this project is comparable. The B200 arms bill at the B200 rate ($6.25/GPU-hour) and say so in
+# ``usd_basis``; the H200 arms keep the H200 rate. Both are a like-for-like GPU-second count, which is what MG5's cost
+# lock needs.
 H200_USD_PER_GPU_SECOND = 0.001386
+B200_USD_PER_GPU_SECOND = 0.001736
 
 SERVER = "http://127.0.0.1:8000"
 SERVER_STARTUP_BUDGET_SECONDS = 20 * 60
 COMMIT_EVERY_ROWS = 120
 ROLLOUT_FUNCTION_TIMEOUT = 4 * 60 * 60
-TRAIN_FUNCTION_TIMEOUT = 3 * 60 * 60
+# A 30B FullFT arm stages the policy and, for SDPO, a frozen reference beside it; 30 minutes was enough for a Dense
+# LoRA smoke and is not enough to establish that a FullFT save gathers.
+TRAIN_FUNCTION_TIMEOUT = 1800
 RELOAD_FUNCTION_TIMEOUT = 60 * 60
+# A 30B checkpoint loads as bf16 into host RAM before it runs: 128 GiB is what that costs with headroom, which the
+# 8-core/16 GiB default does not cover.
+RELOAD_MEMORY_MIB = 131072
 READ_FUNCTION_TIMEOUT = 10 * 60
 DEFAULT_MAX_MODEL_LEN = 16384
 DEFAULT_MAX_NUM_SEQS = 32
@@ -135,8 +153,10 @@ vllm_image = (
             "HF_HUB_ENABLE_HF_TRANSFER": "0",
         }
     )
-    # The template the trainer pins and the server must serve: one file, same bytes, both sides.
+    # The template the trainer pins and the server must serve, plus the offline arm the trainers default to: one file,
+    # same bytes, on every side.
     .add_local_file(str(GLIMMER_TEMPLATE), REMOTE_TEMPLATE)
+    .add_local_file(str(GLIMMER_LOW_TEMPLATE), REMOTE_LOW_TEMPLATE)
 )
 
 
@@ -155,6 +175,10 @@ def _with_halo_overlay(image: modal.Image) -> modal.Image:
     ):
         if local.is_dir():
             image = image.add_local_dir(str(local), remote)
+    # The offline arm's template is this project's file, not the checkout's, so it is overlaid by name beside the
+    # pinned one. A YAML that names it is refused by ``_train`` on any image that does not carry it.
+    if GLIMMER_LOW_TEMPLATE.is_file():
+        image = image.add_local_file(str(GLIMMER_LOW_TEMPLATE), REMOTE_LOW_TEMPLATE)
     return image
 
 
@@ -709,9 +733,15 @@ def _parse_step_metrics(line: str) -> dict[str, Any] | None:
         parsed = None
     if not isinstance(parsed, dict):
         return None
+    _KEY_ALIASES = {
+        "positive/kl_mean": "positive_kl_mean",
+        "negative/kl_mean": "negative_kl_mean",
+        "train/loss": "loss",
+        "train/grad_norm": "grad_norm",
+    }
     metrics: dict[str, Any] = {}
     for key, value in parsed.items():
-        name = str(key)
+        name = _KEY_ALIASES.get(str(key), str(key))
         if name in STEP_METRIC_FIELDS:
             metrics[name] = _as_number(value)
     return metrics or None
@@ -1039,15 +1069,48 @@ def _checkpoint_report(output_dir: Path, label: str, base_snapshot: str | None) 
     return report
 
 
-def _billed(report: dict[str, Any], started: float, *, gpu_count: int, usd_per_second: float) -> dict[str, Any]:
+def _billed(
+    report: dict[str, Any],
+    started: float,
+    *,
+    gpu_count: int,
+    usd_per_second: float,
+    usd_basis: str = "h200_list_price_per_gpu_second",
+) -> dict[str, Any]:
     """Stamp a training report with what it cost, on every path out: a failed run bills the seconds it ran too."""
     report["gpu_seconds"] = round(time.monotonic() - started, 1)
     report["est_usd"] = round(report["gpu_seconds"] * gpu_count * usd_per_second, 4)
-    report["usd_basis"] = "h200_list_price_per_gpu_second"
+    report["usd_basis"] = usd_basis
     return report
 
 
-def _train(plan: Mapping[str, Any], *, gpu_label: str, gpu_count: int, usd_per_second: float) -> dict[str, Any]:
+def _missing_chat_template(plan: Mapping[str, Any]) -> str | None:
+    """The chat template the plan's rendered YAML names, when the image does not carry it.
+
+    A YAML pins a path inside the container (``jinja-templates/muse-glimmer/…``); the image is what makes that path
+    exist. Reading the name off the YAML rather than assuming one template is the difference between a container that
+    fails before the model loads and a named file the next build adds.
+    """
+    import yaml
+
+    try:
+        effective = yaml.safe_load(plan["runtime_config_text"]) or {}
+    except yaml.YAMLError:  # pragma: no cover - the host renders this YAML with safe_dump
+        return None
+    named = effective.get("chat_template") if isinstance(effective, dict) else None
+    relative = named if isinstance(named, str) and named else REMOTE_TEMPLATE
+    path = Path(relative) if relative.startswith("/") else Path(WORKSPACE) / relative
+    return None if path.is_file() else str(path)
+
+
+def _train(
+    plan: Mapping[str, Any],
+    *,
+    gpu_label: str,
+    gpu_count: int,
+    usd_per_second: float,
+    usd_basis: str = "h200_list_price_per_gpu_second",
+) -> dict[str, Any]:
     """One training call: write the rendered config, launch ``torchrun``, audit the save, commit, exit.
 
     The plan keys a host orchestrator supplies, all required unless noted::
@@ -1068,6 +1131,9 @@ def _train(plan: Mapping[str, Any], *, gpu_label: str, gpu_count: int, usd_per_s
         fresh                wipe ``output_dir_remote`` first (optional)
     """
     started = time.monotonic()
+    # A fresh container mounts the volume at its last commit, so the dataset the host staged a moment ago is only
+    # visible after this reload. Without it the check below refuses a dataset that is in fact there.
+    volume.reload()
     for subdir in ("hf", "hf/datasets", "tmp", "checkpoints", "solbaxbench/data", "solbaxbench/configs", "logs"):
         (Path(VOLUME_PATH) / subdir).mkdir(parents=True, exist_ok=True)
 
@@ -1076,7 +1142,7 @@ def _train(plan: Mapping[str, Any], *, gpu_label: str, gpu_count: int, usd_per_s
     if train_kind not in TRAINER_SCRIPTS:
         return _billed(
             {"status": "failed", "arm": arm, "reason": f"unknown train_kind {train_kind!r}"},
-            started, gpu_count=gpu_count, usd_per_second=usd_per_second,
+            started, gpu_count=gpu_count, usd_per_second=usd_per_second, usd_basis=usd_basis,
         )
 
     runtime_path = Path(plan["runtime_config_path"])
@@ -1086,7 +1152,7 @@ def _train(plan: Mapping[str, Any], *, gpu_label: str, gpu_count: int, usd_per_s
     if not dataset_remote.is_file():
         return _billed(
             {"status": "failed", "arm": arm, "reason": f"dataset {dataset_remote} was not staged on the volume"},
-            started, gpu_count=gpu_count, usd_per_second=usd_per_second,
+            started, gpu_count=gpu_count, usd_per_second=usd_per_second, usd_basis=usd_basis,
         )
     dataset_sha256 = hashlib.sha256(dataset_remote.read_bytes()).hexdigest()
     if dataset_sha256 != plan["dataset_sha256"]:
@@ -1099,12 +1165,13 @@ def _train(plan: Mapping[str, Any], *, gpu_label: str, gpu_count: int, usd_per_s
                     f"{plan['dataset_sha256']}: a stale arm would train on the wrong groups"
                 ),
             },
-            started, gpu_count=gpu_count, usd_per_second=usd_per_second,
+            started, gpu_count=gpu_count, usd_per_second=usd_per_second, usd_basis=usd_basis,
         )
-    if not Path(REMOTE_TEMPLATE).is_file():  # pragma: no cover - the image always carries it
+    missing_template = _missing_chat_template(plan)
+    if missing_template is not None:  # pragma: no cover - the images carry all of them
         return _billed(
-            {"status": "failed", "arm": arm, "reason": f"chat template {REMOTE_TEMPLATE} is not in the image"},
-            started, gpu_count=gpu_count, usd_per_second=usd_per_second,
+            {"status": "failed", "arm": arm, "reason": f"chat template {missing_template} is not in the image"},
+            started, gpu_count=gpu_count, usd_per_second=usd_per_second, usd_basis=usd_basis,
         )
     if not Path(TRAINER_SCRIPTS[train_kind]).is_file():  # pragma: no cover - the overlay always carries it
         return _billed(
@@ -1116,7 +1183,7 @@ def _train(plan: Mapping[str, Any], *, gpu_label: str, gpu_count: int, usd_per_s
                     "into /workspace"
                 ),
             },
-            started, gpu_count=gpu_count, usd_per_second=usd_per_second,
+            started, gpu_count=gpu_count, usd_per_second=usd_per_second, usd_basis=usd_basis,
         )
 
     output_dir = Path(plan["output_dir_remote"])
@@ -1169,14 +1236,23 @@ def _train(plan: Mapping[str, Any], *, gpu_label: str, gpu_count: int, usd_per_s
         report["status"] = "failed"
         report["reason"] = "no gathered HF checkpoint or adapter was saved"
     volume.commit()
-    _billed(report, started, gpu_count=gpu_count, usd_per_second=usd_per_second)
+    _billed(report, started, gpu_count=gpu_count, usd_per_second=usd_per_second, usd_basis=usd_basis)
     volume.commit()
     return report
 
 
+# A 30B FullFT arm is the shape that needs the host memory: four ranks stage the policy, and SDPO stages a frozen
+# reference beside it. 320 GiB is what ``modal_g6_sdpo.py`` runs the same 26B/30B class of job with, and 32 cores cover
+# the four ranks' dataloader and the gathered-save copy.
+TRAIN_CPU = 32
+TRAIN_MEMORY_MIB = 327680
+WIDE_TRAIN_CPU = 48
+WIDE_TRAIN_MEMORY_MIB = 491520
+
+
 @app.function(
     image=training_image, gpu="H200:4", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
-    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=16,
+    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=TRAIN_CPU, memory=TRAIN_MEMORY_MIB,
 )
 def train_grpo_h200x4(plan: dict) -> dict:
     """Offline GRPO on ``H200:4``: the Dense LoRA arm's training path."""
@@ -1185,7 +1261,7 @@ def train_grpo_h200x4(plan: dict) -> dict:
 
 @app.function(
     image=training_image, gpu="H200:4", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
-    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=16,
+    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=TRAIN_CPU, memory=TRAIN_MEMORY_MIB,
 )
 def train_sdpo_h200x4(plan: dict) -> dict:
     """Patched Halo SDPO on ``H200:4``: the same rows, the frozen reference as teacher anchor."""
@@ -1194,20 +1270,50 @@ def train_sdpo_h200x4(plan: dict) -> dict:
 
 @app.function(
     image=blackwell_training_image, gpu="B200:4", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
-    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=16,
+    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=TRAIN_CPU, memory=TRAIN_MEMORY_MIB,
 )
 def train_grpo_b200x4(plan: dict) -> dict:
     """Offline GRPO on ``B200:4``: the FullFT arm's feasibility and comparison path."""
-    return _train(plan, gpu_label="B200:4", gpu_count=4, usd_per_second=H200_USD_PER_GPU_SECOND)
+    return _train(
+        plan, gpu_label="B200:4", gpu_count=4,
+        usd_per_second=B200_USD_PER_GPU_SECOND, usd_basis="b200_list_price_per_gpu_second",
+    )
 
 
 @app.function(
     image=blackwell_training_image, gpu="B200:4", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
-    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=16,
+    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=TRAIN_CPU, memory=TRAIN_MEMORY_MIB,
 )
 def train_sdpo_b200x4(plan: dict) -> dict:
     """Patched Halo SDPO on ``B200:4``, matched to :func:`train_grpo_b200x4`'s rows and rounds."""
-    return _train(plan, gpu_label="B200:4", gpu_count=4, usd_per_second=H200_USD_PER_GPU_SECOND)
+    return _train(
+        plan, gpu_label="B200:4", gpu_count=4,
+        usd_per_second=B200_USD_PER_GPU_SECOND, usd_basis="b200_list_price_per_gpu_second",
+    )
+
+
+@app.function(
+    image=blackwell_training_image, gpu="B200:8", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
+    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=WIDE_TRAIN_CPU, memory=WIDE_TRAIN_MEMORY_MIB,
+)
+def train_grpo_b200x8(plan: dict) -> dict:
+    """Offline GRPO on ``B200:8``: the fallback shape, when ``B200:4`` cannot hold the FullFT arm."""
+    return _train(
+        plan, gpu_label="B200:8", gpu_count=8,
+        usd_per_second=B200_USD_PER_GPU_SECOND, usd_basis="b200_list_price_per_gpu_second",
+    )
+
+
+@app.function(
+    image=blackwell_training_image, gpu="B200:8", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
+    timeout=TRAIN_FUNCTION_TIMEOUT, cpu=WIDE_TRAIN_CPU, memory=WIDE_TRAIN_MEMORY_MIB,
+)
+def train_sdpo_b200x8(plan: dict) -> dict:
+    """Patched Halo SDPO on ``B200:8``: the same fallback shape, rows matched to the GRPO arm above."""
+    return _train(
+        plan, gpu_label="B200:8", gpu_count=8,
+        usd_per_second=B200_USD_PER_GPU_SECOND, usd_basis="b200_list_price_per_gpu_second",
+    )
 
 
 # --- Reload verification -------------------------------------------------------------------------
@@ -1215,7 +1321,7 @@ def train_sdpo_b200x4(plan: dict) -> dict:
 
 @app.function(
     image=training_image, gpu="H200", volumes={VOLUME_PATH: volume}, secrets=[hf_secret],
-    timeout=RELOAD_FUNCTION_TIMEOUT, cpu=8,
+    timeout=RELOAD_FUNCTION_TIMEOUT, cpu=8, memory=RELOAD_MEMORY_MIB,
 )
 def verify_muse_automodel_reload(checkpoint_path: str, is_lora: bool = False, base_path: str | None = None) -> dict:
     """Load a saved Muse Glimmer checkpoint (or adapter) in stock transformers and prove it is whole.
@@ -1225,11 +1331,14 @@ def verify_muse_automodel_reload(checkpoint_path: str, is_lora: bool = False, ba
     serve. A forward over a short row proves the weights run, not just that the files parse.
     """
     started = time.monotonic()
+    # The volume mounts at its last commit; a checkpoint a training call saved seconds ago is only visible after this.
+    volume.reload()
     report: dict[str, Any] = {
         "checkpoint": checkpoint_path,
         "is_lora": bool(is_lora),
         "status": "running",
         "expected_architecture": "MuseGlimmerForConditionalGeneration",
+        "volume_reloaded": True,
     }
     try:
         checkpoint = Path(checkpoint_path)

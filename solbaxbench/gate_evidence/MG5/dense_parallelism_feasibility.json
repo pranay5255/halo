@@ -1,0 +1,119 @@
+{
+  "schema_version": "solbaxbench.mg5_dense_parallelism_feasibility.v1",
+  "generated_at_utc": "2026-12-10T23:40:26Z",
+  "gate_id": "MG5",
+  "container": "FullFT on B200:4",
+  "dense": true,
+  "use_peft": false,
+  "grpo": {
+    "gpu": "B200:4",
+    "seconds_per_step": 2.37,
+    "peak_vram": {
+      "peak_mib": 132511,
+      "peak_gib": 129.41,
+      "peak_fraction": 0.7227,
+      "total_mib": 183359,
+      "per_device_peak_mib": [
+        132205,
+        132307,
+        132511,
+        131689
+      ]
+    },
+    "checkpoint": {
+      "latest": "checkpoint-10",
+      "latest_path": "/mnt/halo/checkpoints/mg5-grpo-smoke/checkpoint-10",
+      "latest_step": 10,
+      "gathered_hf_checkpoint": true,
+      "tensor_count": 1436
+    },
+    "weight_deltas": {
+      "compared": true,
+      "tensors": {
+        "self_attn.q_proj": {
+          "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "compared": true,
+          "elements": 27262976,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.061394,
+          "base_norm": 32.002802,
+          "relative_delta": 0.0019184,
+          "max_abs_delta": 0.00048828,
+          "changed": true
+        },
+        "mlp.down_proj": {
+          "tensor": "model.language_model.layers.0.mlp.down_proj.weight",
+          "base_tensor": "model.language_model.layers.0.mlp.down_proj.weight",
+          "compared": true,
+          "elements": 132907008,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.135462,
+          "base_norm": 70.659809,
+          "relative_delta": 0.0019171,
+          "max_abs_delta": 0.00097656,
+          "changed": true
+        }
+      },
+      "all_changed": true,
+      "attention_changed": true,
+      "mlp_changed": true
+    }
+  },
+  "sdpo": {
+    "gpu": "B200:4",
+    "seconds_per_step": 4.17,
+    "peak_vram": {
+      "peak_mib": 182577,
+      "peak_gib": 178.3,
+      "peak_fraction": 0.9957,
+      "total_mib": 183359,
+      "per_device_peak_mib": [
+        178359,
+        180717,
+        182577,
+        178495
+      ]
+    },
+    "checkpoint": {
+      "latest": "checkpoint-5",
+      "latest_path": "/mnt/halo/checkpoints/mg5-sdpo-smoke/checkpoint-5",
+      "latest_step": 5,
+      "gathered_hf_checkpoint": true,
+      "tensor_count": 1436
+    },
+    "weight_deltas": {
+      "compared": true,
+      "tensors": {
+        "self_attn.q_proj": {
+          "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "compared": true,
+          "elements": 27262976,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.031928,
+          "base_norm": 32.002802,
+          "relative_delta": 0.00099767,
+          "max_abs_delta": 0.00048828,
+          "changed": true
+        },
+        "mlp.down_proj": {
+          "tensor": "model.language_model.layers.0.mlp.down_proj.weight",
+          "base_tensor": "model.language_model.layers.0.mlp.down_proj.weight",
+          "compared": true,
+          "elements": 132907008,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.069963,
+          "base_norm": 70.659809,
+          "relative_delta": 0.00099014,
+          "max_abs_delta": 0.00097656,
+          "changed": true
+        }
+      },
+      "all_changed": true,
+      "attention_changed": true,
+      "mlp_changed": true
+    }
+  },
+  "verdict": "PASS"
+}

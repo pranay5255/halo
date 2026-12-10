@@ -46,6 +46,17 @@ OFFLINE_ROOTS: tuple[tuple[str, str], ...] = (
     ("halo.configs.parallelism_arguments", "ParallelismArguments"),
 )
 
+# The four dataclasses ``scripts/training/distillation/self_distill.py`` hands to ``parse_script_args``: the SDPO/SDPG
+# arms' YAML surface. ``trl.SFTConfig`` is TRL's, not Halo's, so it resolves through ``EXTERNAL_FIELDS`` like
+# ``TrainingArguments`` does; the cross cycle's SDPO configs are audited against this set exactly as the offline GRPO
+# ones are audited against the four above.
+SELF_DISTILL_ROOTS: tuple[tuple[str, str], ...] = (
+    ("halo.configs.distillation", "SelfDistillScriptArguments"),
+    ("trl", "SFTConfig"),
+    ("halo.configs.script_arguments", "ModelArguments"),
+    ("halo.configs.parallelism_arguments", "ParallelismArguments"),
+)
+
 # Field names of the external bases, hand-verified against transformers' ``TrainingArguments`` and TRL's
 # ``ModelConfig`` (the versions the pinned Halo images ship). Only keys SolBaxBench configs use, or a Halo recipe in
 # this checkout uses, are listed: the snapshot exists to refuse unknown keys, not to widen what may be written.
@@ -167,7 +178,22 @@ EXTERNAL_FIELDS: dict[str, tuple[str, ...]] = {
         "use_peft",
         "use_rslora",
     ),
+    # ``self_distill.py`` parses ``trl.SFTConfig``, so an SDPO/SDPG YAML's training keys are SFTConfig's, which is
+    # TrainingArguments plus the SFT-only fields listed here. Only the SFT-specific keys a SolBaxBench config names are
+    # snapshotted; a key this tuple does not carry is refused, which is the point of a snapshot.
+    "SFTConfig": (
+        "completion_only_loss",
+        "dataset_kwargs",
+        "dataset_text_field",
+        "max_length",
+        "packing",
+        "padding_free",
+    ),
 }
+
+# ``SFTConfig`` subclasses ``TrainingArguments``, so its surface is both. With TRL unimportable on the host the
+# inheritance is spelled out here rather than walked, and the union is what an SDPO YAML is audited against.
+EXTERNAL_FIELDS["SFTConfig"] = EXTERNAL_FIELDS["SFTConfig"] + EXTERNAL_FIELDS["TrainingArguments"]
 
 
 class HaloSchemaError(RuntimeError):
@@ -302,7 +328,11 @@ def _lookup(classes: dict[str, ClassSpec], base: str, module: str) -> ClassSpec 
 
 
 def resolve(roots: tuple[tuple[str, str], ...] = OFFLINE_ROOTS, halo_root: Path = HALO_ROOT) -> dict[str, Any]:
-    """Resolve the full key set of the offline script's YAML surface."""
+    """Resolve the full key set of a trainer script's YAML surface.
+
+    A root the checkout does not declare but ``EXTERNAL_FIELDS`` records is an external root -- TRL's ``SFTConfig`` in
+    the self-distillation set -- and contributes its snapshot exactly as an external base does.
+    """
     classes = collect_classes(halo_root)
     fields: dict[str, FieldSpec] = {}
     reachable_classes: list[str] = []
@@ -315,6 +345,9 @@ def resolve(roots: tuple[tuple[str, str], ...] = OFFLINE_ROOTS, halo_root: Path 
         qualified = f"{module}.{name}"
         spec = classes.get(qualified) or classes.get(name)
         if spec is None:
+            if name in EXTERNAL_FIELDS:
+                external_bases.add(name)
+                continue
             unresolved.add(qualified)
             continue
         # Keyed on the resolved class, not the module: one module declares many of the bases below.

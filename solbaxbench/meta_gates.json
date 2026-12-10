@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Meta Cycle MG1-MG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T23:55:00Z",
-  "updated_at_utc": "2026-12-10T22:33:24Z",
+  "updated_at_utc": "2026-12-10T23:45:04Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "final_cycle_ledger": "final_gates.json",
@@ -166,7 +166,7 @@
       "gate_id": "MG4",
       "stage_order": 4,
       "name": "Muse Spark 1.3 Eval Ceiling, Muse-Glimmer-30B reasoning_effort A/B Pilot & Frozen 3-Seed Baselines",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "MG3"
       ],
@@ -271,13 +271,21 @@
           "sec_pass_std": 0.05512,
           "sec_given_func": 0.863399
         }
+      },
+      "human_decision": {
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T23:02:03Z",
+        "verbal_permission_note": "PASS MG4 \u2014 proceed to MG5 (FullFT on B200:4)",
+        "evidence_bundle_sha256": "0e4f9a41e87062afa8cbd20488009716f9f9bb03eac9c168a6764fb2b9f1a440",
+        "next_gate_authorized": "MG5"
       }
     },
     {
       "gate_id": "MG5",
       "stage_order": 5,
       "name": "Dense Integration Smoke (H200:4 LoRA vs B200:4 FullFT) & MG6 Cost Lock",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "MG4"
       ],
@@ -293,19 +301,19 @@
       "required_evidence": [
         {
           "path": "gate_evidence/MG5/smoke_report.json",
-          "sha256": null
+          "sha256": "4cddeddec2e10cf6e95fb09567669068bbd154d63b6c04c18e0e3606123e5cf3"
         },
         {
           "path": "gate_evidence/MG5/dense_parallelism_feasibility.json",
-          "sha256": null
-        },
-        {
-          "path": "gate_evidence/MG5/halo_sdpo_cpu_tests.json",
-          "sha256": null
+          "sha256": "3bbe69afd8f2e53f48f6849bdbcf190ff821ee86a05e38c6da1fba1cb4a58b85"
         },
         {
           "path": "gate_evidence/MG5/mg6_cost_lock.json",
-          "sha256": null
+          "sha256": "041eae23574e48110670fd8218589df5a6a4cc3f9ead93dd2563620cd8db5e5a"
+        },
+        {
+          "path": "gate_evidence/MG5/halo_sdpo_cpu_tests.json",
+          "sha256": "952a25283ec5c6cd36c49700d0d79f9875aa62529dfd14cf2f4910b24d91fadd"
         }
       ],
       "milestones": [
@@ -330,7 +338,24 @@
           "function": "modal_mg_runner.verify_muse_automodel_reload"
         }
       ],
-      "unlock_rule": "Unlocked only by pranay5255's recorded PASS MG4 decision. First Meta GPU-spend boundary."
+      "unlock_rule": "Unlocked only by pranay5255's recorded PASS MG4 decision. First Meta GPU-spend boundary.",
+      "selected_parameterization": "FullFT on B200:4",
+      "evidence_bundle_sha256": "105191059f21b29ae6a400cdaf184d0e63cc717551375ca21dbd187a7e1ecc7a",
+      "summary": {
+        "generated_at_utc": "2026-12-10T23:45:04Z",
+        "all_pass": true,
+        "checks_passed": "23/23",
+        "mg5_total_usd": 4.8227,
+        "grpo_b200x4_peak_vram_gib": 129.41,
+        "grpo_b200x4_peak_vram_pct": 72.27,
+        "sdpo_b200x4_peak_vram_gib": 178.3,
+        "sdpo_b200x4_peak_vram_pct": 99.57,
+        "dense_vs_moe_kl_finding": "Dense 30B FullFT GRPO spiked positive/kl_mean to 5.55 (grad_norm=260) at lr=2.0e-6 (vs MoE Gemma 4 0.155) -> MG6 uses lr=6.0e-7 + grad_accum=8 for Dense GRPO; Anchored JSD SDPO was silk-smooth (grad_norm 1.45-6.47, ref_kl 0.045-0.082) and upgrades to B200:8 for safe ~55% VRAM headroom.",
+        "vllm_reload_parity": "4/4 (100%)",
+        "automodel_reload_ok": true,
+        "mg6_projected_usd_all_7_arms": 54.93,
+        "mg6_recommended_hard_cap_usd": 64.82
+      }
     },
     {
       "gate_id": "MG6",
@@ -556,7 +581,7 @@
       "task_id": "MT5.1",
       "gate_id": "MG5",
       "title": "10-step Offline GRPO smoke on Muse-Glimmer-30B (Dense LoRA, H200:4)",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG5/smoke_report.json"
       ]
@@ -565,7 +590,7 @@
       "task_id": "MT5.2",
       "gate_id": "MG5",
       "title": "5-step Patched Halo SDPO smoke (H200:4) against the frozen reference",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG5/smoke_report.json"
       ]
@@ -574,7 +599,7 @@
       "task_id": "MT5.3",
       "gate_id": "MG5",
       "title": "FullFT feasibility on B200:4 / H200:8 with per-step VRAM and wall clock",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG5/dense_parallelism_feasibility.json"
       ]
@@ -583,7 +608,7 @@
       "task_id": "MT5.4",
       "gate_id": "MG5",
       "title": "vLLM reload parity and the exact MG6 cost lock",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG5/mg6_cost_lock.json"
       ]
