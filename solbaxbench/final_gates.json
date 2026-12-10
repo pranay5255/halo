@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T09:09:37Z",
+  "updated_at_utc": "2026-12-10T09:40:45Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -343,7 +343,7 @@
       "gate_id": "FG4",
       "stage_order": 4,
       "name": "Base Model Zero-Shot Pilot & Frozen 3-Seed FG Baselines (Val + Untouched Heldout)",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "FG3"
       ],
@@ -373,12 +373,12 @@
         }
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T09:21:58Z",
+        "verbal_permission_note": "PASS FG4 \u2014 proceed to FG5",
+        "evidence_bundle_sha256": "5c7533d56d35328a8541431c6ef324c53c8b794457ff7b5c4dd4739ca917b881",
+        "next_gate_authorized": "FG5"
       },
       "evidence_bundle_sha256": "5c7533d56d35328a8541431c6ef324c53c8b794457ff7b5c4dd4739ca917b881",
       "summary": {
@@ -447,7 +447,7 @@
       "gate_id": "FG5",
       "stage_order": 5,
       "name": "End-to-End Integration Smoke (Offline GRPO + Patched Halo SDPO) & FG6 Cost Lock",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "FG4"
       ],
@@ -460,11 +460,11 @@
       "required_evidence": [
         {
           "path": "gate_evidence/FG5/smoke_report.json",
-          "sha256": null
+          "sha256": "a14fb3ca864a88bb438aba90d164d75154862bb13dc667837a4a072da55bb237"
         },
         {
           "path": "gate_evidence/FG5/halo_sdpo_cpu_tests.json",
-          "sha256": null
+          "sha256": "952a25283ec5c6cd36c49700d0d79f9875aa62529dfd14cf2f4910b24d91fadd"
         }
       ],
       "human_decision": {
@@ -474,6 +474,27 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "evidence_bundle_sha256": "acb44976bbac31f56c5d7251c77ce11a67a95f08d3db64eb4bdd5837eede409f",
+      "summary": {
+        "generated_at_utc": "2026-12-10T09:40:45Z",
+        "all_pass": true,
+        "checks": {
+          "train_smoke_succeeded": true,
+          "finite_losses": true,
+          "gathered_hf_checkpoint": true,
+          "vllm_reload_succeeded": true,
+          "vllm_reload_token_parity_100pct": true,
+          "halo_sdpo_cpu_tests_pass": true
+        },
+        "steps_logged": 0,
+        "sec_per_step": null,
+        "peak_memory_mib": 72418,
+        "peak_memory_fraction": 0.5037,
+        "vllm_reload_parity": "4/4",
+        "fg5_all_attempts_est_usd": 2.4497,
+        "fg6_projected_usd": 29.3,
+        "fg6_hard_cap_usd": 36.0
       }
     },
     {
@@ -699,7 +720,7 @@
       "task_id": "FT5.1",
       "gate_id": "FG5",
       "title": "Run 10-step Offline GRPO smoke + vLLM reload + Halo SDPO CPU test receipt + FG6 cost projection",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG5/smoke_report.json",
         "gate_evidence/FG5/halo_sdpo_cpu_tests.json"

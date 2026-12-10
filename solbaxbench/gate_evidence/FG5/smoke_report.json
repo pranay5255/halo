@@ -1,0 +1,127 @@
+{
+  "schema_version": "solbaxbench.fg5_smoke_report.v1",
+  "generated_at_utc": "2026-12-10T09:40:31Z",
+  "model": "google/gemma-4-26B-A4B-it",
+  "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+  "mode": "thinking_off",
+  "smoke_dataset": {
+    "local": "eval_results/final/base/fg5_smoke_halo3col.jsonl",
+    "remote": "/mnt/halo/solbaxbench/data/fg5_smoke_offline_grpo.jsonl",
+    "sha256": "5abfc12b68b6693e737f96b05ae2c89175e01b8c9c74617a8cba7f2330194df4",
+    "active_groups": 15,
+    "completions": 120
+  },
+  "train_smoke": {
+    "status": "succeeded",
+    "gpu": "H200:4",
+    "gpu_seconds": 314.4,
+    "est_usd": 1.743,
+    "steps_logged": 0,
+    "finite_losses": true,
+    "sec_per_step": null,
+    "first_step": null,
+    "last_step": null,
+    "peak_memory": {
+      "per_device_peak_mib": [
+        69302,
+        72418,
+        68102,
+        69084
+      ],
+      "per_device_total_mib": [
+        143771,
+        143771,
+        143771,
+        143771
+      ],
+      "peak_mib": 72418,
+      "peak_fraction": 0.5037
+    },
+    "checkpoint_latest": "checkpoint-10",
+    "checkpoint_path": "/mnt/halo/checkpoints/fg5-smoke/checkpoint-10",
+    "gathered_hf_checkpoint": true,
+    "weight_delta_vs_base": {
+      "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "tensors": [
+        {
+          "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "compared": true,
+          "elements": 11534336,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.081069,
+          "base_norm": 101.483354,
+          "relative_delta": 0.00079884,
+          "max_abs_delta": 0.00195312,
+          "changed": true
+        },
+        {
+          "tensor": "model.language_model.layers.0.experts.down_proj",
+          "base_tensor": "model.language_model.layers.0.experts.down_proj",
+          "compared": true,
+          "elements": 253755392,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.419252,
+          "base_norm": 668.200002,
+          "relative_delta": 0.00062743,
+          "max_abs_delta": 0.00195312,
+          "changed": true
+        }
+      ],
+      "compared": true,
+      "weights_updated": true,
+      "attention_changed": true,
+      "expert_changed": true
+    }
+  },
+  "vllm_reload": {
+    "status": "succeeded",
+    "gpu_seconds": 289.5,
+    "est_usd": 0.4012,
+    "prompts_tested": 4,
+    "rows_returned": 4,
+    "all_rows_carry_token_ids": true,
+    "template_parity_matched": 4,
+    "code_block_matched": 4
+  },
+  "halo_sdpo_cpu_tests": {
+    "path": "gate_evidence/FG5/halo_sdpo_cpu_tests.json",
+    "ok": true,
+    "elapsed_seconds": 41.59,
+    "est_usd": 0.008318
+  },
+  "fg5_total_est_usd": 2.1525,
+  "fg6_cost_projection": {
+    "assumptions": "Measured FG4 1x H200 rollout throughput + FG5 H200:4 FullFT step speed; 184 FG train prompts, 43x3=129 FG val samples.",
+    "grpo_round_breakdown_usd": {
+      "g8_rollouts_1472": 3.5,
+      "g16_topup_hard_600": 1.45,
+      "fullft_train_1ep_h200x4": 1.85,
+      "val_3seed_129": 0.4,
+      "per_round_total": 7.2
+    },
+    "grpo_3_rounds_usd": 21.6,
+    "post_grpo_distillation_usd": {
+      "vanilla_halo_sdpg_plus_val": 2.4,
+      "patched_sdpo_wc_multiset_jsd_plus_val": 2.4,
+      "patched_sdpo_wc_multiset_rkl_plus_val": 2.4,
+      "optional_grpo_soup_plus_val": 0.5,
+      "subtotal": 7.7
+    },
+    "total_projected_fg6_usd": 29.3,
+    "recommended_fg6_hard_cap_usd": 36.0,
+    "whitecircle_events_estimate": "~9,500 events across R1-R3 + SDPO feedback (paced at 8.5 Events/sec)"
+  },
+  "checks": {
+    "train_smoke_succeeded": true,
+    "finite_losses": true,
+    "gathered_hf_checkpoint": true,
+    "vllm_reload_succeeded": true,
+    "vllm_reload_token_parity_100pct": true,
+    "halo_sdpo_cpu_tests_pass": true
+  },
+  "all_pass": true,
+  "fg5_prior_config_validation_retry_usd": 0.2972,
+  "fg5_all_attempts_est_usd": 2.4497
+}
