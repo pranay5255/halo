@@ -79,6 +79,7 @@ Every single task passes a strict 5-stage offline Foundry gold gate (`0.0%` flak
 - `grpo/offline_grpo_fg6_r{1,2,3}.jsonl`: Full 3-column Halo Offline GRPO datasets generated on-policy during Rounds 1–3 (`122`, `127`, `136` active groups; TI-2 `Functional.t.sol` + White Circle reward; zero `SecurityProperties.t.sol`).
 - `sdpo/fg6_vanilla_sdpg.jsonl` (`375` rows) & `sdpo/fg6_wc_multiset_sdpo.jsonl` (`660` rows): Gemma 4 token-audited post-GRPO self-distillation datasets (zero `SecurityProperties.t.sol`, zero `ReferenceSecure.sol`, zero `heldout`).
 - `tasks/{train,val,heldout}/<family>/<task_id>/`: Full dual-reference Foundry task packages (`spec.json`, `prompt.txt`, `IContract.sol`, `ReferenceSecure.sol`, `ReferenceControl.sol`, `Functional.t.sol`, `SecurityProperties.t.sol`).
+- `trajectories.tar.gz`: Redacted, TruffleHog-verified (`verified_secrets: 0`) archive of all 38 SolBaxBench coding-agent sessions across all 5 harnesses (`OpenCode`, `Mistral Vibe`, `Codex`, `Antigravity CLI`, `Claude Code`), with master `index.json` and `SESSIONS_CHRONOLOGY.md`.
 
 ## Data Generation Provenance
 
