@@ -61,15 +61,18 @@ finetune:
   dataset_code: "solbaxbench/scripts/build_final_split.py"
   generated_with:
     - "OpenAI: gpt-5.4"
-    - "Baseten: deepseek-ai/DeepSeek-V3.2"
-    - "Mistral: devstral-2512"
+    - "OpenAI: gpt-6.1-terra"
+    - "Baseten: zai-org/GLM-5.4"
+    - "Baseten: moonshotai/Kimi-K3.1-Pro"
+    - "Mistral: mistral-large-4-0"
+    - "Mistral: deepseek-v4-1-flash-1017"
   eval_command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none"
   eval_data: "https://huggingface.co/datasets/pranay5255/solbaxbench-final"
   post: ""
 
 # 6. Best-use tracks
 partner:
-  used: "White Circle (17 active prod security/quality/repetition policies for TI-2 GRPO reward scoring and multi-set varying-policy SDPO remediation feedback, ~10.5k API events); Modal (H200:4 FullFT GRPO & SDPO training, 4-way sharded 1x H200 vLLM rollouts & eval, CPU weight soup & HF publishing, $39.97 Final Cycle total); Baseten (DeepSeek-V3.2 synthesis of 43 real-world DeFi train/val tasks across 17 families); Lovable (public interactive writeup & result explorer)."
+  used: "White Circle (17 active prod security/quality/repetition policies for TI-2 GRPO reward scoring and multi-set varying-policy SDPO remediation feedback, ~10.5k Final Cycle API events); Modal (H200:4 FullFT GRPO & SDPO training, 4-way sharded 1x H200 vLLM rollouts & eval, CPU weight soup & 10 Gbps HF publishing, $40.21 Final Cycle total); Baseten (zai-org/GLM-5.4 and moonshotai/Kimi-K3.1-Pro synthesis of 43 real-world DeFi train/val tasks across 17 families, ~$19.11); Lovable (public interactive writeup & result explorer)."
   url: ""
   video: ""
 
@@ -87,7 +90,11 @@ artifacts:
   - "solbaxbench/gate_evidence/FG7/final_comparison_report.json"
   - "solbaxbench/gate_evidence/FG7/repro_smoke_report.json"
 agents:
-  - {name: "OpenCode", model: "google-ai-plan/gemini-4-neon"}
+  - {name: "OpenCode", model: "google-ai-plan/gemini-4-neon (xhigh) & openrouter/google/gemini-4-neon (high/xhigh)"}
+  - {name: "Mistral Vibe", model: "deepseek-v4-1-flash-1017 (high) & mistral-large-4-0"}
+  - {name: "Codex", model: "gpt-6.2-sol & gpt-6.2-astra"}
+  - {name: "Antigravity CLI", model: "gemini-4-neon / gemini-4-hydrogen-tiered"}
+  - {name: "Claude Code", model: "claude-opus-5-5"}
 notes: "We release three public checkpoints on Hugging Face: (1) primary anchored WC Multi-Set SDPO model (28.47% untouched real-world heldout, +15.28 pp, +11.35 pp sec|func), (2) 3-round FullFT GRPO milestone (27.08% heldout, +13.89 pp), and (3) unanchored SDPO ablation (22.92% heldout, 44.96% val) demonstrating why reference_kl_coef=0.05 prevents OOD drift. We also transparently report the strict val-mean pre-locked 50/50 soup (48.06% val / 22.92% heldout). Set final_review: true, writeup, partner.url, and finetune.post once the Lovable writeup and X post are live."
 limitations: "Multi-step DeFi invariant exploits (spot-price collateral, snapshot governance, permit deposit routing) remain at 0% single-turn pass rate and motivate future multi-turn Foundry-in-the-loop reasoning. Strict val-mean pre-locking picked a noisier 50/50 soup over the tighter-variance anchored SDPO model."
 extra:

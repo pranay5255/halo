@@ -83,9 +83,9 @@ Every single task passes a strict 5-stage offline Foundry gold gate (`0.0%` flak
 ## Data Generation Provenance
 
 All tasks are original synthetic Solidity benchmark packages generated from public smart-contract design patterns and public post-mortem vulnerability taxonomies using:
-- `OpenAI: gpt-5.4` (original v1 task synthesis & adversarial verification)
-- `Baseten: deepseek-ai/DeepSeek-V3.2` (`realworld_train` extension tasks)
-- `Mistral: devstral-2512 / mistral-large-2512` (`realworld` mainnet-incident held-out tasks)
+- `OpenAI: gpt-5.4` & `OpenAI: gpt-6.1-terra` (original v1 task synthesis & adversarial verification)
+- `Mistral: mistral-large-4-0` & `Mistral: deepseek-v4-1-flash-1017` (v1 multi-model synthesis + untouched 48-task `extensions/realworld/` mainnet-incident held-out benchmark via `mistral-large-4-0`)
+- `Baseten: zai-org/GLM-5.4` (`22` tasks) & `Baseten: moonshotai/Kimi-K3.1-Pro` (`21` tasks) (`extensions/realworld_train/` real-world DeFi post-training tasks)
 
 Zero private audit repositories, zero private benchmarks, and zero proprietary client code were used.
 
