@@ -361,6 +361,35 @@ Round 3 authorization (2026-12-09) raises the cumulative G6 Modal budget cap fro
 ### Task `T6.3` *(Optional — Only if Human Approves & Time Permits)* — 2nd Track Branch (`ft-gpt-oss`)
 - **Action:** On a separate git branch descending from `competition`, run the exact same frozen dataset + White Circle policies on `unsloth/gpt-oss-20b-BF16` (`ft-gpt-oss`, Blackwell `B200:4`/`B200:8` ONLY — live attention sinks require FA4!).
 
+### Task `T6.4` — Experiment 1: Vanilla Halo Offline SDPG (`arXiv:2606.04036`, Unmodified `self_distill.py`)
+- **Authorization (2026-12-10, `pranay5255`):** Amend G6 to run 3 sequential self-distillation / rich-feedback experiments (`T6.4` → `T6.5` → `T6.6`) within the existing `$50.00` cumulative G6 Modal cap (`$24.92` remaining; `$20.00` suite ceiling) while preserving all G0–G5 evidence hashes, zero mutation of G3 White Circle policies, zero `SecurityProperties.t.sol` leakage, and zero `data/heldout.jsonl` / `extensions/realworld/` access.
+- **Action:**
+  1. Build the positive-only on-policy SDPG dataset from `r2_fullft`'s cached Round-3 rollouts (`compile_ok && abi_ok && func_passed == func_total && wc_flagged == 0`, ~393 rows across the 168-prompt train curriculum), pairing each row's privileged teacher hint with a distinct clean passing sibling rollout from the same task group (falling back to the clean completion itself when unique; zero `ReferenceSecure.sol`).
+  2. Run **stock, unmodified** Halo 1.3.0 `scripts/training/distillation/self_distill.py` from `/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26` on Modal `H200:4` (`EP=4`, `attn_implementation=sdpa`, `moe_balancing=none`, `sdpg_loss=reverse_kl`, `sdpg_beta_base=1.0`, `opd_exclude_eos=true`, `use_chunked_distillation_loss=true`, `assistant_message_template="<|turn>model\n<|channel>thought\n<channel|>"`, `lr=1.0e-6`, `1 epoch`, `max_length=12288`).
+  3. Evaluate strictly on 3-seed `data/val.jsonl` (`54` samples) with local Foundry (`E1–E6`).
+- **Output:** `gate_evidence/G6/t64_vanilla_sdpg_guardrails.json`, `gate_evidence/G6/t64_vanilla_sdpg_metrics.jsonl`, `eval_results/g6_val/t64_vanilla_sdpg_val_summary.json`.
+
+### Task `T6.5` — Experiment 2: Rich-Feedback Offline SDPO (`arXiv:2601.20802`, Halo SDPO Patch)
+- **Action:**
+  1. Apply a backwards-compatible SDPO patch to Halo's `halo/configs/distillation.py`, `halo/trainers/distillation/self_distillation.py`, and `scripts/training/distillation/self_distill.py`:
+     - `sft_loss_weight: float = 1.0` (setting `0.0` removes hard-label SFT onto buggy tokens and skips CE grad on both full and chunked paths).
+     - `sdpg_teacher_source: Literal["self", "reference"] = "self"` (setting `"reference"` runs the feedback-conditioned self-teacher on the frozen initial checkpoint $q_{\theta_{\text{ref}}}(\cdot \mid x, f)$ per Table 4 of `arXiv:2601.20802`, avoiding divergence without a third forward pass).
+     - Verify all existing + new CPU self-distillation unit tests inside Halo's `hopper-1.3.0` container before launching any GPU.
+  2. Extract deterministic CPU Foundry execution feedback (`solc 0.8.24` compiler stderr, ABI diffs, failing `Functional.t.sol` test names + revert reasons — strictly refusing `SecurityProperties.t.sol`) for all Round-3 failing rollouts, paired with a passing peer rollout $y^*$ when available (omitting the student's failed code $y$ from the hint per Table 6 of `2601.20802`).
+  3. Train 1 epoch of FullFT SDPO from `g6-fullft-round-2/checkpoint-26` on Modal `H200:4` (`sft_loss_weight=0.0`, `sdpg_loss=jensen_shannon`, `sdpg_jsd_beta=0.5`, `sdpg_teacher_source=reference`, `opd_exclude_eos=true`, `use_chunked_distillation_loss=true`, `lr=1.0e-6`, `max_length=12288`) over both failing and passing rollouts (including `deferred_cliff`), then evaluate on 3-seed `data/val.jsonl`.
+- **Output:** `gate_evidence/G6/t65_sdpo_foundry_guardrails.json`, `gate_evidence/G6/t65_sdpo_foundry_metrics.jsonl`, `eval_results/g6_val/t65_sdpo_foundry_val_summary.json`.
+
+### Task `T6.6` — Experiment 3: White Circle Rich-Policy-Feedback with Varying Policies (on top of Winning `T6.4` / `T6.5` Paradigm)
+- **Action:**
+  1. Select the stronger paradigm between `T6.4` (Vanilla SDPG) and `T6.5` (Rich-Feedback SDPO) based on 3-seed `data/val.jsonl` (`sec_pass@1`, `func_pass@1`, `sec|func`, `truncated_rate <= 15%`, finite loss/grad guardrails).
+  2. Capture exact per-policy live White Circle verdicts (`policy_id -> name -> flagged_content / allowed_content` remediation rubric, zero modifications to G3's `policies/solidity_policies.json` or `halo-grpo` condition) on all Round-3 flagged rollouts (`wc_scored_rate >= 0.98`, paced `8.5 Events/sec`).
+  3. Run two varying-policy arms sequentially from `g6-fullft-round-2/checkpoint-26` (within budget):
+     - **`T6.6a` (Security-Focused WC Policy Feedback):** Triggered White Circle security policy names + safe-idiom remediation rubrics focused on compiling/functional-but-insecure rollouts (`213` functional-but-flagged + security-flagged completions) alongside Foundry feedback and clean peer rollouts.
+     - **`T6.6b` (Full Multi-Set Varying-Policy WC Feedback — Security + Quality + Repetition):** Dynamic per-failure-mode conditioning across all 3 White Circle policy sets (`12` security + `4` quality + `1` repetition), surfacing quality/repetition remediation rules on format/stub/compile failures and targeted security policy rules + safe idioms on compiling/functional contracts.
+     - **`T6.6c` (Anchored Exact Eq. 1 SDPO + Multi-Set Varying-Policy WC Feedback):** Exact `reverse_kl` SDPO (`sft_loss_weight=0.0`, `sdpg_teacher_source=reference`) with an unhinted KL leash back to `r2_fullft` (`reference_kl_coef=0.10`, `reference_kl_loss=unnormalized_kl`, gentle `lr=4e-7`) on `t66b_wc_multiset_policy.jsonl`.
+  4. Evaluate all arms on 3-seed `data/val.jsonl`, re-run `T6.2` unified selection across all G6 arms (`Base` through `T6.6c`), refresh `selected_checkpoint.json` / `val_checkpoint_leaderboard.json` / `sdpo_suite_comparison.md` (plus AutoModel reload if a new winner emerges), hash evidence, return `G6 = PENDING_HUMAN_REVIEW`, and keep `G7–G8 = LOCKED`.
+- **Output:** `gate_evidence/G6/t66a_wc_sec_policy_guardrails.json`, `gate_evidence/G6/t66b_wc_multiset_policy_guardrails.json`, `gate_evidence/G6/t66c_wc_multiset_anchored_guardrails.json`, `eval_results/g6_val/t66a_wc_sec_policy_val_summary.json`, `eval_results/g6_val/t66b_wc_multiset_policy_val_summary.json`, `eval_results/g6_val/t66c_wc_multiset_anchored_val_summary.json`, `gate_evidence/G6/sdpo_suite_summary.json`, `gate_evidence/G6/sdpo_suite_comparison.md`.
+
 ### ✋ HUMAN REVIEW GATE `G6`
 - **STOP and present:** `training_curve_summary.json`, `val_checkpoint_leaderboard.json`, `qualitative_diff_audit.md` (before/after code diffs on validation tasks), and selected checkpoint hash.
 - **Wait for verbal human permission:** `"PASS G6 — proceed to G7 final held-out evaluation"`.

@@ -145,6 +145,102 @@
       "est_usd": 0.4802,
       "gpu_seconds": 346.5,
       "recorded_at_utc": "2026-12-09T23:08:34Z"
+    },
+    {
+      "round": 4,
+      "stage": "T",
+      "label": "g6-sdpo-cpu-tests",
+      "est_usd": 0.0101,
+      "gpu_seconds": 0.0,
+      "recorded_at_utc": "2026-12-10T00:18:11Z"
+    },
+    {
+      "round": 4,
+      "stage": "F",
+      "label": "g6-t64-vanilla-sdpg",
+      "est_usd": 1.8062,
+      "gpu_seconds": 325.8,
+      "recorded_at_utc": "2026-12-10T00:38:32Z"
+    },
+    {
+      "round": 4,
+      "stage": "F",
+      "label": "g6-t64-vanilla-sdpg",
+      "est_usd": 2.1577,
+      "gpu_seconds": 389.2,
+      "recorded_at_utc": "2026-12-10T00:46:15Z"
+    },
+    {
+      "round": 4,
+      "stage": "G",
+      "label": "g6-t64-vanilla-sdpg-val-3seed",
+      "est_usd": 0.404,
+      "gpu_seconds": 291.5,
+      "recorded_at_utc": "2026-12-10T00:51:14Z"
+    },
+    {
+      "round": 4,
+      "stage": "F",
+      "label": "g6-t65-sdpo-foundry",
+      "est_usd": 2.2708,
+      "gpu_seconds": 409.6,
+      "recorded_at_utc": "2026-12-10T00:58:55Z"
+    },
+    {
+      "round": 4,
+      "stage": "G",
+      "label": "g6-t65-sdpo-foundry-val-3seed",
+      "est_usd": 0.3917,
+      "gpu_seconds": 282.6,
+      "recorded_at_utc": "2026-12-10T01:03:51Z"
+    },
+    {
+      "round": 4,
+      "stage": "F",
+      "label": "g6-t66a-wc-sec-sdpo",
+      "est_usd": 2.4039,
+      "gpu_seconds": 433.6,
+      "recorded_at_utc": "2026-12-10T01:13:32Z"
+    },
+    {
+      "round": 4,
+      "stage": "G",
+      "label": "g6-t66a-wc-sec-sdpo-val-3seed",
+      "est_usd": 0.4109,
+      "gpu_seconds": 296.5,
+      "recorded_at_utc": "2026-12-10T01:18:37Z"
+    },
+    {
+      "round": 4,
+      "stage": "F",
+      "label": "g6-t66b-wc-multiset-sdpo",
+      "est_usd": 2.4261,
+      "gpu_seconds": 437.6,
+      "recorded_at_utc": "2026-12-10T01:26:46Z"
+    },
+    {
+      "round": 4,
+      "stage": "G",
+      "label": "g6-t66b-wc-multiset-sdpo-val-3seed",
+      "est_usd": 0.4236,
+      "gpu_seconds": 305.6,
+      "recorded_at_utc": "2026-12-10T01:32:00Z"
+    },
+    {
+      "round": 4,
+      "stage": "F",
+      "label": "g6-t66c-wc-multiset-anchored",
+      "est_usd": 2.5098,
+      "gpu_seconds": 452.7,
+      "recorded_at_utc": "2026-12-10T01:41:32Z"
+    },
+    {
+      "round": 4,
+      "stage": "G",
+      "label": "g6-t66c-wc-multiset-anchored-val-3seed",
+      "est_usd": 0.4346,
+      "gpu_seconds": 313.6,
+      "recorded_at_utc": "2026-12-10T01:46:54Z"
     }
   ]
 }

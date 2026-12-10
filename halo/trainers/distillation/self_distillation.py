@@ -1,15 +1,17 @@
 """Offline privileged-context self-distillation, the offline approximation of SDPG. One model scores the fixed response
 as student ``pi(. | x, y_<t)`` and, no-grad, as teacher ``pi(. | c, x, y_<t)`` (``c`` = gold-answer hint), with
-``L = L_sft + beta(k) * L_OPD + alpha * L_ref``."""
+``L = w_sft * L_sft + beta(k) * L_OPD + alpha * L_ref``. The OPD teacher is the student on the hinted
+sequence (SDPG) or, at ``sdpg_teacher_source: reference``, the frozen reference (SDPO)."""
 
 import functools
 import logging
 from dataclasses import dataclass
+from typing import get_args
 
 import torch
 from transformers.modeling_outputs import CausalLMOutputWithPast
 
-from halo.configs.distillation import SelfDistillScriptArguments
+from halo.configs.distillation import SDPGTeacherSource, SelfDistillScriptArguments
 from halo.data.turn_markers import resolve_eos_token_ids
 from halo.data.vlm_render import SEQUENCE_ALIGNED_VISION_KEYS
 from halo.kernels.logprobs import LABEL_IGNORE_INDEX
@@ -46,7 +48,7 @@ _VISION_REUSE_MODEL_TYPES = ("lfm2_vl",)
 
 @dataclass(frozen=True)
 class _ChunkedLossModules:
-    """The privileged teacher is the student itself, so it reads the student's modules."""
+    """The student's modules, and the frozen reference's when the objective reads one; either of them can teach."""
 
     student: ProjectedModel
     reference: ProjectedModel | None
@@ -113,6 +115,8 @@ class DistributedSelfDistillationTrainer(
     LOSS_READS_LOGITS = True
     # Its loss stores its terms through StoredMetricsMixin and records none of the SFT loss metrics.
     RECORDS_LOSS_METRICS = False
+    sft_loss_weight: float = 1.0
+    sdpg_teacher_source: SDPGTeacherSource = "self"
     _chunked_loss_modules: _ChunkedLossModules | None = None
     PP_REFUSAL = (
         "the privileged-teacher term needs a second, no-grad forward of the WHOLE model per batch on "
@@ -132,9 +136,20 @@ class DistributedSelfDistillationTrainer(
         confidence_weight_opd: bool,
         opd_exclude_eos: bool,
         use_chunked_distillation_loss: bool,
+        sft_loss_weight: float = 1.0,
+        sdpg_teacher_source: SDPGTeacherSource = "self",
         reference_model: torch.nn.Module | None = None,
         **kwargs,
     ):
+        # The dataset-side fields stay with the script, which bakes the hint into the teacher prompts.
+        self._adopt_sdpg_arguments(kwargs, exclude=SelfDistillScriptArguments.DATASET_SIDE_SDPG_FIELDS)
+        # A directly built trainer skips the YAML's validation; an unknown source would fall back to the student.
+        if sdpg_teacher_source not in get_args(SDPGTeacherSource):
+            raise ValueError(
+                f"sdpg_teacher_source must be one of {get_args(SDPGTeacherSource)}, got {sdpg_teacher_source!r}"
+            )
+        self.sft_loss_weight = sft_loss_weight
+        self.sdpg_teacher_source = sdpg_teacher_source
         if reference_kl_coef > 0 and reference_model is None:
             raise ValueError(
                 f"reference_kl_coef={reference_kl_coef} weights a KL anchor to a frozen reference, but "
@@ -142,8 +157,13 @@ class DistributedSelfDistillationTrainer(
                 f"(the self_distill script loads it from reference_model_name_or_path), or set "
                 f"reference_kl_coef: 0."
             )
-        # The dataset-side fields stay with the script, which bakes the hint into the teacher prompts.
-        self._adopt_sdpg_arguments(kwargs, exclude=SelfDistillScriptArguments.DATASET_SIDE_SDPG_FIELDS)
+        if self._is_reference_teacher and reference_model is None:
+            raise ValueError(
+                f"sdpg_teacher_source={sdpg_teacher_source!r} with sdpg_beta_base={self.sdpg.sdpg_beta_base} scores "
+                f"the OPD teacher from the frozen reference, but no reference_model was passed, so the term would be "
+                f"silently dropped. Pass the reference (the self_distill script loads it from "
+                f"reference_model_name_or_path), or set sdpg_teacher_source: self."
+            )
         self.reference_kl_coef = reference_kl_coef
         self.reference_kl_loss_fn = require_divergence(reference_kl_loss) if reference_kl_coef > 0 else None
         self.confidence_weight_opd = confidence_weight_opd
@@ -167,9 +187,18 @@ class DistributedSelfDistillationTrainer(
             )
         self._resolve_stop_token_ids()
 
-        if self.reference_kl_coef > 0:
+        if self._uses_reference_model:
+            # Either term alone keeps the frozen copy loaded, so name every switch that removes it.
+            off = " and ".join(
+                knob
+                for knob, on in (
+                    ("reference_kl_coef: 0", self.reference_kl_coef > 0),
+                    ("sdpg_teacher_source: self", self._is_reference_teacher),
+                )
+                if on
+            )
             warn_unparallelized_reference(
-                self.parallelism_config, ReferenceAlternatives("reference_kl_coef: 0 loads no reference.")
+                self.parallelism_config, ReferenceAlternatives(f"No frozen reference loads with {off}.")
             )
             # Keyed to the policy's own tokenizer, so only the row counts are checked; the script checks the token
             # ids of a reference from another repo before any load.
@@ -178,11 +207,24 @@ class DistributedSelfDistillationTrainer(
                 self._reference_model, self.model, tokenizer, tokenizer
             )
             if is_global_main_process():
-                logger.info(f"Reference model moved to {device} and frozen (alpha={self.reference_kl_coef})")
+                roles = [f"alpha={self.reference_kl_coef}"]
+                if self._is_reference_teacher:
+                    roles.append("OPD teacher")
+                logger.info(f"Reference model moved to {device} and frozen ({', '.join(roles)})")
         if self.use_chunked_distillation_loss:
             reject_metrics_reading_logits(self.compute_metrics, self.preprocess_logits_for_metrics)
             self._resolve_chunked_loss_modules()
         self._warn_if_full_logits_large()
+
+    @property
+    def _is_reference_teacher(self) -> bool:
+        """Whether the frozen reference scores the OPD teacher's pass instead of the student."""
+        return self.sdpg_teacher_source == "reference" and self.sdpg.sdpg_beta_base != 0.0
+
+    @property
+    def _uses_reference_model(self) -> bool:
+        """Whether the objective reads a frozen reference: the ``L_ref`` anchor, the OPD teacher, or both."""
+        return self.reference_kl_coef > 0 or self._is_reference_teacher
 
     def _resolve_stop_token_ids(self):
         tok = resolve_tokenizer(self.processing_class)
@@ -193,17 +235,21 @@ class DistributedSelfDistillationTrainer(
         self._stop_ids_tensor = None
 
     def _warn_if_full_logits_large(self) -> None:
-        """The full-logits path holds the student's logits and their gradient, the teacher's when OPD is on and the
-        reference's when its term is. The collators refuse a teacher row past ``max_length`` too, so it bounds every
-        plane. Skipped on the chunked path, with no CUDA device or with no ``max_length``."""
+        """The full-logits path holds the student's logits and their gradient, the OPD teacher's on its own sequence
+        and the reference's when its term is. The collators refuse a teacher row past ``max_length`` too, so it bounds
+        every plane. Skipped on the chunked path, with no CUDA device or with no ``max_length``."""
         if self.use_chunked_distillation_loss or not torch.cuda.is_available():
             return
         args = self.args
         if (args.max_length or 0) <= 0:
             return
+        # The OPD teacher's plane moves to the reference's forward when the reference teaches; the count is the same.
         planes = 2 + (self.sdpg.sdpg_beta_base != 0.0) + (self.reference_kl_coef > 0)
         models = [self.accelerator.unwrap_model(self.model)]
-        if self.reference_kl_coef > 0:
+        uses_ref = self.reference_kl_coef > 0 or (
+            getattr(self, "sdpg_teacher_source", "self") == "reference" and self.sdpg.sdpg_beta_base != 0.0
+        )
+        if uses_ref:
             models.append(self._reference_model)
         warn_if_full_logits_large(
             args,
@@ -218,7 +264,7 @@ class DistributedSelfDistillationTrainer(
     def _resolve_chunked_loss_modules(self) -> _ChunkedLossModules:
         """Resolved once, as each lookup unwraps a model through its whole module tree."""
         if self._chunked_loss_modules is None:
-            reference = self._reference_model if self.reference_kl_coef > 0 else None
+            reference = self._reference_model if self._uses_reference_model else None
             self._chunked_loss_modules = _ChunkedLossModules(
                 student=self._resolve_projected_model(self.model),
                 reference=None if reference is None else self._resolve_projected_model(reference),
@@ -250,15 +296,26 @@ class DistributedSelfDistillationTrainer(
                 model, model_inputs, labels, teacher, real, confidence_weights, reuse
             )
 
-        loss = sft_loss
         metrics = {"sft_loss": sft_loss.detach()}
+        # A weight of 1.0 is the SDPG objective as written, with no scaling step to round through.
+        loss = None
+        if self.sft_loss_weight > 0.0:
+            loss = sft_loss if self.sft_loss_weight == 1.0 else self.sft_loss_weight * sft_loss
         if opd_loss is not None:
             beta = self._opd_beta()
-            loss = loss + beta * opd_loss
+            weighted = beta * opd_loss
+            loss = weighted if loss is None else loss + weighted
             metrics.update(self._opd_metrics(opd_loss, beta))
         if ref_loss is not None:
-            loss = loss + self.reference_kl_coef * ref_loss
+            weighted = self.reference_kl_coef * ref_loss
+            loss = weighted if loss is None else loss + weighted
             metrics["reference_kl"] = ref_loss.detach()
+        if loss is None:
+            raise RuntimeError(
+                "Every term of the self-distillation loss is off (sft_loss_weight: 0 with sdpg_beta_base: 0 and "
+                "reference_kl_coef: 0), so the step would carry no gradient. Raise sft_loss_weight, or turn the OPD "
+                "or the reference term on"
+            )
 
         self.store_batch_metrics(metrics, "train" if self.model.training else "eval", real)
 
@@ -273,21 +330,38 @@ class DistributedSelfDistillationTrainer(
         self._vision_record = False
         student_logits, labels = split_rows_head(student_outputs.logits, real), split_rows_head(labels, real)
 
-        sft_loss = self._weighted_cross_entropy(student_logits, labels, confidence_weights)
+        if self.sft_loss_weight > 0.0:
+            sft_loss = self._weighted_cross_entropy(student_logits, labels, confidence_weights)
+        else:
+            # No term trains the cross-entropy, so it keeps no backward graph; it is reported alone.
+            with torch.no_grad():
+                sft_loss = self._weighted_cross_entropy(student_logits, labels, confidence_weights)
 
         opd_loss = None
         # The teacher forward is a collective: config-gated, never batch-gated, so every rank enters it.
         if self.sdpg.sdpg_beta_base != 0.0:
-            self._vision_replay = reuse
-            with privileged_teacher_pass(model):
-                teacher_logits = split_rows_head(model(**_teacher_inputs(model_inputs, teacher)).logits, real)
-            self._vision_replay = False
-            self._vision_cache = None
+            teacher_inputs = _teacher_inputs(model_inputs, teacher)
+            if self._is_reference_teacher:
+                # The frozen reference scores the hinted branch: it is already in eval mode with no grad, so neither
+                # privileged_teacher_pass nor the student's forward runs here.
+                with torch.no_grad():
+                    teacher_logits = split_rows_head(self._reference_model(**teacher_inputs).logits, real)
+                # Another repo's checkpoint may pad the vocabulary the student's does not, and the divergence pairs
+                # logits by token id, so both sides are cut to the width the two share.
+                width = self._reference_vocab_width
+                teacher_logits, compared_student = teacher_logits[..., :width], student_logits[..., :width]
+            else:
+                self._vision_replay = reuse
+                with privileged_teacher_pass(model):
+                    teacher_logits = split_rows_head(model(**teacher_inputs).logits, real)
+                self._vision_replay = False
+                self._vision_cache = None
+                compared_student = student_logits
             # Each branch's response rows are gathered by its own mask, which the collators align
             # (require_aligned_responses); opd_exclude_eos drops EOS/stop tokens from OPD, not SFT.
             opd_loss = self._response_divergence(
                 self.sdpg_loss_fn,
-                student_logits,
+                compared_student,
                 self._opd_mask(labels),
                 teacher_logits,
                 self._opd_mask(split_rows_head(teacher["labels"], real)),
@@ -323,20 +397,23 @@ class DistributedSelfDistillationTrainer(
             teacher_positions = teacher_rows * teacher["labels"].size(1) + teacher_columns
             teacher_inputs = _teacher_inputs(model_inputs, teacher)
 
-        reference = None
-        if modules.reference is not None:
-            with torch.no_grad():
-                hidden = modules.reference.backbone(**model_inputs).last_hidden_state
-                head = modules.reference.head.projector(self._reference_vocab_width)
-                reference = ProjectedTarget(
-                    self.reference_kl_loss_fn,
-                    head.project,
-                    head.head_inputs_at(hidden, positions),
-                    width=self._reference_vocab_width,
-                )
+        # Both reference terms read the reference's own head, outside the redirected student forward.
+        reference = opd_reference = None
+        if self.reference_kl_coef > 0:
+            reference = self._projected_reference_target(modules, self.reference_kl_loss_fn, model_inputs, positions)
+        if self._is_reference_teacher:
+            opd_reference = self._projected_reference_target(
+                modules, self.sdpg_loss_fn, teacher_inputs, teacher_positions
+            )
 
         # The reference's tensors ride in a closure: as forward arguments FSDP2 would cast them to the student's dtype.
-        student_terms = functools.partial(self._projected_student_terms, model=model, reference=reference, reuse=reuse)
+        student_terms = functools.partial(
+            self._projected_student_terms,
+            model=model,
+            reference=reference,
+            opd_reference=opd_reference,
+            reuse=reuse,
+        )
         # Keyword arguments only: the wrapper's forward pre-hooks read the batch, the no-image refusal included.
         terms = self._chunked_forward_redirection(
             model,
@@ -356,22 +433,35 @@ class DistributedSelfDistillationTrainer(
 
         labels, supervised = split_rows_head(labels, real), split_rows_head(supervised, real)
         sft_loss = masked_token_mean(per_token(terms[0]), supervised, confidence_weights)
-        opd_loss = ref_loss = None
-        if teacher_inputs is not None:
+        # The terms follow the targets' order: the cross-entropy, then the OPD teacher, then the reference anchor.
+        index, opd_loss, ref_loss = 1, None, None
+        if self.sdpg.sdpg_beta_base != 0.0:
             opd_loss = masked_token_mean(
-                per_token(terms[1]),
+                per_token(terms[index]),
                 self._opd_mask(labels),
                 confidence_weights if self.confidence_weight_opd else None,
             )
-        if reference is not None:
-            ref_loss = masked_token_mean(per_token(terms[-1]), supervised)
+            index += 1
+        if self.reference_kl_coef > 0:
+            ref_loss = masked_token_mean(per_token(terms[index]), supervised)
         return sft_loss, opd_loss, ref_loss
+
+    def _projected_reference_target(self, modules, loss_fn, reference_inputs, positions) -> ProjectedTarget:
+        """A ``ProjectedTarget`` over the frozen reference's own head at flat ``positions`` of its forward's hidden
+        state, cut to the vocabulary it shares with the policy."""
+        with torch.no_grad():
+            hidden = modules.reference.backbone(**reference_inputs).last_hidden_state
+            head = modules.reference.head.projector(self._reference_vocab_width)
+            return ProjectedTarget(
+                loss_fn, head.project, head.head_inputs_at(hidden, positions), width=self._reference_vocab_width
+            )
 
     def _projected_student_terms(
         self,
         *,
         model: torch.nn.Module,
         reference: ProjectedTarget | None,
+        opd_reference: ProjectedTarget | None,
         reuse: bool,
         hard_labels: torch.Tensor,
         positions: torch.Tensor,
@@ -380,8 +470,8 @@ class DistributedSelfDistillationTrainer(
         **model_inputs,
     ) -> torch.Tensor:
         """``[N, 1 + targets]`` cross-entropy, then the OPD and reference divergences that are on. Run inside the
-        redirected forward, where FSDP2 has gathered the student's head; one projector serves the student and its
-        privileged teacher, holding those tensors for the backward's recompute."""
+        redirected forward, where FSDP2 has gathered the student's head; one projector serves the student and, when it
+        teaches, its privileged teacher, holding those tensors for the backward's recompute."""
         backbone = self._resolve_chunked_loss_modules().student.backbone
         self._vision_record, self._vision_replay = reuse, False
         hidden = self._backbone_last_hidden_state(backbone, **model_inputs)
@@ -390,7 +480,10 @@ class DistributedSelfDistillationTrainer(
         student_rows = head.head_inputs_at(hidden, positions)
 
         targets = []
-        if teacher_inputs is not None:
+        if opd_reference is not None:
+            # The frozen reference already scored the teacher rows under its own head, outside this forward.
+            targets.append(opd_reference)
+        elif teacher_inputs is not None:
             self._vision_replay = reuse
             # Eval mode turns the adapters' dropout off for the teacher's head inputs too.
             with privileged_teacher_pass(model):
@@ -408,7 +501,7 @@ class DistributedSelfDistillationTrainer(
             hard_labels,
             self.sdpg.sdpg_temperature,
             vocab=head.width,
-            trains_cross_entropy=True,
+            trains_cross_entropy=self.sft_loss_weight > 0.0,
         )
 
     def _install_vision_reuse(self, model) -> bool:
@@ -427,6 +520,8 @@ class DistributedSelfDistillationTrainer(
         off = None
         if self.sdpg.sdpg_beta_base == 0.0:
             off = "sdpg_beta_base is 0, so no teacher pass runs"
+        elif getattr(self, "sdpg_teacher_source", "self") == "reference":
+            off = "the teacher pass runs on the frozen reference, which encodes the images itself"
         elif (dropout := _find_image_path_dropout(mm, config.vision_config)) is not None:
             off = f"{dropout} drops out in train mode, and the teacher pass runs in eval mode"
         if off is not None:

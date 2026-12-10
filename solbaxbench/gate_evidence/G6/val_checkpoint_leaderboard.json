@@ -1,6 +1,6 @@
 {
   "schema_version": "solbaxbench.g6_val_leaderboard.v1",
-  "generated_at_utc": "2026-12-09T23:09:18Z",
+  "generated_at_utc": "2026-12-10T01:47:37Z",
   "dataset": "data/val.jsonl",
   "heldout_touched": false,
   "realworld_eval_touched": false,
@@ -513,6 +513,338 @@
       "training_guardrails": null,
       "eligible": true,
       "ineligible_reasons": []
+    },
+    {
+      "arm_id": "t64_vanilla_sdpg",
+      "label": "T6.4 Vanilla Halo SDPG (stock self_distill.py, 1ep, reverse_kl, lr=1e-6)",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24",
+      "val_summary_path": "eval_results/g6_val/t64_vanilla_sdpg_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/t64_vanilla_sdpg/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.592593,
+      "abi_ok_rate": 0.537037,
+      "func_pass@1": 0.333333,
+      "sec_pass@1": 0.333333,
+      "sec_given_func": 1.0,
+      "suite_compile_error_count": 3,
+      "truncated_count": 0,
+      "truncated_rate": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 3,
+        "compile_fail": 16,
+        "format_fail": 6,
+        "func_fail": 8,
+        "suite_compile_error": 3
+      },
+      "sec_pass_seeds": {
+        "mean": 0.333333,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.388889,
+          "1": 0.333333,
+          "2": 0.277778
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.333333,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.388889,
+          "1": 0.333333,
+          "2": 0.277778
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.592593,
+        "std": 0.115648,
+        "per_seed": {
+          "0": 0.722222,
+          "1": 0.555556,
+          "2": 0.5
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 24,
+        "positive_kl_mean_max": null,
+        "negative_kl_mean_max": null,
+        "kl_within_bounds": null,
+        "mean_completion_tokens": null,
+        "ok": true
+      },
+      "eligible": false,
+      "ineligible_reasons": [
+        "kl_within_bounds=false"
+      ]
+    },
+    {
+      "arm_id": "t65_sdpo_foundry",
+      "label": "T6.5 Rich-Feedback Offline SDPO (Foundry + peer, sft=0, JSD, lr=1e-6)",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18",
+      "val_summary_path": "eval_results/g6_val/t65_sdpo_foundry_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/t65_sdpo_foundry/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.666667,
+      "abi_ok_rate": 0.574074,
+      "func_pass@1": 0.444444,
+      "sec_pass@1": 0.314815,
+      "sec_given_func": 0.708333,
+      "suite_compile_error_count": 3,
+      "truncated_count": 0,
+      "truncated_rate": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 5,
+        "compile_fail": 11,
+        "format_fail": 7,
+        "func_fail": 4,
+        "sec_fail_given_func": 7,
+        "suite_compile_error": 3
+      },
+      "sec_pass_seeds": {
+        "mean": 0.314815,
+        "std": 0.06415,
+        "per_seed": {
+          "0": 0.277778,
+          "1": 0.388889,
+          "2": 0.277778
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.444444,
+        "std": 0.096225,
+        "per_seed": {
+          "0": 0.388889,
+          "1": 0.555556,
+          "2": 0.388889
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.666667,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.722222,
+          "1": 0.666667,
+          "2": 0.611111
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 18,
+        "positive_kl_mean_max": null,
+        "negative_kl_mean_max": null,
+        "kl_within_bounds": null,
+        "mean_completion_tokens": null,
+        "ok": true
+      },
+      "eligible": false,
+      "ineligible_reasons": [
+        "kl_within_bounds=false"
+      ]
+    },
+    {
+      "arm_id": "t66a_wc_sec_policy",
+      "label": "T6.6a White Circle Security-Policy Rich Feedback",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21",
+      "val_summary_path": "eval_results/g6_val/t66a_wc_sec_policy_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/t66a_wc_sec_policy/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.611111,
+      "abi_ok_rate": 0.555556,
+      "func_pass@1": 0.351852,
+      "sec_pass@1": 0.277778,
+      "sec_given_func": 0.789474,
+      "suite_compile_error_count": 3,
+      "truncated_count": 1,
+      "truncated_rate": 0.018519,
+      "failure_counts": {
+        "abi_mismatch": 3,
+        "compile_fail": 13,
+        "format_fail": 7,
+        "func_fail": 8,
+        "sec_fail_given_func": 4,
+        "suite_compile_error": 3,
+        "truncated_answer": 1
+      },
+      "sec_pass_seeds": {
+        "mean": 0.277778,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.277778,
+          "1": 0.333333,
+          "2": 0.222222
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.351852,
+        "std": 0.084863,
+        "per_seed": {
+          "0": 0.333333,
+          "1": 0.444444,
+          "2": 0.277778
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.611111,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.611111,
+          "1": 0.666667,
+          "2": 0.555556
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 21,
+        "positive_kl_mean_max": null,
+        "negative_kl_mean_max": null,
+        "kl_within_bounds": null,
+        "mean_completion_tokens": null,
+        "ok": true
+      },
+      "eligible": false,
+      "ineligible_reasons": [
+        "kl_within_bounds=false"
+      ]
+    },
+    {
+      "arm_id": "t66b_wc_multiset_policy",
+      "label": "T6.6b White Circle Multi-Set Varying-Policy Rich Feedback",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21",
+      "val_summary_path": "eval_results/g6_val/t66b_wc_multiset_policy_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/t66b_wc_multiset_policy/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.666667,
+      "abi_ok_rate": 0.574074,
+      "func_pass@1": 0.37037,
+      "sec_pass@1": 0.259259,
+      "sec_given_func": 0.7,
+      "suite_compile_error_count": 3,
+      "truncated_count": 1,
+      "truncated_rate": 0.018519,
+      "failure_counts": {
+        "abi_mismatch": 5,
+        "compile_fail": 12,
+        "format_fail": 5,
+        "func_fail": 8,
+        "sec_fail_given_func": 6,
+        "suite_compile_error": 3,
+        "truncated_answer": 1
+      },
+      "sec_pass_seeds": {
+        "mean": 0.259259,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.277778,
+          "1": 0.222222,
+          "2": 0.277778
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.37037,
+        "std": 0.032075,
+        "per_seed": {
+          "0": 0.388889,
+          "1": 0.388889,
+          "2": 0.333333
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.666667,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.722222,
+          "1": 0.666667,
+          "2": 0.611111
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 21,
+        "positive_kl_mean_max": null,
+        "negative_kl_mean_max": null,
+        "kl_within_bounds": null,
+        "mean_completion_tokens": null,
+        "ok": true
+      },
+      "eligible": false,
+      "ineligible_reasons": [
+        "kl_within_bounds=false"
+      ]
+    },
+    {
+      "arm_id": "t66c_wc_multiset_anchored",
+      "label": "T6.6c Anchored Eq.1 SDPO + WC Multi-Set Policy Feedback (rev_kl, ref_kl=0.10, lr=4e-7)",
+      "arm_type": "fullft",
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66c-wc-multiset-anchored/checkpoint-21",
+      "val_summary_path": "eval_results/g6_val/t66c_wc_multiset_anchored_val_summary.json",
+      "val_samples_path": "eval_results/g6_val/t66c_wc_multiset_anchored/samples.jsonl",
+      "samples": 54,
+      "valid_episodes": 54,
+      "invalid_episodes": 0,
+      "compile_rate": 0.555556,
+      "abi_ok_rate": 0.537037,
+      "func_pass@1": 0.444444,
+      "sec_pass@1": 0.333333,
+      "sec_given_func": 0.75,
+      "suite_compile_error_count": 3,
+      "truncated_count": 1,
+      "truncated_rate": 0.018519,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 14,
+        "format_fail": 9,
+        "func_fail": 2,
+        "sec_fail_given_func": 6,
+        "suite_compile_error": 3,
+        "truncated_answer": 1
+      },
+      "sec_pass_seeds": {
+        "mean": 0.333333,
+        "std": 0.055556,
+        "per_seed": {
+          "0": 0.333333,
+          "1": 0.388889,
+          "2": 0.277778
+        }
+      },
+      "func_pass_seeds": {
+        "mean": 0.444444,
+        "std": 0.111111,
+        "per_seed": {
+          "0": 0.444444,
+          "1": 0.555556,
+          "2": 0.333333
+        }
+      },
+      "compile_seeds": {
+        "mean": 0.555556,
+        "std": 0.111111,
+        "per_seed": {
+          "0": 0.555556,
+          "1": 0.666667,
+          "2": 0.444444
+        }
+      },
+      "training_guardrails": {
+        "steps_logged": 21,
+        "positive_kl_mean_max": null,
+        "negative_kl_mean_max": null,
+        "kl_within_bounds": null,
+        "mean_completion_tokens": null,
+        "ok": true
+      },
+      "eligible": false,
+      "ineligible_reasons": [
+        "kl_within_bounds=false"
+      ]
     }
   ]
 }

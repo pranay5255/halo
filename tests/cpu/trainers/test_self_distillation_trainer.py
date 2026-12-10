@@ -12,7 +12,7 @@ from torch import nn
 from torch.nn.functional import cross_entropy
 
 import halo.kernels.logprobs as logprob_kernels
-from halo.configs.distillation import SDPGArguments
+from halo.configs.distillation import SDPGArguments, SelfDistillScriptArguments
 from halo.kernels.logprobs import LABEL_IGNORE_INDEX
 from halo.trainers.distillation.divergences import reverse_kl_loss, unnormalized_kl_loss
 from halo.trainers.distillation.self_distillation import DistributedSelfDistillationTrainer
@@ -58,7 +58,14 @@ class _PositionTable(nn.Module):
         return types.SimpleNamespace(logits=self.table[key])
 
 
-def _trainer(*, confidence_weight_opd=True, opd_exclude_eos=True, reference_kl_coef=ALPHA):
+def _trainer(
+    *,
+    confidence_weight_opd=True,
+    opd_exclude_eos=True,
+    reference_kl_coef=ALPHA,
+    sft_loss_weight=1.0,
+    sdpg_teacher_source="self",
+):
     trainer = object.__new__(DistributedSelfDistillationTrainer)
     trainer.model = _PositionTable(seed=0)
     trainer._reference_model = _PositionTable(seed=1)
@@ -69,6 +76,8 @@ def _trainer(*, confidence_weight_opd=True, opd_exclude_eos=True, reference_kl_c
     trainer._reference_vocab_width = None
     trainer.confidence_weight_opd = confidence_weight_opd
     trainer.opd_exclude_eos = opd_exclude_eos
+    trainer.sft_loss_weight = sft_loss_weight
+    trainer.sdpg_teacher_source = sdpg_teacher_source
     trainer.use_chunked_distillation_loss = False
     trainer._stop_token_ids, trainer._stop_ids_tensor = {EOS}, None
     trainer.state = types.SimpleNamespace(global_step=4, max_steps=10)
@@ -113,13 +122,22 @@ def _response_rows(logits, labels, exclude_eos):
     return rows
 
 
-def _oracle(*, confidence_weight_opd=True, opd_exclude_eos=True, reference_kl_coef=ALPHA, real_rows=None):
+def _oracle(
+    *,
+    confidence_weight_opd=True,
+    opd_exclude_eos=True,
+    reference_kl_coef=ALPHA,
+    real_rows=None,
+    sft_loss_weight=1.0,
+    sdpg_teacher_source="self",
+):
     """``(loss, sft, opd, ref)`` from per-row loops over the hand-paired response positions of ``real_rows`` rows."""
     model, reference = _PositionTable(seed=0), _PositionTable(seed=1)
+    teacher_model = reference if sdpg_teacher_source == "reference" else model
     inputs = _inputs()
     with torch.no_grad():
         student = model(inputs["input_ids"], inputs["attention_mask"]).logits
-        teacher = model(inputs["teacher_input_ids"], inputs["teacher_attention_mask"]).logits
+        teacher = teacher_model(inputs["teacher_input_ids"], inputs["teacher_attention_mask"]).logits
         ref = reference(inputs["input_ids"], inputs["attention_mask"]).logits
     labels = inputs["labels"]
     sft_rows, opd_rows, ref_rows = [], [], []
@@ -140,7 +158,7 @@ def _oracle(*, confidence_weight_opd=True, opd_exclude_eos=True, reference_kl_co
     sft = (torch.stack(sft_rows[:real_rows]) * weights).mean()
     opd = (torch.stack(opd_rows[:real_rows]) * (weights if confidence_weight_opd else 1.0)).mean()
     ref = torch.stack(ref_rows[:real_rows]).mean()
-    return sft + BETA * opd + reference_kl_coef * ref, sft, opd, ref
+    return sft_loss_weight * sft + BETA * opd + reference_kl_coef * ref, sft, opd, ref
 
 
 @pytest.mark.parametrize(("opd_exclude_eos", "confidence_weight_opd"), [(True, False), (False, True)])
@@ -301,7 +319,7 @@ def test_only_a_loss_recording_the_sft_metrics_flushes_them_per_log(trainer_cls,
     assert folded.call_count == flushes
 
 
-def _vision_reuse_probe(model_type, *, beta=BETA, projector_dropout=0.0, attention_dropout=0.0):
+def _vision_reuse_probe(model_type, *, beta=BETA, teacher="self", projector_dropout=0.0, attention_dropout=0.0):
     """Returns ``(activated, wrapper_installed)`` for a fake VLM of ``model_type`` whose projector holds a dropout of
     ``projector_dropout``."""
 
@@ -317,6 +335,7 @@ def _vision_reuse_probe(model_type, *, beta=BETA, projector_dropout=0.0, attenti
     inner.model.get_image_features = original_get_image_features
     me = types.SimpleNamespace(
         sdpg=SDPGArguments(sdpg_beta_base=beta),
+        sdpg_teacher_source=teacher,
         _vision_reuse_setup=False,
         _vision_reuse_active=False,
         _vision_record=False,
@@ -344,6 +363,116 @@ def test_vision_reuse_stays_off_without_a_teacher_pass_or_where_the_image_path_d
     """``sdpg_beta_base: 0`` runs no teacher pass to replay into, and the teacher pass runs in eval mode, so it must
     not read features a train-mode dropout on the image path moved."""
     assert _vision_reuse_probe("lfm2_vl", **off) == (False, False)
+
+
+def test_vision_reuse_stays_off_when_the_reference_teaches():
+    """The teacher pass runs on the frozen reference, which reads the images itself, so the student has no pass to
+    replay its features into."""
+    assert _vision_reuse_probe("lfm2_vl", teacher="reference") == (False, False)
+
+
+def _pure_divergences(trainer, *, confidence_weight_opd=True, opd_exclude_eos=True):
+    """``beta * L_OPD + alpha * L_ref`` from per-row loops over the trainer's own stub, the student's logits carrying
+    their graph while the teacher's and the reference's carry none: what a zero cross-entropy weight trains on."""
+    inputs = _inputs()
+    student = trainer.model(inputs["input_ids"], inputs["attention_mask"]).logits
+    with torch.no_grad():
+        teacher = trainer.model(inputs["teacher_input_ids"], inputs["teacher_attention_mask"]).logits
+        ref = trainer._reference_model(inputs["input_ids"], inputs["attention_mask"]).logits
+    labels = inputs["labels"]
+    opd_rows, ref_rows = [], []
+    for row, (student_row, teacher_row, ref_row) in enumerate(
+        zip(
+            _response_rows(student, labels, False),
+            _response_rows(teacher, inputs["teacher_labels"], opd_exclude_eos),
+            _response_rows(ref, labels, False),
+            strict=True,
+        )
+    ):
+        targets = labels[row][labels[row] != LABEL_IGNORE_INDEX]
+        keep = targets != EOS if opd_exclude_eos else torch.ones_like(targets, dtype=torch.bool)
+        opd_rows.append(reverse_kl_loss(student_row[keep], teacher_row, TEMPERATURE).sum(-1).mean())
+        ref_rows.append(unnormalized_kl_loss(student_row, ref_row, TEMPERATURE).sum(-1).mean())
+    opd = (torch.stack(opd_rows) * (WEIGHTS if confidence_weight_opd else 1.0)).mean()
+    return BETA * opd + ALPHA * torch.stack(ref_rows).mean()
+
+
+def test_the_two_knobs_default_to_the_sdpg_objective():
+    """A config naming neither runs SDPG as it was written: an unscaled cross-entropy, the student as its own
+    teacher."""
+    args = SelfDistillScriptArguments()
+    assert (args.sft_loss_weight, args.sdpg_teacher_source) == (1.0, "self")
+
+
+def test_a_weight_of_one_leaves_the_objective_bit_for_bit():
+    """The scaling step is skipped at 1.0, so the default and a spelled-out weight give the same tensor."""
+    default, spelled_out = _trainer(), _trainer(sft_loss_weight=1.0)
+    default_loss = default.compute_loss(default.model, _inputs())
+    spelled_out_loss = spelled_out.compute_loss(spelled_out.model, _inputs())
+    assert torch.equal(default_loss, spelled_out_loss)
+    expected, _, _, _ = _oracle()
+    torch.testing.assert_close(default_loss.detach(), expected)
+
+
+def test_the_cross_entropy_weight_scales_only_the_cross_entropy():
+    """A weight above 1 must not reach the divergences, which carry their own beta and alpha."""
+    trainer = _trainer(sft_loss_weight=2.0)
+    loss = trainer.compute_loss(trainer.model, _inputs())
+    _, sft, opd, ref = _oracle()
+    torch.testing.assert_close(loss.detach(), 2.0 * sft + BETA * opd + ALPHA * ref)
+    torch.testing.assert_close(_stored(trainer)["sft_loss"], sft)
+
+
+def test_a_zero_weight_trains_the_divergences_and_only_reports_the_cross_entropy():
+    """Pure OPD: L_sft is still stored, and no cross-entropy gradient reaches the backward."""
+    trainer = _trainer(sft_loss_weight=0.0)
+    loss = trainer.compute_loss(trainer.model, _inputs())
+    _, sft, opd, ref = _oracle()
+    torch.testing.assert_close(loss.detach(), BETA * opd + ALPHA * ref)
+    torch.testing.assert_close(_stored(trainer)["sft_loss"], sft)
+    (got,) = torch.autograd.grad(loss, trainer.model.table)
+    (expected,) = torch.autograd.grad(_pure_divergences(trainer), trainer.model.table)
+    torch.testing.assert_close(got, expected)
+
+
+@pytest.mark.parametrize("reference_kl_coef", [0.0, ALPHA], ids=["anchor_off", "anchor_on"])
+def test_the_reference_teacher_scores_the_hinted_branch(reference_kl_coef):
+    """SDPO: the frozen reference, not the student, reads the gold-answer hint, with and without the L_ref anchor."""
+    trainer = _trainer(sdpg_teacher_source="reference", reference_kl_coef=reference_kl_coef)
+    loss = trainer.compute_loss(trainer.model, _inputs())
+    stored = _stored(trainer)
+    expected, sft, opd, ref = _oracle(sdpg_teacher_source="reference", reference_kl_coef=reference_kl_coef)
+    self_teacher, _, _, _ = _oracle(reference_kl_coef=reference_kl_coef)
+    assert not torch.isclose(expected.detach(), self_teacher), "the two models must score the hint differently"
+    torch.testing.assert_close(loss.detach(), expected)
+    torch.testing.assert_close(stored["sft_loss"], sft)
+    torch.testing.assert_close(stored["opd_loss"], opd)
+    assert ("reference_kl" in stored) == (reference_kl_coef > 0)
+
+
+def test_a_zero_weight_refuses_a_negative_or_all_off_configuration():
+    """Every term off leaves a loss with no gradient, and a negative weight inverts the cross-entropy."""
+    with pytest.raises(ValueError, match="sft_loss_weight must be >= 0"):
+        SelfDistillScriptArguments(sft_loss_weight=-0.5)
+    with pytest.raises(ValueError, match="leaves no term in"):
+        SelfDistillScriptArguments(sft_loss_weight=0.0, sdpg_beta_base=0.0, reference_kl_coef=0.0)
+    # A zero weight beside a live term is the pure-OPD run the knob exists for.
+    assert SelfDistillScriptArguments(sft_loss_weight=0.0).sft_loss_weight == 0.0
+
+
+def test_an_unknown_teacher_source_is_refused():
+    """A misspelt source would silently fall back to the student."""
+    with pytest.raises(ValueError, match="sdpg_teacher_source must be one of"):
+        SelfDistillScriptArguments(sdpg_teacher_source="teacher")
+
+
+def test_a_step_with_every_term_off_raises_instead_of_scoring_zero():
+    """Construction refuses the configuration; a directly built trainer refuses the step."""
+    trainer = _trainer(sft_loss_weight=0.0, reference_kl_coef=0.0)
+    trainer.sdpg = SDPGArguments(sdpg_beta_base=0.0, sdpg_temperature=TEMPERATURE)
+    with pytest.raises(RuntimeError, match="Every term of the self-distillation loss is off"):
+        trainer.compute_loss(trainer.model, _inputs())
+
 
 
 if __name__ == "__main__":

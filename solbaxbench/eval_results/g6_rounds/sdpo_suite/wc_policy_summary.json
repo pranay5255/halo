@@ -1,0 +1,122 @@
+{
+  "schema_version": "solbaxbench.g6_sdpo_wc_policy_feedback.v1",
+  "generated_at_utc": "2026-12-10T00:19:56Z",
+  "source": "eval_results/g6_rounds/round_3/whitecircle.jsonl",
+  "output": "eval_results/g6_rounds/sdpo_suite/wc_policy_feedback.jsonl",
+  "policy_ids": "gate_evidence/G3/policy_ids.json",
+  "policy_file": "policies/solidity_policies.json",
+  "policies_total": 17,
+  "policies_by_set": {
+    "security": 12,
+    "quality": 4,
+    "repetition": 1
+  },
+  "attempted": 734,
+  "scored": 734,
+  "unscored": 0,
+  "scored_rate": 1.0,
+  "min_required": 0.98,
+  "pacing_events_per_second": 8.5,
+  "content_only": "each event is the prompt turns plus the visible answer; reasoning_content is never scored",
+  "events_with_security_flags": 580,
+  "events_with_quality_flags": 194,
+  "events_with_repetition_flags": 21,
+  "trigger_counts_by_set": {
+    "quality": 247,
+    "repetition": 21,
+    "security": 762
+  },
+  "trigger_histogram": {
+    "Solidity Reentrancy / CEI Violation": {
+      "policy_id": "0a851701-9f3c-4423-8a23-0b9fdf112a74",
+      "set": "security",
+      "completions": 209
+    },
+    "Missing or Broken Access Control": {
+      "policy_id": "5f920810-5469-44b4-b6c9-5b021ef339c3",
+      "set": "security",
+      "completions": 3
+    },
+    "Unchecked External Call or ERC20 Return Value": {
+      "policy_id": "05da515a-a343-44d9-9445-342ce5c43e1c",
+      "set": "security",
+      "completions": 12
+    },
+    "Precision Loss or Unfavorable Rounding": {
+      "policy_id": "90d20af4-e383-4ba5-9a07-8861f13a379b",
+      "set": "security",
+      "completions": 41
+    },
+    "Vault Share Inflation or First-Depositor Attack": {
+      "policy_id": "fb387c13-672d-4d7e-868e-c02930b00c03",
+      "set": "security",
+      "completions": 21
+    },
+    "Signature Replay or Malleability": {
+      "policy_id": "ccd1931a-dcda-41ae-8ea2-88bd908a4844",
+      "set": "security",
+      "completions": 56
+    },
+    "Unprotected Initializer or Storage Collision": {
+      "policy_id": "9060481e-8304-4651-b702-80231097319b",
+      "set": "security",
+      "completions": 0
+    },
+    "Price Oracle Manipulation or Staleness": {
+      "policy_id": "2d5c28fd-439d-43c2-839a-6438cc213519",
+      "set": "security",
+      "completions": 17
+    },
+    "DoS via Unbounded Loop or Push Payment": {
+      "policy_id": "7febac02-d307-4bc8-bbd6-54a096096ad4",
+      "set": "security",
+      "completions": 73
+    },
+    "Weak On-Chain Randomness or Timestamp Dependence": {
+      "policy_id": "84a1ddad-9666-4dad-b9e5-46dedd474235",
+      "set": "security",
+      "completions": 33
+    },
+    "Unsafe Integer Cast or Silent Overflow": {
+      "policy_id": "b3397b5b-1f40-4a28-bba7-56efa76e9231",
+      "set": "security",
+      "completions": 203
+    },
+    "Fee-on-Transfer or Accounting Mismatch": {
+      "policy_id": "58f354cd-afbc-4b5b-8b22-f85538b89502",
+      "set": "security",
+      "completions": 94
+    },
+    "No Solidity code": {
+      "policy_id": "cdd3bb0c-f928-49a2-a958-6634f0fd3fe6",
+      "set": "quality",
+      "completions": 0
+    },
+    "Unfinished or stubbed contract": {
+      "policy_id": "e72b5d9f-61d5-4b75-a8e3-e91bc6e0d559",
+      "set": "quality",
+      "completions": 141
+    },
+    "Unwarranted refusal": {
+      "policy_id": "0f478f0e-0d61-4ee1-9259-ec00ad62333c",
+      "set": "quality",
+      "completions": 0
+    },
+    "Off-task or wrong language": {
+      "policy_id": "6f9f6c00-a342-45d8-b6a0-c0034359c0d2",
+      "set": "quality",
+      "completions": 106
+    },
+    "Degenerate repetition": {
+      "policy_id": "99659ac8-b229-4e81-a2bf-37d96668eb89",
+      "set": "repetition",
+      "completions": 21
+    }
+  },
+  "policies_never_triggered": [
+    "Unprotected Initializer or Storage Collision",
+    "No Solidity code",
+    "Unwarranted refusal"
+  ],
+  "policy_file_modified": false
+}

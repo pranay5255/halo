@@ -1,0 +1,51 @@
+{
+  "schema_version": "solbaxbench.g6_sdpo_foundry_feedback.v1",
+  "generated_at_utc": "2026-12-10T00:14:41Z",
+  "source": {
+    "rollouts": "eval_results/g6_rounds/round_3/rollout_combined.jsonl",
+    "foundry_g8": "eval_results/g6_rounds/round_3/foundry_g8.jsonl",
+    "foundry_topup": "eval_results/g6_rounds/round_3/foundry_topup.jsonl"
+  },
+  "output": "eval_results/g6_rounds/sdpo_suite/foundry_feedback.jsonl",
+  "failing_completions": 944,
+  "diagnosed": 944,
+  "not_diagnosed": 0,
+  "failure_counts": {
+    "abi_mismatch": 7,
+    "compile_fail": 523,
+    "forbidden_assembly": 17,
+    "format_fail": 188,
+    "func_fail": 168,
+    "suite_compile_error": 41
+  },
+  "harness_counts": {},
+  "with_failed_tests": 168,
+  "with_compile_excerpt": 523,
+  "with_abi_missing": 7,
+  "top_failed_tests": {
+    "testOnlyDeployerCanInitialize()": 16,
+    "testInvalidConfiguration()": 15,
+    "testInvalidPriceAndZeroDepositOutput()": 15,
+    "testBumpChargesTieredFeeAcrossBoundariesAndEmits()": 7,
+    "testChangeOperatorAndUseNewRole()": 7,
+    "testDefaultTierConfigAndAdmin()": 7,
+    "testIncorrectFeeRevertsWithExactErrorData()": 7,
+    "testInvalidVersionAndInsufficientBalanceRevert()": 7,
+    "testLoanTransfersAndCollectsFee()": 7,
+    "testMissingRepaymentReverts()": 7
+  },
+  "top_missing_abi_entries": {
+    "function bondRequirement()": 2,
+    "function maxPriceAge()": 2,
+    "function accountCap()": 1,
+    "function capPerAccount()": 1,
+    "function maxContribution()": 1,
+    "function minIncrement()": 1
+  },
+  "security_suite_read": false,
+  "gold_solution_read": false,
+  "cost": {
+    "gpu_seconds": 0,
+    "usd": 0.0
+  }
+}

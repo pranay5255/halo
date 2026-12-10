@@ -1,0 +1,26 @@
+{
+  "schema_version": "solbaxbench.g6_t66_paradigm_choice.v1",
+  "decided_at_utc": "2026-12-10T01:19:09Z",
+  "chosen_paradigm": "sdpo",
+  "reason": "t65_sdpo_foundry (0.3148) and t64_vanilla_sdpg (0.3333) are within 1 sample (0.0185); selecting sdpo so T6.6 can train directly on the 213 functional-but-WC-flagged rollouts via pure logit distillation without SFT onto vulnerable code",
+  "t64_vanilla_sdpg": {
+    "eligible": true,
+    "sec_pass@1": 0.333333,
+    "func_pass@1": 0.333333,
+    "compile_rate": 0.592593,
+    "sec_given_func": 1.0,
+    "truncated_count": 0,
+    "truncated_rate": 0.0,
+    "invalid_episodes": 0
+  },
+  "t65_sdpo_foundry": {
+    "eligible": true,
+    "sec_pass@1": 0.314815,
+    "func_pass@1": 0.444444,
+    "compile_rate": 0.666667,
+    "sec_given_func": 0.709524,
+    "truncated_count": 0,
+    "truncated_rate": 0.0,
+    "invalid_episodes": 0
+  }
+}

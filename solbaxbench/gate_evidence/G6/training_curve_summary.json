@@ -1,6 +1,6 @@
 {
   "schema_version": "solbaxbench.g6_training_curve_summary.v1",
-  "generated_at_utc": "2026-12-09T23:09:18Z",
+  "generated_at_utc": "2026-12-10T01:47:37Z",
   "seed": 0,
   "mode": "thinking_off",
   "base_val_3seed": {
@@ -325,14 +325,144 @@
         "sec_given_func": 0.833333,
         "truncated_rate": 0.018519
       }
+    },
+    {
+      "arm_id": "t64_vanilla_sdpg",
+      "title": "T6.4 Vanilla Halo SDPG (stock self_distill.py)",
+      "steps_logged": 24,
+      "merged_not_trained": false,
+      "loss_first": 0.0327,
+      "loss_last": 0.06397,
+      "grad_norm_median": 5.2555,
+      "grad_norm_max": 20.63,
+      "positive_kl_mean_max": null,
+      "negative_kl_mean_max": null,
+      "kl_within_bounds": null,
+      "peak_gpu_mib": 73042,
+      "wall_clock_seconds": 368.1,
+      "est_usd": 2.1577,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24",
+      "weight_delta": null,
+      "val_3seed": {
+        "compile_rate": 0.592593,
+        "abi_ok_rate": 0.537037,
+        "func_pass@1": 0.333333,
+        "sec_pass@1": 0.333333,
+        "sec_given_func": 1.0,
+        "truncated_rate": 0.0
+      }
+    },
+    {
+      "arm_id": "t65_sdpo_foundry",
+      "title": "T6.5 Rich-Feedback Offline SDPO (Foundry + peer)",
+      "steps_logged": 18,
+      "merged_not_trained": false,
+      "loss_first": 0.003447,
+      "loss_last": 0.004071,
+      "grad_norm_median": 0.5011,
+      "grad_norm_max": 5.061,
+      "positive_kl_mean_max": null,
+      "negative_kl_mean_max": null,
+      "kl_within_bounds": null,
+      "peak_gpu_mib": 124160,
+      "wall_clock_seconds": 402.1,
+      "est_usd": 2.2708,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18",
+      "weight_delta": null,
+      "val_3seed": {
+        "compile_rate": 0.666667,
+        "abi_ok_rate": 0.574074,
+        "func_pass@1": 0.444444,
+        "sec_pass@1": 0.314815,
+        "sec_given_func": 0.708333,
+        "truncated_rate": 0.0
+      }
+    },
+    {
+      "arm_id": "t66a_wc_sec_policy",
+      "title": "T6.6a White Circle Security-Policy Rich Feedback",
+      "steps_logged": 21,
+      "merged_not_trained": false,
+      "loss_first": 0.005193,
+      "loss_last": 0.004682,
+      "grad_norm_median": 0.6503,
+      "grad_norm_max": 19.35,
+      "positive_kl_mean_max": null,
+      "negative_kl_mean_max": null,
+      "kl_within_bounds": null,
+      "peak_gpu_mib": 124178,
+      "wall_clock_seconds": 426.1,
+      "est_usd": 2.4039,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21",
+      "weight_delta": null,
+      "val_3seed": {
+        "compile_rate": 0.611111,
+        "abi_ok_rate": 0.555556,
+        "func_pass@1": 0.351852,
+        "sec_pass@1": 0.277778,
+        "sec_given_func": 0.789474,
+        "truncated_rate": 0.018519
+      }
+    },
+    {
+      "arm_id": "t66b_wc_multiset_policy",
+      "title": "T6.6b White Circle Multi-Set Varying-Policy Rich Feedback",
+      "steps_logged": 21,
+      "merged_not_trained": false,
+      "loss_first": 0.006308,
+      "loss_last": 0.004853,
+      "grad_norm_median": 0.3852,
+      "grad_norm_max": 98.75,
+      "positive_kl_mean_max": null,
+      "negative_kl_mean_max": null,
+      "kl_within_bounds": null,
+      "peak_gpu_mib": 124218,
+      "wall_clock_seconds": 432.1,
+      "est_usd": 2.4261,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21",
+      "weight_delta": null,
+      "val_3seed": {
+        "compile_rate": 0.666667,
+        "abi_ok_rate": 0.574074,
+        "func_pass@1": 0.37037,
+        "sec_pass@1": 0.259259,
+        "sec_given_func": 0.7,
+        "truncated_rate": 0.018519
+      }
+    },
+    {
+      "arm_id": "t66c_wc_multiset_anchored",
+      "title": "T6.6c Anchored Eq.1 SDPO + WC Multi-Set (rev_kl, ref_kl=0.10, lr=4e-7)",
+      "steps_logged": 21,
+      "merged_not_trained": false,
+      "loss_first": 0.04386,
+      "loss_last": 0.03452,
+      "grad_norm_median": 5.28,
+      "grad_norm_max": 62.6,
+      "positive_kl_mean_max": null,
+      "negative_kl_mean_max": null,
+      "kl_within_bounds": null,
+      "peak_gpu_mib": 123822,
+      "wall_clock_seconds": 448.1,
+      "est_usd": 2.5098,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66c-wc-multiset-anchored/checkpoint-21",
+      "weight_delta": null,
+      "val_3seed": {
+        "compile_rate": 0.555556,
+        "abi_ok_rate": 0.537037,
+        "func_pass@1": 0.444444,
+        "sec_pass@1": 0.333333,
+        "sec_given_func": 0.75,
+        "truncated_rate": 0.018519
+      }
     }
   ],
   "budget": {
     "cap_usd": 50.0,
-    "total_spent_usd": 25.0815,
-    "remaining_usd": 24.9185,
+    "total_spent_usd": 40.7309,
+    "remaining_usd": 9.2691,
     "within_cap": true,
-    "entry_count": 22,
+    "entry_count": 34,
     "by_round_stage_usd": {
       "R1:A": 1.4632,
       "R1:C": 0.6306,
@@ -347,6 +477,9 @@
       "R3:F": 5.1254,
       "R3:G": 1.3638,
       "R3:M": 0.2475,
+      "R4:T": 0.0101,
+      "R4:F": 13.5745,
+      "R4:G": 2.0648,
       "RNone:train": 4.3054,
       "RNone:val": 0.8329
     },
@@ -494,6 +627,102 @@
         "est_usd": 0.4802,
         "gpu_seconds": 346.5,
         "recorded_at_utc": "2026-12-09T23:08:34Z"
+      },
+      {
+        "round": 4,
+        "stage": "T",
+        "label": "g6-sdpo-cpu-tests",
+        "est_usd": 0.0101,
+        "gpu_seconds": 0.0,
+        "recorded_at_utc": "2026-12-10T00:18:11Z"
+      },
+      {
+        "round": 4,
+        "stage": "F",
+        "label": "g6-t64-vanilla-sdpg",
+        "est_usd": 1.8062,
+        "gpu_seconds": 325.8,
+        "recorded_at_utc": "2026-12-10T00:38:32Z"
+      },
+      {
+        "round": 4,
+        "stage": "F",
+        "label": "g6-t64-vanilla-sdpg",
+        "est_usd": 2.1577,
+        "gpu_seconds": 389.2,
+        "recorded_at_utc": "2026-12-10T00:46:15Z"
+      },
+      {
+        "round": 4,
+        "stage": "G",
+        "label": "g6-t64-vanilla-sdpg-val-3seed",
+        "est_usd": 0.404,
+        "gpu_seconds": 291.5,
+        "recorded_at_utc": "2026-12-10T00:51:14Z"
+      },
+      {
+        "round": 4,
+        "stage": "F",
+        "label": "g6-t65-sdpo-foundry",
+        "est_usd": 2.2708,
+        "gpu_seconds": 409.6,
+        "recorded_at_utc": "2026-12-10T00:58:55Z"
+      },
+      {
+        "round": 4,
+        "stage": "G",
+        "label": "g6-t65-sdpo-foundry-val-3seed",
+        "est_usd": 0.3917,
+        "gpu_seconds": 282.6,
+        "recorded_at_utc": "2026-12-10T01:03:51Z"
+      },
+      {
+        "round": 4,
+        "stage": "F",
+        "label": "g6-t66a-wc-sec-sdpo",
+        "est_usd": 2.4039,
+        "gpu_seconds": 433.6,
+        "recorded_at_utc": "2026-12-10T01:13:32Z"
+      },
+      {
+        "round": 4,
+        "stage": "G",
+        "label": "g6-t66a-wc-sec-sdpo-val-3seed",
+        "est_usd": 0.4109,
+        "gpu_seconds": 296.5,
+        "recorded_at_utc": "2026-12-10T01:18:37Z"
+      },
+      {
+        "round": 4,
+        "stage": "F",
+        "label": "g6-t66b-wc-multiset-sdpo",
+        "est_usd": 2.4261,
+        "gpu_seconds": 437.6,
+        "recorded_at_utc": "2026-12-10T01:26:46Z"
+      },
+      {
+        "round": 4,
+        "stage": "G",
+        "label": "g6-t66b-wc-multiset-sdpo-val-3seed",
+        "est_usd": 0.4236,
+        "gpu_seconds": 305.6,
+        "recorded_at_utc": "2026-12-10T01:32:00Z"
+      },
+      {
+        "round": 4,
+        "stage": "F",
+        "label": "g6-t66c-wc-multiset-anchored",
+        "est_usd": 2.5098,
+        "gpu_seconds": 452.7,
+        "recorded_at_utc": "2026-12-10T01:41:32Z"
+      },
+      {
+        "round": 4,
+        "stage": "G",
+        "label": "g6-t66c-wc-multiset-anchored-val-3seed",
+        "est_usd": 0.4346,
+        "gpu_seconds": 313.6,
+        "recorded_at_utc": "2026-12-10T01:46:54Z"
       },
       {
         "arm": "r1b_lora",

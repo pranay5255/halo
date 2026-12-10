@@ -1,5 +1,5 @@
 # SolBaxBench Gate G6 Training Log Summary
-# Generated: 2026-12-09T23:09:18Z
+# Generated: 2026-12-10T01:47:37Z
 # Mode: thinking_off | Seed: 0
 
 === r1_dapo_lora :: Round 1 DAPO LoRA (2ep, EOS bug) ===
@@ -134,4 +134,154 @@ Training completed. Do not forget to share your model on huggingface.co/models =
 steps=0 loss=None->None pos_kl_max=None neg_kl_max=None kl_ok=None peak_vram_mib=None wall_s=None usd=$None ckpt=/mnt/halo/checkpoints/g6-soup-r2-70-r3-30/checkpoint-soup
 val_3seed: compile=0.6667 abi=0.6296 func=0.4444 sec=0.3704 trunc=0.0185
 merged, not trained: 0 optimizer steps (two parent checkpoints blended, no rollout, no GPU)
+
+=== t64_vanilla_sdpg :: T6.4 Vanilla Halo SDPG (stock self_distill.py) ===
+steps=24 loss=0.0327->0.06397 pos_kl_max=None neg_kl_max=None kl_ok=None peak_vram_mib=73042 wall_s=368.1 usd=$2.1577 ckpt=/mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24
+val_3seed: compile=0.5926 abi=0.5370 func=0.3333 sec=0.3333 trunc=0.0000
+--- trainer log tail (last 25 lines) ---
+{'loss': '0.06397', 'grad_norm': '2.669', 'learning_rate': '5.089e-09', 'opd_beta': '0.3333', 'opd_loss': '0.03318', 'sft_loss': '0.05291', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 433567, 'epoch': '1'}
+
+100%|██████████| 24/24 [02:11<00:00,  2.34s/it][INFO|tokenization_utils_base.py:3417] 2026-12-10 00:43:59,627 >> chat template saved in /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-10 00:43:59,629 >> tokenizer config file saved in /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24/tokenizer_config.json
+[INFO|processing_utils.py:1257] 2026-12-10 00:43:59,892 >> chat template saved in /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24/chat_template.jinja
+[INFO|processing_utils.py:1278] 2026-12-10 00:43:59,894 >> processor saved in /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24/processor_config.json
+12/10/2026 00:43:59 - INFO - halo.checkpoint.parallel.ep - Saving EP model to /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24 (gathered mode)
+12/10/2026 00:43:59 - INFO - halo.checkpoint.parallel.ep - Found 30 EP layers
+[INFO|configuration_utils.py:786] 2026-12-10 00:45:42,362 >> Configuration saved in /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24/config.json
+[INFO|configuration_utils.py:941] 2026-12-10 00:45:42,369 >> Configuration saved in /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24/generation_config.json
+12/10/2026 00:45:44 - INFO - halo.checkpoint.parallel.ep - ✓ Model saved to /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24 (1013 parameters, 51.61GB streamed)
+12/10/2026 00:45:47 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24
+[INFO|trainer.py:2003] 2026-12-10 00:45:47,010 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+
+                                               
+{'train_runtime': '238.6', 'train_samples_per_second': '1.555', 'train_steps_per_second': '0.101', 'train_loss': '0.07061', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 433567, 'epoch': '1'}
+
+100%|██████████| 24/24 [03:58<00:00,  2.34s/it]
+100%|██████████| 24/24 [03:58<00:00,  9.94s/it]
+12/10/2026 00:45:47 - INFO - halo.trainers.distributed_trainer - ✓ Released 30 DeepEP layers, freed 0 buffers
+12/10/2026 00:45:47 - INFO - halo.entrypoints.script - Self-distillation training completed successfully!
+
+=== t65_sdpo_foundry :: T6.5 Rich-Feedback Offline SDPO (Foundry + peer) ===
+steps=18 loss=0.003447->0.004071 pos_kl_max=None neg_kl_max=None kl_ok=None peak_vram_mib=124160 wall_s=402.1 usd=$2.2708 ckpt=/mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18
+val_3seed: compile=0.6667 abi=0.5741 func=0.4444 sec=0.3148 trunc=0.0000
+--- trainer log tail (last 25 lines) ---
+{'loss': '0.004071', 'grad_norm': '0.7622', 'learning_rate': '9.607e-09', 'opd_beta': '1', 'opd_loss': '0.004071', 'sft_loss': '0.06549', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1111405, 'epoch': '1'}
+
+100%|██████████| 18/18 [03:21<00:00,  7.63s/it][INFO|tokenization_utils_base.py:3417] 2026-12-10 00:57:37,217 >> chat template saved in /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-10 00:57:37,219 >> tokenizer config file saved in /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18/tokenizer_config.json
+[INFO|processing_utils.py:1257] 2026-12-10 00:57:37,476 >> chat template saved in /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18/chat_template.jinja
+[INFO|processing_utils.py:1278] 2026-12-10 00:57:37,478 >> processor saved in /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18/processor_config.json
+12/10/2026 00:57:37 - INFO - halo.checkpoint.parallel.ep - Saving EP model to /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18 (gathered mode)
+12/10/2026 00:57:37 - INFO - halo.checkpoint.parallel.ep - Found 30 EP layers
+[INFO|configuration_utils.py:786] 2026-12-10 00:58:39,185 >> Configuration saved in /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18/config.json
+[INFO|configuration_utils.py:941] 2026-12-10 00:58:39,193 >> Configuration saved in /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18/generation_config.json
+12/10/2026 00:58:40 - INFO - halo.checkpoint.parallel.ep - ✓ Model saved to /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18 (1013 parameters, 51.61GB streamed)
+12/10/2026 00:58:42 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18
+[INFO|trainer.py:2003] 2026-12-10 00:58:42,254 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+
+                                               
+{'train_runtime': '267.1', 'train_samples_per_second': '2.104', 'train_steps_per_second': '0.067', 'train_loss': '0.00389', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1111405, 'epoch': '1'}
+
+100%|██████████| 18/18 [04:27<00:00,  7.63s/it]
+100%|██████████| 18/18 [04:27<00:00, 14.84s/it]
+12/10/2026 00:58:42 - INFO - halo.trainers.distributed_trainer - ✓ Released 30 DeepEP layers, freed 0 buffers
+12/10/2026 00:58:42 - INFO - halo.entrypoints.script - Self-distillation training completed successfully!
+
+=== t66a_wc_sec_policy :: T6.6a White Circle Security-Policy Rich Feedback ===
+steps=21 loss=0.005193->0.004682 pos_kl_max=None neg_kl_max=None kl_ok=None peak_vram_mib=124178 wall_s=426.1 usd=$2.4039 ckpt=/mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21
+val_3seed: compile=0.6111 abi=0.5556 func=0.3519 sec=0.2778 trunc=0.0185
+--- trainer log tail (last 25 lines) ---
+{'loss': '0.004682', 'grad_norm': '2.222', 'learning_rate': '6.819e-09', 'opd_beta': '1', 'opd_loss': '0.004682', 'sft_loss': '0.07001', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1185282, 'epoch': '1'}
+
+100%|██████████| 21/21 [03:36<00:00,  6.64s/it][INFO|tokenization_utils_base.py:3417] 2026-12-10 01:12:06,542 >> chat template saved in /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-10 01:12:06,543 >> tokenizer config file saved in /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21/tokenizer_config.json
+[INFO|processing_utils.py:1257] 2026-12-10 01:12:06,828 >> chat template saved in /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21/chat_template.jinja
+[INFO|processing_utils.py:1278] 2026-12-10 01:12:06,830 >> processor saved in /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21/processor_config.json
+12/10/2026 01:12:06 - INFO - halo.checkpoint.parallel.ep - Saving EP model to /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21 (gathered mode)
+12/10/2026 01:12:06 - INFO - halo.checkpoint.parallel.ep - Found 30 EP layers
+[INFO|configuration_utils.py:786] 2026-12-10 01:13:17,109 >> Configuration saved in /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21/config.json
+[INFO|configuration_utils.py:941] 2026-12-10 01:13:17,115 >> Configuration saved in /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21/generation_config.json
+12/10/2026 01:13:18 - INFO - halo.checkpoint.parallel.ep - ✓ Model saved to /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21 (1013 parameters, 51.61GB streamed)
+12/10/2026 01:13:20 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21
+[INFO|trainer.py:2003] 2026-12-10 01:13:20,708 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+
+                                               
+{'train_runtime': '290.8', 'train_samples_per_second': '2.218', 'train_steps_per_second': '0.072', 'train_loss': '0.004821', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1185282, 'epoch': '1'}
+
+100%|██████████| 21/21 [04:50<00:00,  6.64s/it]
+100%|██████████| 21/21 [04:50<00:00, 13.85s/it]
+12/10/2026 01:13:20 - INFO - halo.trainers.distributed_trainer - ✓ Released 30 DeepEP layers, freed 0 buffers
+12/10/2026 01:13:20 - INFO - halo.entrypoints.script - Self-distillation training completed successfully!
+
+=== t66b_wc_multiset_policy :: T6.6b White Circle Multi-Set Varying-Policy Rich Feedback ===
+steps=21 loss=0.006308->0.004853 pos_kl_max=None neg_kl_max=None kl_ok=None peak_vram_mib=124218 wall_s=432.1 usd=$2.4261 ckpt=/mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21
+val_3seed: compile=0.6667 abi=0.5741 func=0.3704 sec=0.2593 trunc=0.0185
+--- trainer log tail (last 25 lines) ---
+{'loss': '0.004853', 'grad_norm': '0.3709', 'learning_rate': '6.819e-09', 'opd_beta': '1', 'opd_loss': '0.004853', 'sft_loss': '0.06885', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1222764, 'epoch': '1'}
+
+100%|██████████| 21/21 [03:43<00:00,  9.11s/it][INFO|tokenization_utils_base.py:3417] 2026-12-10 01:25:25,815 >> chat template saved in /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-10 01:25:25,816 >> tokenizer config file saved in /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21/tokenizer_config.json
+[INFO|processing_utils.py:1257] 2026-12-10 01:25:26,229 >> chat template saved in /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21/chat_template.jinja
+[INFO|processing_utils.py:1278] 2026-12-10 01:25:26,231 >> processor saved in /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21/processor_config.json
+12/10/2026 01:25:26 - INFO - halo.checkpoint.parallel.ep - Saving EP model to /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21 (gathered mode)
+12/10/2026 01:25:26 - INFO - halo.checkpoint.parallel.ep - Found 30 EP layers
+[INFO|configuration_utils.py:786] 2026-12-10 01:26:30,462 >> Configuration saved in /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21/config.json
+[INFO|configuration_utils.py:941] 2026-12-10 01:26:30,471 >> Configuration saved in /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21/generation_config.json
+12/10/2026 01:26:31 - INFO - halo.checkpoint.parallel.ep - ✓ Model saved to /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21 (1013 parameters, 51.61GB streamed)
+12/10/2026 01:26:33 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21
+[INFO|trainer.py:2003] 2026-12-10 01:26:33,953 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+
+                                               
+{'train_runtime': '291.9', 'train_samples_per_second': '2.289', 'train_steps_per_second': '0.072', 'train_loss': '0.004914', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1222764, 'epoch': '1'}
+
+100%|██████████| 21/21 [04:51<00:00,  9.11s/it]
+100%|██████████| 21/21 [04:51<00:00, 13.90s/it]
+12/10/2026 01:26:33 - INFO - halo.trainers.distributed_trainer - ✓ Released 30 DeepEP layers, freed 0 buffers
+12/10/2026 01:26:33 - INFO - halo.entrypoints.script - Self-distillation training completed successfully!
+
+=== t66c_wc_multiset_anchored :: T6.6c Anchored Eq.1 SDPO + WC Multi-Set (rev_kl, ref_kl=0.10, lr=4e-7) ===
+steps=21 loss=0.04386->0.03452 pos_kl_max=None neg_kl_max=None kl_ok=None peak_vram_mib=123822 wall_s=448.1 usd=$2.5098 ckpt=/mnt/halo/checkpoints/g6-t66c-wc-multiset-anchored/checkpoint-21
+val_3seed: compile=0.5556 abi=0.5370 func=0.4444 sec=0.3333 trunc=0.0185
+--- trainer log tail (last 25 lines) ---
+{'loss': '0.03452', 'grad_norm': '8.608', 'learning_rate': '2.728e-09', 'opd_beta': '1', 'opd_loss': '0.03421', 'reference_kl': '0.00305', 'sft_loss': '0.055', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1222764, 'epoch': '1'}
+
+100%|██████████| 21/21 [04:13<00:00, 10.49s/it][INFO|tokenization_utils_base.py:3417] 2026-12-10 01:40:17,732 >> chat template saved in /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21/chat_template.jinja
+[INFO|tokenization_utils_base.py:2154] 2026-12-10 01:40:17,733 >> tokenizer config file saved in /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21/tokenizer_config.json
+[INFO|processing_utils.py:1257] 2026-12-10 01:40:18,024 >> chat template saved in /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21/chat_template.jinja
+[INFO|processing_utils.py:1278] 2026-12-10 01:40:18,027 >> processor saved in /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21/processor_config.json
+12/10/2026 01:40:18 - INFO - halo.checkpoint.parallel.ep - Saving EP model to /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21 (gathered mode)
+12/10/2026 01:40:18 - INFO - halo.checkpoint.parallel.ep - Found 30 EP layers
+[INFO|configuration_utils.py:786] 2026-12-10 01:41:18,229 >> Configuration saved in /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21/config.json
+[INFO|configuration_utils.py:941] 2026-12-10 01:41:18,235 >> Configuration saved in /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21/generation_config.json
+12/10/2026 01:41:19 - INFO - halo.checkpoint.parallel.ep - ✓ Model saved to /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21 (1013 parameters, 51.61GB streamed)
+12/10/2026 01:41:21 - INFO - halo.checkpoint.parallel.sidecars - ✓ Persisted LR scheduler to /mnt/halo/checkpoints/g6-t66c-[REDACTED]/checkpoint-21
+[INFO|trainer.py:2003] 2026-12-10 01:41:21,515 >> 
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+
+                                               
+{'train_runtime': '317.1', 'train_samples_per_second': '2.107', 'train_steps_per_second': '0.066', 'train_loss': '0.03635', 'parallelism/dp_size': 4, 'parallelism/ep_size': 4, 'parallelism/num_ep_groups': 1, 'num_unmasked_output_tokens_seen': 1222764, 'epoch': '1'}
+
+100%|██████████| 21/21 [05:17<00:00, 10.49s/it]
+100%|██████████| 21/21 [05:17<00:00, 15.10s/it]
+12/10/2026 01:41:21 - INFO - halo.trainers.distributed_trainer - ✓ Released 30 DeepEP layers, freed 0 buffers
+12/10/2026 01:41:21 - INFO - halo.entrypoints.script - Self-distillation training completed successfully!
 

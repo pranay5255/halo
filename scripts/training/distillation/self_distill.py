@@ -4,8 +4,9 @@ gold-answer hint), whose full-vocabulary distribution supervises the shared resp
 (``L = L_sft + beta(k)·L_OPD + alpha·L_ref``).
 
 The offline SDPG approximation; the faithful on-policy one runs via ``grpo/online.py --use_sdpg``, off-policy
-teacher→student distillation via ``teacher_distill.py``. Takes raw SFT conversations plus a privileged answer field; a
-pre-tokenized dataset is not usable here."""
+teacher→student distillation via ``teacher_distill.py``, and ``sdpg_teacher_source: reference`` scores the hinted
+branch with the frozen reference instead of the student, the offline SDPO of arXiv:2601.20802. Takes raw SFT
+conversations plus a privileged answer field; a pre-tokenized dataset is not usable here."""
 
 import logging
 from functools import partial
@@ -209,11 +210,21 @@ def _reference_path(args, model_config) -> str:
     return args.reference_model_name_or_path or model_config.model_name_or_path
 
 
+def _is_reference_teacher(args) -> bool:
+    """Whether the frozen reference scores the OPD teacher's pass instead of the student."""
+    return args.sdpg_beta_base > 0 and args.sdpg_teacher_source == "reference"
+
+
+def _uses_reference_model(args) -> bool:
+    """Whether the run loads a frozen reference: the ``L_ref`` anchor, the OPD teacher, or both."""
+    return args.reference_kl_coef > 0 or _is_reference_teacher(args)
+
+
 def _require_reference_token_ids(args, model_config) -> None:
-    """A weighted anchor from another repo must tokenize as the policy's does. Reads only the tokenizer files, so main
-    runs it before the dataset prep and policy load."""
+    """A reference from another repo, for the anchor or the OPD teacher, must tokenize as the policy's does. Reads only
+    the tokenizer files, so main runs it before the dataset prep and policy load."""
     ref_path = _reference_path(args, model_config)
-    if args.reference_kl_coef <= 0 or ref_path == model_config.model_name_or_path:
+    if not _uses_reference_model(args) or ref_path == model_config.model_name_or_path:
         return
 
     def fetch(local_files_only: bool):
@@ -231,10 +242,10 @@ def _require_reference_token_ids(args, model_config) -> None:
 def _load_sdpg_reference(
     *, args, model_config, sft_config, tokenizer, is_vlm: bool, attn_default: str | None
 ) -> PreTrainedModel | None:
-    """``None`` when the anchor is off. Through the shared frozen-reference loader: ``L_ref`` is a divergence against
-    the policy, so a reference on another attention backend, carrying live sinks the policy reset, or missing added
-    tokens moves the anchor rather than the model."""
-    if args.reference_kl_coef <= 0:
+    """``None`` when no term reads a reference. Through the shared frozen-reference loader: each term is a divergence
+    against the policy, so a reference on another attention backend, carrying live sinks the policy reset, or missing
+    added tokens moves the term rather than the model."""
+    if not _uses_reference_model(args):
         return None
     ref_path = _reference_path(args, model_config)
     reference_model = load_frozen_reference_model(
@@ -248,7 +259,10 @@ def _load_sdpg_reference(
         attn_default=attn_default,
     )
     if is_global_main_process():
-        logger.info(f"Loaded frozen reference model from '{ref_path}' (alpha={args.reference_kl_coef})")
+        roles = [f"alpha={args.reference_kl_coef}"]
+        if _is_reference_teacher(args):
+            roles.append("OPD teacher")
+        logger.info(f"Loaded frozen reference model from '{ref_path}' ({', '.join(roles)})")
     return reference_model
 
 
@@ -257,13 +271,19 @@ def main():
         SelfDistillScriptArguments, SFTConfig, ModelArguments, ParallelismArguments
     )
 
-    # Both only feed the reference term, which is not built at all below this coefficient.
+    # Only feeds the reference term, which is not built at all below this coefficient.
     if args.reference_kl_coef <= 0:
         reject_non_default_args(
             "Self-distillation with the reference anchor off (reference_kl_coef <= 0)",
             args,
-            "reference_model_name_or_path",
             "reference_kl_loss",
+        )
+    # The model itself is still loaded when the reference teaches the OPD term.
+    if not _uses_reference_model(args):
+        reject_non_default_args(
+            "Self-distillation with no frozen reference loaded (reference_kl_coef: 0 and sdpg_teacher_source: self)",
+            args,
+            "reference_model_name_or_path",
         )
     # Both only shape the confidence weights, which no row carries without a confidence column.
     if args.confidence_field is None:
@@ -282,6 +302,7 @@ def main():
             "privileged_solution_field",
             "confidence_weight_opd",
             "opd_exclude_eos",
+            "sdpg_teacher_source",
         )
     # The trainer builds its own token-mean cross-entropy, so TRL's loss_type reaches no loss: only the
     # two spellings of that same nll may stand.
@@ -399,6 +420,8 @@ def main():
         confidence_weight_opd=args.confidence_weight_opd,
         opd_exclude_eos=args.opd_exclude_eos,
         use_chunked_distillation_loss=args.use_chunked_distillation_loss,
+        sft_loss_weight=args.sft_loss_weight,
+        sdpg_teacher_source=args.sdpg_teacher_source,
     )
     run_trainer(
         trainer,

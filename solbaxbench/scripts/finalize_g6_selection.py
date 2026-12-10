@@ -102,6 +102,46 @@ ARM_SPECS: tuple[tuple[str, str, str, Path, Path, Path | None], ...] = (
         VAL_DIR / "r2_r3_soup" / "samples.jsonl",
         None,
     ),
+    (
+        "t64_vanilla_sdpg",
+        "T6.4 Vanilla Halo SDPG (stock self_distill.py, 1ep, reverse_kl, lr=1e-6)",
+        "fullft",
+        VAL_DIR / "t64_vanilla_sdpg_val_summary.json",
+        VAL_DIR / "t64_vanilla_sdpg" / "samples.jsonl",
+        G6_DIR / "t64_vanilla_sdpg_guardrails.json",
+    ),
+    (
+        "t65_sdpo_foundry",
+        "T6.5 Rich-Feedback Offline SDPO (Foundry + peer, sft=0, JSD, lr=1e-6)",
+        "fullft",
+        VAL_DIR / "t65_sdpo_foundry_val_summary.json",
+        VAL_DIR / "t65_sdpo_foundry" / "samples.jsonl",
+        G6_DIR / "t65_sdpo_foundry_guardrails.json",
+    ),
+    (
+        "t66a_wc_sec_policy",
+        "T6.6a White Circle Security-Policy Rich Feedback",
+        "fullft",
+        VAL_DIR / "t66a_wc_sec_policy_val_summary.json",
+        VAL_DIR / "t66a_wc_sec_policy" / "samples.jsonl",
+        G6_DIR / "t66a_wc_sec_policy_guardrails.json",
+    ),
+    (
+        "t66b_wc_multiset_policy",
+        "T6.6b White Circle Multi-Set Varying-Policy Rich Feedback",
+        "fullft",
+        VAL_DIR / "t66b_wc_multiset_policy_val_summary.json",
+        VAL_DIR / "t66b_wc_multiset_policy" / "samples.jsonl",
+        G6_DIR / "t66b_wc_multiset_policy_guardrails.json",
+    ),
+    (
+        "t66c_wc_multiset_anchored",
+        "T6.6c Anchored Eq.1 SDPO + WC Multi-Set Policy Feedback (rev_kl, ref_kl=0.10, lr=4e-7)",
+        "fullft",
+        VAL_DIR / "t66c_wc_multiset_anchored_val_summary.json",
+        VAL_DIR / "t66c_wc_multiset_anchored" / "samples.jsonl",
+        G6_DIR / "t66c_wc_multiset_anchored_guardrails.json",
+    ),
 )
 
 # ``(arm_id, title, metrics file or None, guardrails file or None)`` for the training-curve trajectories. The soup
@@ -114,6 +154,11 @@ METRIC_SPECS: tuple[tuple[str, str, Path | None, Path | None], ...] = (
     ("r3_fullft", "Round 3 GRPO FullFT (1ep, 168 prompts, lr=1.5e-6)", G6_DIR / "round_3_metrics.jsonl", G6_DIR / "round_3_guardrails.json"),
     ("r3b_fullft", "Round 3b Gentle FullFT Polish (1ep, 107 filtered groups, lr=6e-7)", G6_DIR / "r3b_fullft_metrics.jsonl", G6_DIR / "r3b_fullft_guardrails.json"),
     ("r2_r3_soup_70_30", "R2/R3 Linear Weight Soup (0.70*R2 + 0.30*R3, no training)", None, None),
+    ("t64_vanilla_sdpg", "T6.4 Vanilla Halo SDPG (stock self_distill.py)", G6_DIR / "t64_vanilla_sdpg_metrics.jsonl", G6_DIR / "t64_vanilla_sdpg_guardrails.json"),
+    ("t65_sdpo_foundry", "T6.5 Rich-Feedback Offline SDPO (Foundry + peer)", G6_DIR / "t65_sdpo_foundry_metrics.jsonl", G6_DIR / "t65_sdpo_foundry_guardrails.json"),
+    ("t66a_wc_sec_policy", "T6.6a White Circle Security-Policy Rich Feedback", G6_DIR / "t66a_wc_sec_policy_metrics.jsonl", G6_DIR / "t66a_wc_sec_policy_guardrails.json"),
+    ("t66b_wc_multiset_policy", "T6.6b White Circle Multi-Set Varying-Policy Rich Feedback", G6_DIR / "t66b_wc_multiset_policy_metrics.jsonl", G6_DIR / "t66b_wc_multiset_policy_guardrails.json"),
+    ("t66c_wc_multiset_anchored", "T6.6c Anchored Eq.1 SDPO + WC Multi-Set (rev_kl, ref_kl=0.10, lr=4e-7)", G6_DIR / "t66c_wc_multiset_anchored_metrics.jsonl", G6_DIR / "t66c_wc_multiset_anchored_guardrails.json"),
 )
 
 # Where each arm's trainer log tail lives, for ``training_log.txt``.
@@ -122,6 +167,11 @@ TRAIN_RUN_PATHS: dict[str, Path] = {
     "r2_fullft": ROUNDS_DIR / "round_2" / "train_run.json",
     "r3_fullft": ROUNDS_DIR / "round_3" / "train_run.json",
     "r3b_fullft": ROUNDS_DIR / "round_3b" / "train_run.json",
+    "t64_vanilla_sdpg": ROUNDS_DIR / "sdpo_suite" / "t64_vanilla_sdpg" / "train_run.json",
+    "t65_sdpo_foundry": ROUNDS_DIR / "sdpo_suite" / "t65_sdpo_foundry" / "train_run.json",
+    "t66a_wc_sec_policy": ROUNDS_DIR / "sdpo_suite" / "t66a_wc_sec_policy" / "train_run.json",
+    "t66b_wc_multiset_policy": ROUNDS_DIR / "sdpo_suite" / "t66b_wc_multiset_policy" / "train_run.json",
+    "t66c_wc_multiset_anchored": ROUNDS_DIR / "sdpo_suite" / "t66c_wc_multiset_anchored" / "train_run.json",
 }
 
 

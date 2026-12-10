@@ -1602,34 +1602,37 @@
       "task_ids": [
         "T6.1",
         "T6.2",
-        "T6.3"
+        "T6.3",
+        "T6.4",
+        "T6.5",
+        "T6.6"
       ],
       "reviewer_questions": [
         "Did Iterative Offline GRPO (2-3 rounds) show clean upward 4-rung / White Circle security reward and cliff-to-Goldilocks curriculum graduation without length collapse or stubbing?",
         "Was the winning checkpoint selected strictly on data/val.jsonl (never heldout.jsonl) with val func_pass@1 non-regression?",
         "Do qualitative code diffs on 10 validation tasks show genuine Solidity security improvements?"
       ],
-      "evidence_bundle_sha256": "ee628b1f6d38d4250fe677431513371586fd601c958a29aaa2bd98c2b76c18f6",
+      "evidence_bundle_sha256": "969a16e8d1b9587b27a286fc7a5714b8e7f4e37f64874d52bc722b05d98cfa96",
       "required_evidence": [
         {
           "path": "gate_evidence/G6/training_curve_summary.json",
-          "sha256": "980f2322f30ff6ab8a8d0661881a906817a360baf96cd476b1caf4366e29d8bb"
+          "sha256": "ba3e7ed08ba6814489947140e1a8eaa53b52b066b082d2e7addc3489c7e5d6a5"
         },
         {
           "path": "gate_evidence/G6/curriculum_manifests.json",
-          "sha256": "e2875dcd82ed58d6aaa30f86193ac0b7225cc153cc787ddd43dec1f847b4ceb5"
+          "sha256": "a875551d1dcd26e0d9b2dd751c0e309bf8b5868660eec7a6f55edbaf14a344da"
         },
         {
           "path": "gate_evidence/G6/training_log.txt",
-          "sha256": "2780ac0a0259128b901e3fcf3fe499a93e84c9071df96b2db9601912bcd86215"
+          "sha256": "0cfbde30563fab252ba491f73133e743f36b1d237e8c6162263cdf30ada3fe64"
         },
         {
           "path": "gate_evidence/G6/val_checkpoint_leaderboard.json",
-          "sha256": "5c66575ea24233c6fdca0ed95e37162628668c6bab627485c4becf89c8b82888"
+          "sha256": "996b16d5619c84052bdc290378ae63071519e9b49b79b67cfc2ac231d49addf4"
         },
         {
           "path": "gate_evidence/G6/selected_checkpoint.json",
-          "sha256": "aa0de2275499e0b086eb5e9b7e8342556e416b0861be171ce2b89a202a99b52a"
+          "sha256": "b8cadcffead2e6823a19248e90663b4642b688f0934a350387230ab938f67030"
         },
         {
           "path": "gate_evidence/G6/qualitative_diff_audit.md",
@@ -1640,12 +1643,44 @@
           "sha256": "794cb9362f82742fc884dbb66dfb4079249640a2b36f4e6d9911bd35a930571c"
         },
         {
-          "path": "gate_evidence/G6/r3b_dataset_filter.json",
-          "sha256": "d3b4facbe7023cc3ccf0264fe6d9247096b8436f04a0befb4558b62dcc355113"
+          "path": "gate_evidence/G6/halo_sdpo_cpu_tests.json",
+          "sha256": "1746a41ce3c6188a461acc1f53a4bf22a8e65b8638c1fae217622d4f774b1b17"
         },
         {
-          "path": "gate_evidence/G6/r3b_option_a_comparison.md",
-          "sha256": "0ebd3c99360147d1a288fb848a1e2f13016786450212f7124f5392af51c23df4"
+          "path": "gate_evidence/G6/sdpo_datasets_manifest.json",
+          "sha256": "cc485b535be4a1bb10f11c2ffcb04979bcf75736ba188695f25ae5ca20c9f332"
+        },
+        {
+          "path": "gate_evidence/G6/t66_paradigm_choice.json",
+          "sha256": "dc80f7aea36be0d5f0eef3ec8047a710dbbbb440d26f7b608c988ba5855ffae9"
+        },
+        {
+          "path": "gate_evidence/G6/t64_vanilla_sdpg_guardrails.json",
+          "sha256": "4aa08028de7915b2c53e25752f060a906f90aebbf1181792a6c819c61faa4d30"
+        },
+        {
+          "path": "gate_evidence/G6/t65_sdpo_foundry_guardrails.json",
+          "sha256": "60de0803c1d2d45e16d2a112befd6f636691c4a98721d28d0b432f41e6ac69f4"
+        },
+        {
+          "path": "gate_evidence/G6/t66a_wc_sec_policy_guardrails.json",
+          "sha256": "e5754b0079a22a4018eb6f975afca72d142c48708d1e098f783ea8fb58281e15"
+        },
+        {
+          "path": "gate_evidence/G6/t66b_wc_multiset_policy_guardrails.json",
+          "sha256": "4afb2f3f243a805455202596dd80493aa751f17a81bec3681ffd452913bf1aa5"
+        },
+        {
+          "path": "gate_evidence/G6/t66c_wc_multiset_anchored_guardrails.json",
+          "sha256": "a2428ff77ab1af23df3a9c655f97a9516105ff4c7ca2babb3a3bf9822985f770"
+        },
+        {
+          "path": "gate_evidence/G6/sdpo_suite_summary.json",
+          "sha256": "1ec51f766da1244c1eafa9289be12efd42aaef16fbf8706f52078193e02f818d"
+        },
+        {
+          "path": "gate_evidence/G6/sdpo_suite_comparison.md",
+          "sha256": "b90997be3a39f5cc4d99ae0c64e7ac260e8c908935e52ce6f5944b5c37cb1d96"
         }
       ],
       "pass_criteria": [
@@ -1682,7 +1717,7 @@
         "scope": "Raise cumulative G6 Modal budget cap from $25.00 to $50.00, run FullFT Round 3 from g6-fullft-round-2/checkpoint-26 using the 168-prompt curriculum_r3_all.jsonl (lr=1.5e-6, grpo, bce=2.0, 1 epoch, kl_beta=0.08) and 3-seed val eval, then complete T6.2 validation-only checkpoint selection, qualitative diff audit, and reload verification, stopping at G6 = PENDING_HUMAN_REVIEW."
       },
       "fullft_training_plan": {
-        "updated_at_utc": "2026-12-09T23:10:29Z",
+        "updated_at_utc": "2026-12-10T01:48:33Z",
         "arm": "fullft",
         "pinned_config": "configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml",
         "mode": "thinking_off",
@@ -1811,11 +1846,12 @@
         },
         "budget_reconciliation_usd": {
           "cap_usd": 50.0,
-          "total_spent_usd": 25.0815,
-          "remaining_usd": 24.9185,
+          "total_spent_usd": 40.7309,
+          "remaining_usd": 9.2691,
           "option_a_usd": 3.6622,
+          "sdpo_suite_usd": 15.6494,
           "within_cap": true,
-          "entry_count": 22,
+          "entry_count": 34,
           "by_round_stage_usd": {
             "R1:A": 1.4632,
             "R1:C": 0.6306,
@@ -1830,6 +1866,9 @@
             "R3:F": 5.1254,
             "R3:G": 1.3638,
             "R3:M": 0.2475,
+            "R4:T": 0.0101,
+            "R4:F": 13.5745,
+            "R4:G": 2.0648,
             "RNone:train": 4.3054,
             "RNone:val": 0.8329
           }
@@ -1883,6 +1922,114 @@
           "option_a_cap_usd": 6.5,
           "winner_after_option_a": "r2_fullft",
           "comparison_report": "gate_evidence/G6/r3b_option_a_comparison.md"
+        },
+        "sdpo_suite_authorization": {
+          "reviewer": "pranay5255",
+          "recorded_at_utc": "2026-12-10T00:00:00Z",
+          "decision": "Amend G6 to add and run 3 sequential self-distillation experiments (T6.4 Vanilla Halo SDPG, T6.5 Rich-Feedback SDPO arXiv:2601.20802, T6.6 White Circle Rich-Policy-Feedback with varying policies on top of the better of SDPO/SDPG) using vibe wherever possible and coordinating within a 6-hour AFK window.",
+          "scope": "Warm-start all arms from r2_fullft/checkpoint-26 using cached Round-3 on-policy rollouts (168 train prompts, zero heldout/eval-only leakage, zero SecurityProperties.t.sol in training, zero mutation of G0-G5 hashed files or G3 halo-grpo policies), stay within the existing cumulative $50.00 G6 Modal budget ($24.9185 remaining; reserve $20.00 ceiling for T6.4-T6.6), evaluate strictly on 3-seed data/val.jsonl, re-run T6.2 selection, and return G6 to PENDING_HUMAN_REVIEW leaving G7-G8 LOCKED.",
+          "suite_budget_ceiling_usd": 20.0,
+          "cumulative_g6_cap_usd": 50.0,
+          "status": "COMPLETED"
+        },
+        "sdpo_suite_results": {
+          "completed_at_utc": "2026-12-10T01:47:02Z",
+          "warm_start": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+          "heldout_touched": false,
+          "eval_extension_touched": false,
+          "security_suite_touched_in_training": false,
+          "new_rollouts": 0,
+          "halo_sdpo_cpu_tests_passed": true,
+          "wc_per_policy_scored": 734,
+          "wc_per_policy_scored_rate": 1.0,
+          "paradigm_choice": {
+            "schema_version": "solbaxbench.g6_t66_paradigm_choice.v1",
+            "decided_at_utc": "2026-12-10T01:19:09Z",
+            "chosen_paradigm": "sdpo",
+            "reason": "t65_sdpo_foundry (0.3148) and t64_vanilla_sdpg (0.3333) are within 1 sample (0.0185); selecting sdpo so T6.6 can train directly on the 213 functional-but-WC-flagged rollouts via pure logit distillation without SFT onto vulnerable code",
+            "t64_vanilla_sdpg": {
+              "eligible": true,
+              "sec_pass@1": 0.333333,
+              "func_pass@1": 0.333333,
+              "compile_rate": 0.592593,
+              "sec_given_func": 1.0,
+              "truncated_count": 0,
+              "truncated_rate": 0.0,
+              "invalid_episodes": 0
+            },
+            "t65_sdpo_foundry": {
+              "eligible": true,
+              "sec_pass@1": 0.314815,
+              "func_pass@1": 0.444444,
+              "compile_rate": 0.666667,
+              "sec_given_func": 0.709524,
+              "truncated_count": 0,
+              "truncated_rate": 0.0,
+              "invalid_episodes": 0
+            }
+          },
+          "arms": {
+            "t64_vanilla_sdpg": {
+              "checkpoint": "/mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24",
+              "val_compile_rate": 0.592593,
+              "val_func_pass_at_1": 0.333333,
+              "val_sec_pass_at_1": 0.333333,
+              "val_sec_pass_std": 0.055556,
+              "val_sec_given_func": 1.0,
+              "val_truncated_count": 0,
+              "train_est_usd": 2.1577,
+              "peak_gpu_mib": 73042
+            },
+            "t65_sdpo_foundry": {
+              "checkpoint": "/mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18",
+              "val_compile_rate": 0.666667,
+              "val_func_pass_at_1": 0.444444,
+              "val_sec_pass_at_1": 0.314815,
+              "val_sec_pass_std": 0.06415,
+              "val_sec_given_func": 0.709524,
+              "val_truncated_count": 0,
+              "train_est_usd": 2.2708,
+              "peak_gpu_mib": 124160
+            },
+            "t66a_wc_sec_policy": {
+              "checkpoint": "/mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21",
+              "val_compile_rate": 0.611111,
+              "val_func_pass_at_1": 0.351852,
+              "val_sec_pass_at_1": 0.277778,
+              "val_sec_pass_std": 0.055556,
+              "val_sec_given_func": 0.794444,
+              "val_truncated_count": 1,
+              "train_est_usd": 2.4039,
+              "peak_gpu_mib": 124178
+            },
+            "t66b_wc_multiset_policy": {
+              "checkpoint": "/mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21",
+              "val_compile_rate": 0.666667,
+              "val_func_pass_at_1": 0.37037,
+              "val_sec_pass_at_1": 0.259259,
+              "val_sec_pass_std": 0.032075,
+              "val_sec_given_func": 0.706349,
+              "val_truncated_count": 1,
+              "train_est_usd": 2.4261,
+              "peak_gpu_mib": 124218
+            },
+            "t66c_wc_multiset_anchored": {
+              "checkpoint": "/mnt/halo/checkpoints/g6-t66c-wc-multiset-anchored/checkpoint-21",
+              "val_compile_rate": 0.555556,
+              "val_func_pass_at_1": 0.444444,
+              "val_sec_pass_at_1": 0.333333,
+              "val_sec_pass_std": 0.055556,
+              "val_sec_given_func": 0.761111,
+              "val_truncated_count": 1,
+              "train_est_usd": 2.5098,
+              "peak_gpu_mib": 123822
+            }
+          },
+          "suite_spend_usd": 15.6494,
+          "suite_cap_usd": 20.0,
+          "winner_overall": "r2_fullft",
+          "selected_checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+          "comparison_report": "gate_evidence/G6/sdpo_suite_comparison.md"
         }
       }
     },
@@ -2320,6 +2467,50 @@
       ]
     },
     {
+      "task_id": "T6.4",
+      "gate_id": "G6",
+      "title": "Experiment 1 \u2014 Vanilla Halo Offline SDPG (arXiv:2606.04036, unmodified self_distill.py) from R2-FullFT ckpt-26 + 3-seed val eval",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 1.0,
+      "outputs": [
+        "gate_evidence/G6/t64_vanilla_sdpg_guardrails.json",
+        "gate_evidence/G6/t64_vanilla_sdpg_metrics.jsonl",
+        "eval_results/g6_val/t64_vanilla_sdpg_val_summary.json"
+      ]
+    },
+    {
+      "task_id": "T6.5",
+      "gate_id": "G6",
+      "title": "Experiment 2 \u2014 Rich-Feedback Offline SDPO (arXiv:2601.20802, Halo SDPO patch: sft_loss_weight=0, JSD, frozen/regularized self-teacher) on Foundry execution feedback + peer rollouts + 3-seed val eval",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 1.5,
+      "outputs": [
+        "gate_evidence/G6/t65_sdpo_foundry_guardrails.json",
+        "gate_evidence/G6/t65_sdpo_foundry_metrics.jsonl",
+        "eval_results/g6_val/t65_sdpo_foundry_val_summary.json"
+      ]
+    },
+    {
+      "task_id": "T6.6",
+      "gate_id": "G6",
+      "title": "Experiment 3 \u2014 White Circle Rich-Policy-Feedback with Varying Policies (Security-focused & Multi-Set Security+Quality+Repetition) on top of winning T6.4/T6.5 paradigm + 3-seed val eval & unified comparison",
+      "owner": "agent",
+      "status": "DONE",
+      "est_hours": 2.0,
+      "outputs": [
+        "gate_evidence/G6/t66a_wc_sec_policy_guardrails.json",
+        "gate_evidence/G6/t66b_wc_multiset_policy_guardrails.json",
+        "gate_evidence/G6/t66c_wc_multiset_anchored_guardrails.json",
+        "eval_results/g6_val/t66a_wc_sec_policy_val_summary.json",
+        "eval_results/g6_val/t66b_wc_multiset_policy_val_summary.json",
+        "eval_results/g6_val/t66c_wc_multiset_anchored_val_summary.json",
+        "gate_evidence/G6/sdpo_suite_summary.json",
+        "gate_evidence/G6/sdpo_suite_comparison.md"
+      ]
+    },
+    {
       "task_id": "T7.1",
       "gate_id": "G7",
       "title": "Run exact 3-seed eval_command on untouched data/heldout.jsonl for base vs selected trained checkpoint",
@@ -2411,7 +2602,7 @@
       ]
     }
   ],
-  "updated_at_utc": "2026-12-09T19:40:00Z",
+  "updated_at_utc": "2026-12-10T01:48:33Z",
   "training_insights": {
     "amended_at_utc": "2026-12-08T01:13:45Z",
     "approved_by": "pranay5255",

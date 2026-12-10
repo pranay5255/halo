@@ -39,3 +39,5 @@ data/offline_grpo_*.jsonl
 
 # Derived curriculum copies; extensions/realworld_train/*.jsonl are the source of truth
 data/train_v2_*_curriculum.jsonl
+data/sdpo_suite/
+eval_results/g6_rounds/sdpo_suite/*.jsonl

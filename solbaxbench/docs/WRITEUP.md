@@ -341,6 +341,43 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 
 ---
 
+## E17 · 2026-12-10 00:00 → 01:48 · G6 `T6.4`–`T6.6` Sequential SDPO / SDPG / White Circle Rich-Feedback Suite
+
+**Facts** (all warm-started from `r2_fullft/checkpoint-26` on cached Round-3 on-policy rollouts across 168 train prompts; 0 new rollouts, 0 `SecurityProperties.t.sol` reads, 0 `ReferenceSecure.sol` hints, 0 held-out/eval-extension rows)
+- **Halo SDPO patch** (`halo/configs/distillation.py`, `halo/trainers/distillation/self_distillation.py`, `scripts/training/distillation/self_distill.py`): added backwards-compatible `sft_loss_weight` (default `1.0`; `0.0` removes hard-label SFT onto failing tokens) and `sdpg_teacher_source` (`"self"` | `"reference"`, running the feedback-conditioned self-teacher on the frozen initial checkpoint per Table 4 of `arXiv:2601.20802`). Verified inside `halo:hopper-1.3.0`: `80 passed, 0 failed` (`gate_evidence/G6/halo_sdpo_cpu_tests.json`).
+- **Feedback extraction (`$0` GPU):**
+  - Foundry (`Functional.t.sol`-only): `944/944` failing Round-3 completions diagnosed (`0` harness faults: `523` compile, `188` format, `168` functional, `41` suite compile, `17` forbidden assembly, `7` ABI).
+  - Live White Circle per-policy verdicts (paced `8.5 Events/sec`, G3 policies untouched): `734/734` flagged completions scored (`scored_rate = 1.0`): `762` security triggers (`Solidity Reentrancy / CEI Violation` 209, `Unsafe Integer Cast` 203, `Fee-on-Transfer` 94, `DoS` 73, `Signature Replay` 56, `Precision Loss` 41, `Weak Randomness` 33, `Vault Share Inflation` 21, `Oracle` 17, `Unchecked Call` 12, `Access Control` 3), `247` quality triggers, `21` repetition triggers (`eval_results/g6_rounds/sdpo_suite/wc_policy_summary.json`).
+- **3-seed `data/val.jsonl` (`n=54`, `0` invalid episodes across all arms):**
+
+| Arm | Dataset Rows (Tasks) | Compile | `func_pass@1` | `sec_pass@1` (mean ± std) | `sec \| func` | Trunc | Peak VRAM (MiB) | Train $ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `r2_fullft` (warm start) | 856 (100 GRPO) | 77.8% | 51.85% | **40.74% ± 13.98%** | 78.6% | 0/54 | 73,282 | $2.43 |
+| `T6.4` Vanilla Halo SDPG (stock `self_distill.py`, `rev_kl`, `lr=1e-6`) | 391 (80) | 59.3% | 33.33% | 33.33% ± 5.56% | **100.0%** | 0/54 | 73,042 | $2.16 |
+| `T6.5` Rich-Feedback SDPO (Foundry-only, `sft=0`, JSD, frozen ref, `lr=1e-6`) | 592 (163) | 66.7% | **44.44%** | 31.48% ± 6.41% | 71.0% | 0/54 | 124,160 | $2.27 |
+| `T6.6a` SDPO + WC Security-Policy Feedback (JSD, frozen ref, `lr=1e-6`) | 679 (168) | 61.1% | 35.19% | 27.78% ± 5.56% | 79.4% | 1/54 | 124,178 | $2.40 |
+| `T6.6b` SDPO + WC Multi-Set Policy Feedback (JSD, frozen ref, `lr=1e-6`) | 704 (168) | 66.7% | 37.04% | 25.93% ± 3.21% | 70.6% | 1/54 | 124,218 | $2.43 |
+| `T6.6c` Anchored Eq.1 SDPO + WC Multi-Set (`rev_kl`, `ref_kl=0.10`, `lr=4e-7`) | 704 (168) | 55.6% | **44.44%** | **33.33% ± 5.56%** | 76.1% | 1/54 | 123,822 | $2.51 |
+
+- **Per-class highlights (`eval_results/g6_val/t6*_val_summary.json`):**
+  - `T6.4` Vanilla SDPG beat `R2-FullFT` on `Precision Loss` (`55.6%` vs `44.4%`) and reached `100.0%` `sec|func`, but collapsed on `Vault Share Inflation` (`75.0% → 0.0%` func) due to positive-only SFT over 80 train tasks.
+  - `T6.5` Foundry-only SDPO preserved `Vault Share Inflation` functionality (`58.3%` vs `0.0%` in SDPG) and jumped `+11.1 pp` in `func_pass@1` over `T6.4`, while all `7/7` of its `sec_fail_given_func` came from `Vault Share Inflation`.
+  - `T6.6b` reached `100.0%` (`15/15`) compile on `Solidity Reentrancy / CEI Violation`, and `T6.6c` (Anchored Eq.1 SDPO + WC Multi-Set) achieved the highest `Solidity Reentrancy / CEI Violation` `sec_pass@1` of any G6 arm (`60.0%`, `9/15`, beating `R2-FullFT`'s `53.3%`)—matching the #1 most frequent WC training trigger (`209` Reentrancy flags).
+  - Overall `T6.2` argmax winner on 3-seed `data/val.jsonl` remains **`r2_fullft`** (`40.74%` `sec_pass@1`, `51.85%` `func_pass@1`, `77.8%` compile).
+- **Spend:** SDPO suite total `$15.65` of `$20.00` ceiling; cumulative G6 Modal spend `$40.73` of `$50.00` cap (`$9.27` remaining).
+
+**Hypotheses**
+- Rich-feedback SDPO excels on policy classes well-represented in training feedback (Reentrancy: `209` WC triggers → `60.0%` val `sec_pass@1` in `T6.6c`), while under-represented unseen validation families (`Vault Share Inflation`: only `21` train triggers because `yield-bearing-share-vault` is strictly validation-only) still favor `R2-FullFT`'s broader GRPO exploration. Confirm by inspecting per-archetype held-out transfer at G7.
+
+**Artifacts** `gate_evidence/G6/sdpo_suite_summary.json`, `sdpo_suite_comparison.md`, `halo_sdpo_cpu_tests.json`, `sdpo_datasets_manifest.json`, `t66_paradigm_choice.json`, `t6*_guardrails.json`, `t6*_metrics.jsonl`, `eval_results/g6_val/t6*_val_summary.json`, `scripts/extract_sdpo_feedback.py`, `scripts/modal_g6_sdpo.py`, `scripts/run_g6_sdpo_suite.py`
+
+**Writing prompts**
+- What did comparing stock Halo SDPG (`2606.04036`) against rich-feedback SDPO (`2601.20802`) reveal about SFT forgetting vs. pure logit distillation?
+- Why did anchoring Eq. 1 `reverse_kl` with `reference_kl_coef=0.10` and `lr=4e-7` (`T6.6c`) recover `+7.4 pp` over unanchored JSD (`T6.6b`)?
+- How does turning White Circle policy verdicts from scalar counts into textual remediation feedback change the training signal?
+
+---
+
 ## Spend ledger (append per run)
 
 | Stage | Platform | USD | Source |
@@ -350,8 +387,11 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 | G5 (all attempts, both arms) | Modal | 8.49 | `G5/lora_vs_fullft_comparison.md` |
 | G6 round 1 | Modal | 6.06 | `eval_results/g6_rounds/budget.json` |
 | G6 round 1b | Modal | 5.14 | `G6/r1b_comparison.json` |
+| G6 rounds 2–3 + Option A polish/soup | Modal | 13.89 | `G6/r3b_option_a_comparison.md` |
+| G6 `T6.4`–`T6.6` SDPO/SDPG/WC suite | Modal | 15.65 | `G6/sdpo_suite_summary.json` |
 | Real-world extension synthesis | Mistral | ≈ 17.13 (est.) | `extensions/realworld/synthesis_summary.json` |
-| White Circle (round 1 scoring) | White Circle | 1,304 completions × ~9 events | `G6/round_1_summary.json` |
+| Real-world train synthesis | Baseten | ≈ 19.11 | `extensions/realworld_train/manifest.json` |
+| White Circle (R1–R3 + SDPO per-policy scoring) | White Circle | 5,062 completions × ~9 events | `G6/sdpo_suite_summary.json` |
 
 ## Platforms used (facts to carry into the section)
 

@@ -21,6 +21,9 @@ PRIVILEGED_HINT_TEMPLATE = "\n[Hint] The correct answer is: {answer}. Do NOT sta
 # term takes no jensen_shannon: that loss needs a β, and only the OPD term has one (sdpg_jsd_beta).
 ReferenceKLLoss = Literal["reverse_kl", "forward_kl", "unnormalized_kl"]
 SelfDistillationLoss = Literal[ReferenceKLLoss, "jensen_shannon"]
+# Who scores the OPD teacher's privileged pass: the student on the hint-carrying sequence (SDPG), or the frozen
+# reference on it (SDPO, arXiv:2601.20802).
+SDPGTeacherSource = Literal["self", "reference"]
 # The teacher-distillation divergences whose definition takes no temperature, pinned the same way.
 TEMPERATURE_FREE_DISTILL_LOSSES = frozenset({"mse", "cosine_similarity"})
 # Top-k keeps the teacher's most likely tokens, so it only fits losses weighted by the teacher's probabilities.
@@ -174,6 +177,14 @@ class SelfDistillScriptArguments(
         default="solution",
         metadata={"help": "Optional dataset column holding a reference solution, which fills {solution}."},
     )
+    sft_loss_weight: float = field(
+        default=1.0,
+        metadata={
+            "help": "Weight of the cross-entropy term in L = sft_loss_weight * L_sft + beta(k) * L_OPD + "
+            "alpha * L_ref (finite, >= 0). 0 trains the divergences alone and still logs L_sft; refused when "
+            "every term is off."
+        },
+    )
     reference_kl_coef: float = field(
         default=0.0,
         metadata={
@@ -190,6 +201,14 @@ class SelfDistillScriptArguments(
         metadata={
             "help": "Frozen reference model. Defaults to the student's init weights "
             "when reference_kl_coef > 0 and this is unset."
+        },
+    )
+    sdpg_teacher_source: SDPGTeacherSource = field(
+        default="self",
+        metadata={
+            "help": "Model scoring the OPD teacher's pass on the hint-carrying sequence: 'self' (SDPG, the student "
+            "reading the gold-answer hint) or 'reference' (SDPO, the frozen reference), which loads "
+            "reference_model_name_or_path even at reference_kl_coef: 0."
         },
     )
     confidence_field: str | None = field(
@@ -224,10 +243,23 @@ class SelfDistillScriptArguments(
 
     def _validate_fields(self) -> None:
         super()._validate_fields()
+        # A NaN coefficient NaNs the SFT term, a negative one trains the student away from the gold answer.
+        require_finite(type(self).__name__, ge=0, sft_loss_weight=self.sft_loss_weight)
         # A NaN coefficient NaNs every loss; a negative one pushes the student away from the anchor.
         require_finite(type(self).__name__, ge=0, reference_kl_coef=self.reference_kl_coef)
         # p <= 0 inverts or flattens the weighting, and a zero confidence then divides by zero.
         require_finite(type(self).__name__, gt=0, confidence_power=self.confidence_power)
+        if self.sdpg_teacher_source not in get_args(SDPGTeacherSource):
+            raise ValueError(
+                f"sdpg_teacher_source must be one of {get_args(SDPGTeacherSource)}, got {self.sdpg_teacher_source!r}"
+            )
+        # Every term off leaves no term in the loss, so no step would carry a gradient.
+        if self.sft_loss_weight == 0.0 and self.sdpg_beta_base == 0.0 and self.reference_kl_coef == 0.0:
+            raise ValueError(
+                "sft_loss_weight: 0 with sdpg_beta_base: 0 and reference_kl_coef: 0 leaves no term in "
+                "L = sft_loss_weight * L_sft + beta(k) * L_OPD + alpha * L_ref, so no step would have a "
+                "gradient. Raise sft_loss_weight, or turn the OPD or the reference term on."
+            )
         unfilled = sorted(
             self.HINT_SLOT_FIELDS[slot]
             for slot in format_field_names(self.sdpg_hint_template)

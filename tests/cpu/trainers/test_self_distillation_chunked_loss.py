@@ -102,9 +102,12 @@ def _trainer(
     sdpg_jsd_beta: float = 0.5,
     beta: float = BETA,
     reference: nn.Module | None = None,
+    reference_kl_coef: float | None = None,
     reference_kl_loss: str = "unnormalized_kl",
     confidence_weight_opd: bool = True,
     opd_exclude_eos: bool = True,
+    sft_loss_weight: float = 1.0,
+    sdpg_teacher_source: str = "self",
 ) -> DistributedSelfDistillationTrainer:
     """The real ``compute_loss`` on a bare trainer."""
     trainer = object.__new__(DistributedSelfDistillationTrainer)
@@ -113,12 +116,15 @@ def _trainer(
         sdpg_loss=sdpg_loss, sdpg_jsd_beta=sdpg_jsd_beta, sdpg_beta_base=beta, sdpg_temperature=TEMPERATURE
     )
     trainer.sdpg_loss_fn = require_divergence(sdpg_loss, jsd_beta=sdpg_jsd_beta)
-    trainer.reference_kl_coef = ALPHA if reference is not None else 0.0
-    trainer.reference_kl_loss_fn = require_divergence(reference_kl_loss) if reference is not None else None
+    coef = (ALPHA if reference is not None else 0.0) if reference_kl_coef is None else reference_kl_coef
+    trainer.reference_kl_coef = coef
+    trainer.reference_kl_loss_fn = require_divergence(reference_kl_loss) if coef > 0 else None
     trainer._reference_model = reference
     trainer._reference_vocab_width = None
     trainer.confidence_weight_opd = confidence_weight_opd
     trainer.opd_exclude_eos = opd_exclude_eos
+    trainer.sft_loss_weight = sft_loss_weight
+    trainer.sdpg_teacher_source = sdpg_teacher_source
     trainer.use_chunked_distillation_loss = False
     trainer._stop_token_ids, trainer._stop_ids_tensor = {EOS}, None
     trainer.state = types.SimpleNamespace(global_step=4, max_steps=10)
@@ -605,6 +611,50 @@ def test_construction_weighs_the_full_logits_planes(free_memory, caplog, chunked
     with caplog.at_level(logging.WARNING, logger=full_logits_memory.__name__):
         _constructed(_student(peft=True), chunked=chunked)
     assert len(caplog.records) == warnings, [record.getMessage() for record in caplog.records]
+
+
+@pytest.mark.parametrize(
+    ("sft_loss_weight", "sdpg_teacher_source", "reference_kl_coef", "sdpg_loss"),
+    [
+        (0.0, "self", 0.0, "jensen_shannon"),
+        (0.0, "reference", 0.0, "jensen_shannon"),
+        (0.0, "reference", ALPHA, "reverse_kl"),
+        (1.0, "reference", 0.0, "reverse_kl"),
+    ],
+    ids=["pure_sdpo_self_jsd", "pure_sdpo_ref_jsd", "pure_sdpo_ref_plus_anchor", "sdpg_ref_teacher"],
+)
+def test_sdpo_chunked_loss_matches_full_logits_path(
+    sft_loss_weight, sdpg_teacher_source, reference_kl_coef, sdpg_loss
+):
+    """SDPO knobs (sft_loss_weight=0 and sdpg_teacher_source='reference') agree across chunked and full-logits."""
+    reference = _reference() if (sdpg_teacher_source == "reference" or reference_kl_coef > 0) else None
+    trainer = _trainer(
+        _student(peft=False),
+        sdpg_loss=sdpg_loss,
+        reference=reference,
+        reference_kl_coef=reference_kl_coef,
+        sft_loss_weight=sft_loss_weight,
+        sdpg_teacher_source=sdpg_teacher_source,
+    )
+    _, metrics = _assert_paths_agree(trainer, _batch())
+    assert {"sft_loss", "opd_loss", "opd_beta"} <= metrics.keys()
+    assert ("reference_kl" in metrics) == (reference_kl_coef > 0)
+
+
+def test_sdpo_reference_teacher_refuses_missing_reference_model():
+    with pytest.raises(ValueError, match="no reference_model was passed"):
+        DistributedSelfDistillationTrainer(
+            args=types.SimpleNamespace(max_length=4096, bf16=True, fp16=False),
+            reference_model=None,
+            reference_kl_coef=0.0,
+            reference_kl_loss="unnormalized_kl",
+            confidence_weight_opd=True,
+            opd_exclude_eos=True,
+            use_chunked_distillation_loss=True,
+            sft_loss_weight=0.0,
+            sdpg_teacher_source="reference",
+            sdpg_beta_base=BETA,
+        )
 
 
 if __name__ == "__main__":

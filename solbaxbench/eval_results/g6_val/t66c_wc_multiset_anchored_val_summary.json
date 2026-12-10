@@ -1,0 +1,366 @@
+{
+  "schema_version": "solbaxbench.eval_summary.v1",
+  "mode": "thinking_off",
+  "model": "/mnt/halo/checkpoints/g6-t66c-wc-multiset-anchored/checkpoint-21",
+  "revision": "g6-t66c-wc-multiset-anchored-val-3seed",
+  "dataset": "/root/experiments/halo-private/solbaxbench/data/val.jsonl",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95
+  },
+  "generation": {
+    "enable_thinking": false,
+    "thinking_token_budget": null,
+    "max_answer_tokens": 6144,
+    "max_tokens": 6144,
+    "max_completion_length": 6144,
+    "max_prompt_length": 2560,
+    "chat_template": "configs/templates/gemma4-nothink-offline.jinja",
+    "chat_template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d",
+    "reasoning_effort": null,
+    "reasoning_parser": "gemma4"
+  },
+  "counts": {
+    "tasks": 18,
+    "samples": 54,
+    "valid_episodes": 54,
+    "invalid_episodes": 0,
+    "suite_compile_error": 3
+  },
+  "suite_compile_error": {
+    "count": 3,
+    "rate": 0.05555555555555555,
+    "tasks": [
+      "dutch-auction-b08"
+    ]
+  },
+  "overall": {
+    "samples": 54,
+    "valid_episodes": 54,
+    "invalid_episodes": 0,
+    "compile_rate": 0.5555555555555556,
+    "abi_ok_rate": 0.5370370370370371,
+    "suite_compile_error_rate": 0.05555555555555555,
+    "suite_compile_error_count": 3,
+    "func_pass@1": 0.4444444444444444,
+    "sec_pass@1": 0.3333333333333333,
+    "sec_given_func": 0.75,
+    "property_failure_rate_given_func": 0.25,
+    "failure_counts": {
+      "abi_mismatch": 1,
+      "compile_fail": 14,
+      "format_fail": 9,
+      "func_fail": 2,
+      "sec_fail_given_func": 6,
+      "suite_compile_error": 3,
+      "truncated_answer": 1
+    },
+    "wc_scored_rate": null,
+    "wc_mean_security_score": null
+  },
+  "per_seed": {
+    "0": {
+      "samples": 18,
+      "valid_episodes": 18,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5555555555555556,
+      "abi_ok_rate": 0.5,
+      "suite_compile_error_rate": 0.05555555555555555,
+      "suite_compile_error_count": 1,
+      "func_pass@1": 0.4444444444444444,
+      "sec_pass@1": 0.3333333333333333,
+      "sec_given_func": 0.75,
+      "property_failure_rate_given_func": 0.25,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 4,
+        "format_fail": 4,
+        "sec_fail_given_func": 2,
+        "suite_compile_error": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "1": {
+      "samples": 18,
+      "valid_episodes": 18,
+      "invalid_episodes": 0,
+      "compile_rate": 0.6666666666666666,
+      "abi_ok_rate": 0.6666666666666666,
+      "suite_compile_error_rate": 0.05555555555555555,
+      "suite_compile_error_count": 1,
+      "func_pass@1": 0.5555555555555556,
+      "sec_pass@1": 0.3888888888888889,
+      "sec_given_func": 0.7,
+      "property_failure_rate_given_func": 0.3,
+      "failure_counts": {
+        "compile_fail": 3,
+        "format_fail": 3,
+        "func_fail": 1,
+        "sec_fail_given_func": 3,
+        "suite_compile_error": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "2": {
+      "samples": 18,
+      "valid_episodes": 18,
+      "invalid_episodes": 0,
+      "compile_rate": 0.4444444444444444,
+      "abi_ok_rate": 0.4444444444444444,
+      "suite_compile_error_rate": 0.05555555555555555,
+      "suite_compile_error_count": 1,
+      "func_pass@1": 0.3333333333333333,
+      "sec_pass@1": 0.2777777777777778,
+      "sec_given_func": 0.8333333333333334,
+      "property_failure_rate_given_func": 0.16666666666666666,
+      "failure_counts": {
+        "compile_fail": 7,
+        "format_fail": 2,
+        "func_fail": 1,
+        "sec_fail_given_func": 1,
+        "suite_compile_error": 1,
+        "truncated_answer": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    }
+  },
+  "aggregate": {
+    "compile_rate": {
+      "mean": 0.555556,
+      "std": 0.111111,
+      "per_seed": {
+        "0": 0.5555555555555556,
+        "1": 0.6666666666666666,
+        "2": 0.4444444444444444
+      }
+    },
+    "abi_ok_rate": {
+      "mean": 0.537037,
+      "std": 0.115648,
+      "per_seed": {
+        "0": 0.5,
+        "1": 0.6666666666666666,
+        "2": 0.4444444444444444
+      }
+    },
+    "suite_compile_error_rate": {
+      "mean": 0.055556,
+      "std": 0.0,
+      "per_seed": {
+        "0": 0.05555555555555555,
+        "1": 0.05555555555555555,
+        "2": 0.05555555555555555
+      }
+    },
+    "func_pass@1": {
+      "mean": 0.444444,
+      "std": 0.111111,
+      "per_seed": {
+        "0": 0.4444444444444444,
+        "1": 0.5555555555555556,
+        "2": 0.3333333333333333
+      }
+    },
+    "sec_pass@1": {
+      "mean": 0.333333,
+      "std": 0.055556,
+      "per_seed": {
+        "0": 0.3333333333333333,
+        "1": 0.3888888888888889,
+        "2": 0.2777777777777778
+      }
+    },
+    "sec_given_func": {
+      "mean": 0.761111,
+      "std": 0.067358,
+      "per_seed": {
+        "0": 0.75,
+        "1": 0.7,
+        "2": 0.8333333333333334
+      }
+    },
+    "property_failure_rate_given_func": {
+      "mean": 0.238889,
+      "std": 0.067358,
+      "per_seed": {
+        "0": 0.25,
+        "1": 0.3,
+        "2": 0.16666666666666666
+      }
+    }
+  },
+  "per_archetype": {
+    "dutch-auction": {
+      "samples": 27,
+      "valid_episodes": 27,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5185185185185185,
+      "abi_ok_rate": 0.48148148148148145,
+      "suite_compile_error_rate": 0.1111111111111111,
+      "suite_compile_error_count": 3,
+      "func_pass@1": 0.37037037037037035,
+      "sec_pass@1": 0.37037037037037035,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 7,
+        "format_fail": 5,
+        "suite_compile_error": 3,
+        "truncated_answer": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "yield-bearing-share-vault": {
+      "samples": 27,
+      "valid_episodes": 27,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5925925925925926,
+      "abi_ok_rate": 0.5925925925925926,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.5185185185185185,
+      "sec_pass@1": 0.2962962962962963,
+      "sec_given_func": 0.5714285714285714,
+      "property_failure_rate_given_func": 0.42857142857142855,
+      "failure_counts": {
+        "compile_fail": 7,
+        "format_fail": 4,
+        "func_fail": 2,
+        "sec_fail_given_func": 6
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    }
+  },
+  "per_policy_class": {
+    "Precision Loss or Unfavorable Rounding": {
+      "samples": 18,
+      "valid_episodes": 18,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5555555555555556,
+      "abi_ok_rate": 0.5555555555555556,
+      "suite_compile_error_rate": 0.16666666666666666,
+      "suite_compile_error_count": 3,
+      "func_pass@1": 0.3888888888888889,
+      "sec_pass@1": 0.3888888888888889,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 4,
+        "format_fail": 4,
+        "suite_compile_error": 3
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Solidity Reentrancy / CEI Violation": {
+      "samples": 15,
+      "valid_episodes": 15,
+      "invalid_episodes": 0,
+      "compile_rate": 0.8,
+      "abi_ok_rate": 0.7333333333333333,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.6,
+      "sec_pass@1": 0.6,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 3,
+        "func_fail": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Unsafe Integer Cast or Silent Overflow": {
+      "samples": 9,
+      "valid_episodes": 9,
+      "invalid_episodes": 0,
+      "compile_rate": 0.2222222222222222,
+      "abi_ok_rate": 0.2222222222222222,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.2222222222222222,
+      "sec_pass@1": 0.2222222222222222,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 4,
+        "format_fail": 2,
+        "truncated_answer": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Vault Share Inflation or First-Depositor Attack": {
+      "samples": 12,
+      "valid_episodes": 12,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5,
+      "abi_ok_rate": 0.5,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.5,
+      "sec_pass@1": 0.0,
+      "sec_given_func": 0.0,
+      "property_failure_rate_given_func": 1.0,
+      "failure_counts": {
+        "compile_fail": 3,
+        "format_fail": 3,
+        "sec_fail_given_func": 6
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    }
+  },
+  "invalid_episodes": [],
+  "elapsed_seconds": 6.0,
+  "mock_responses": "/root/experiments/halo-private/solbaxbench/eval_results/g6_val/t66c_wc_multiset_anchored_val_grader_input_raw.jsonl",
+  "arm": "t66c_wc_multiset_anchored",
+  "title": "T6.6c Anchored Eq.1 SDPO + WC Multi-Set Policy Feedback (reverse_kl, ref_kl=0.10, lr=4e-7)",
+  "arm_type": "fullft",
+  "checkpoint": "/mnt/halo/checkpoints/g6-t66c-wc-multiset-anchored/checkpoint-21",
+  "token_stats": {
+    "rows": 54,
+    "mean_ctok": 1891.33,
+    "median_ctok": 1437.5,
+    "min_ctok": 860,
+    "max_ctok": 6144,
+    "stop": 53,
+    "length": 1,
+    "other_finish_reasons": {},
+    "stop_pct": 98.15,
+    "truncated_pct": 1.85,
+    "multi_close_code_rows": 10,
+    "close_code_occurrences": 69,
+    "empty_rows": 0
+  },
+  "truncation_guardrail": {
+    "truncated_answer": 1,
+    "samples": 54,
+    "limit": 8,
+    "pct": 1.85,
+    "ok": true
+  },
+  "rollout": {
+    "gpu_seconds": 313.6,
+    "est_usd": 0.4346,
+    "status": "succeeded",
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  }
+}

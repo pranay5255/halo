@@ -1,0 +1,253 @@
+{
+  "schema_version": "solbaxbench.g6_sdpo_datasets.v1",
+  "generated_at_utc": "2026-12-10T00:31:16Z",
+  "paradigm": "sdpo",
+  "max_length": 12288,
+  "pinned": {
+    "assistant_message_template": "<|turn>model\n<|channel>thought\n<channel|>",
+    "sdpg_hint_template": "\n{answer}\n",
+    "sdpg_answer_field": "answer",
+    "conversation_field": "messages",
+    "chat_template": "configs/templates/gemma4-nothink-offline.jinja",
+    "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json",
+    "student_headroom": 512,
+    "teacher_headroom": 256,
+    "seed": 42
+  },
+  "sources": {
+    "rollouts": "eval_results/g6_rounds/round_3/rollout_combined.jsonl",
+    "foundry_g8": "eval_results/g6_rounds/round_3/foundry_g8.jsonl",
+    "foundry_topup": "eval_results/g6_rounds/round_3/foundry_topup.jsonl",
+    "whitecircle": "eval_results/g6_rounds/round_3/whitecircle.jsonl",
+    "foundry_feedback": "eval_results/g6_rounds/sdpo_suite/foundry_feedback.jsonl",
+    "wc_policy_feedback": "eval_results/g6_rounds/sdpo_suite/wc_policy_feedback.jsonl"
+  },
+  "pool": {
+    "completions": 1568,
+    "functional_pass": 624,
+    "clean_pass": 391,
+    "failing": 944,
+    "tasks": 168,
+    "tasks_with_clean_pass": 80
+  },
+  "datasets": {
+    "t64_vanilla_sdpg": {
+      "path": "data/sdpo_suite/t64_vanilla_sdpg.jsonl",
+      "sha256": "1495e021de6acbf85e5228daef94a5d449f9f3314b05e2ffcf0e1245e8d7d896",
+      "bytes": 5244016,
+      "rows": 391,
+      "tasks": 80,
+      "build": {
+        "clean_passing_rollouts": 391,
+        "rows": 391,
+        "distinct_sibling_rows": 375,
+        "self_reference_rows": 16,
+        "unusable_code": 0,
+        "tasks": 80,
+        "peer_selection": "highest TI-2 reward among the task's clean passing rollouts, distinct from the row when one exists"
+      },
+      "audit": {
+        "candidates": 391,
+        "kept": 391,
+        "dropped": 0,
+        "dropped_rows": [],
+        "dropped_reasons": {},
+        "invariants": {
+          "assistant_marker_once": {
+            "passed": 391,
+            "of": 391
+          },
+          "prefix_exact": {
+            "passed": 391,
+            "of": 391
+          },
+          "response_aligned": {
+            "passed": 391,
+            "of": 391
+          }
+        },
+        "max_student_tokens": 4566,
+        "max_teacher_tokens": 6306,
+        "max_response_tokens": 2740,
+        "max_length": 12288,
+        "student_budget": 11776,
+        "teacher_budget": 12032,
+        "kind_counts": {
+          "clean_peer": 375,
+          "clean_self": 16
+        },
+        "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json"
+      }
+    },
+    "t65_sdpo_foundry": {
+      "path": "data/sdpo_suite/t65_sdpo_foundry.jsonl",
+      "sha256": "9c6e8c65baf8663ad8673bdaf2ab2368f59ef59b39d0bffe90c9f323401b7958",
+      "bytes": 9626437,
+      "rows": 592,
+      "tasks": 163,
+      "build": {
+        "failing_rows": 444,
+        "anchor_rows": 148,
+        "rows_with_peer": 208,
+        "rows_without_peer": 236,
+        "tasks_with_failing_rows": 133,
+        "tasks_with_anchor_rows": 80,
+        "rows": 592,
+        "tasks": 163,
+        "tasks_in_pool": 168,
+        "fails_per_task_cap": 4,
+        "anchors_per_task_cap": 2
+      },
+      "audit": {
+        "candidates": 592,
+        "kept": 592,
+        "dropped": 0,
+        "dropped_rows": [],
+        "dropped_reasons": {},
+        "invariants": {
+          "assistant_marker_once": {
+            "passed": 592,
+            "of": 592
+          },
+          "prefix_exact": {
+            "passed": 592,
+            "of": 592
+          },
+          "response_aligned": {
+            "passed": 592,
+            "of": 592
+          }
+        },
+        "max_student_tokens": 8407,
+        "max_teacher_tokens": 10082,
+        "max_response_tokens": 6145,
+        "max_length": 12288,
+        "student_budget": 11776,
+        "teacher_budget": 12032,
+        "kind_counts": {
+          "foundry_feedback": 444,
+          "passing_anchor": 148
+        },
+        "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json"
+      }
+    },
+    "t66a_wc_sec_policy": {
+      "path": "data/sdpo_suite/t66a_wc_sec_policy.jsonl",
+      "sha256": "320e84511e2d377eea88bc684d359f6f16df40e3293e78597c6665f491ad2896",
+      "bytes": 11343529,
+      "rows": 679,
+      "tasks": 168,
+      "build": {
+        "security_flagged_functional_rows": 332,
+        "other_failing_rows": 199,
+        "anchor_rows": 148,
+        "contrast_rows": 0,
+        "rows_with_peer": 350,
+        "rows": 679,
+        "tasks": 168,
+        "paradigm": "sdpo",
+        "security_policies": 12
+      },
+      "audit": {
+        "candidates": 679,
+        "kept": 679,
+        "dropped": 0,
+        "dropped_rows": [],
+        "dropped_reasons": {},
+        "invariants": {
+          "assistant_marker_once": {
+            "passed": 679,
+            "of": 679
+          },
+          "prefix_exact": {
+            "passed": 679,
+            "of": 679
+          },
+          "response_aligned": {
+            "passed": 679,
+            "of": 679
+          }
+        },
+        "max_student_tokens": 8609,
+        "max_teacher_tokens": 9447,
+        "max_response_tokens": 6145,
+        "max_length": 12288,
+        "student_budget": 11776,
+        "teacher_budget": 12032,
+        "kind_counts": {
+          "clean_anchor": 148,
+          "wc_security_feedback": 531
+        },
+        "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json"
+      }
+    },
+    "t66b_wc_multiset_policy": {
+      "path": "data/sdpo_suite/t66b_wc_multiset_policy.jsonl",
+      "sha256": "59c500bc8c9d2c596c524ecbe6488fb7aa55bc39304b2bcd6f536bd89dfde6bb",
+      "bytes": 11891047,
+      "rows": 704,
+      "tasks": 168,
+      "build": {
+        "security_rows": 335,
+        "quality_rows": 126,
+        "repetition_rows": 17,
+        "clean_rows": 302,
+        "rows_with_peer": 380,
+        "families_surfaced": 0,
+        "rows": 704,
+        "tasks": 168,
+        "paradigm": "sdpo",
+        "policies_by_set": {
+          "security": 12,
+          "quality": 4,
+          "repetition": 1
+        }
+      },
+      "audit": {
+        "candidates": 704,
+        "kept": 704,
+        "dropped": 0,
+        "dropped_rows": [],
+        "dropped_reasons": {},
+        "invariants": {
+          "assistant_marker_once": {
+            "passed": 704,
+            "of": 704
+          },
+          "prefix_exact": {
+            "passed": 704,
+            "of": 704
+          },
+          "response_aligned": {
+            "passed": 704,
+            "of": 704
+          }
+        },
+        "max_student_tokens": 8324,
+        "max_teacher_tokens": 9449,
+        "max_response_tokens": 6145,
+        "max_length": 12288,
+        "student_budget": 11776,
+        "teacher_budget": 12032,
+        "kind_counts": {
+          "clean_anchor": 148,
+          "wc_multiset_feedback": 556
+        },
+        "tokenizer": "/root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json"
+      }
+    }
+  },
+  "firewall": {
+    "security_suite_read": false,
+    "gold_solution_read": false,
+    "heldout_read": false,
+    "eval_extension_read": false,
+    "note": "Every hint is a round-3 rollout, a Foundry diagnostic from Functional.t.sol alone, or a White Circle verdict. SecurityProperties.t.sol and ReferenceSecure.sol are refused by name."
+  },
+  "cost": {
+    "rollouts": 0,
+    "gpu_seconds": 0,
+    "usd": 0.0,
+    "whitecircle_events": 0
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": "solbaxbench.g6_sdpo_guardrails.v1",
+  "recorded_at_utc": "2026-12-10T00:58:55Z",
+  "arm": "t65_sdpo_foundry",
+  "label": "g6-t65-sdpo-foundry",
+  "patched_halo": true,
+  "steps_logged": 18,
+  "loss_first": 0.003447,
+  "loss_last": 0.004071,
+  "sft_loss_first": 0.04747,
+  "sft_loss_last": 0.06549,
+  "opd_loss_first": 0.003447,
+  "opd_loss_last": 0.004071,
+  "grad_norm_median": 0.5011,
+  "grad_norm_max": 5.061,
+  "losses_finite": true,
+  "opd_losses_finite": true,
+  "grad_norms_finite": true,
+  "exit_code": 0,
+  "timed_out": false,
+  "oom": false,
+  "wall_clock_seconds": 402.1,
+  "peak_gpu_mib": 124160,
+  "peak_gpu_fraction": 0.8636,
+  "gpu_seconds": 409.6,
+  "est_usd": 2.2708,
+  "checkpoint": {
+    "latest": "/mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18",
+    "gathered_hf_checkpoint": true,
+    "weights_updated": true,
+    "weight_delta_vs_base": {
+      "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "tensors": [
+        {
+          "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "compared": true,
+          "elements": 11534336,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.213149,
+          "base_norm": 101.483349,
+          "relative_delta": 0.00210034,
+          "max_abs_delta": 0.00585938,
+          "changed": true
+        },
+        {
+          "tensor": "model.language_model.layers.0.experts.down_proj",
+          "base_tensor": "model.language_model.layers.0.experts.down_proj",
+          "compared": true,
+          "elements": 253755392,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 1.078723,
+          "base_norm": 668.200003,
+          "relative_delta": 0.00161437,
+          "max_abs_delta": 0.00585938,
+          "changed": true
+        }
+      ],
+      "compared": true,
+      "weights_updated": true,
+      "attention_changed": true,
+      "expert_changed": true
+    },
+    "weight_delta_vs_warm_start": {
+      "warm_start": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+      "tensors": [
+        {
+          "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+          "compared": true,
+          "elements": 11534336,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.07065,
+          "base_norm": 101.483734,
+          "relative_delta": 0.00069617,
+          "max_abs_delta": 0.00195312,
+          "changed": true
+        },
+        {
+          "tensor": "model.language_model.layers.0.experts.down_proj",
+          "base_tensor": "model.language_model.layers.0.experts.down_proj",
+          "compared": true,
+          "elements": 253755392,
+          "dtype": "torch.bfloat16",
+          "delta_norm": 0.356676,
+          "base_norm": 668.200655,
+          "relative_delta": 0.00053379,
+          "max_abs_delta": 0.00195312,
+          "changed": true
+        }
+      ],
+      "weights_updated": true,
+      "attention_changed": true,
+      "expert_changed": true
+    }
+  },
+  "ok": true,
+  "paradigm": "sdpo",
+  "teacher_source": "reference",
+  "learning_rate": 1e-06,
+  "dataset": {
+    "path": "data/sdpo_suite/t65_sdpo_foundry.jsonl",
+    "sha256": "9c6e8c65baf8663ad8673bdaf2ab2368f59ef59b39d0bffe90c9f323401b7958",
+    "rows": 592
+  }
+}
