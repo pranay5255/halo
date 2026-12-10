@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T13:03:01Z",
+  "updated_at_utc": "2026-12-10T15:43:01Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -501,7 +501,7 @@
       "gate_id": "FG6",
       "stage_order": 6,
       "name": "From-Scratch Full Training (GRPO R1->R3 -> Vanilla SDPG & WC Multi-Set SDPO) & 10-Family Val Selection",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "FG5"
       ],
@@ -536,12 +536,12 @@
         }
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T15:27:32Z",
+        "verbal_permission_note": "PASS FG6 \u2014 proceed to FG7 (Option B: pre-locked winner + full 7-arm ablation)",
+        "evidence_bundle_sha256": "10f69ff12802d97f54c97294d76bfe0f373313e766b8c2877960ed71b16f6c89",
+        "next_gate_authorized": "FG7"
       },
       "evidence_bundle_sha256": "10f69ff12802d97f54c97294d76bfe0f373313e766b8c2877960ed71b16f6c89",
       "summary": {
@@ -636,7 +636,7 @@
       "gate_id": "FG7",
       "stage_order": 7,
       "name": "Untouched 3-Seed Real-World Held-Out Evaluation (18 Mainnet-Incident Families / 48 Tasks) & Judge Repro",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "FG6"
       ],
@@ -650,23 +650,23 @@
       "required_evidence": [
         {
           "path": "eval_results/final/base/heldout_3seed_summary.json",
-          "sha256": null
+          "sha256": "babfe32256093acb740ce564735ad4c02b79a631e54f154c6375ef88954a8191"
         },
         {
           "path": "eval_results/final/trained/heldout_3seed_summary.json",
-          "sha256": null
+          "sha256": "1d80832327241cbbc042bae01cf19747f7c88b9893660688add65f3fb4350977"
         },
         {
           "path": "gate_evidence/FG7/final_comparison_report.json",
-          "sha256": null
+          "sha256": "58b4a002aff0aca45b1b31f215f59d169311a78f93ca295c49b4e0f15c0ab74c"
         },
         {
           "path": "gate_evidence/FG7/repro_smoke_report.json",
-          "sha256": null
+          "sha256": "b03e480557370052c2b0ce53059bc19d125afdea879aaf0d9710ea2a26459814"
         },
         {
           "path": "gate_evidence/FG7/heldout_diff_audit.md",
-          "sha256": null
+          "sha256": "d98d9356547a65a92b5d53255d51bc9c92d4f8f782048c22e9147fcccae72675"
         }
       ],
       "human_decision": {
@@ -676,6 +676,21 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "evidence_bundle_sha256": "ed8936a7e94640d93365ecf15dd6b13768a99d28d7a50aaebcb23f659c8da937",
+      "summary": {
+        "generated_at_utc": "2026-12-10T15:42:25Z",
+        "dataset": "data/final/heldout.jsonl (18 strictly untouched mainnet-incident families, 48 tasks x 3 seeds = 144 samples)",
+        "official_pre_locked_arm": "fg6_soup_top2",
+        "official_pre_locked_sec_pass@1": 0.229167,
+        "official_pre_locked_delta_pp": 9.72,
+        "best_single_model_arm": "fg6_wc_multiset_anchored",
+        "best_single_model_sec_pass@1": 0.284722,
+        "best_single_model_delta_pp": 15.28,
+        "best_single_model_sec_given_func": 0.787582,
+        "best_single_model_sec_given_func_delta_pp": 11.35,
+        "repro_smoke_bit_identical": true,
+        "fg7_total_usd": 3.606
       }
     },
     {
@@ -847,7 +862,7 @@
       "task_id": "FT7.1",
       "gate_id": "FG7",
       "title": "Run frozen 3-seed eval on untouched data/final/heldout.jsonl (18 mainnet-incident families / 48 tasks)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "eval_results/final/trained/heldout_3seed_summary.json",
         "gate_evidence/FG7/final_comparison_report.json",
@@ -858,7 +873,7 @@
       "task_id": "FT7.2",
       "gate_id": "FG7",
       "title": "Verify clean-environment judge reproducibility of finetune.eval_command (--report_to=none, 0 secrets)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG7/repro_smoke_report.json"
       ]
