@@ -1,0 +1,43 @@
+{
+  "schema_version": "solbaxbench.g7_repro_smoke.v1",
+  "verified_at_utc": "2026-12-10T07:14:15Z",
+  "ok": true,
+  "judge_eval_command_template": "python solbaxbench/scripts/judge_eval_solbaxbench.py --model <hf_model_id> --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/heldout.jsonl --tasks-root solbaxbench/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none",
+  "clean_cwd_used": true,
+  "private_tokens_stripped": true,
+  "report_to": "none",
+  "smoke_tasks": [
+    "bonded-binary-market-vault-b01",
+    "bonded-binary-market-vault-b02",
+    "bonded-binary-market-vault-b03",
+    "bonded-binary-market-vault-b04",
+    "bonded-binary-market-vault-b05"
+  ],
+  "samples_checked": 15,
+  "mismatches": [],
+  "exact_match": true,
+  "invalid_episodes": 0,
+  "smoke_summary": {
+    "samples": 15,
+    "valid_episodes": 15,
+    "invalid_episodes": 0,
+    "compile_rate": 0.4666666666666667,
+    "abi_ok_rate": 0.4,
+    "suite_compile_error_rate": 0.13333333333333333,
+    "suite_compile_error_count": 2,
+    "func_pass@1": 0.13333333333333333,
+    "sec_pass@1": 0.13333333333333333,
+    "sec_given_func": 1.0,
+    "property_failure_rate_given_func": 0.0,
+    "failure_counts": {
+      "abi_mismatch": 1,
+      "compile_fail": 5,
+      "format_fail": 3,
+      "func_fail": 2,
+      "suite_compile_error": 2
+    },
+    "wc_scored_rate": null,
+    "wc_mean_security_score": null
+  },
+  "elapsed_seconds": 1.82
+}

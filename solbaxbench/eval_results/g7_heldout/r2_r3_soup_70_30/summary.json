@@ -1,0 +1,539 @@
+{
+  "schema_version": "solbaxbench.eval_summary.v1",
+  "mode": "thinking_off",
+  "model": "/mnt/halo/checkpoints/g6-soup-r2-70-r3-30/checkpoint-soup",
+  "revision": "g7-heldout-r2_r3_soup_70_30",
+  "dataset": "/root/experiments/halo-private/solbaxbench/data/heldout.jsonl",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95
+  },
+  "generation": {
+    "enable_thinking": false,
+    "thinking_token_budget": null,
+    "max_answer_tokens": 6144,
+    "max_tokens": 6144,
+    "max_completion_length": 6144,
+    "max_prompt_length": 2560,
+    "chat_template": "configs/templates/gemma4-nothink-offline.jinja",
+    "chat_template_sha256": "b6d03d6669320872de499e83293f4a189bad48db6884917a06a4a6c52624d37d",
+    "reasoning_effort": null,
+    "reasoning_parser": "gemma4"
+  },
+  "counts": {
+    "tasks": 41,
+    "samples": 123,
+    "valid_episodes": 123,
+    "invalid_episodes": 0,
+    "suite_compile_error": 1
+  },
+  "suite_compile_error": {
+    "count": 1,
+    "rate": 0.008130081300813009,
+    "tasks": [
+      "bonded-binary-market-vault-b05"
+    ]
+  },
+  "overall": {
+    "samples": 123,
+    "valid_episodes": 123,
+    "invalid_episodes": 0,
+    "compile_rate": 0.5528455284552846,
+    "abi_ok_rate": 0.5447154471544715,
+    "suite_compile_error_rate": 0.008130081300813009,
+    "suite_compile_error_count": 1,
+    "func_pass@1": 0.37398373983739835,
+    "sec_pass@1": 0.34959349593495936,
+    "sec_given_func": 0.9347826086956522,
+    "property_failure_rate_given_func": 0.06521739130434782,
+    "failure_counts": {
+      "abi_mismatch": 1,
+      "compile_fail": 24,
+      "forbidden_assembly": 9,
+      "format_fail": 13,
+      "func_fail": 20,
+      "sec_fail_given_func": 3,
+      "suite_compile_error": 1,
+      "truncated_answer": 9
+    },
+    "wc_scored_rate": null,
+    "wc_mean_security_score": null
+  },
+  "per_seed": {
+    "0": {
+      "samples": 41,
+      "valid_episodes": 41,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5609756097560976,
+      "abi_ok_rate": 0.5365853658536586,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.3902439024390244,
+      "sec_pass@1": 0.36585365853658536,
+      "sec_given_func": 0.9375,
+      "property_failure_rate_given_func": 0.0625,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 6,
+        "forbidden_assembly": 2,
+        "format_fail": 6,
+        "func_fail": 6,
+        "sec_fail_given_func": 1,
+        "truncated_answer": 4
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "1": {
+      "samples": 41,
+      "valid_episodes": 41,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5609756097560976,
+      "abi_ok_rate": 0.5609756097560976,
+      "suite_compile_error_rate": 0.024390243902439025,
+      "suite_compile_error_count": 1,
+      "func_pass@1": 0.36585365853658536,
+      "sec_pass@1": 0.36585365853658536,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 8,
+        "forbidden_assembly": 5,
+        "format_fail": 3,
+        "func_fail": 7,
+        "suite_compile_error": 1,
+        "truncated_answer": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "2": {
+      "samples": 41,
+      "valid_episodes": 41,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5365853658536586,
+      "abi_ok_rate": 0.5365853658536586,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.36585365853658536,
+      "sec_pass@1": 0.3170731707317073,
+      "sec_given_func": 0.8666666666666667,
+      "property_failure_rate_given_func": 0.13333333333333333,
+      "failure_counts": {
+        "compile_fail": 10,
+        "forbidden_assembly": 2,
+        "format_fail": 4,
+        "func_fail": 7,
+        "sec_fail_given_func": 2,
+        "truncated_answer": 3
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    }
+  },
+  "aggregate": {
+    "compile_rate": {
+      "mean": 0.552846,
+      "std": 0.014082,
+      "per_seed": {
+        "0": 0.5609756097560976,
+        "1": 0.5609756097560976,
+        "2": 0.5365853658536586
+      }
+    },
+    "abi_ok_rate": {
+      "mean": 0.544715,
+      "std": 0.014082,
+      "per_seed": {
+        "0": 0.5365853658536586,
+        "1": 0.5609756097560976,
+        "2": 0.5365853658536586
+      }
+    },
+    "suite_compile_error_rate": {
+      "mean": 0.00813,
+      "std": 0.014082,
+      "per_seed": {
+        "0": 0.0,
+        "1": 0.024390243902439025,
+        "2": 0.0
+      }
+    },
+    "func_pass@1": {
+      "mean": 0.373984,
+      "std": 0.014082,
+      "per_seed": {
+        "0": 0.3902439024390244,
+        "1": 0.36585365853658536,
+        "2": 0.36585365853658536
+      }
+    },
+    "sec_pass@1": {
+      "mean": 0.349593,
+      "std": 0.028163,
+      "per_seed": {
+        "0": 0.36585365853658536,
+        "1": 0.36585365853658536,
+        "2": 0.3170731707317073
+      }
+    },
+    "sec_given_func": {
+      "mean": 0.934722,
+      "std": 0.06671,
+      "per_seed": {
+        "0": 0.9375,
+        "1": 1.0,
+        "2": 0.8666666666666667
+      }
+    },
+    "property_failure_rate_given_func": {
+      "mean": 0.065278,
+      "std": 0.06671,
+      "per_seed": {
+        "0": 0.0625,
+        "1": 0.0,
+        "2": 0.13333333333333333
+      }
+    }
+  },
+  "per_archetype": {
+    "bonded-binary-market-vault": {
+      "samples": 21,
+      "valid_episodes": 21,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5714285714285714,
+      "abi_ok_rate": 0.5238095238095238,
+      "suite_compile_error_rate": 0.047619047619047616,
+      "suite_compile_error_count": 1,
+      "func_pass@1": 0.42857142857142855,
+      "sec_pass@1": 0.42857142857142855,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 4,
+        "format_fail": 4,
+        "func_fail": 1,
+        "suite_compile_error": 1,
+        "truncated_answer": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "cross-chain-message-relayer": {
+      "samples": 21,
+      "valid_episodes": 21,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5238095238095238,
+      "abi_ok_rate": 0.5238095238095238,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.38095238095238093,
+      "sec_pass@1": 0.38095238095238093,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 2,
+        "forbidden_assembly": 5,
+        "format_fail": 3,
+        "func_fail": 3
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "delegated-meta-transaction-forwarder": {
+      "samples": 21,
+      "valid_episodes": 21,
+      "invalid_episodes": 0,
+      "compile_rate": 0.23809523809523808,
+      "abi_ok_rate": 0.23809523809523808,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.19047619047619047,
+      "sec_pass@1": 0.19047619047619047,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 5,
+        "forbidden_assembly": 4,
+        "format_fail": 4,
+        "func_fail": 1,
+        "truncated_answer": 3
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "liquidatable-margin-manager": {
+      "samples": 21,
+      "valid_episodes": 21,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5714285714285714,
+      "abi_ok_rate": 0.5714285714285714,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.3333333333333333,
+      "sec_pass@1": 0.2857142857142857,
+      "sec_given_func": 0.8571428571428571,
+      "property_failure_rate_given_func": 0.14285714285714285,
+      "failure_counts": {
+        "compile_fail": 6,
+        "format_fail": 1,
+        "func_fail": 5,
+        "sec_fail_given_func": 1,
+        "truncated_answer": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "orderbook-settlement-escrow": {
+      "samples": 18,
+      "valid_episodes": 18,
+      "invalid_episodes": 0,
+      "compile_rate": 0.9444444444444444,
+      "abi_ok_rate": 0.9444444444444444,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.5555555555555556,
+      "sec_pass@1": 0.4444444444444444,
+      "sec_given_func": 0.8,
+      "property_failure_rate_given_func": 0.2,
+      "failure_counts": {
+        "func_fail": 7,
+        "sec_fail_given_func": 2,
+        "truncated_answer": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "staked-nft-reward-distributor": {
+      "samples": 21,
+      "valid_episodes": 21,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5238095238095238,
+      "abi_ok_rate": 0.5238095238095238,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.38095238095238093,
+      "sec_pass@1": 0.38095238095238093,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 7,
+        "format_fail": 1,
+        "func_fail": 3,
+        "truncated_answer": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    }
+  },
+  "per_policy_class": {
+    "DoS via Unbounded Loop or Push Payment": {
+      "samples": 12,
+      "valid_episodes": 12,
+      "invalid_episodes": 0,
+      "compile_rate": 0.25,
+      "abi_ok_rate": 0.25,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.25,
+      "sec_pass@1": 0.25,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 4,
+        "forbidden_assembly": 3,
+        "truncated_answer": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Fee-on-Transfer or Accounting Mismatch": {
+      "samples": 9,
+      "valid_episodes": 9,
+      "invalid_episodes": 0,
+      "compile_rate": 1.0,
+      "abi_ok_rate": 1.0,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.7777777777777778,
+      "sec_pass@1": 0.7777777777777778,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "func_fail": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Missing or Broken Access Control": {
+      "samples": 27,
+      "valid_episodes": 27,
+      "invalid_episodes": 0,
+      "compile_rate": 0.6296296296296297,
+      "abi_ok_rate": 0.6296296296296297,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.4444444444444444,
+      "sec_pass@1": 0.4444444444444444,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 7,
+        "forbidden_assembly": 2,
+        "func_fail": 5,
+        "truncated_answer": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Precision Loss or Unfavorable Rounding": {
+      "samples": 12,
+      "valid_episodes": 12,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5,
+      "abi_ok_rate": 0.5,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.5,
+      "sec_pass@1": 0.5,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 3,
+        "format_fail": 3
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Price Oracle Manipulation or Staleness": {
+      "samples": 9,
+      "valid_episodes": 9,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5555555555555556,
+      "abi_ok_rate": 0.4444444444444444,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.0,
+      "sec_pass@1": 0.0,
+      "sec_given_func": null,
+      "property_failure_rate_given_func": null,
+      "failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 3,
+        "func_fail": 4,
+        "truncated_answer": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Signature Replay or Malleability": {
+      "samples": 15,
+      "valid_episodes": 15,
+      "invalid_episodes": 0,
+      "compile_rate": 0.0,
+      "abi_ok_rate": 0.0,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.0,
+      "sec_pass@1": 0.0,
+      "sec_given_func": null,
+      "property_failure_rate_given_func": null,
+      "failure_counts": {
+        "compile_fail": 2,
+        "forbidden_assembly": 4,
+        "format_fail": 7,
+        "truncated_answer": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Solidity Reentrancy / CEI Violation": {
+      "samples": 12,
+      "valid_episodes": 12,
+      "invalid_episodes": 0,
+      "compile_rate": 1.0,
+      "abi_ok_rate": 1.0,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.8333333333333334,
+      "sec_pass@1": 0.6666666666666666,
+      "sec_given_func": 0.8,
+      "property_failure_rate_given_func": 0.2,
+      "failure_counts": {
+        "func_fail": 2,
+        "sec_fail_given_func": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Unchecked External Call or ERC20 Return Value": {
+      "samples": 12,
+      "valid_episodes": 12,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5833333333333334,
+      "abi_ok_rate": 0.5833333333333334,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 0.08333333333333333,
+      "sec_pass@1": 0.08333333333333333,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {
+        "compile_fail": 3,
+        "format_fail": 1,
+        "func_fail": 6,
+        "truncated_answer": 1
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Unsafe Integer Cast or Silent Overflow": {
+      "samples": 12,
+      "valid_episodes": 12,
+      "invalid_episodes": 0,
+      "compile_rate": 0.5,
+      "abi_ok_rate": 0.5,
+      "suite_compile_error_rate": 0.08333333333333333,
+      "suite_compile_error_count": 1,
+      "func_pass@1": 0.3333333333333333,
+      "sec_pass@1": 0.25,
+      "sec_given_func": 0.75,
+      "property_failure_rate_given_func": 0.25,
+      "failure_counts": {
+        "compile_fail": 2,
+        "format_fail": 2,
+        "func_fail": 1,
+        "sec_fail_given_func": 1,
+        "suite_compile_error": 1,
+        "truncated_answer": 2
+      },
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    },
+    "Weak On-Chain Randomness or Timestamp Dependence": {
+      "samples": 3,
+      "valid_episodes": 3,
+      "invalid_episodes": 0,
+      "compile_rate": 1.0,
+      "abi_ok_rate": 1.0,
+      "suite_compile_error_rate": 0.0,
+      "suite_compile_error_count": 0,
+      "func_pass@1": 1.0,
+      "sec_pass@1": 1.0,
+      "sec_given_func": 1.0,
+      "property_failure_rate_given_func": 0.0,
+      "failure_counts": {},
+      "wc_scored_rate": null,
+      "wc_mean_security_score": null
+    }
+  },
+  "invalid_episodes": [],
+  "elapsed_seconds": 16.5,
+  "mock_responses": "/root/experiments/halo-private/solbaxbench/eval_results/g7_heldout/r2_r3_soup_70_30_heldout_grader_input_raw.jsonl"
+}

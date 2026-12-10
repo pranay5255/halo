@@ -41,3 +41,9 @@ data/offline_grpo_*.jsonl
 data/train_v2_*_curriculum.jsonl
 data/sdpo_suite/
 eval_results/g6_rounds/sdpo_suite/*.jsonl
+eval_results/g7_heldout/*_raw.jsonl
+eval_results/g7_heldout/*_grader_input_raw.jsonl
+eval_results/g7_heldout/*/samples.jsonl
+eval_results/trained/*_raw.jsonl
+eval_results/trained/*_grader_input_raw.jsonl
+eval_results/trained/heldout_3seed/samples.jsonl

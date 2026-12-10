@@ -307,7 +307,28 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 ---
 
 ## E13 · ⟨pending⟩ · G6 rounds 2–3 and checkpoint selection
-## E14 · ⟨pending⟩ · G7 held-out evaluation (base vs selected, 3 seeds) and judge-command check
+## E14 · 2026-12-10 07:14 · G7 held-out evaluation (base vs pre-locked `r2_fullft` + Option B 13-arm ablation) and `T7.3` judge repro smoke
+
+**Facts** (frozen `data/heldout.jsonl`, 41 unseen tasks across 6 disjoint archetypes × 3 seeds = 123 samples per model; `T=0.6`, `top_p=0.95`, `thinking_off`, `max_tokens=6144`, `gemma4-nothink-offline.jinja`; `0` invalid episodes across all 13 models / 1,599 graded samples)
+- **Official pre-locked submission (`r2_fullft`, locked strictly on `data/val.jsonl` before opening `data/heldout.jsonl`):**
+  - `compile_rate`: `34.15%` → **`55.28%`** (`+21.14 pp`)
+  - `func_pass@1`: `23.58%` → **`34.15%`** (`+10.57 pp`)
+  - **`sec_pass@1`**: `21.14% ± 3.73%` → **`31.71% ± 7.32%`** (**`+10.57 pp`**, meeting the `>= +10 pp` target with zero functional regression)
+  - `sec | func`: `89.47%` → **`92.63%`** (`+3.16 pp`); `17` base-fail→trained-pass wins vs `4` regressions; min code chars across all `39` wins `4,053` (median `5,502`, zero stubs).
+  - Per-archetype `sec_pass@1` deltas: `orderbook-settlement-escrow` `+22.2 pp`, `staked-nft-reward-distributor` `+19.1 pp`, `liquidatable-margin-manager` `+14.3 pp`, `bonded-binary-market-vault` `+9.5 pp`, `delegated-meta-transaction-forwarder` `+9.5 pp`, `cross-chain-message-relayer` `-9.5 pp`.
+- **Option B post-hoc held-out ablation (all 13 G6 checkpoints evaluated identically on `data/heldout.jsonl`; never alters checkpoint selection):**
+  - `t64_vanilla_sdpg` (Vanilla Halo SDPG): **`40.65% ± 3.73%`** (`+19.51 pp` vs base, `66.7%` compile, `43.1%` func, `94.3%` `sec|func`)
+  - `t66b_wc_multiset_policy` (Patched SDPO + White Circle Multi-Set Varying Policies): **`39.84% ± 3.73%`** (`+18.70 pp` vs base, `+4.07 pp` over Foundry-only SDPO `t65`, **`98.04%` `sec|func`** — highest security conformance of all 13 models, only `1/50` insecure-given-func, `2/123` truncated)
+  - `r3_fullft` (Round 3 GRPO, 168 tasks): **`38.21% ± 5.08%`** (`+17.07 pp`, `97.8%` `sec|func`)
+  - `t66c_wc_multiset_anchored`: `36.59% ± 4.88%` (`+15.45 pp`); `t65_sdpo_foundry` & `t66a_wc_sec_policy`: `35.77%` (`+14.63 pp`); `r2_r3_soup_70_30`: `34.96% ± 2.82%` (`+13.82 pp`); `r3b_fullft`: `34.15% ± 2.44%` (`+13.01 pp`); `r1b_fullft`: `31.71% ± 0.00%`; `r1b_lora`: `26.02%`; `r1_dapo_lora`: `21.14%` (`67/123` truncated).
+- **`T7.3` clean-environment judge repro smoke:** `scripts/judge_eval_solbaxbench.py` ran from a fresh temp directory with `--report_to=none` and stripped secret environment variables on 5 held-out tasks (`15` samples): `0` mismatches (`1.82s`), `0` invalid episodes (`gate_evidence/G7/repro_smoke_report.json`).
+- **G7 Modal spend:** `$6.62` across all 12 trained checkpoints (`eval_results/g7_heldout/budget.json`).
+
+**Artifacts** `eval_results/base/heldout_3seed_summary.json`, `eval_results/trained/heldout_3seed_summary.json`, `gate_evidence/G7/final_comparison_report.json`, `heldout_all_checkpoints.md`, `heldout_diff_audit.md`, `repro_smoke_report.json`, `scripts/judge_eval_solbaxbench.py`, `scripts/run_g7_heldout.py`
+
+**Writing prompts**
+- Why did `data/val.jsonl` (2 archetypes, heavily skewed toward unseen `Vault Share Inflation`) pick `r2_fullft` (`+10.57 pp` on held-out) while post-hoc held-out ablations showed `t64_vanilla_sdpg` (`+19.51 pp`), `t66b_wc_multiset_policy` (`+18.70 pp`, `98.0% sec|func`), and `r3_fullft` (`+17.07 pp`) generalizing even stronger across 6 unseen archetypes—and why is pre-committing checkpoint selection on `val` still the right scientific discipline?
+- How did White Circle multi-set policy feedback (`t66b`) push `sec|func` to `98.04%` (`+4.87 pp` over Foundry-only SDPO `t65`) on unseen contract families?
 ## E15 · 2026-12-08 21:00 → 22:29 · Real-world extension set (eval-only)
 
 **Facts**
@@ -389,6 +410,7 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 | G6 round 1b | Modal | 5.14 | `G6/r1b_comparison.json` |
 | G6 rounds 2–3 + Option A polish/soup | Modal | 13.89 | `G6/r3b_option_a_comparison.md` |
 | G6 `T6.4`–`T6.6` SDPO/SDPG/WC suite | Modal | 15.65 | `G6/sdpo_suite_summary.json` |
+| G7 held-out 3-seed eval (all 12 checkpoints) | Modal | 6.62 | `eval_results/g7_heldout/budget.json` |
 | Real-world extension synthesis | Mistral | ≈ 17.13 (est.) | `extensions/realworld/synthesis_summary.json` |
 | Real-world train synthesis | Baseten | ≈ 19.11 | `extensions/realworld_train/manifest.json` |
 | White Circle (R1–R3 + SDPO per-policy scoring) | White Circle | 5,062 completions × ~9 events | `G6/sdpo_suite_summary.json` |

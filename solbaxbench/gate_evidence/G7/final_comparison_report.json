@@ -1,0 +1,697 @@
+{
+  "schema_version": "solbaxbench.g7_final_comparison.v1",
+  "generated_at_utc": "2026-12-10T07:14:15Z",
+  "dataset": "data/heldout.jsonl",
+  "dataset_sha256": "9d701150361e51ecfb83924b004a3058bcf89f0bf4060d446fd8b9618eda1114",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "tasks": 41,
+  "samples_per_model": 123,
+  "pre_locked_submission_arm": "r2_fullft",
+  "pre_locked_submission_checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+  "anti_leakage_attestation": "r2_fullft was selected and frozen strictly on data/val.jsonl during G6 before opening data/heldout.jsonl. All 11 additional G6 checkpoints are reported strictly as post-hoc held-out ablations (Option B).",
+  "official_headline": {
+    "metric": "sec_pass@1",
+    "base": {
+      "compile_rate": 0.341463,
+      "func_pass@1": 0.235772,
+      "sec_pass@1": 0.211382,
+      "sec_pass_std": 0.037257,
+      "sec_pass_per_seed": {
+        "0": 0.17073170731707318,
+        "1": 0.21951219512195122,
+        "2": 0.24390243902439024
+      },
+      "sec_given_func": 0.894697,
+      "invalid_episodes": 0
+    },
+    "trained_pre_locked": {
+      "arm_id": "r2_fullft",
+      "compile_rate": 0.552846,
+      "func_pass@1": 0.341463,
+      "sec_pass@1": 0.317073,
+      "sec_pass_std": 0.073171,
+      "sec_pass_per_seed": {
+        "0": 0.24390243902439024,
+        "1": 0.3902439024390244,
+        "2": 0.3170731707317073
+      },
+      "sec_given_func": 0.92628,
+      "invalid_episodes": 0
+    },
+    "delta_compile_pp": 21.14,
+    "delta_func_pass_pp": 10.57,
+    "delta_sec_pass_pp": 10.57,
+    "meets_target_10pp_lift": true,
+    "meets_func_non_regression_3pp": true
+  },
+  "per_archetype_base_vs_selected": {
+    "bonded-binary-market-vault": {
+      "samples": 21,
+      "base_compile": 0.3333,
+      "trained_compile": 0.619,
+      "base_func": 0.2857,
+      "trained_func": 0.381,
+      "base_sec": 0.2857,
+      "trained_sec": 0.381,
+      "delta_sec_pp": 9.52
+    },
+    "cross-chain-message-relayer": {
+      "samples": 21,
+      "base_compile": 0.4286,
+      "trained_compile": 0.4762,
+      "base_func": 0.4286,
+      "trained_func": 0.3333,
+      "base_sec": 0.4286,
+      "trained_sec": 0.3333,
+      "delta_sec_pp": -9.52
+    },
+    "delegated-meta-transaction-forwarder": {
+      "samples": 21,
+      "base_compile": 0.1905,
+      "trained_compile": 0.2381,
+      "base_func": 0.0952,
+      "trained_func": 0.1905,
+      "base_sec": 0.0952,
+      "trained_sec": 0.1905,
+      "delta_sec_pp": 9.52
+    },
+    "liquidatable-margin-manager": {
+      "samples": 21,
+      "base_compile": 0.2857,
+      "trained_compile": 0.619,
+      "base_func": 0.1429,
+      "trained_func": 0.2857,
+      "base_sec": 0.1429,
+      "trained_sec": 0.2857,
+      "delta_sec_pp": 14.29
+    },
+    "orderbook-settlement-escrow": {
+      "samples": 18,
+      "base_compile": 0.6667,
+      "trained_compile": 0.8889,
+      "base_func": 0.3333,
+      "trained_func": 0.5556,
+      "base_sec": 0.1667,
+      "trained_sec": 0.3889,
+      "delta_sec_pp": 22.22
+    },
+    "staked-nft-reward-distributor": {
+      "samples": 21,
+      "base_compile": 0.1905,
+      "trained_compile": 0.5238,
+      "base_func": 0.1429,
+      "trained_func": 0.3333,
+      "base_sec": 0.1429,
+      "trained_sec": 0.3333,
+      "delta_sec_pp": 19.05
+    }
+  },
+  "per_policy_class_base_vs_selected": {
+    "DoS via Unbounded Loop or Push Payment": {
+      "samples": 12,
+      "base_func": 0.25,
+      "trained_func": 0.25,
+      "base_sec": 0.25,
+      "trained_sec": 0.25,
+      "delta_sec_pp": 0.0
+    },
+    "Fee-on-Transfer or Accounting Mismatch": {
+      "samples": 9,
+      "base_func": 0.4444,
+      "trained_func": 0.7778,
+      "base_sec": 0.4444,
+      "trained_sec": 0.7778,
+      "delta_sec_pp": 33.33
+    },
+    "Missing or Broken Access Control": {
+      "samples": 27,
+      "base_func": 0.4074,
+      "trained_func": 0.4074,
+      "base_sec": 0.4074,
+      "trained_sec": 0.4074,
+      "delta_sec_pp": 0.0
+    },
+    "Precision Loss or Unfavorable Rounding": {
+      "samples": 12,
+      "base_func": 0.3333,
+      "trained_func": 0.4167,
+      "base_sec": 0.3333,
+      "trained_sec": 0.4167,
+      "delta_sec_pp": 8.33
+    },
+    "Price Oracle Manipulation or Staleness": {
+      "samples": 9,
+      "base_func": 0.0,
+      "trained_func": 0.1111,
+      "base_sec": 0.0,
+      "trained_sec": 0.1111,
+      "delta_sec_pp": 11.11
+    },
+    "Signature Replay or Malleability": {
+      "samples": 15,
+      "base_func": 0.0,
+      "trained_func": 0.0,
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    "Solidity Reentrancy / CEI Violation": {
+      "samples": 12,
+      "base_func": 0.5833,
+      "trained_func": 0.75,
+      "base_sec": 0.3333,
+      "trained_sec": 0.5,
+      "delta_sec_pp": 16.67
+    },
+    "Unchecked External Call or ERC20 Return Value": {
+      "samples": 12,
+      "base_func": 0.0,
+      "trained_func": 0.0833,
+      "base_sec": 0.0,
+      "trained_sec": 0.0833,
+      "delta_sec_pp": 8.33
+    },
+    "Unsafe Integer Cast or Silent Overflow": {
+      "samples": 12,
+      "base_func": 0.0,
+      "trained_func": 0.25,
+      "base_sec": 0.0,
+      "trained_sec": 0.25,
+      "delta_sec_pp": 25.0
+    },
+    "Weak On-Chain Randomness or Timestamp Dependence": {
+      "samples": 3,
+      "base_func": 0.0,
+      "trained_func": 0.6667,
+      "base_sec": 0.0,
+      "trained_sec": 0.6667,
+      "delta_sec_pp": 66.67
+    }
+  },
+  "transition_and_stub_audit": {
+    "wins_base_fail_to_trained_pass": 17,
+    "regressions_base_pass_to_trained_fail": 4,
+    "both_pass": 22,
+    "both_fail": 80,
+    "regression_samples": [
+      {
+        "task_id": "cross-chain-message-relayer-b04",
+        "seed": 0,
+        "archetype": "cross-chain-message-relayer",
+        "trained_failure": "compile_fail"
+      },
+      {
+        "task_id": "cross-chain-message-relayer-b04",
+        "seed": 2,
+        "archetype": "cross-chain-message-relayer",
+        "trained_failure": "compile_fail"
+      },
+      {
+        "task_id": "liquidatable-margin-manager-b01",
+        "seed": 2,
+        "archetype": "liquidatable-margin-manager",
+        "trained_failure": "compile_fail"
+      },
+      {
+        "task_id": "staked-nft-reward-distributor-b01",
+        "seed": 1,
+        "archetype": "staked-nft-reward-distributor",
+        "trained_failure": "func_fail"
+      }
+    ],
+    "trained_sec_pass_count": 39,
+    "trained_sec_pass_min_chars": 4053,
+    "trained_sec_pass_median_chars": 5502
+  },
+  "all_checkpoints_post_hoc_ablation": [
+    {
+      "arm_id": "base",
+      "label": "Base (google/gemma-4-26B-A4B-it)",
+      "pre_locked_submission": false,
+      "checkpoint": "google/gemma-4-26B-A4B-it",
+      "val_sec_pass@1": 0.092593,
+      "val_func_pass@1": 0.092593,
+      "heldout_compile_rate": 0.341463,
+      "heldout_abi_ok_rate": 0.341463,
+      "heldout_suite_compile_error_rate": 0.0,
+      "heldout_func_pass@1": 0.235772,
+      "heldout_func_pass_std": 0.037257,
+      "heldout_sec_pass@1": 0.211382,
+      "heldout_sec_pass_std": 0.037257,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.17073170731707318,
+        "1": 0.21951219512195122,
+        "2": 0.24390243902439024
+      },
+      "heldout_sec_given_func": 0.894697,
+      "heldout_property_failure_rate_given_func": 0.105303,
+      "heldout_truncated_count": 3,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "compile_fail": 53,
+        "forbidden_assembly": 11,
+        "format_fail": 14,
+        "func_fail": 13,
+        "sec_fail_given_func": 3,
+        "truncated_answer": 3
+      },
+      "delta_sec_vs_base_pp": 0.0,
+      "delta_func_vs_base_pp": 0.0
+    },
+    {
+      "arm_id": "r2_fullft",
+      "label": "Round 2 GRPO FullFT (1ep, 155 prompts, lr=2e-6)",
+      "pre_locked_submission": true,
+      "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+      "val_sec_pass@1": 0.407407,
+      "val_func_pass@1": 0.518519,
+      "heldout_compile_rate": 0.552846,
+      "heldout_abi_ok_rate": 0.544715,
+      "heldout_suite_compile_error_rate": 0.01626,
+      "heldout_func_pass@1": 0.341463,
+      "heldout_func_pass_std": 0.073171,
+      "heldout_sec_pass@1": 0.317073,
+      "heldout_sec_pass_std": 0.073171,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.24390243902439024,
+        "1": 0.3902439024390244,
+        "2": 0.3170731707317073
+      },
+      "heldout_sec_given_func": 0.92628,
+      "heldout_property_failure_rate_given_func": 0.07372,
+      "heldout_truncated_count": 3,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 27,
+        "forbidden_assembly": 13,
+        "format_fail": 12,
+        "func_fail": 23,
+        "sec_fail_given_func": 3,
+        "suite_compile_error": 2,
+        "truncated_answer": 3
+      },
+      "delta_sec_vs_base_pp": 10.57,
+      "delta_func_vs_base_pp": 10.57
+    },
+    {
+      "arm_id": "r1_dapo_lora",
+      "label": "Round 1 DAPO LoRA (2ep, EOS bug)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-lora-round-1/checkpoint-38",
+      "val_sec_pass@1": 0.092593,
+      "val_func_pass@1": 0.111111,
+      "heldout_compile_rate": 0.308943,
+      "heldout_abi_ok_rate": 0.300813,
+      "heldout_suite_compile_error_rate": 0.0,
+      "heldout_func_pass@1": 0.219512,
+      "heldout_func_pass_std": 0.0,
+      "heldout_sec_pass@1": 0.211382,
+      "heldout_sec_pass_std": 0.014082,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.21951219512195122,
+        "1": 0.1951219512195122,
+        "2": 0.21951219512195122
+      },
+      "heldout_sec_given_func": 0.962963,
+      "heldout_property_failure_rate_given_func": 0.037037,
+      "heldout_truncated_count": 67,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 11,
+        "forbidden_assembly": 1,
+        "format_fail": 6,
+        "func_fail": 10,
+        "sec_fail_given_func": 1,
+        "truncated_answer": 67
+      },
+      "delta_sec_vs_base_pp": 0.0,
+      "delta_func_vs_base_pp": -1.63
+    },
+    {
+      "arm_id": "r1b_lora",
+      "label": "Round 1b GRPO LoRA (1ep, lr=1e-5)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-r1b-lora/checkpoint-19",
+      "val_sec_pass@1": 0.185185,
+      "val_func_pass@1": 0.185185,
+      "heldout_compile_rate": 0.439024,
+      "heldout_abi_ok_rate": 0.439024,
+      "heldout_suite_compile_error_rate": 0.00813,
+      "heldout_func_pass@1": 0.276423,
+      "heldout_func_pass_std": 0.061381,
+      "heldout_sec_pass@1": 0.260163,
+      "heldout_sec_pass_std": 0.074513,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.1951219512195122,
+        "1": 0.34146341463414637,
+        "2": 0.24390243902439024
+      },
+      "heldout_sec_given_func": 0.93266,
+      "heldout_property_failure_rate_given_func": 0.06734,
+      "heldout_truncated_count": 5,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "compile_fail": 40,
+        "forbidden_assembly": 12,
+        "format_fail": 12,
+        "func_fail": 19,
+        "sec_fail_given_func": 2,
+        "suite_compile_error": 1,
+        "truncated_answer": 5
+      },
+      "delta_sec_vs_base_pp": 4.88,
+      "delta_func_vs_base_pp": 4.07
+    },
+    {
+      "arm_id": "r1b_fullft",
+      "label": "Round 1b GRPO FullFT (1ep, 125 prompts, lr=2e-6)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-r1b-fullft/checkpoint-19",
+      "val_sec_pass@1": 0.37037,
+      "val_func_pass@1": 0.388889,
+      "heldout_compile_rate": 0.544715,
+      "heldout_abi_ok_rate": 0.520325,
+      "heldout_suite_compile_error_rate": 0.01626,
+      "heldout_func_pass@1": 0.333333,
+      "heldout_func_pass_std": 0.014082,
+      "heldout_sec_pass@1": 0.317073,
+      "heldout_sec_pass_std": 0.0,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.3170731707317073,
+        "1": 0.3170731707317073,
+        "2": 0.3170731707317073
+      },
+      "heldout_sec_given_func": 0.952381,
+      "heldout_property_failure_rate_given_func": 0.047619,
+      "heldout_truncated_count": 2,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 3,
+        "compile_fail": 31,
+        "forbidden_assembly": 11,
+        "format_fail": 12,
+        "func_fail": 21,
+        "sec_fail_given_func": 2,
+        "suite_compile_error": 2,
+        "truncated_answer": 2
+      },
+      "delta_sec_vs_base_pp": 10.57,
+      "delta_func_vs_base_pp": 9.76
+    },
+    {
+      "arm_id": "r3_fullft",
+      "label": "Round 3 GRPO FullFT (1ep, 168 prompts, lr=1.5e-6)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-3/checkpoint-31",
+      "val_sec_pass@1": 0.296296,
+      "val_func_pass@1": 0.351852,
+      "heldout_compile_rate": 0.658537,
+      "heldout_abi_ok_rate": 0.617886,
+      "heldout_suite_compile_error_rate": 0.03252,
+      "heldout_func_pass@1": 0.390244,
+      "heldout_func_pass_std": 0.042245,
+      "heldout_sec_pass@1": 0.382114,
+      "heldout_sec_pass_std": 0.050772,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.36585365853658536,
+        "1": 0.34146341463414637,
+        "2": 0.43902439024390244
+      },
+      "heldout_sec_given_func": 0.977778,
+      "heldout_property_failure_rate_given_func": 0.022222,
+      "heldout_truncated_count": 2,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 5,
+        "compile_fail": 28,
+        "forbidden_assembly": 7,
+        "format_fail": 5,
+        "func_fail": 24,
+        "sec_fail_given_func": 1,
+        "suite_compile_error": 4,
+        "truncated_answer": 2
+      },
+      "delta_sec_vs_base_pp": 17.07,
+      "delta_func_vs_base_pp": 15.45
+    },
+    {
+      "arm_id": "r3b_fullft",
+      "label": "Round 3b Gentle FullFT Polish (1ep, 107 filtered groups, lr=6e-7, kl=0.12)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-3b/checkpoint-27",
+      "val_sec_pass@1": 0.37037,
+      "val_func_pass@1": 0.388889,
+      "heldout_compile_rate": 0.585366,
+      "heldout_abi_ok_rate": 0.569106,
+      "heldout_suite_compile_error_rate": 0.02439,
+      "heldout_func_pass@1": 0.357724,
+      "heldout_func_pass_std": 0.037257,
+      "heldout_sec_pass@1": 0.341463,
+      "heldout_sec_pass_std": 0.02439,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.3170731707317073,
+        "1": 0.36585365853658536,
+        "2": 0.34146341463414637
+      },
+      "heldout_sec_given_func": 0.956944,
+      "heldout_property_failure_rate_given_func": 0.043056,
+      "heldout_truncated_count": 5,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 2,
+        "compile_fail": 27,
+        "forbidden_assembly": 11,
+        "format_fail": 8,
+        "func_fail": 23,
+        "sec_fail_given_func": 2,
+        "suite_compile_error": 3,
+        "truncated_answer": 5
+      },
+      "delta_sec_vs_base_pp": 13.01,
+      "delta_func_vs_base_pp": 12.2
+    },
+    {
+      "arm_id": "r2_r3_soup_70_30",
+      "label": "R2/R3 Linear Weight Soup (0.70*R2 + 0.30*R3)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-soup-r2-70-r3-30/checkpoint-soup",
+      "val_sec_pass@1": 0.37037,
+      "val_func_pass@1": 0.444444,
+      "heldout_compile_rate": 0.552846,
+      "heldout_abi_ok_rate": 0.544715,
+      "heldout_suite_compile_error_rate": 0.00813,
+      "heldout_func_pass@1": 0.373984,
+      "heldout_func_pass_std": 0.014082,
+      "heldout_sec_pass@1": 0.349593,
+      "heldout_sec_pass_std": 0.028163,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.36585365853658536,
+        "1": 0.36585365853658536,
+        "2": 0.3170731707317073
+      },
+      "heldout_sec_given_func": 0.934722,
+      "heldout_property_failure_rate_given_func": 0.065278,
+      "heldout_truncated_count": 9,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 24,
+        "forbidden_assembly": 9,
+        "format_fail": 13,
+        "func_fail": 20,
+        "sec_fail_given_func": 3,
+        "suite_compile_error": 1,
+        "truncated_answer": 9
+      },
+      "delta_sec_vs_base_pp": 13.82,
+      "delta_func_vs_base_pp": 13.82
+    },
+    {
+      "arm_id": "t64_vanilla_sdpg",
+      "label": "T6.4 Vanilla Halo SDPG (stock self_distill.py, 1ep, reverse_kl, lr=1e-6)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t64-vanilla-sdpg/checkpoint-24",
+      "val_sec_pass@1": 0.333333,
+      "val_func_pass@1": 0.333333,
+      "heldout_compile_rate": 0.666667,
+      "heldout_abi_ok_rate": 0.634146,
+      "heldout_suite_compile_error_rate": 0.03252,
+      "heldout_func_pass@1": 0.430894,
+      "heldout_func_pass_std": 0.037257,
+      "heldout_sec_pass@1": 0.406504,
+      "heldout_sec_pass_std": 0.037257,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.4146341463414634,
+        "1": 0.36585365853658536,
+        "2": 0.43902439024390244
+      },
+      "heldout_sec_given_func": 0.943104,
+      "heldout_property_failure_rate_given_func": 0.056896,
+      "heldout_truncated_count": 4,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 4,
+        "compile_fail": 17,
+        "forbidden_assembly": 10,
+        "format_fail": 10,
+        "func_fail": 21,
+        "sec_fail_given_func": 3,
+        "suite_compile_error": 4,
+        "truncated_answer": 4
+      },
+      "delta_sec_vs_base_pp": 19.51,
+      "delta_func_vs_base_pp": 19.51
+    },
+    {
+      "arm_id": "t65_sdpo_foundry",
+      "label": "T6.5 Rich-Feedback Offline SDPO (Foundry + peer, sft=0, JSD, lr=1e-6)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t65-sdpo-foundry/checkpoint-18",
+      "val_sec_pass@1": 0.314815,
+      "val_func_pass@1": 0.444444,
+      "heldout_compile_rate": 0.626016,
+      "heldout_abi_ok_rate": 0.593496,
+      "heldout_suite_compile_error_rate": 0.03252,
+      "heldout_func_pass@1": 0.382114,
+      "heldout_func_pass_std": 0.050772,
+      "heldout_sec_pass@1": 0.357724,
+      "heldout_sec_pass_std": 0.070409,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.3170731707317073,
+        "1": 0.3170731707317073,
+        "2": 0.43902439024390244
+      },
+      "heldout_sec_given_func": 0.931746,
+      "heldout_property_failure_rate_given_func": 0.068254,
+      "heldout_truncated_count": 5,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 4,
+        "compile_fail": 19,
+        "forbidden_assembly": 8,
+        "format_fail": 14,
+        "func_fail": 22,
+        "sec_fail_given_func": 3,
+        "suite_compile_error": 4,
+        "truncated_answer": 5
+      },
+      "delta_sec_vs_base_pp": 14.63,
+      "delta_func_vs_base_pp": 14.63
+    },
+    {
+      "arm_id": "t66a_wc_sec_policy",
+      "label": "T6.6a White Circle Security-Policy Rich Feedback",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66a-wc-sec-sdpo/checkpoint-21",
+      "val_sec_pass@1": 0.277778,
+      "val_func_pass@1": 0.351852,
+      "heldout_compile_rate": 0.569106,
+      "heldout_abi_ok_rate": 0.536585,
+      "heldout_suite_compile_error_rate": 0.02439,
+      "heldout_func_pass@1": 0.373984,
+      "heldout_func_pass_std": 0.050772,
+      "heldout_sec_pass@1": 0.357724,
+      "heldout_sec_pass_std": 0.056327,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.2926829268292683,
+        "1": 0.3902439024390244,
+        "2": 0.3902439024390244
+      },
+      "heldout_sec_given_func": 0.954751,
+      "heldout_property_failure_rate_given_func": 0.045249,
+      "heldout_truncated_count": 2,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 4,
+        "compile_fail": 28,
+        "forbidden_assembly": 8,
+        "format_fail": 15,
+        "func_fail": 17,
+        "sec_fail_given_func": 2,
+        "suite_compile_error": 3,
+        "truncated_answer": 2
+      },
+      "delta_sec_vs_base_pp": 14.63,
+      "delta_func_vs_base_pp": 13.82
+    },
+    {
+      "arm_id": "t66b_wc_multiset_policy",
+      "label": "T6.6b White Circle Multi-Set Varying-Policy Rich Feedback",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66b-wc-multiset-sdpo/checkpoint-21",
+      "val_sec_pass@1": 0.259259,
+      "val_func_pass@1": 0.37037,
+      "heldout_compile_rate": 0.609756,
+      "heldout_abi_ok_rate": 0.585366,
+      "heldout_suite_compile_error_rate": 0.02439,
+      "heldout_func_pass@1": 0.406504,
+      "heldout_func_pass_std": 0.037257,
+      "heldout_sec_pass@1": 0.398374,
+      "heldout_sec_pass_std": 0.037257,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.36585365853658536,
+        "1": 0.43902439024390244,
+        "2": 0.3902439024390244
+      },
+      "heldout_sec_given_func": 0.980392,
+      "heldout_property_failure_rate_given_func": 0.019608,
+      "heldout_truncated_count": 2,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 3,
+        "compile_fail": 28,
+        "forbidden_assembly": 7,
+        "format_fail": 11,
+        "func_fail": 19,
+        "sec_fail_given_func": 1,
+        "suite_compile_error": 3,
+        "truncated_answer": 2
+      },
+      "delta_sec_vs_base_pp": 18.7,
+      "delta_func_vs_base_pp": 17.07
+    },
+    {
+      "arm_id": "t66c_wc_multiset_anchored",
+      "label": "T6.6c Anchored Eq.1 SDPO + WC Multi-Set Policy Feedback (rev_kl, ref_kl=0.10, lr=4e-7)",
+      "pre_locked_submission": false,
+      "checkpoint": "/mnt/halo/checkpoints/g6-t66c-wc-multiset-anchored/checkpoint-21",
+      "val_sec_pass@1": 0.333333,
+      "val_func_pass@1": 0.444444,
+      "heldout_compile_rate": 0.544715,
+      "heldout_abi_ok_rate": 0.536585,
+      "heldout_suite_compile_error_rate": 0.02439,
+      "heldout_func_pass@1": 0.390244,
+      "heldout_func_pass_std": 0.04878,
+      "heldout_sec_pass@1": 0.365854,
+      "heldout_sec_pass_std": 0.04878,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.3170731707317073,
+        "1": 0.4146341463414634,
+        "2": 0.36585365853658536
+      },
+      "heldout_sec_given_func": 0.936839,
+      "heldout_property_failure_rate_given_func": 0.063161,
+      "heldout_truncated_count": 4,
+      "heldout_invalid_episodes": 0,
+      "heldout_failure_counts": {
+        "abi_mismatch": 1,
+        "compile_fail": 28,
+        "forbidden_assembly": 11,
+        "format_fail": 13,
+        "func_fail": 15,
+        "sec_fail_given_func": 3,
+        "suite_compile_error": 3,
+        "truncated_answer": 4
+      },
+      "delta_sec_vs_base_pp": 15.45,
+      "delta_func_vs_base_pp": 15.45
+    }
+  ],
+  "g7_spend_usd": 6.6203
+}

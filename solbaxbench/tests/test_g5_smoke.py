@@ -483,13 +483,17 @@ class LedgerTest(unittest.TestCase):
         cls.g5 = next(gate for gate in cls.ledger["gates"] if gate["gate_id"] == "G5")
 
     def test_the_gate_states_track_the_approvals(self):
-        # G5 was approved by pranay5255, so G5 reads PASS and G6 is either IN_PROGRESS or PENDING_HUMAN_REVIEW;
-        # G7 and G8 stay locked until G6 has its own approval. The G5 evidence hashes this class pins are unchanged.
+        # G5 is PASS; G6 progresses through IN_PROGRESS/PENDING_HUMAN_REVIEW/PASS, G7 unlocks only once G6 is PASS,
+        # and G8 stays locked until G7 has its own approval. The G5 evidence hashes this class pins are unchanged.
         statuses = {gate["gate_id"]: gate["status"] for gate in self.ledger["gates"]}
         self.assertEqual(statuses["G5"], "PASS")
-        self.assertIn(statuses["G6"], ("IN_PROGRESS", "PENDING_HUMAN_REVIEW"))
-        for gate_id in ("G7", "G8"):
-            self.assertEqual(statuses[gate_id], "LOCKED", gate_id)
+        self.assertIn(statuses["G6"], ("IN_PROGRESS", "PENDING_HUMAN_REVIEW", "PASS"))
+        if statuses["G6"] == "PASS":
+            self.assertIn(statuses["G7"], ("IN_PROGRESS", "PENDING_HUMAN_REVIEW", "PASS"))
+        else:
+            self.assertEqual(statuses["G7"], "LOCKED")
+        if statuses["G7"] != "PASS":
+            self.assertEqual(statuses["G8"], "LOCKED")
 
     def test_every_pinned_evidence_file_still_hashes_to_its_record(self):
         for key in ("required_evidence", "option_2_lora_evidence"):

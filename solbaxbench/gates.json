@@ -1592,7 +1592,7 @@
       "gate_id": "G6",
       "stage_order": 6,
       "name": "Full RL Training & Validation-Only Checkpoint Selection",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "G5"
       ],
@@ -1697,12 +1697,12 @@
         "Exported checkpoint fails reload smoke test."
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T06:42:52Z",
+        "verbal_permission_note": "Option B PASS G6 and proceed to G7 for all checkpoints to eval on heldout .",
+        "evidence_bundle_sha256": "969a16e8d1b9587b27a286fc7a5714b8e7f4e37f64874d52bc722b05d98cfa96",
+        "next_gate_authorized": "G7"
       },
       "round_2_authorization": {
         "reviewer": "pranay5255",
@@ -2037,7 +2037,7 @@
       "gate_id": "G7",
       "stage_order": 7,
       "name": "Frozen 3-Seed Held-Out Evaluation & Judge Reproducibility Audit",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "G6"
       ],
@@ -2057,19 +2057,27 @@
       "required_evidence": [
         {
           "path": "eval_results/base/heldout_3seed_summary.json",
-          "sha256": null
+          "sha256": "ba7a12cedea2ccac12439d7ad9e4b9a77cea9c0058c3067a721a03aab7e31a82"
         },
         {
           "path": "eval_results/trained/heldout_3seed_summary.json",
-          "sha256": null
+          "sha256": "9727c2a8b5f3ab081208f0e189e94416d7d24ad16b3f552e6f65419bb147a43d"
         },
         {
           "path": "gate_evidence/G7/final_comparison_report.json",
-          "sha256": null
+          "sha256": "8a64af5e7668c057b9bd2175028ae20d8150f97349841e9cfb0e781debf61d5e"
         },
         {
           "path": "gate_evidence/G7/repro_smoke_report.json",
-          "sha256": null
+          "sha256": "6ecfb2374ee76d66cccead4a31098e68a1f10a314fe7f3846e2b1c5d3d6cbe89"
+        },
+        {
+          "path": "gate_evidence/G7/heldout_all_checkpoints.md",
+          "sha256": "961f28a2ffd34e84472ab969bb4ed78acd99e6bf26303421d1d50bd9813eca48"
+        },
+        {
+          "path": "gate_evidence/G7/heldout_diff_audit.md",
+          "sha256": "5724fd16175bc50fafb4ebf743650f77f0271124738e0700ca56c36d8a860dd6"
         }
       ],
       "pass_criteria": [
@@ -2105,6 +2113,62 @@
           "sha256": "101e2f14262a3d1fec11575ca857611b430d67e5bf85b89ba72ddfdf13dad344"
         },
         "note": "Eval-only mainnet-incident extension (zero overlap with v1 or extensions/realworld_train/). Requires explicit human approval before spending ~$1 base discrimination screen + base-vs-trained eval at G7."
+      },
+      "option_b_all_checkpoint_ablation": {
+        "authorized_by": "pranay5255",
+        "authorized_at_utc": "2026-12-10T06:42:52Z",
+        "pre_locked_submission_arm": "r2_fullft",
+        "pre_locked_submission_checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+        "selection_split": "data/val.jsonl",
+        "anti_leakage_rule": "r2_fullft was selected and locked strictly on data/val.jsonl before opening data/heldout.jsonl; all other 11 G6 checkpoints are evaluated on data/heldout.jsonl strictly as post-hoc ablations for the report and never alter checkpoint selection."
+      },
+      "evidence_bundle_sha256": "179a1ba66c50c91046ffdf19e9e31473fe0afbbd61b85cbf27bca2273e60d9a7",
+      "summary": {
+        "generated_at_utc": "2026-12-10T07:14:15Z",
+        "pre_locked_submission_arm": "r2_fullft",
+        "pre_locked_submission_checkpoint": "/mnt/halo/checkpoints/g6-fullft-round-2/checkpoint-26",
+        "official_headline": {
+          "metric": "sec_pass@1",
+          "base": {
+            "compile_rate": 0.341463,
+            "func_pass@1": 0.235772,
+            "sec_pass@1": 0.211382,
+            "sec_pass_std": 0.037257,
+            "sec_pass_per_seed": {
+              "0": 0.17073170731707318,
+              "1": 0.21951219512195122,
+              "2": 0.24390243902439024
+            },
+            "sec_given_func": 0.894697,
+            "invalid_episodes": 0
+          },
+          "trained_pre_locked": {
+            "arm_id": "r2_fullft",
+            "compile_rate": 0.552846,
+            "func_pass@1": 0.341463,
+            "sec_pass@1": 0.317073,
+            "sec_pass_std": 0.073171,
+            "sec_pass_per_seed": {
+              "0": 0.24390243902439024,
+              "1": 0.3902439024390244,
+              "2": 0.3170731707317073
+            },
+            "sec_given_func": 0.92628,
+            "invalid_episodes": 0
+          },
+          "delta_compile_pp": 21.14,
+          "delta_func_pass_pp": 10.57,
+          "delta_sec_pass_pp": 10.57,
+          "meets_target_10pp_lift": true,
+          "meets_func_non_regression_3pp": true
+        },
+        "repro_smoke_ok": true,
+        "repro_smoke_mismatches": 0,
+        "g7_spend_usd": 6.6203,
+        "all_13_arms_evaluated": 13,
+        "post_hoc_top_arm_sec_pass": "t64_vanilla_sdpg",
+        "post_hoc_top_sec_pass_value": 0.406504,
+        "post_hoc_top_sec_given_func_arm": "t66b_wc_multiset_policy"
       }
     },
     {
@@ -2515,7 +2579,7 @@
       "gate_id": "G7",
       "title": "Run exact 3-seed eval_command on untouched data/heldout.jsonl for base vs selected trained checkpoint",
       "owner": "agent",
-      "status": "TODO",
+      "status": "DONE",
       "est_hours": 1.5,
       "outputs": [
         "eval_results/base/heldout_3seed_summary.json",
@@ -2540,7 +2604,7 @@
       "gate_id": "G7",
       "title": "Verify clean-environment judge reproducibility of finetune.eval_command",
       "owner": "agent",
-      "status": "TODO",
+      "status": "DONE",
       "est_hours": 0.5,
       "outputs": [
         "gate_evidence/G7/repro_smoke_report.json"
@@ -2602,7 +2666,7 @@
       ]
     }
   ],
-  "updated_at_utc": "2026-12-10T01:48:33Z",
+  "updated_at_utc": "2026-12-10T07:15:02Z",
   "training_insights": {
     "amended_at_utc": "2026-12-08T01:13:45Z",
     "approved_by": "pranay5255",
