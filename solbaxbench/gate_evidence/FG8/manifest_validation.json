@@ -1,0 +1,20 @@
+{
+  "schema_version": "solbaxbench.fg8_manifest_validation.v1",
+  "validated_at_utc": "2026-12-10T16:43:26Z",
+  "submission_yaml_sha256": "e21ce38306140e6b3c15e27a9003332b2304253d991ec9a76609c342a4950c59",
+  "submission_md_sha256": "c5e182b14d6462cd17d8401f3d89e957c9c2aaa409d0e308ab407c0d3f2dcfe2",
+  "unknown_top_keys": [],
+  "missing_top_keys": [],
+  "unknown_nested_keys": [],
+  "extra_all_quoted_strings": true,
+  "numeric_types_valid": true,
+  "base_commit_is_ancestor": true,
+  "points_count": 14,
+  "final_review_flag": false,
+  "pending_external_urls_before_final_push": [
+    "writeup",
+    "finetune.post",
+    "partner.url"
+  ],
+  "schema_valid": true
+}

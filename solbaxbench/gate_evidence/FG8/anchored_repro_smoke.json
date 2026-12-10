@@ -1,0 +1,10 @@
+{
+  "arm_id": "fg6_wc_multiset_anchored",
+  "repo_id": "pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored",
+  "samples_checked": 15,
+  "mismatches": 0,
+  "bit_identical": true,
+  "elapsed_seconds": 2.7,
+  "report_to": "none",
+  "secrets_stripped": true
+}

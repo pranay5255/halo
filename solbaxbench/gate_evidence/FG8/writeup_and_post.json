@@ -1,0 +1,11 @@
+{
+  "schema_version": "solbaxbench.fg8_writeup_and_post.v1",
+  "generated_at_utc": "2026-12-10T16:43:26Z",
+  "writeup_markdown_path": "solbaxbench/WRITEUP_FINAL.md",
+  "writeup_markdown_sha256": "a7947323b8bfa9254d009a9a68318d768535c5d87632c3191b3c1bc2f980add4",
+  "x_post_draft_path": "solbaxbench/X_POST_DRAFT.md",
+  "x_post_draft_sha256": "8e73b8827b9660dff650d840f8168643b1e9c4bcf73323106cc0f24ce619fa3c",
+  "live_writeup_url": null,
+  "live_x_post_url": null,
+  "status": "DRAFT_READY_FOR_PUBLICATION"
+}

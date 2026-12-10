@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T15:43:01Z",
+  "updated_at_utc": "2026-12-10T16:43:26Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -636,7 +636,7 @@
       "gate_id": "FG7",
       "stage_order": 7,
       "name": "Untouched 3-Seed Real-World Held-Out Evaluation (18 Mainnet-Incident Families / 48 Tasks) & Judge Repro",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "FG6"
       ],
@@ -670,12 +670,12 @@
         }
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T16:37:38Z",
+        "verbal_permission_note": "lets prepare the artifacts for publishing and upload the top two models. Including anchored and unanchored models. Explain and eludidate the entire stack of decisons with . Help me create a narrative for the wrtiteup",
+        "evidence_bundle_sha256": "ed8936a7e94640d93365ecf15dd6b13768a99d28d7a50aaebcb23f659c8da937",
+        "next_gate_authorized": "FG8"
       },
       "evidence_bundle_sha256": "ed8936a7e94640d93365ecf15dd6b13768a99d28d7a50aaebcb23f659c8da937",
       "summary": {
@@ -697,7 +697,7 @@
       "gate_id": "FG8",
       "stage_order": 8,
       "name": "Public HF Release, Lovable Writeup, X Post, Manifest Validation & Authorized Final Push",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "FG7"
       ],
@@ -714,19 +714,19 @@
       "required_evidence": [
         {
           "path": "gate_evidence/FG8/hf_release_manifest.json",
-          "sha256": null
+          "sha256": "b564771adaa38f237d2c33374f61dbdb8402b6917aec29737fb46ea75463f158"
         },
         {
           "path": "gate_evidence/FG8/security_scan_report.json",
-          "sha256": null
+          "sha256": "737a9d20aff5bc794138be32c8c3675511ddfee5da371a61fcb6f65719cb6e27"
         },
         {
           "path": "gate_evidence/FG8/writeup_and_post.json",
-          "sha256": null
+          "sha256": "95ddad6598c743c48ef0a4dd1447dc55cb1f8b34f2bd5186a0fe10f4b2f6411a"
         },
         {
           "path": "gate_evidence/FG8/manifest_validation.json",
-          "sha256": null
+          "sha256": "97a2a6db667861085870a58dc93d547285273d59a9ec3e0f349d26223b6e9884"
         }
       ],
       "human_decision": {
@@ -736,6 +736,27 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "evidence_bundle_sha256": "e33e67d2a984706373f0d4e71cd863ddfef7b9690728af132a5db88d6e82cae8",
+      "summary": {
+        "generated_at_utc": "2026-12-10T16:43:26Z",
+        "hf_all_public": true,
+        "hf_dataset_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-final",
+        "hf_model_urls": [
+          "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored",
+          "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-grpo-r3",
+          "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-unanchored"
+        ],
+        "anchored_automodel_reload_ok": true,
+        "anchored_repro_bit_identical": true,
+        "security_scan_all_pass": true,
+        "manifest_schema_valid": true,
+        "pending_external_urls": [
+          "writeup",
+          "finetune.post",
+          "partner.url"
+        ],
+        "public_push_status": "BLOCKED_AWAITING_URLS_AND_EXPLICIT_PASS_FG8"
       }
     }
   ],
@@ -882,7 +903,7 @@
       "task_id": "FT8.1",
       "gate_id": "FG8",
       "title": "Publish public HF dataset and winning checkpoint with Halo Competition cards",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG8/hf_release_manifest.json"
       ]
@@ -891,7 +912,7 @@
       "task_id": "FT8.2",
       "gate_id": "FG8",
       "title": "Secret scan (0 findings) and repo size audit (<10 MB/file, <100 MB diff)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG8/security_scan_report.json"
       ]
@@ -900,7 +921,7 @@
       "task_id": "FT8.3",
       "gate_id": "FG8",
       "title": "Publish public Lovable/HF Space writeup with Platforms used and X post",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "outputs": [
         "gate_evidence/FG8/writeup_and_post.json"
       ]
@@ -909,7 +930,7 @@
       "task_id": "FT8.4",
       "gate_id": "FG8",
       "title": "Populate and schema-validate competition/submission.yaml (final_review: true) and competition/SUBMISSION.md",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "outputs": [
         "gate_evidence/FG8/manifest_validation.json"
       ]

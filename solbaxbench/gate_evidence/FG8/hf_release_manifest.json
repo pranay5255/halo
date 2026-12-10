@@ -1,0 +1,67 @@
+{
+  "schema_version": "solbaxbench.fg8_hf_release.v1",
+  "generated_at_utc": "2026-12-10T16:43:26Z",
+  "all_public": true,
+  "anchored_automodel_reload_ok": true,
+  "anchored_repro_bit_identical": true,
+  "dataset": {
+    "schema_version": "solbaxbench.fg8_hf_dataset.v1",
+    "published_at_utc": "2026-12-10T16:40:01Z",
+    "repo_id": "pranay5255/solbaxbench-final",
+    "url": "https://huggingface.co/datasets/pranay5255/solbaxbench-final",
+    "private": false,
+    "sha": "04011e7d99c1ff54c71da14e6a842577ac226ac2",
+    "commit_oid": "04011e7d99c1ff54c71da14e6a842577ac226ac2",
+    "tasks_uploaded": 275,
+    "total_bytes": 46663971,
+    "total_mb": 44.5,
+    "elapsed_seconds": 20.6
+  },
+  "models": [
+    {
+      "arm_id": "fg6_wc_multiset_anchored",
+      "repo_id": "pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored",
+      "url": "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored",
+      "volume_path": "/mnt/halo/checkpoints/fg6_wc_multiset_anchored/checkpoint-20",
+      "private": false,
+      "sha": "855d09ed28175c518cf8998e08b6490ad9cc1086",
+      "weights_commit_oid": "e749756cb84abc735c6fcc0935912b5f29f213a4",
+      "template_commit_oid": "855d09ed28175c518cf8998e08b6490ad9cc1086",
+      "shards": 12,
+      "uploaded_bytes": 51644320195,
+      "uploaded_gb": 48.1,
+      "elapsed_seconds": 87.8,
+      "est_usd": 0.0351
+    },
+    {
+      "arm_id": "fg6_grpo_r3",
+      "repo_id": "pranay5255/solbaxbench-gemma4-26b-a4b-grpo-r3",
+      "url": "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-grpo-r3",
+      "volume_path": "/mnt/halo/checkpoints/fg6-grpo-r3/checkpoint-33",
+      "private": false,
+      "sha": "b85abcd6505bcfe219aa3242096eb8923b9f1a72",
+      "weights_commit_oid": "218334c0d7654f5d9c777917948ab7989a349603",
+      "template_commit_oid": "b85abcd6505bcfe219aa3242096eb8923b9f1a72",
+      "shards": 12,
+      "uploaded_bytes": 51652066268,
+      "uploaded_gb": 48.1,
+      "elapsed_seconds": 91.8,
+      "est_usd": 0.0367
+    },
+    {
+      "arm_id": "fg6_wc_multiset_jsd",
+      "repo_id": "pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-unanchored",
+      "url": "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-unanchored",
+      "volume_path": "/mnt/halo/checkpoints/fg6_wc_multiset_jsd/checkpoint-20",
+      "private": false,
+      "sha": "9dc4e3960b9d08d6cc5c2c62c2ee545d9eeecbf8",
+      "weights_commit_oid": "9b6b8845ce685e9fac1ada796ecefdcc1cd16413",
+      "template_commit_oid": "9dc4e3960b9d08d6cc5c2c62c2ee545d9eeecbf8",
+      "shards": 12,
+      "uploaded_bytes": 51644319312,
+      "uploaded_gb": 48.1,
+      "elapsed_seconds": 63.1,
+      "est_usd": 0.0252
+    }
+  ]
+}

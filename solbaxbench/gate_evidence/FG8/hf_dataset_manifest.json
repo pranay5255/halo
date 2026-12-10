@@ -1,0 +1,13 @@
+{
+  "schema_version": "solbaxbench.fg8_hf_dataset.v1",
+  "published_at_utc": "2026-12-10T16:40:01Z",
+  "repo_id": "pranay5255/solbaxbench-final",
+  "url": "https://huggingface.co/datasets/pranay5255/solbaxbench-final",
+  "private": false,
+  "sha": "04011e7d99c1ff54c71da14e6a842577ac226ac2",
+  "commit_oid": "04011e7d99c1ff54c71da14e6a842577ac226ac2",
+  "tasks_uploaded": 275,
+  "total_bytes": 46663971,
+  "total_mb": 44.5,
+  "elapsed_seconds": 20.6
+}

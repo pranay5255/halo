@@ -1,0 +1,21 @@
+{
+  "schema_version": "solbaxbench.fg8_security_scan.v1",
+  "scanned_at_utc": "2026-12-10T16:40:54Z",
+  "base_commit": "70cd62be9e925056afac9b8fa005bb72573079f8",
+  "base_commit_is_ancestor": true,
+  "tracked_files_total": 5998,
+  "changed_files_vs_base_scanned": 2733,
+  "local_env_secrets_checked_for_literal_leak": 3,
+  "changed_files_total_mb": 60.33,
+  "diff_under_100mb": true,
+  "max_tracked_file": {
+    "path": "solbaxbench/eval_results/g6_val/round_1_val_samples.jsonl",
+    "mb": 4.478
+  },
+  "files_over_10mb": [],
+  "all_files_under_10mb": true,
+  "env_file_untracked": true,
+  "secret_findings": [],
+  "zero_secrets": true,
+  "all_pass": true
+}
