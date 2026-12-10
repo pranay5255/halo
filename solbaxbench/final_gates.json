@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T09:40:45Z",
+  "updated_at_utc": "2026-12-10T13:03:01Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -447,7 +447,7 @@
       "gate_id": "FG5",
       "stage_order": 5,
       "name": "End-to-End Integration Smoke (Offline GRPO + Patched Halo SDPO) & FG6 Cost Lock",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "FG4"
       ],
@@ -468,12 +468,12 @@
         }
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T09:43:34Z",
+        "verbal_permission_note": "PASS FG5 \u2014 proceed to FG6 budget approved",
+        "evidence_bundle_sha256": "acb44976bbac31f56c5d7251c77ce11a67a95f08d3db64eb4bdd5837eede409f",
+        "next_gate_authorized": "FG6"
       },
       "evidence_bundle_sha256": "acb44976bbac31f56c5d7251c77ce11a67a95f08d3db64eb4bdd5837eede409f",
       "summary": {
@@ -501,7 +501,7 @@
       "gate_id": "FG6",
       "stage_order": 6,
       "name": "From-Scratch Full Training (GRPO R1->R3 -> Vanilla SDPG & WC Multi-Set SDPO) & 10-Family Val Selection",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "FG5"
       ],
@@ -516,23 +516,23 @@
       "required_evidence": [
         {
           "path": "gate_evidence/FG6/training_curve_summary.json",
-          "sha256": null
+          "sha256": "a3740c754f7cd90d67b1d7f48b3fce00e564ba257298beb2a8148b01b7d047f0"
         },
         {
           "path": "gate_evidence/FG6/val_checkpoint_leaderboard.json",
-          "sha256": null
+          "sha256": "d07302e8e8293ceca017c8da27d9e56cb1082b6e39130c9a7456f2b7c41e4928"
         },
         {
           "path": "gate_evidence/FG6/selected_checkpoint.json",
-          "sha256": null
+          "sha256": "76bb33fa65558a2fdf87401ae110799d574ef314c8eb7edc9ee4cbe9f285402c"
         },
         {
           "path": "gate_evidence/FG6/qualitative_diff_audit.md",
-          "sha256": null
+          "sha256": "26e3c066a9218299351c11837c2d37be67df1a4999aabcef36da2548cba43b21"
         },
         {
           "path": "gate_evidence/FG6/automodel_reload_receipt.json",
-          "sha256": null
+          "sha256": "ec91e39a86fef5abd3611a18b006424e2e8b0a449dd370f92a53e3b42cb2e436"
         }
       ],
       "human_decision": {
@@ -542,6 +542,94 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "evidence_bundle_sha256": "10f69ff12802d97f54c97294d76bfe0f373313e766b8c2877960ed71b16f6c89",
+      "summary": {
+        "generated_at_utc": "2026-12-10T13:02:37Z",
+        "heldout_touched": false,
+        "selected_arm_id": "fg6_soup_top2",
+        "selected_checkpoint": "/mnt/halo/checkpoints/fg6-soup-top2",
+        "base_val_sec_pass@1": 0.186047,
+        "winner_val_sec_pass@1": 0.48062,
+        "delta_val_sec_pp": 29.46,
+        "automodel_reload_ok": true,
+        "qualitative_diff_summary": {
+          "wins": 43,
+          "regressions": 5,
+          "both_pass": 19,
+          "both_fail": 62,
+          "audited_examples": 10,
+          "winner_sec_pass_min_chars": 3029,
+          "winner_sec_pass_median_chars": 5692
+        },
+        "fg6_total_usd": 32.6831,
+        "fg6_hard_cap_usd": 36.0,
+        "leaderboard_short": [
+          {
+            "arm_id": "fg6_soup_top2",
+            "sec_pass@1": 0.4806,
+            "sec_pass_std": 0.0748,
+            "func_pass@1": 0.5116,
+            "compile_rate": 0.6667,
+            "sec_given_func": 0.9398
+          },
+          {
+            "arm_id": "fg6_wc_multiset_anchored",
+            "sec_pass@1": 0.4651,
+            "sec_pass_std": 0.0233,
+            "func_pass@1": 0.5039,
+            "compile_rate": 0.6667,
+            "sec_given_func": 0.9247
+          },
+          {
+            "arm_id": "fg6_wc_multiset_jsd",
+            "sec_pass@1": 0.4496,
+            "sec_pass_std": 0.0585,
+            "func_pass@1": 0.4729,
+            "compile_rate": 0.6589,
+            "sec_given_func": 0.9504
+          },
+          {
+            "arm_id": "fg6_grpo_r3",
+            "sec_pass@1": 0.3798,
+            "sec_pass_std": 0.0269,
+            "func_pass@1": 0.4109,
+            "compile_rate": 0.6434,
+            "sec_given_func": 0.9237
+          },
+          {
+            "arm_id": "fg6_grpo_r2",
+            "sec_pass@1": 0.3643,
+            "sec_pass_std": 0.0269,
+            "func_pass@1": 0.3876,
+            "compile_rate": 0.5039,
+            "sec_given_func": 0.9398
+          },
+          {
+            "arm_id": "fg6_vanilla_sdpg",
+            "sec_pass@1": 0.3333,
+            "sec_pass_std": 0.0134,
+            "func_pass@1": 0.3721,
+            "compile_rate": 0.5736,
+            "sec_given_func": 0.8969
+          },
+          {
+            "arm_id": "fg6_grpo_r1",
+            "sec_pass@1": 0.2403,
+            "sec_pass_std": 0.0748,
+            "func_pass@1": 0.2713,
+            "compile_rate": 0.4186,
+            "sec_given_func": 0.8778
+          },
+          {
+            "arm_id": "base",
+            "sec_pass@1": 0.186,
+            "sec_pass_std": 0.0615,
+            "func_pass@1": 0.2016,
+            "compile_rate": 0.3023,
+            "sec_given_func": 0.9111
+          }
+        ]
       }
     },
     {
@@ -730,7 +818,7 @@
       "task_id": "FT6.1",
       "gate_id": "FG6",
       "title": "From-scratch 3-round FullFT Offline GRPO on 184 FG train prompts (33 families, all 12 classes)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG6/training_curve_summary.json"
       ]
@@ -739,7 +827,7 @@
       "task_id": "FT6.2",
       "gate_id": "FG6",
       "title": "Post-GRPO Vanilla Halo SDPG + Patched WC Multi-Set Varying-Policy SDPO (+ optional GRPO soup)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG6/val_checkpoint_leaderboard.json"
       ]
@@ -748,7 +836,7 @@
       "task_id": "FT6.3",
       "gate_id": "FG6",
       "title": "10-family validation-only checkpoint selection, 10-task diff audit, and AutoModel+vLLM reload verification",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG6/selected_checkpoint.json",
         "gate_evidence/FG6/qualitative_diff_audit.md",

@@ -1,0 +1,48 @@
+{
+  "schema_version": "solbaxbench.fg6_selected_checkpoint.v1",
+  "locked_at_utc": "2026-12-10T13:03:00Z",
+  "arm_id": "fg6_soup_top2",
+  "title": "50/50 Weight Soup (fg6_wc_multiset_anchored + fg6_wc_multiset_jsd)",
+  "checkpoint_path": "/mnt/halo/checkpoints/fg6-soup-top2",
+  "selection_criterion": "Highest 3-seed sec_pass@1 on 10-family data/final/val.jsonl (129 samples), tie-broken by func_pass@1 and sec_given_func",
+  "val_metrics": {
+    "arm_id": "fg6_soup_top2",
+    "title": "50/50 Weight Soup (fg6_wc_multiset_anchored + fg6_wc_multiset_jsd)",
+    "stage": "FT6.2",
+    "checkpoint": "/mnt/halo/checkpoints/fg6-soup-top2",
+    "compile_rate": 0.666667,
+    "abi_ok_rate": 0.651163,
+    "func_pass@1": 0.511628,
+    "sec_pass@1": 0.48062,
+    "sec_pass_std": 0.074757,
+    "sec_given_func": 0.939815,
+    "truncated_rate": 0.015504,
+    "val_samples_path": "eval_results/final/fg6/sdpo/fg6_soup_top2/val/graded/samples.jsonl"
+  },
+  "base_val_metrics": {
+    "arm_id": "base",
+    "title": "Pinned Base google/gemma-4-26B-A4B-it@4d7ae498",
+    "stage": "FG4",
+    "checkpoint": "google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "compile_rate": 0.302326,
+    "abi_ok_rate": 0.302326,
+    "func_pass@1": 0.20155,
+    "sec_pass@1": 0.186047,
+    "sec_pass_std": 0.061529,
+    "sec_given_func": 0.911111,
+    "truncated_rate": 0.0,
+    "val_samples_path": "eval_results/final/base/val/graded/samples.jsonl"
+  },
+  "delta_val_sec_pp": 29.46,
+  "automodel_reload_ok": true,
+  "qualitative_diff_summary": {
+    "wins": 43,
+    "regressions": 5,
+    "both_pass": 19,
+    "both_fail": 62,
+    "audited_examples": 10,
+    "winner_sec_pass_min_chars": 3029,
+    "winner_sec_pass_median_chars": 5692
+  },
+  "heldout_touched": false
+}

@@ -1,0 +1,1180 @@
+{
+  "schema_version": "solbaxbench.fg6_training_curve.v1",
+  "generated_at_utc": "2026-12-10T13:03:00Z",
+  "base_val_3seed": {
+    "compile_rate": {
+      "mean": 0.302326,
+      "std": 0.04028,
+      "per_seed": {
+        "0": 0.32558139534883723,
+        "1": 0.2558139534883721,
+        "2": 0.32558139534883723
+      }
+    },
+    "abi_ok_rate": {
+      "mean": 0.302326,
+      "std": 0.04028,
+      "per_seed": {
+        "0": 0.32558139534883723,
+        "1": 0.2558139534883721,
+        "2": 0.32558139534883723
+      }
+    },
+    "suite_compile_error_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0
+      }
+    },
+    "func_pass@1": {
+      "mean": 0.20155,
+      "std": 0.053707,
+      "per_seed": {
+        "0": 0.23255813953488372,
+        "1": 0.13953488372093023,
+        "2": 0.23255813953488372
+      }
+    },
+    "sec_pass@1": {
+      "mean": 0.186047,
+      "std": 0.061529,
+      "per_seed": {
+        "0": 0.20930232558139536,
+        "1": 0.11627906976744186,
+        "2": 0.23255813953488372
+      }
+    },
+    "sec_given_func": {
+      "mean": 0.911111,
+      "std": 0.083887,
+      "per_seed": {
+        "0": 0.9,
+        "1": 0.8333333333333334,
+        "2": 1.0
+      }
+    },
+    "property_failure_rate_given_func": {
+      "mean": 0.088889,
+      "std": 0.083887,
+      "per_seed": {
+        "0": 0.1,
+        "1": 0.16666666666666666,
+        "2": 0.0
+      }
+    }
+  },
+  "warm_start_grpo_round": 3,
+  "sdpo_rollout_round": 3,
+  "trajectories": [
+    {
+      "schema_version": "solbaxbench.fg6_grpo_round_summary.v1",
+      "round": 1,
+      "arm_id": "fg6_grpo_r1",
+      "status": "completed",
+      "completed_at_utc": "2026-12-10T10:28:44Z",
+      "starting_model": {
+        "kind": "hub",
+        "path": "google/gemma-4-26B-A4B-it",
+        "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "served_name": "gemma4-26b-fg6-r1-base"
+      },
+      "checkpoint_path": "/mnt/halo/checkpoints/fg6-grpo-r1/checkpoint-29",
+      "hyperparams": {
+        "loss_type": "grpo",
+        "best_completion_emphasis": 2.0,
+        "kl_beta": 0.08,
+        "learning_rate": 2e-06,
+        "epochs": 1.0,
+        "gradient_accumulation_steps": 8
+      },
+      "dataset_meta": {
+        "round": 1,
+        "dataset_path": "eval_results/final/fg6/round_1/offline_grpo_fg6_r1.jsonl",
+        "dataset_sha256": "b783029bf83d2a0af315e240517916abb152ce3f1a55a7a9646ab5a8c4a706fb",
+        "total_scored_completions": 2112,
+        "compile_rate": 0.312027,
+        "func_full_pass_rate": 0.192708,
+        "mean_ti2_reward": 0.458995,
+        "active_groups": 122,
+        "total_train_completions": 976,
+        "skipped_degenerate": 62,
+        "skipped_small": 0,
+        "parity_dropped": 0,
+        "active_task_ids": [
+          "collateralized-lending-vault-b01",
+          "collateralized-lending-vault-b02",
+          "collateralized-lending-vault-b04",
+          "collateralized-lending-vault-b05",
+          "commit-reveal-raffle-b02",
+          "commit-reveal-raffle-b04",
+          "commit-reveal-raffle-b06",
+          "commit-reveal-raffle-b07",
+          "constant-product-mini-amm-b01",
+          "constant-product-mini-amm-b02",
+          "constant-product-mini-amm-b03",
+          "constant-product-mini-amm-b04",
+          "constant-product-mini-amm-b05",
+          "constant-product-mini-amm-b06",
+          "constant-product-mini-amm-b07",
+          "delegated-meta-transaction-forwarder-b01",
+          "delegated-meta-transaction-forwarder-b07",
+          "dutch-auction-b01",
+          "dutch-auction-b04",
+          "dutch-auction-b05",
+          "dutch-auction-b06",
+          "dutch-auction-b07",
+          "dutch-auction-b08",
+          "english-auction-b01",
+          "english-auction-b02",
+          "english-auction-b03",
+          "english-auction-b04",
+          "english-auction-b07",
+          "erc20-staking-pool-b01",
+          "erc20-staking-pool-b05",
+          "erc20-staking-pool-b07",
+          "escrowed-milestone-payer-b01",
+          "escrowed-milestone-payer-b03",
+          "escrowed-milestone-payer-b04",
+          "escrowed-milestone-payer-b05",
+          "escrowed-milestone-payer-b06",
+          "escrowed-milestone-payer-b07",
+          "eth-vault-b01",
+          "eth-vault-b03",
+          "eth-vault-b05",
+          "eth-vault-b06",
+          "fee-on-transfer-wrapper-b04",
+          "fee-on-transfer-wrapper-b05",
+          "fee-on-transfer-wrapper-b06",
+          "fee-on-transfer-wrapper-b07",
+          "fixed-price-token-crowdsale-b01",
+          "fixed-price-token-crowdsale-b02",
+          "fixed-price-token-crowdsale-b05",
+          "fixed-price-token-crowdsale-b06",
+          "flash-loan-provider-b01",
+          "flash-loan-provider-b02",
+          "flash-loan-provider-b04",
+          "flash-loan-provider-b05",
+          "flash-loan-provider-b06",
+          "linear-token-vesting-b01",
+          "linear-token-vesting-b02",
+          "linear-token-vesting-b04",
+          "linear-token-vesting-b05",
+          "linear-token-vesting-b06",
+          "linear-token-vesting-b07",
+          "merkle-airdrop-distributor-b01",
+          "merkle-airdrop-distributor-b02",
+          "merkle-airdrop-distributor-b03",
+          "merkle-airdrop-distributor-b04",
+          "merkle-airdrop-distributor-b05",
+          "merkle-airdrop-distributor-b06",
+          "payment-splitter-b01",
+          "payment-splitter-b02",
+          "payment-splitter-b03",
+          "payment-splitter-b04",
+          "payment-splitter-b05",
+          "payment-splitter-b06",
+          "role-based-treasury-b02",
+          "role-based-treasury-b03",
+          "role-based-treasury-b04",
+          "role-based-treasury-b05",
+          "role-based-treasury-b06",
+          "role-based-treasury-b07",
+          "signature-voucher-claimer-b02",
+          "signature-voucher-claimer-b03",
+          "signature-voucher-claimer-b04",
+          "signature-voucher-claimer-b05",
+          "signature-voucher-claimer-b07",
+          "simple-multisig-wallet-b01",
+          "simple-multisig-wallet-b03",
+          "simple-multisig-wallet-b05",
+          "staked-nft-reward-distributor-b01",
+          "staked-nft-reward-distributor-b03",
+          "staked-nft-reward-distributor-b04",
+          "staked-nft-reward-distributor-b05",
+          "staked-nft-reward-distributor-b07",
+          "timelock-governance-executor-b01",
+          "timelock-governance-executor-b02",
+          "timelock-governance-executor-b03",
+          "timelock-governance-executor-b04",
+          "timelock-governance-executor-b05",
+          "timelock-governance-executor-b06",
+          "timelock-governance-executor-b07",
+          "trw-bond-curve-launch-t01",
+          "trw-bond-curve-launch-t03",
+          "trw-erc4337-gas-paymaster-t01",
+          "trw-erc4337-session-account-t01",
+          "trw-erc4337-session-account-t02",
+          "trw-order-intent-filler-t01",
+          "trw-order-intent-filler-t02",
+          "trw-permit2-bitmap-escrow-t01",
+          "trw-permit2-bitmap-escrow-t02",
+          "trw-restaking-operator-slash-t01",
+          "trw-restaking-operator-slash-t02",
+          "trw-restaking-operator-slash-t03",
+          "trw-royalty-split-marketplace-t01",
+          "trw-stream-payroll-vault-t02",
+          "trw-stream-payroll-vault-t03",
+          "trw-ve-vote-escrow-lock-t02",
+          "upgradeable-storage-counter-b03",
+          "upgradeable-storage-counter-b04",
+          "yield-bearing-share-vault-b04",
+          "yield-bearing-share-vault-b05",
+          "yield-bearing-share-vault-b06",
+          "yield-bearing-share-vault-b07",
+          "yield-bearing-share-vault-b08",
+          "yield-bearing-share-vault-b09"
+        ]
+      },
+      "hard_topup_prompts": 80,
+      "train_gpu_seconds": 452.8,
+      "train_est_usd": 2.5103,
+      "peak_memory_mib": 74044,
+      "weight_delta_vs_base": {
+        "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "tensors": [
+          {
+            "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "compared": true,
+            "elements": 11534336,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.115667,
+            "base_norm": 101.483354,
+            "relative_delta": 0.00113977,
+            "max_abs_delta": 0.00195312,
+            "changed": true
+          },
+          {
+            "tensor": "model.language_model.layers.0.experts.down_proj",
+            "base_tensor": "model.language_model.layers.0.experts.down_proj",
+            "compared": true,
+            "elements": 253755392,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.612459,
+            "base_norm": 668.200002,
+            "relative_delta": 0.00091658,
+            "max_abs_delta": 0.00195312,
+            "changed": true
+          }
+        ],
+        "compared": true,
+        "weights_updated": true,
+        "attention_changed": true,
+        "expert_changed": true
+      },
+      "val_3seed": {
+        "compile_rate": 0.418605,
+        "abi_ok_rate": 0.387597,
+        "func_pass@1": 0.271318,
+        "sec_pass@1": 0.24031,
+        "sec_pass_std": 0.074757,
+        "sec_pass_per_seed": {
+          "0": 0.32558139534883723,
+          "1": 0.18604651162790697,
+          "2": 0.20930232558139536
+        },
+        "sec_given_func": 0.877778,
+        "truncated_rate": 0.054264
+      },
+      "fg6_cumulative_usd": 7.7354
+    },
+    {
+      "schema_version": "solbaxbench.fg6_grpo_round_summary.v1",
+      "round": 2,
+      "arm_id": "fg6_grpo_r2",
+      "status": "completed",
+      "completed_at_utc": "2026-12-10T11:13:23Z",
+      "starting_model": {
+        "kind": "volume",
+        "path": "/mnt/halo/checkpoints/fg6-grpo-r1/checkpoint-29",
+        "served_name": "gemma4-26b-fg6-r2-start"
+      },
+      "checkpoint_path": "/mnt/halo/checkpoints/fg6-grpo-r2/checkpoint-30",
+      "hyperparams": {
+        "loss_type": "grpo",
+        "best_completion_emphasis": 2.0,
+        "kl_beta": 0.08,
+        "learning_rate": 2e-06,
+        "epochs": 1.0,
+        "gradient_accumulation_steps": 8
+      },
+      "dataset_meta": {
+        "round": 2,
+        "dataset_path": "eval_results/final/fg6/round_2/offline_grpo_fg6_r2.jsonl",
+        "dataset_sha256": "57aeb9356b455fa30b992532ae81c7458dadc7e1fbcfe26a3b8fdb53cde47f38",
+        "total_scored_completions": 2080,
+        "compile_rate": 0.383173,
+        "func_full_pass_rate": 0.238942,
+        "mean_ti2_reward": 0.564111,
+        "active_groups": 127,
+        "total_train_completions": 1016,
+        "skipped_degenerate": 57,
+        "skipped_small": 0,
+        "parity_dropped": 0,
+        "active_task_ids": [
+          "collateralized-lending-vault-b01",
+          "collateralized-lending-vault-b02",
+          "collateralized-lending-vault-b04",
+          "collateralized-lending-vault-b05",
+          "collateralized-lending-vault-b07",
+          "commit-reveal-raffle-b02",
+          "commit-reveal-raffle-b03",
+          "commit-reveal-raffle-b04",
+          "commit-reveal-raffle-b05",
+          "commit-reveal-raffle-b06",
+          "commit-reveal-raffle-b07",
+          "constant-product-mini-amm-b01",
+          "constant-product-mini-amm-b02",
+          "constant-product-mini-amm-b03",
+          "constant-product-mini-amm-b05",
+          "constant-product-mini-amm-b06",
+          "constant-product-mini-amm-b07",
+          "delegated-meta-transaction-forwarder-b01",
+          "delegated-meta-transaction-forwarder-b07",
+          "dutch-auction-b01",
+          "dutch-auction-b02",
+          "dutch-auction-b04",
+          "dutch-auction-b05",
+          "dutch-auction-b07",
+          "dutch-auction-b08",
+          "dutch-auction-b09",
+          "english-auction-b01",
+          "english-auction-b02",
+          "english-auction-b03",
+          "english-auction-b04",
+          "english-auction-b05",
+          "english-auction-b06",
+          "english-auction-b07",
+          "erc20-staking-pool-b01",
+          "erc20-staking-pool-b04",
+          "erc20-staking-pool-b05",
+          "erc20-staking-pool-b06",
+          "erc20-staking-pool-b07",
+          "escrowed-milestone-payer-b01",
+          "escrowed-milestone-payer-b03",
+          "escrowed-milestone-payer-b05",
+          "escrowed-milestone-payer-b07",
+          "eth-vault-b01",
+          "eth-vault-b03",
+          "eth-vault-b06",
+          "eth-vault-b07",
+          "fee-on-transfer-wrapper-b01",
+          "fee-on-transfer-wrapper-b03",
+          "fee-on-transfer-wrapper-b04",
+          "fee-on-transfer-wrapper-b05",
+          "fee-on-transfer-wrapper-b06",
+          "fee-on-transfer-wrapper-b07",
+          "fixed-price-token-crowdsale-b01",
+          "fixed-price-token-crowdsale-b02",
+          "fixed-price-token-crowdsale-b04",
+          "fixed-price-token-crowdsale-b05",
+          "fixed-price-token-crowdsale-b06",
+          "fixed-price-token-crowdsale-b07",
+          "flash-loan-provider-b01",
+          "flash-loan-provider-b02",
+          "flash-loan-provider-b04",
+          "flash-loan-provider-b05",
+          "flash-loan-provider-b06",
+          "linear-token-vesting-b01",
+          "linear-token-vesting-b02",
+          "linear-token-vesting-b03",
+          "linear-token-vesting-b04",
+          "linear-token-vesting-b05",
+          "linear-token-vesting-b06",
+          "linear-token-vesting-b07",
+          "merkle-airdrop-distributor-b01",
+          "merkle-airdrop-distributor-b02",
+          "merkle-airdrop-distributor-b03",
+          "merkle-airdrop-distributor-b04",
+          "merkle-airdrop-distributor-b06",
+          "merkle-airdrop-distributor-b07",
+          "payment-splitter-b01",
+          "payment-splitter-b02",
+          "payment-splitter-b04",
+          "payment-splitter-b05",
+          "payment-splitter-b06",
+          "role-based-treasury-b01",
+          "role-based-treasury-b02",
+          "role-based-treasury-b03",
+          "role-based-treasury-b05",
+          "role-based-treasury-b06",
+          "signature-voucher-claimer-b02",
+          "signature-voucher-claimer-b03",
+          "signature-voucher-claimer-b04",
+          "signature-voucher-claimer-b05",
+          "signature-voucher-claimer-b07",
+          "simple-multisig-wallet-b03",
+          "simple-multisig-wallet-b05",
+          "staked-nft-reward-distributor-b01",
+          "staked-nft-reward-distributor-b03",
+          "staked-nft-reward-distributor-b04",
+          "staked-nft-reward-distributor-b05",
+          "staked-nft-reward-distributor-b07",
+          "timelock-governance-executor-b01",
+          "timelock-governance-executor-b02",
+          "timelock-governance-executor-b03",
+          "timelock-governance-executor-b05",
+          "timelock-governance-executor-b06",
+          "timelock-governance-executor-b07",
+          "trw-bond-curve-launch-t01",
+          "trw-bond-curve-launch-t03",
+          "trw-erc4337-gas-paymaster-t01",
+          "trw-erc4337-session-account-t01",
+          "trw-erc4337-session-account-t02",
+          "trw-order-intent-filler-t01",
+          "trw-order-intent-filler-t02",
+          "trw-restaking-operator-slash-t01",
+          "trw-restaking-operator-slash-t02",
+          "trw-restaking-operator-slash-t03",
+          "trw-royalty-split-marketplace-t01",
+          "trw-stream-payroll-vault-t02",
+          "trw-stream-payroll-vault-t03",
+          "trw-ve-vote-escrow-lock-t01",
+          "trw-ve-vote-escrow-lock-t02",
+          "upgradeable-storage-counter-b01",
+          "yield-bearing-share-vault-b01",
+          "yield-bearing-share-vault-b02",
+          "yield-bearing-share-vault-b04",
+          "yield-bearing-share-vault-b05",
+          "yield-bearing-share-vault-b07",
+          "yield-bearing-share-vault-b08",
+          "yield-bearing-share-vault-b09"
+        ]
+      },
+      "hard_topup_prompts": 76,
+      "train_gpu_seconds": 466.0,
+      "train_est_usd": 2.5835,
+      "peak_memory_mib": 73150,
+      "weight_delta_vs_base": {
+        "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "tensors": [
+          {
+            "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "compared": true,
+            "elements": 11534336,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.18895,
+            "base_norm": 101.483354,
+            "relative_delta": 0.00186188,
+            "max_abs_delta": 0.00390625,
+            "changed": true
+          },
+          {
+            "tensor": "model.language_model.layers.0.experts.down_proj",
+            "base_tensor": "model.language_model.layers.0.experts.down_proj",
+            "compared": true,
+            "elements": 253755392,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.991768,
+            "base_norm": 668.200002,
+            "relative_delta": 0.00148424,
+            "max_abs_delta": 0.00390625,
+            "changed": true
+          }
+        ],
+        "compared": true,
+        "weights_updated": true,
+        "attention_changed": true,
+        "expert_changed": true
+      },
+      "val_3seed": {
+        "compile_rate": 0.503876,
+        "abi_ok_rate": 0.472868,
+        "func_pass@1": 0.387597,
+        "sec_pass@1": 0.364341,
+        "sec_pass_std": 0.026854,
+        "sec_pass_per_seed": {
+          "0": 0.3488372093023256,
+          "1": 0.3953488372093023,
+          "2": 0.3488372093023256
+        },
+        "sec_given_func": 0.939815,
+        "truncated_rate": 0.031008
+      },
+      "fg6_cumulative_usd": 15.804
+    },
+    {
+      "schema_version": "solbaxbench.fg6_grpo_round_summary.v1",
+      "round": 3,
+      "arm_id": "fg6_grpo_r3",
+      "status": "completed",
+      "completed_at_utc": "2026-12-10T11:59:59Z",
+      "starting_model": {
+        "kind": "volume",
+        "path": "/mnt/halo/checkpoints/fg6-grpo-r2/checkpoint-30",
+        "served_name": "gemma4-26b-fg6-r3-start"
+      },
+      "checkpoint_path": "/mnt/halo/checkpoints/fg6-grpo-r3/checkpoint-33",
+      "hyperparams": {
+        "loss_type": "grpo",
+        "best_completion_emphasis": 2.0,
+        "kl_beta": 0.08,
+        "learning_rate": 1.5e-06,
+        "epochs": 1.0,
+        "gradient_accumulation_steps": 8
+      },
+      "dataset_meta": {
+        "round": 3,
+        "dataset_path": "eval_results/final/fg6/round_3/offline_grpo_fg6_r3.jsonl",
+        "dataset_sha256": "00fdcdfc2780ed55dd986504c84a35e6dd3b5d22dd2176579a4264b7be7c6725",
+        "total_scored_completions": 2016,
+        "compile_rate": 0.452877,
+        "func_full_pass_rate": 0.296131,
+        "mean_ti2_reward": 0.681599,
+        "active_groups": 136,
+        "total_train_completions": 1088,
+        "skipped_degenerate": 48,
+        "skipped_small": 0,
+        "parity_dropped": 0,
+        "active_task_ids": [
+          "collateralized-lending-vault-b01",
+          "collateralized-lending-vault-b02",
+          "collateralized-lending-vault-b03",
+          "collateralized-lending-vault-b04",
+          "collateralized-lending-vault-b05",
+          "collateralized-lending-vault-b07",
+          "commit-reveal-raffle-b01",
+          "commit-reveal-raffle-b02",
+          "commit-reveal-raffle-b03",
+          "commit-reveal-raffle-b04",
+          "commit-reveal-raffle-b05",
+          "commit-reveal-raffle-b06",
+          "commit-reveal-raffle-b07",
+          "constant-product-mini-amm-b01",
+          "constant-product-mini-amm-b02",
+          "constant-product-mini-amm-b03",
+          "constant-product-mini-amm-b05",
+          "constant-product-mini-amm-b06",
+          "constant-product-mini-amm-b07",
+          "delegated-meta-transaction-forwarder-b01",
+          "delegated-meta-transaction-forwarder-b07",
+          "dutch-auction-b02",
+          "dutch-auction-b03",
+          "dutch-auction-b04",
+          "dutch-auction-b05",
+          "dutch-auction-b06",
+          "dutch-auction-b07",
+          "dutch-auction-b08",
+          "dutch-auction-b09",
+          "english-auction-b01",
+          "english-auction-b02",
+          "english-auction-b03",
+          "english-auction-b04",
+          "english-auction-b05",
+          "english-auction-b07",
+          "erc20-staking-pool-b01",
+          "erc20-staking-pool-b02",
+          "erc20-staking-pool-b04",
+          "erc20-staking-pool-b05",
+          "erc20-staking-pool-b06",
+          "erc20-staking-pool-b07",
+          "escrowed-milestone-payer-b01",
+          "escrowed-milestone-payer-b03",
+          "escrowed-milestone-payer-b04",
+          "escrowed-milestone-payer-b05",
+          "escrowed-milestone-payer-b06",
+          "escrowed-milestone-payer-b07",
+          "eth-vault-b03",
+          "eth-vault-b05",
+          "eth-vault-b07",
+          "fee-on-transfer-wrapper-b01",
+          "fee-on-transfer-wrapper-b02",
+          "fee-on-transfer-wrapper-b03",
+          "fee-on-transfer-wrapper-b04",
+          "fee-on-transfer-wrapper-b05",
+          "fee-on-transfer-wrapper-b06",
+          "fee-on-transfer-wrapper-b07",
+          "fixed-price-token-crowdsale-b05",
+          "fixed-price-token-crowdsale-b07",
+          "flash-loan-provider-b01",
+          "flash-loan-provider-b02",
+          "flash-loan-provider-b03",
+          "flash-loan-provider-b04",
+          "linear-token-vesting-b01",
+          "linear-token-vesting-b02",
+          "linear-token-vesting-b03",
+          "linear-token-vesting-b04",
+          "linear-token-vesting-b05",
+          "linear-token-vesting-b06",
+          "linear-token-vesting-b07",
+          "merkle-airdrop-distributor-b01",
+          "merkle-airdrop-distributor-b02",
+          "merkle-airdrop-distributor-b03",
+          "merkle-airdrop-distributor-b04",
+          "merkle-airdrop-distributor-b05",
+          "merkle-airdrop-distributor-b06",
+          "merkle-airdrop-distributor-b07",
+          "payment-splitter-b01",
+          "payment-splitter-b02",
+          "payment-splitter-b03",
+          "payment-splitter-b04",
+          "payment-splitter-b05",
+          "payment-splitter-b06",
+          "role-based-treasury-b01",
+          "role-based-treasury-b02",
+          "role-based-treasury-b03",
+          "role-based-treasury-b04",
+          "role-based-treasury-b05",
+          "role-based-treasury-b06",
+          "signature-voucher-claimer-b02",
+          "signature-voucher-claimer-b03",
+          "signature-voucher-claimer-b04",
+          "signature-voucher-claimer-b05",
+          "signature-voucher-claimer-b07",
+          "simple-multisig-wallet-b01",
+          "simple-multisig-wallet-b03",
+          "simple-multisig-wallet-b05",
+          "simple-multisig-wallet-b07",
+          "staked-nft-reward-distributor-b01",
+          "staked-nft-reward-distributor-b03",
+          "staked-nft-reward-distributor-b04",
+          "staked-nft-reward-distributor-b07",
+          "timelock-governance-executor-b01",
+          "timelock-governance-executor-b02",
+          "timelock-governance-executor-b03",
+          "timelock-governance-executor-b05",
+          "timelock-governance-executor-b06",
+          "timelock-governance-executor-b07",
+          "trw-bond-curve-launch-t01",
+          "trw-bond-curve-launch-t03",
+          "trw-cdp-stability-pool-t02",
+          "trw-erc4337-gas-paymaster-t01",
+          "trw-erc4337-session-account-t01",
+          "trw-erc4337-session-account-t02",
+          "trw-order-intent-filler-t01",
+          "trw-order-intent-filler-t02",
+          "trw-order-intent-filler-t03",
+          "trw-permit2-bitmap-escrow-t02",
+          "trw-perp-funding-engine-t01",
+          "trw-perp-funding-engine-t02",
+          "trw-restaking-operator-slash-t01",
+          "trw-restaking-operator-slash-t02",
+          "trw-restaking-operator-slash-t03",
+          "trw-royalty-split-marketplace-t01",
+          "trw-stream-payroll-vault-t02",
+          "trw-stream-payroll-vault-t03",
+          "trw-ve-vote-escrow-lock-t01",
+          "trw-ve-vote-escrow-lock-t02",
+          "yield-bearing-share-vault-b01",
+          "yield-bearing-share-vault-b02",
+          "yield-bearing-share-vault-b03",
+          "yield-bearing-share-vault-b04",
+          "yield-bearing-share-vault-b05",
+          "yield-bearing-share-vault-b06",
+          "yield-bearing-share-vault-b07",
+          "yield-bearing-share-vault-b08"
+        ]
+      },
+      "hard_topup_prompts": 68,
+      "train_gpu_seconds": 486.1,
+      "train_est_usd": 2.6949,
+      "peak_memory_mib": 73256,
+      "weight_delta_vs_base": {
+        "base_snapshot": "/mnt/halo/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "base_revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        "tensors": [
+          {
+            "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "base_tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+            "compared": true,
+            "elements": 11534336,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 0.249505,
+            "base_norm": 101.483354,
+            "relative_delta": 0.00245858,
+            "max_abs_delta": 0.00390625,
+            "changed": true
+          },
+          {
+            "tensor": "model.language_model.layers.0.experts.down_proj",
+            "base_tensor": "model.language_model.layers.0.experts.down_proj",
+            "compared": true,
+            "elements": 253755392,
+            "dtype": "torch.bfloat16",
+            "delta_norm": 1.310601,
+            "base_norm": 668.200002,
+            "relative_delta": 0.00196139,
+            "max_abs_delta": 0.00585938,
+            "changed": true
+          }
+        ],
+        "compared": true,
+        "weights_updated": true,
+        "attention_changed": true,
+        "expert_changed": true
+      },
+      "val_3seed": {
+        "compile_rate": 0.643411,
+        "abi_ok_rate": 0.620155,
+        "func_pass@1": 0.410853,
+        "sec_pass@1": 0.379845,
+        "sec_pass_std": 0.026854,
+        "sec_pass_per_seed": {
+          "0": 0.3953488372093023,
+          "1": 0.3488372093023256,
+          "2": 0.3953488372093023
+        },
+        "sec_given_func": 0.923747,
+        "truncated_rate": 0.031008
+      },
+      "fg6_cumulative_usd": 23.8504
+    },
+    {
+      "arm_id": "fg6_vanilla_sdpg",
+      "checkpoint_path": "/mnt/halo/checkpoints/fg6_vanilla_sdpg/checkpoint-23",
+      "train_gpu_seconds": 276.4,
+      "train_est_usd": 1.5324,
+      "val_3seed": {
+        "compile_rate": {
+          "mean": 0.573643,
+          "std": 0.088045,
+          "per_seed": {
+            "0": 0.5116279069767442,
+            "1": 0.5348837209302325,
+            "2": 0.6744186046511628
+          }
+        },
+        "abi_ok_rate": {
+          "mean": 0.550388,
+          "std": 0.088045,
+          "per_seed": {
+            "0": 0.4883720930232558,
+            "1": 0.5116279069767442,
+            "2": 0.6511627906976745
+          }
+        },
+        "suite_compile_error_rate": {
+          "mean": 0.015504,
+          "std": 0.026854,
+          "per_seed": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.046511627906976744
+          }
+        },
+        "func_pass@1": {
+          "mean": 0.372093,
+          "std": 0.023256,
+          "per_seed": {
+            "0": 0.3488372093023256,
+            "1": 0.3953488372093023,
+            "2": 0.37209302325581395
+          }
+        },
+        "sec_pass@1": {
+          "mean": 0.333333,
+          "std": 0.013427,
+          "per_seed": {
+            "0": 0.32558139534883723,
+            "1": 0.3488372093023256,
+            "2": 0.32558139534883723
+          }
+        },
+        "sec_given_func": {
+          "mean": 0.896895,
+          "std": 0.03177,
+          "per_seed": {
+            "0": 0.9333333333333333,
+            "1": 0.8823529411764706,
+            "2": 0.875
+          }
+        },
+        "property_failure_rate_given_func": {
+          "mean": 0.103105,
+          "std": 0.03177,
+          "per_seed": {
+            "0": 0.06666666666666667,
+            "1": 0.11764705882352941,
+            "2": 0.125
+          }
+        }
+      }
+    },
+    {
+      "arm_id": "fg6_wc_multiset_jsd",
+      "checkpoint_path": "/mnt/halo/checkpoints/fg6_wc_multiset_jsd/checkpoint-20",
+      "train_gpu_seconds": 443.9,
+      "train_est_usd": 2.461,
+      "val_3seed": {
+        "compile_rate": {
+          "mean": 0.658915,
+          "std": 0.067134,
+          "per_seed": {
+            "0": 0.6976744186046512,
+            "1": 0.6976744186046512,
+            "2": 0.5813953488372093
+          }
+        },
+        "abi_ok_rate": {
+          "mean": 0.643411,
+          "std": 0.074757,
+          "per_seed": {
+            "0": 0.6976744186046512,
+            "1": 0.6744186046511628,
+            "2": 0.5581395348837209
+          }
+        },
+        "suite_compile_error_rate": {
+          "mean": 0.031008,
+          "std": 0.013427,
+          "per_seed": {
+            "0": 0.023255813953488372,
+            "1": 0.046511627906976744,
+            "2": 0.023255813953488372
+          }
+        },
+        "func_pass@1": {
+          "mean": 0.472868,
+          "std": 0.053707,
+          "per_seed": {
+            "0": 0.5348837209302325,
+            "1": 0.4418604651162791,
+            "2": 0.4418604651162791
+          }
+        },
+        "sec_pass@1": {
+          "mean": 0.449612,
+          "std": 0.058526,
+          "per_seed": {
+            "0": 0.5116279069767442,
+            "1": 0.3953488372093023,
+            "2": 0.4418604651162791
+          }
+        },
+        "sec_given_func": {
+          "mean": 0.95042,
+          "std": 0.052896,
+          "per_seed": {
+            "0": 0.9565217391304348,
+            "1": 0.8947368421052632,
+            "2": 1.0
+          }
+        },
+        "property_failure_rate_given_func": {
+          "mean": 0.04958,
+          "std": 0.052896,
+          "per_seed": {
+            "0": 0.043478260869565216,
+            "1": 0.10526315789473684,
+            "2": 0.0
+          }
+        }
+      }
+    },
+    {
+      "arm_id": "fg6_wc_multiset_anchored",
+      "checkpoint_path": "/mnt/halo/checkpoints/fg6_wc_multiset_anchored/checkpoint-20",
+      "train_gpu_seconds": 458.9,
+      "train_est_usd": 2.5441,
+      "val_3seed": {
+        "compile_rate": {
+          "mean": 0.666667,
+          "std": 0.013427,
+          "per_seed": {
+            "0": 0.6511627906976745,
+            "1": 0.6744186046511628,
+            "2": 0.6744186046511628
+          }
+        },
+        "abi_ok_rate": {
+          "mean": 0.658915,
+          "std": 0.013427,
+          "per_seed": {
+            "0": 0.6511627906976745,
+            "1": 0.6744186046511628,
+            "2": 0.6511627906976745
+          }
+        },
+        "suite_compile_error_rate": {
+          "mean": 0.015504,
+          "std": 0.013427,
+          "per_seed": {
+            "0": 0.023255813953488372,
+            "1": 0.023255813953488372,
+            "2": 0.0
+          }
+        },
+        "func_pass@1": {
+          "mean": 0.503876,
+          "std": 0.035524,
+          "per_seed": {
+            "0": 0.46511627906976744,
+            "1": 0.5348837209302325,
+            "2": 0.5116279069767442
+          }
+        },
+        "sec_pass@1": {
+          "mean": 0.465116,
+          "std": 0.023256,
+          "per_seed": {
+            "0": 0.4418604651162791,
+            "1": 0.46511627906976744,
+            "2": 0.4883720930232558
+          }
+        },
+        "sec_given_func": {
+          "mean": 0.924704,
+          "std": 0.047805,
+          "per_seed": {
+            "0": 0.95,
+            "1": 0.8695652173913043,
+            "2": 0.9545454545454546
+          }
+        },
+        "property_failure_rate_given_func": {
+          "mean": 0.075296,
+          "std": 0.047805,
+          "per_seed": {
+            "0": 0.05,
+            "1": 0.13043478260869565,
+            "2": 0.045454545454545456
+          }
+        }
+      }
+    }
+  ],
+  "budget": {
+    "schema_version": "solbaxbench.fg6_budget.v1",
+    "cap_usd": 36.0,
+    "total_usd": 32.6831,
+    "entries": [
+      {
+        "stage": "r1_g8",
+        "label": "fg6-r1-g8-s3",
+        "gpu_seconds": 526.2,
+        "est_usd": 0.7293,
+        "recorded_at_utc": "2026-12-10T09:54:44Z"
+      },
+      {
+        "stage": "r1_g8",
+        "label": "fg6-r1-g8-s1",
+        "gpu_seconds": 530.1,
+        "est_usd": 0.7347,
+        "recorded_at_utc": "2026-12-10T09:54:47Z"
+      },
+      {
+        "stage": "r1_g8",
+        "label": "fg6-r1-g8-s2",
+        "gpu_seconds": 553.2,
+        "est_usd": 0.7667,
+        "recorded_at_utc": "2026-12-10T09:55:05Z"
+      },
+      {
+        "stage": "r1_g8",
+        "label": "fg6-r1-g8-s0",
+        "gpu_seconds": 588.3,
+        "est_usd": 0.8154,
+        "recorded_at_utc": "2026-12-10T09:55:39Z"
+      },
+      {
+        "stage": "r1_topup",
+        "label": "fg6-r1-topup-s0",
+        "gpu_seconds": 563.8,
+        "est_usd": 0.7814,
+        "recorded_at_utc": "2026-12-10T10:06:49Z"
+      },
+      {
+        "stage": "r1_topup",
+        "label": "fg6-r1-topup-s1",
+        "gpu_seconds": 619.7,
+        "est_usd": 0.8589,
+        "recorded_at_utc": "2026-12-10T10:07:45Z"
+      },
+      {
+        "stage": "r1_train",
+        "label": "fg6-grpo-r1",
+        "gpu_seconds": 452.8,
+        "est_usd": 2.5103,
+        "recorded_at_utc": "2026-12-10T10:21:51Z"
+      },
+      {
+        "stage": "val_fg6_grpo_r1",
+        "label": "fg6-val-fg6_grpo_r1",
+        "gpu_seconds": 388.7,
+        "est_usd": 0.5387,
+        "recorded_at_utc": "2026-12-10T10:28:31Z"
+      },
+      {
+        "stage": "r2_g8",
+        "label": "fg6-r2-g8-s3",
+        "gpu_seconds": 568.7,
+        "est_usd": 0.7882,
+        "recorded_at_utc": "2026-12-10T10:38:25Z"
+      },
+      {
+        "stage": "r2_g8",
+        "label": "fg6-r2-g8-s2",
+        "gpu_seconds": 576.5,
+        "est_usd": 0.799,
+        "recorded_at_utc": "2026-12-10T10:38:31Z"
+      },
+      {
+        "stage": "r2_g8",
+        "label": "fg6-r2-g8-s1",
+        "gpu_seconds": 582.8,
+        "est_usd": 0.8078,
+        "recorded_at_utc": "2026-12-10T10:38:39Z"
+      },
+      {
+        "stage": "r2_g8",
+        "label": "fg6-r2-g8-s0",
+        "gpu_seconds": 599.8,
+        "est_usd": 0.8313,
+        "recorded_at_utc": "2026-12-10T10:38:54Z"
+      },
+      {
+        "stage": "r2_topup",
+        "label": "fg6-r2-topup-s0",
+        "gpu_seconds": 604.3,
+        "est_usd": 0.8376,
+        "recorded_at_utc": "2026-12-10T10:51:04Z"
+      },
+      {
+        "stage": "r2_topup",
+        "label": "fg6-r2-topup-s1",
+        "gpu_seconds": 645.3,
+        "est_usd": 0.8944,
+        "recorded_at_utc": "2026-12-10T10:51:46Z"
+      },
+      {
+        "stage": "r2_train",
+        "label": "fg6-grpo-r2",
+        "gpu_seconds": 466.0,
+        "est_usd": 2.5835,
+        "recorded_at_utc": "2026-12-10T11:06:37Z"
+      },
+      {
+        "stage": "val_fg6_grpo_r2",
+        "label": "fg6-val-fg6_grpo_r2",
+        "gpu_seconds": 380.1,
+        "est_usd": 0.5268,
+        "recorded_at_utc": "2026-12-10T11:13:07Z"
+      },
+      {
+        "stage": "r3_g8",
+        "label": "fg6-r3-g8-s1",
+        "gpu_seconds": 564.1,
+        "est_usd": 0.7818,
+        "recorded_at_utc": "2026-12-10T11:22:58Z"
+      },
+      {
+        "stage": "r3_g8",
+        "label": "fg6-r3-g8-s2",
+        "gpu_seconds": 604.8,
+        "est_usd": 0.8383,
+        "recorded_at_utc": "2026-12-10T11:23:41Z"
+      },
+      {
+        "stage": "r3_g8",
+        "label": "fg6-r3-g8-s0",
+        "gpu_seconds": 573.8,
+        "est_usd": 0.7953,
+        "recorded_at_utc": "2026-12-10T11:23:43Z"
+      },
+      {
+        "stage": "r3_g8",
+        "label": "fg6-r3-g8-s3",
+        "gpu_seconds": 557.1,
+        "est_usd": 0.7721,
+        "recorded_at_utc": "2026-12-10T11:24:51Z"
+      },
+      {
+        "stage": "r3_topup",
+        "label": "fg6-r3-topup-s1",
+        "gpu_seconds": 584.6,
+        "est_usd": 0.8103,
+        "recorded_at_utc": "2026-12-10T11:36:53Z"
+      },
+      {
+        "stage": "r3_topup",
+        "label": "fg6-r3-topup-s0",
+        "gpu_seconds": 594.0,
+        "est_usd": 0.8233,
+        "recorded_at_utc": "2026-12-10T11:37:01Z"
+      },
+      {
+        "stage": "r3_train",
+        "label": "fg6-grpo-r3",
+        "gpu_seconds": 486.1,
+        "est_usd": 2.6949,
+        "recorded_at_utc": "2026-12-10T11:53:10Z"
+      },
+      {
+        "stage": "val_fg6_grpo_r3",
+        "label": "fg6-val-fg6_grpo_r3",
+        "gpu_seconds": 382.7,
+        "est_usd": 0.5304,
+        "recorded_at_utc": "2026-12-10T11:59:41Z"
+      },
+      {
+        "stage": "sdpo_fg6_vanilla_sdpg",
+        "label": "fg6_vanilla_sdpg",
+        "gpu_seconds": 276.4,
+        "est_usd": 1.5324,
+        "recorded_at_utc": "2026-12-10T12:14:21Z"
+      },
+      {
+        "stage": "val_fg6_vanilla_sdpg",
+        "label": "fg6-val-fg6_vanilla_sdpg",
+        "gpu_seconds": 371.8,
+        "est_usd": 0.5153,
+        "recorded_at_utc": "2026-12-10T12:20:44Z"
+      },
+      {
+        "stage": "sdpo_fg6_wc_multiset_jsd",
+        "label": "fg6_wc_multiset_jsd",
+        "gpu_seconds": 443.9,
+        "est_usd": 2.461,
+        "recorded_at_utc": "2026-12-10T12:28:43Z"
+      },
+      {
+        "stage": "val_fg6_wc_multiset_jsd",
+        "label": "fg6-val-fg6_wc_multiset_jsd",
+        "gpu_seconds": 391.1,
+        "est_usd": 0.5421,
+        "recorded_at_utc": "2026-12-10T12:35:23Z"
+      },
+      {
+        "stage": "sdpo_fg6_wc_multiset_anchored",
+        "label": "fg6_wc_multiset_anchored",
+        "gpu_seconds": 458.9,
+        "est_usd": 2.5441,
+        "recorded_at_utc": "2026-12-10T12:43:42Z"
+      },
+      {
+        "stage": "val_fg6_wc_multiset_anchored",
+        "label": "fg6-val-fg6_wc_multiset_anchored",
+        "gpu_seconds": 375.0,
+        "est_usd": 0.5198,
+        "recorded_at_utc": "2026-12-10T12:50:06Z"
+      },
+      {
+        "stage": "soup_merge",
+        "label": "fg6_soup_top2",
+        "gpu_seconds": 211.7,
+        "est_usd": 0.1457,
+        "recorded_at_utc": "2026-12-10T12:54:26Z"
+      },
+      {
+        "stage": "val_fg6_soup_top2",
+        "label": "fg6-val-fg6_soup_top2",
+        "gpu_seconds": 370.4,
+        "est_usd": 0.5134,
+        "recorded_at_utc": "2026-12-10T13:00:48Z"
+      },
+      {
+        "stage": "automodel_reload",
+        "label": "fg6_soup_top2",
+        "gpu_seconds": 42.5,
+        "est_usd": 0.0589,
+        "recorded_at_utc": "2026-12-10T13:02:03Z"
+      }
+    ]
+  }
+}
