@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-10T08:36:35Z",
+  "updated_at_utc": "2026-12-10T08:46:06Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -36,7 +36,7 @@
       "gate_id": "FG1",
       "stage_order": 1,
       "name": "Unified 61-Family Taxonomy, Clean Split Freeze & Verifier Contract",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [],
       "blocks_paid_gpu": false,
       "blocks_public_release": false,
@@ -139,19 +139,19 @@
         "contract_tests_passed": true
       },
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-10T08:40:49Z",
+        "verbal_permission_note": "PASS FG1 \u2014 proceed to FG",
+        "evidence_bundle_sha256": "728f9cabea928fc71009c75a3255df2a2d27adbaafac36d3c2bffbf131503c55",
+        "next_gate_authorized": "FG2"
       }
     },
     {
       "gate_id": "FG2",
       "stage_order": 2,
       "name": "Unified 275-Task Dual-Reference Gold Gate Verification & Frozen Final JSONL Export",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "FG1"
       ],
@@ -165,23 +165,23 @@
       "required_evidence": [
         {
           "path": "gate_evidence/FG2/gold_gate_report.json",
-          "sha256": null
+          "sha256": "3b794725e1997174306d6a5e4e98632370a8ae58112b1b789b91fa2b83f28579"
         },
         {
           "path": "gate_evidence/FG2/dataset_manifest.json",
-          "sha256": null
+          "sha256": "1f2fa9d4d92ddaf7d7c6cc5666df357e8ae12f301353deb16faf6535cd0460fc"
         },
         {
           "path": "data/final/train.jsonl",
-          "sha256": null
+          "sha256": "00a55555e18615a2549dcd5c10ecb98282ba15fc415ea1c3e46ccf334958aacc"
         },
         {
           "path": "data/final/val.jsonl",
-          "sha256": null
+          "sha256": "88d36a586abbc9669f8b7b97cee6d8cc7f4a9069bf9a69ee70e9c455f0715420"
         },
         {
           "path": "data/final/heldout.jsonl",
-          "sha256": null
+          "sha256": "a25d67e83395fae1a9fa0eda3a9d001cf19743697f9859ceddb1e7917e8c7058"
         }
       ],
       "human_decision": {
@@ -191,6 +191,85 @@
         "verbal_permission_note": null,
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
+      },
+      "evidence_bundle_sha256": "a292f54db5a09248e1c944ace59894881a28b9f8d898fba58acfd2d6d38c2ebc",
+      "summary": {
+        "generated_at_utc": "2026-12-10T08:46:06Z",
+        "admitted_count": 275,
+        "failed_count": 0,
+        "admitted_by_split": {
+          "heldout": 48,
+          "train": 184,
+          "val": 43
+        },
+        "gate_summary": {
+          "gate_a_zero_hint_lint": 275,
+          "gate_b_reference_secure_pass": 275,
+          "gate_c_reference_control_contrast": 275,
+          "gate_d_probes_rejected": 275,
+          "gate_d_revert_reached_func": 275
+        },
+        "flake_rate": 0.0,
+        "max_cross_split_jaccard": {
+          "train_vs_val": {
+            "pair": [
+              "yield-bearing-share-vault-b01",
+              "trw-erc4626-fee-vault-t01"
+            ],
+            "kind": "reference_secure",
+            "jaccard": 0.376884,
+            "exact": false
+          },
+          "train_vs_heldout": {
+            "pair": [
+              "yield-bearing-share-vault-b01",
+              "rw-empty-market-share-vault-r03"
+            ],
+            "kind": "reference_secure",
+            "jaccard": 0.585878,
+            "exact": false
+          },
+          "val_vs_heldout": {
+            "pair": [
+              "trw-erc4626-fee-vault-t01",
+              "rw-empty-market-share-vault-r03"
+            ],
+            "kind": "reference_secure",
+            "jaccard": 0.361732,
+            "exact": false
+          }
+        },
+        "datasets": {
+          "train": {
+            "path": "data/final/train.jsonl",
+            "rows": 184,
+            "families": 33,
+            "vuln_classes": 12,
+            "sha256": "00a55555e18615a2549dcd5c10ecb98282ba15fc415ea1c3e46ccf334958aacc",
+            "bytes": 898671
+          },
+          "val": {
+            "path": "data/final/val.jsonl",
+            "rows": 43,
+            "families": 10,
+            "vuln_classes": 12,
+            "sha256": "88d36a586abbc9669f8b7b97cee6d8cc7f4a9069bf9a69ee70e9c455f0715420",
+            "bytes": 251905
+          },
+          "heldout": {
+            "path": "data/final/heldout.jsonl",
+            "rows": 48,
+            "families": 18,
+            "vuln_classes": 12,
+            "sha256": "a25d67e83395fae1a9fa0eda3a9d001cf19743697f9859ceddb1e7917e8c7058",
+            "bytes": 228001
+          }
+        },
+        "train_prompt_only_verified": true,
+        "eval_load_tasks_verified": {
+          "val": 43,
+          "heldout": 48
+        }
       }
     },
     {
@@ -466,7 +545,7 @@
       "task_id": "FT2.1",
       "gate_id": "FG2",
       "title": "Run full 275-task dual-reference Foundry gold gate, 4 anti-cheat probes, and 20-task flake check",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG2/gold_gate_report.json"
       ]
@@ -475,7 +554,7 @@
       "task_id": "FT2.2",
       "gate_id": "FG2",
       "title": "Cross-split Jaccard dedup and freeze data/final/{train,val,heldout}.jsonl",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "data/final/train.jsonl",
         "data/final/val.jsonl",

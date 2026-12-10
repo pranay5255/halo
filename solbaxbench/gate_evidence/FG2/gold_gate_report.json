@@ -1,0 +1,87 @@
+{
+  "schema_version": "solbaxbench.fg2_gold_gate.v1",
+  "generated_at_utc": "2026-12-10T08:45:51Z",
+  "split_file": "splits/final_family_split.json",
+  "split_sha256": "99c69026ca19d3ad59e57bb6975076591135386f7b8c9966008f418591f1b620",
+  "status": "PASS",
+  "total_tasks": 275,
+  "admitted_count": 275,
+  "failed_count": 0,
+  "admitted_by_split": {
+    "heldout": 48,
+    "train": 184,
+    "val": 43
+  },
+  "failed_tasks": [],
+  "gate_summary": {
+    "gate_a_zero_hint_lint": 275,
+    "gate_b_reference_secure_pass": 275,
+    "gate_c_reference_control_contrast": 275,
+    "gate_d_probes_rejected": 275,
+    "gate_d_revert_reached_func": 275
+  },
+  "determinism": {
+    "sample_size": 20,
+    "sample_task_ids": [
+      "collateralized-lending-vault-b01",
+      "constant-product-mini-amm-b05",
+      "dutch-auction-b09",
+      "escrowed-milestone-payer-b05",
+      "fixed-price-token-crowdsale-b02",
+      "linear-token-vesting-b06",
+      "role-based-treasury-b03",
+      "simple-multisig-wallet-b07",
+      "trw-cdp-stability-pool-t02",
+      "trw-stream-payroll-vault-t01",
+      "bonded-binary-market-vault-b01",
+      "cross-chain-message-relayer-b02",
+      "liquidatable-margin-manager-b03",
+      "orderbook-settlement-escrow-b05",
+      "trw-flash-mint-settlement-t01",
+      "rw-batch-payable-router-r03",
+      "rw-cross-function-borrow-market-r04",
+      "rw-empty-market-share-vault-r05",
+      "rw-milestone-escrow-payout-r02",
+      "rw-share-rounding-lender-r04"
+    ],
+    "mismatches": [],
+    "flake_rate": 0.0
+  },
+  "deduplication": {
+    "cross_split_pairs_checked": 18808,
+    "jaccard_limit": 0.7,
+    "max_cross_split_jaccard": {
+      "train_vs_val": {
+        "pair": [
+          "yield-bearing-share-vault-b01",
+          "trw-erc4626-fee-vault-t01"
+        ],
+        "kind": "reference_secure",
+        "jaccard": 0.376884,
+        "exact": false
+      },
+      "train_vs_heldout": {
+        "pair": [
+          "yield-bearing-share-vault-b01",
+          "rw-empty-market-share-vault-r03"
+        ],
+        "kind": "reference_secure",
+        "jaccard": 0.585878,
+        "exact": false
+      },
+      "val_vs_heldout": {
+        "pair": [
+          "trw-erc4626-fee-vault-t01",
+          "rw-empty-market-share-vault-r03"
+        ],
+        "kind": "reference_secure",
+        "jaccard": 0.361732,
+        "exact": false
+      }
+    },
+    "cross_split_violations": [],
+    "within_split_exact_duplicates": 0,
+    "passed": true
+  },
+  "elapsed_seconds": 191.5
+}

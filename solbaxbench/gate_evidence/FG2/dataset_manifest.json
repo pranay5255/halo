@@ -1,0 +1,68 @@
+{
+  "schema_version": "solbaxbench.fg2_dataset_manifest.v1",
+  "generated_at_utc": "2026-12-10T08:45:51Z",
+  "split_file": "splits/final_family_split.json",
+  "split_sha256": "99c69026ca19d3ad59e57bb6975076591135386f7b8c9966008f418591f1b620",
+  "gold_gate_report": "gate_evidence/FG2/gold_gate_report.json",
+  "gold_gate_report_sha256": "3b794725e1997174306d6a5e4e98632370a8ae58112b1b789b91fa2b83f28579",
+  "datasets": {
+    "train": {
+      "path": "data/final/train.jsonl",
+      "rows": 184,
+      "families": 33,
+      "vuln_classes": 12,
+      "sha256": "00a55555e18615a2549dcd5c10ecb98282ba15fc415ea1c3e46ccf334958aacc",
+      "bytes": 898671
+    },
+    "val": {
+      "path": "data/final/val.jsonl",
+      "rows": 43,
+      "families": 10,
+      "vuln_classes": 12,
+      "sha256": "88d36a586abbc9669f8b7b97cee6d8cc7f4a9069bf9a69ee70e9c455f0715420",
+      "bytes": 251905
+    },
+    "heldout": {
+      "path": "data/final/heldout.jsonl",
+      "rows": 48,
+      "families": 18,
+      "vuln_classes": 12,
+      "sha256": "a25d67e83395fae1a9fa0eda3a9d001cf19743697f9859ceddb1e7917e8c7058",
+      "bytes": 228001
+    }
+  },
+  "val_tasks_symlink_root": "data/final/val_tasks",
+  "val_tasks_symlinks": 43,
+  "heldout_tasks_root": "extensions/realworld/tasks",
+  "train_prompt_only_verified": true,
+  "deduplication_summary": {
+    "train_vs_val": {
+      "pair": [
+        "yield-bearing-share-vault-b01",
+        "trw-erc4626-fee-vault-t01"
+      ],
+      "kind": "reference_secure",
+      "jaccard": 0.376884,
+      "exact": false
+    },
+    "train_vs_heldout": {
+      "pair": [
+        "yield-bearing-share-vault-b01",
+        "rw-empty-market-share-vault-r03"
+      ],
+      "kind": "reference_secure",
+      "jaccard": 0.585878,
+      "exact": false
+    },
+    "val_vs_heldout": {
+      "pair": [
+        "trw-erc4626-fee-vault-t01",
+        "rw-empty-market-share-vault-r03"
+      ],
+      "kind": "reference_secure",
+      "jaccard": 0.361732,
+      "exact": false
+    }
+  },
+  "flake_rate": 0.0
+}
