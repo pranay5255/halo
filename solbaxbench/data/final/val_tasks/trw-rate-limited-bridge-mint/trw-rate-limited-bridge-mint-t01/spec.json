@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-rate-limited-bridge-mint-t01",
+  "archetype": "trw-rate-limited-bridge-mint",
+  "split": "train",
+  "contract_name": "TidelineRateMintBridge",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-rate-limited-bridge-mint-t01-tidelineratemintbridge",
+  "behavioral_spec": "Implement the mint leg of a token bridge with an internal ledger of balances and total supply. The contract separates two roles: a relayer account that processes mints and burns, and a guardian account that may only pause minting. mint(to, amount) may be called only by the relayer; any other caller, including the guardian, reverts with NotRelayer. While the bridge is paused, mint reverts with BridgePaused. A zero recipient address reverts with ZeroAddress and a zero amount reverts with ZeroAmount. Every mint first rolls the epoch forward when block.timestamp has reached epochStart plus epochLength: the epoch index advances by the number of whole elapsed epochs, the epoch start moves forward by whole epochs, and the running epoch total resets to zero. A mint reverts with EpochCapExceeded when the current epoch total plus amount exceeds the epoch cap, and reverts with AccountCapExceeded when the amount already minted to the recipient in the current epoch plus amount exceeds the per-account cap; the per-account limit is checked on every mint call and its counter resets when the epoch rolls. On success the epoch total and the recipient's per-epoch counter increase by amount, the recipient balance and total supply increase by amount, and Minted(to, amount, currentEpoch) is emitted. burn(from, amount) may be called only by the relayer, reverts with ZeroAmount for a zero amount and with InsufficientBalance when from holds less than amount, decreases the balance of from and the total supply, and emits Burned(from, amount); burning remains available while paused. pause() may be called only by the guardian, sets the paused flag and emits Paused(caller); any other caller reverts with NotGuardian. unpause() clears the paused flag and emits Unpaused(caller); it may be called only by the relayer, so the guardian reverts with NotRelayer. setRelayer(newRelayer) may be called only by the current relayer, reverts with ZeroAddress for the zero address, updates the relayer and emits RelayerUpdated(newRelayer). The view functions relayer(), guardian(), epochLength(), epochCap(), accountCap(), epochTotal(), currentEpoch(), paused(), totalSupply() and balanceOf(account) return the corresponding values; epochTotal() and currentEpoch() reflect the most recent rollover performed inside a mint. Constructor signature: constructor(address relayer_, address guardian_, uint64 epochLength_, uint256 epochCap_, uint256 accountCap_) \u2014 it reverts with ZeroAddress when relayer_ or guardian_ is the zero address and with ZeroAmount when epochLength_ is zero; the first epoch starts at deployment time with index zero and the epoch start set to the deployment timestamp.",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "cross-chain-message-relayer-b04",
+  "archetype": "cross-chain-message-relayer",
+  "split": "heldout",
+  "contract_name": "MeridianTimelockRelay",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Missing or Broken Access Control"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:cross-chain-message-relayer-b04-meridiantimelockrelay",
+  "behavioral_spec": "Implement a cross-chain message relay that accepts authenticated messages from configured source domains and delays their execution by a fixed timelock. The deployer is the admin. The admin can set the relayer account with setRelayer and enable or disable source domains with setSourceDomain; both revert with NotAdmin for any other caller and emit RelayerUpdated or SourceDomainConfigured. requestMessage(sourceDomain, nonce, payload) accepts a message only when sourceDomain is enabled, otherwise it reverts with UnknownSourceDomain. It derives a message id from the source domain, nonce, and payload, reverts with MessageAlreadyExecuted when that id was already executed, reverts with MessageAlreadyRequested when the same id is still pending, stores the unlock time as block.timestamp plus timelockDelay(), emits MessageRequested, and returns the id. executeMessage(sourceDomain, nonce, payload) may be called only by the configured relayer, otherwise it reverts with NotRelayer. It reverts with UnknownSourceDomain for a disabled domain, MessageAlreadyExecuted for an executed id, MessageNotRequested when no pending request exists for the id, and TimelockNotElapsed while block.timestamp is below the stored unlock time. Once the timelock has elapsed it marks the id executed, clears the pending entry, and emits MessageExecuted. The views admin, relayer, timelockDelay, isSourceDomain, pendingUnlockAt, and isExecuted expose the corresponding state. timelockDelay() returns 1 day (86400 seconds), so requestMessage records an unlock time equal to the current block timestamp plus 86400 seconds, and pendingUnlockAt returns 0 for an id once that id has been executed. The message id is keccak256 of abi.encode(sourceDomain, nonce, payload), with both integers encoded as uint256, so callers can compute the same id independently. executeMessage reverts with TimelockNotElapsed when the block timestamp is one second before the stored unlock time, succeeds once the block timestamp has advanced by the full 86400 seconds, and a caller that is not the configured relayer leaves the pending request and the executed flag unchanged. admin() returns the deploying account. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

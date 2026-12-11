@@ -2,35 +2,33 @@
 
 ## Track
 
-- Track: ft-gemma
-- Model: google/gemma-4-26B-A4B-it
+- Track: ft-meta
+- Model: meta-models/Muse-Glimmer-30B
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: white-circle, modal, baseten, lovable
+- Best-use tracks: white-circle, modal, baseten, openrouter, lovable
 - Team lead: @pranay5255
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: ft-meta
 
 ## What changed and why
 
-We built SolBaxBench (275 dual-reference gold-gated Solidity 0.8.24 tasks across 61 disjoint families and 12 vulnerability classes) and post-trained `google/gemma-4-26B-A4B-it` from scratch without ever exposing hidden security tests (`SecurityProperties.t.sol`) or gold solutions (`ReferenceSecure.sol`). We fixed Gemma 4 offline trainer/serving template parity (`solbaxbench/configs/templates/gemma4-nothink-offline.jinja`), ran 3 iterative rounds of FullFT Offline GRPO using gated Foundry functional + White Circle 17-policy TI-2 rewards (`solbaxbench/scripts/run_fg6_grpo.py`), and added a minimal backwards-compatible Halo self-distillation patch (`halo/configs/distillation.py`, `halo/trainers/distillation/self_distillation.py`, `scripts/training/distillation/self_distill.py` — `sft_loss_weight=0.0`, `sdpg_teacher_source="reference"`) to distill White Circle multi-set varying-policy feedback with `reference_kl_coef=0.05` on Round 3 rollouts ($0 extra rollouts).
+Using the exact same frozen 275-task / 61-family SolBaxBench splits (`184` train / `43` 10-family val / `48` untouched 18-family mainnet-incident held-out) and strict Security Firewall (zero `SecurityProperties.t.sol` or `ReferenceSecure.sol` in training) as our `ft-gemma` branch, we post-trained `meta-models/Muse-Glimmer-30B` (29.78B dense) from scratch with Halo on Modal `B200:4` / `B200:8`. We locked `reasoning_effort=low` via `solbaxbench/configs/templates/muse-glimmer-low-offline.jinja` (`100.0%` byte-for-byte trainer/serving parity, cutting base truncation from `52.4%` to `0.0%`), ran 2-round FullFT Offline GRPO (`loss_type=grpo`, `bce=2.0`, `kl_beta=0.08`, `lr=6e-7 -> 5e-7` tuned for dense KL stability) with gated Foundry `Functional.t.sol` + White Circle 17-policy TI-2 rewards, and ran controlled direct and post-GRPO FullFT Anchored SDPO arms (`B200:8`, White Circle multi-set idioms + `muse-spark-1.3` surgical critiques/verified peers) to contrast Dense reasoning vs. MoE non-thinking KL dynamics.
 
 ## Result
 
-Evaluated on 18 strictly untouched real-world mainnet-incident families (`solbaxbench/data/final/heldout.jsonl`, 48 tasks × 3 seeds = 144 samples, `T=0.6`, `top_p=0.95`, `thinking_off`, `max_tokens=6144`, `1× H200` vLLM + offline Foundry `solc 0.8.24`):
+Evaluated on 18 strictly untouched real-world mainnet-incident families (`solbaxbench/data/final/heldout.jsonl`, 48 tasks × 3 seeds = 144 samples, `T=0.6`, `top_p=0.95`, `reasoning_effort=low`, `max_tokens=8192`, `1× H200` vLLM `--reasoning-parser muse_glimmer` + offline Foundry `solc 0.8.24`):
 
-- **Primary Model (`pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored`):** `sec_pass@1` **28.47% ± 3.18%** vs. **13.19% ± 3.18%** base (**+15.28 pp**, **2.16×** base); `func_pass@1` **36.11%** vs. 19.44% (+16.67 pp); `compile_rate` **68.75%** vs. 37.50% (+31.25 pp); `sec|func` **78.76%** vs. 67.41% (**+11.35 pp**).
-- **3-Round FullFT GRPO (`pranay5255/solbaxbench-gemma4-26b-a4b-grpo-r3`):** `27.08% ± 2.08%` (+13.89 pp, `72.92%` compile, `36.81%` func).
-- **Pre-locked Val-Mean 50/50 Soup (`fg6_soup_top2`):** `22.92% ± 4.17%` (+9.72 pp held-out; `48.06%` on 10-family val).
-- **Unanchored WC Multi-Set SDPO (`pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-unanchored`, `ref_kl=0.0`):** `22.92% ± 7.51%` (+9.72 pp held-out; `44.96%` val).
-- **Stock Vanilla Halo 1.3.0 SDPG (`fg6_vanilla_sdpg`):** `21.53% ± 1.20%` (-5.55 pp below GRPO R3).
-- **GRPO Round 2 / Round 1:** `21.53%` / `18.06%` (strictly monotonic R1 → R2 → R3 scaling).
-- **10-Family Validation (`43` tasks × 3 seeds = `129` samples):** Base `18.60%` → GRPO R3 `37.98%` → Unanchored SDPO `44.96%` → Anchored SDPO `46.51% ± 2.33%` → 50/50 Soup `48.06%`.
+- **Pre-Locked Winner (`mg_grpo_r2`, `pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2`):** `sec_pass@1` **38.19% ± 5.24%** vs. **31.25% ± 5.51%** base (**+6.94 pp**, closing 33.3% of the gap to frontier `muse-spark-1.3` at `52.08%`); `func_pass@1` **44.44%** vs. 36.11% (**+8.33 pp**); `compile_rate` **79.86%** vs. 77.08% (+2.78 pp); `sec|func` **86.07%**.
+- **GRPO R2 → Anchored WC+Spark SDPO (`mg_wc_spark_anchored`):** `32.64% ± 3.18%` (+1.39 pp, `86.91%` `sec|func`).
+- **Direct Anchored WC+Spark SDPO (`mg_sdpo_direct_wc_spark`, skips GRPO):** `30.56% ± 6.70%` (-0.69 pp; highest compile `83.33%`).
+- **Round 1 FullFT GRPO (`mg_grpo_r1`, early dense KL transient):** `25.69% ± 2.41%` (-5.56 pp).
+- **10-Family Validation (`43` tasks × 3 seeds = `129` samples):** Base `60.47%` → `mg_grpo_r1` `49.61%` → `mg_grpo_r2` **62.02% ± 1.34%** (`+1.55 pp` vs base, `+12.40 pp` vs R1); `mg_sdpo_direct_wc_spark` `54.26%`; `mg_wc_spark_anchored` `52.71%`.
 
 ## How to reproduce
 
 ```bash
 python solbaxbench/scripts/judge_eval_solbaxbench.py \
-  --model pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored \
+  --model pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2 \
   --base-url http://127.0.0.1:8000 \
   --dataset solbaxbench/data/final/heldout.jsonl \
   --tasks-root solbaxbench/extensions/realworld/tasks \
@@ -39,16 +37,16 @@ python solbaxbench/scripts/judge_eval_solbaxbench.py \
   --report_to=none
 ```
 
-Requires `1× H200` (vLLM serving with `gemma4-nothink-offline.jinja`) + CPU offline Foundry (`solc 0.8.24`), ~7 minutes per 3-seed evaluation.
+Requires `1× H200` (vLLM serving with `--reasoning-parser muse_glimmer --chat-template solbaxbench/configs/templates/muse-glimmer-low-offline.jinja`) + CPU offline Foundry (`solc 0.8.24`), ~8 minutes per 3-seed evaluation.
 
 ## What it builds on
 
 - https://github.com/whitecircle/halo
-- https://huggingface.co/google/gemma-4-26B-A4B-it
+- https://huggingface.co/meta-models/Muse-Glimmer-30B
 
 ## Limits
 
-Multi-step DeFi invariant exploits (spot-price collateral, snapshot governance, permit routing) remain at 0% single-turn `sec_pass@1` and motivate multi-turn Foundry-in-the-loop reasoning. Strict val-mean pre-locking picked the noisier 50/50 soup (`48.06% ± 7.48%` val) over the tighter-variance anchored SDPO model (`46.51% ± 2.33%` val), which outperformed by `+5.55 pp` on untouched held-out.
+Dense 30B FullFT is ~3–4× more sensitive to initial GRPO learning rate than sparse MoE Gemma 4 (`positive/kl_mean` spiked to `5.55` at `lr=2e-6` vs `0.155` on Gemma 4; stabilized to `<= 0.164` at `lr=5e-7` in R2). Full-turn offline SDPO over `to=self` reasoning tokens suffers Hindsight-Reasoning Mismatch (`sft_loss` doubles `0.11 -> 0.22` even at `reference_kl <= 0.05`), pointing to Answer-Only SDPO token masking on `to=user` code tokens as the next improvement.
 
 ## Acknowledgment
 

@@ -1,0 +1,52 @@
+Implement a self-contained Solidity smart contract named `RookeryOrderEscrow` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidAddress();
+    error Unauthorized();
+    error ZeroAmount();
+    error AmountTooLarge();
+    error InsufficientCredit();
+    error UnknownOrder();
+    error InsufficientReserve();
+    error TransferFailed();
+
+    event OperatorChanged(address indexed operator);
+    event Deposited(address indexed account, uint256 amount);
+    event OrderOpened(uint256 indexed id, address indexed buyer, address indexed seller, uint64 amount);
+    event Settled(uint256 indexed id, address indexed seller, uint64 amount);
+    event Cancelled(uint256 indexed id, address indexed buyer, uint64 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function setOperator(address next) external;
+    function deposit() external payable;
+    function creditOf(address account) external view returns (uint256);
+    function openOrder(address seller, uint256 amount) external returns (uint256);
+    function order(uint256 id) external view returns (address buyer, address seller, uint64 remaining);
+    function settle(uint256 id, uint256 amount) external;
+    function cancel(uint256 id) external;
+    function withdraw(uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a native currency escrow for partially settled purchase orders. The deployer is the permanent admin. The constructor takes a nonzero initial operator, otherwise it reverts with InvalidAddress. admin() and operator() return the current roles. Only the admin may call setOperator(next), which requires a nonzero address and emits OperatorChanged(next); an unauthorized caller reverts with Unauthorized. deposit() credits the caller with the native currency sent and emits Deposited; zero value reverts with ZeroAmount. creditOf(account) returns an account's available credit. openOrder(seller, amount) reserves amount of the caller's credit for a purchase from seller, assigns a sequential order ID starting at 1, emits OrderOpened, and returns the ID. The seller must be nonzero and different from the buyer, otherwise InvalidAddress is raised. Amount must be nonzero and at most the maximum uint64 value, otherwise ZeroAmount or AmountTooLarge is raised respectively. Insufficient available credit raises InsufficientCredit. order(id) returns buyer, seller and remaining reserved amount; an unused ID returns zero values. Only the current operator may call settle(id, amount). It moves amount from the order's remaining reserve to the seller's available credit and emits Settled. Unauthorized callers revert with Unauthorized; unused IDs revert with UnknownOrder; zero amount reverts with ZeroAmount; amounts exceeding the maximum uint64 value revert with AmountTooLarge; and amounts exceeding the remaining reserve revert with InsufficientReserve. A fully settled order remains queryable. Only the buyer may call cancel(id), returning all remaining reserve to the buyer's credit and emitting Cancelled. An unused ID reverts with UnknownOrder, a different caller with Unauthorized, and a zero remaining reserve with InsufficientReserve. withdraw(amount) deducts the caller's available credit and sends that amount of native currency to the caller, emitting Withdrawn on success. Zero amounts revert with ZeroAmount, amounts exceeding credit with InsufficientCredit, and failed transfers with TransferFailed. No direct native currency transfers are accepted outside deposit(). Constructor signature: constructor(address initialOperator).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

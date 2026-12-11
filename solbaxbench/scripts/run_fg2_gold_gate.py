@@ -251,19 +251,17 @@ def check_cross_split_dedup(split_data: Mapping[str, Any], *, root: Path = ROOT)
 
 
 def build_val_symlink_root(val_tasks: Sequence[Mapping[str, Any]], *, root: Path = ROOT, out_root: Path = VAL_TASKS_ROOT) -> int:
-    """Create a lightweight relative-symlink directory so unmodified eval_solbaxbench.py can grade data/final/val.jsonl."""
+    """Create a real-file directory (zero symlinks per Halo Competition rules) so unmodified eval_solbaxbench.py grades data/final/val.jsonl."""
+    import shutil
+
     if out_root.exists():
-        import shutil
         shutil.rmtree(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
     count = 0
     for item in val_tasks:
-        fam_dir = out_root / item["family_id"]
-        fam_dir.mkdir(parents=True, exist_ok=True)
-        link_path = fam_dir / item["task_id"]
-        target = root / item["task_dir"]
-        rel_target = os.path.relpath(target, fam_dir)
-        os.symlink(rel_target, link_path)
+        dst = out_root / item["family_id"] / item["task_id"]
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(root / item["task_dir"], dst)
         count += 1
     return count
 

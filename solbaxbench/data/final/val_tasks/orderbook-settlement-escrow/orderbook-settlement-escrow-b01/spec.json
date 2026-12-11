@@ -1,0 +1,17 @@
+{
+  "task_id": "orderbook-settlement-escrow-b01",
+  "archetype": "orderbook-settlement-escrow",
+  "split": "heldout",
+  "contract_name": "MallowFillDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:orderbook-settlement-escrow-b01-mallowfilldesk",
+  "behavioral_spec": "MallowFillDesk holds native currency for partially filled purchase orders. openOrder(seller) creates an order funded by msg.value, assigns consecutive IDs starting at 1, returns the ID, and emits OrderOpened. The seller must not be the zero address and the funding must be nonzero, otherwise InvalidOrder is raised. requestFill(id, amount) may be called only by the designated seller on an existing order. It records one pending fill and deducts its amount from the order's remaining funds, emitting FillRequested. An unknown ID raises UnknownOrder; a different caller raises NotSeller; an existing pending fill raises PendingFill; and a zero amount or an amount above the remaining funds raises InvalidAmount. executeFill(id) may be called by anyone. It consumes the recorded pending fill, sends that amount of native currency to the seller, and emits FillExecuted. An unknown ID raises UnknownOrder, an order without a pending fill raises NoPendingFill, and a failed native currency transfer raises TransferFailed and leaves the order unchanged. orderInfo(id) returns the buyer, seller, remaining funds, and pending fill amount; an unknown ID raises UnknownOrder. Once a fill is executed, the seller may request another fill from the remaining funds. The contract has no receive or fallback function. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

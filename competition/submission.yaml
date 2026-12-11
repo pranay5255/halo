@@ -1,50 +1,50 @@
 schema: 1
 
 # 1. What this is
-track: "ft-gemma"
+track: "ft-meta"
 partner_tracks:
   - "white-circle"
   - "modal"
   - "baseten"
+  - "openrouter"
   - "lovable"
-title: "SolBaxBench: FullFT Offline GRPO + Anchored White Circle Multi-Set SDPO doubles Gemma 4 26B-A4B security on untouched real-world Solidity exploits"
-description: "Post-trained google/gemma-4-26B-A4B-it from scratch on 184 zero-hint Solidity prompts across 33 disjoint families (12 vulnerability classes) via 3 rounds of Halo FullFT Offline GRPO with gated Foundry functional + White Circle 17-policy TI-2 rewards (zero hidden security tests), followed by 1 epoch of patched Halo SDPO (sft_loss_weight=0.0, frozen reference self-teacher, reference_kl_coef=0.05) using White Circle multi-set varying-policy remediation feedback on Round 3 rollouts ($0 extra rollouts). On 18 strictly untouched real-world mainnet-incident families (48 tasks x 3 seeds = 144 offline Foundry evals), sec_pass@1 more than doubles from 13.19% to 28.47% (+15.28 pp, 2.16x Base) while func_pass@1 rises +16.67 pp (19.44% -> 36.11%) and sec|func rises +11.35 pp (67.41% -> 78.76%)."
+title: "SolBaxBench Dense vs. MoE: FullFT Offline GRPO + White Circle Policy Rewards lifts Muse-Glimmer-30B to 38.19% on untouched real-world Solidity exploits"
+description: "Post-trained meta-models/Muse-Glimmer-30B (29.78B dense VLM) from scratch on the identical frozen SolBaxBench 184-prompt / 33-family training split (12 vulnerability classes, zero hidden security tests, zero gold solutions) via Halo FullFT Offline GRPO (B200:4) using gated Foundry Functional.t.sol + White Circle 17-policy TI-2 rewards, alongside controlled direct and post-GRPO FullFT Anchored SDPO arms (B200:8, sft_loss_weight=0.0, frozen reference teacher, reference_kl_coef=0.05) enriched with White Circle multi-set remediation idioms and Meta muse-spark-1.3 surgical critiques/verified peers. Fixing reasoning strength to low (muse-glimmer-low-offline.jinja, 100% byte-for-byte parity) cut base truncation from 52.4% to 0.0%; pre-locked 2-round FullFT GRPO (mg_grpo_r2) lifted untouched 18-family real-world mainnet-incident held-out sec_pass@1 from 31.25% to 38.19% (+6.94 pp, closing 33.3% of the gap to frontier muse-spark-1.3 at 52.08%) and func_pass@1 from 36.11% to 44.44% (+8.33 pp), while revealing dense vs. MoE KL sensitivity and Hindsight-Reasoning Mismatch on to=self CoT tokens in full-turn offline SDPO."
 base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 
 # 2. How we run it
 run:
-  command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none"
-  config: "solbaxbench/configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml"
+  command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2 --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none"
+  config: "examples/grpo/offline/muse_glimmer/offline-grpo-muse-glimmer-30b-gsm8k.yaml"
   gpus: 1
   hardware: "H200"
-  minutes: 7
+  minutes: 8
 
 # 3. What you measured
 result:
   metric: "sec_pass@1"
   unit: "percent"
-  baseline: 13.19
-  value: 28.47
+  baseline: 31.25
+  value: 38.19
   repeats: 3
   seed: 0
-  conditions: "google/gemma-4-26B-A4B-it@4d7ae4984b7db7de8f8457170b3f1a419ee76d52, thinking_off (configs/templates/gemma4-nothink-offline.jinja), max_tokens=6144, temperature=0.6, top_p=0.95, seeds 0/1/2 on 18 untouched real-world mainnet-incident families (48 tasks = 144 samples), offline Foundry solc 0.8.24 E1-E6."
+  conditions: "meta-models/Muse-Glimmer-30B@1297fd7dfeac4598948a5d15886968435c81c2b7, reasoning_effort=low (solbaxbench/configs/templates/muse-glimmer-low-offline.jinja, --reasoning-parser muse_glimmer), max_tokens=8192, temperature=0.6, top_p=0.95, seeds 0/1/2 on 18 untouched real-world mainnet-incident families (48 tasks = 144 samples), offline Foundry solc 0.8.24 E1-E6."
   points:
-    - {label: "heldout sec_pass@1: fg6_wc_multiset_anchored (primary, ref_kl=0.05)", baseline: 13.19, value: 28.47}
-    - {label: "heldout func_pass@1: fg6_wc_multiset_anchored", baseline: 19.44, value: 36.11}
-    - {label: "heldout compile_rate: fg6_wc_multiset_anchored", baseline: 37.50, value: 68.75}
-    - {label: "heldout sec|func: fg6_wc_multiset_anchored", baseline: 67.41, value: 78.76}
-    - {label: "heldout sec_pass@1: fg6_grpo_r3 (3-round FullFT GRPO milestone)", baseline: 13.19, value: 27.08}
-    - {label: "heldout sec_pass@1: fg6_soup_top2 (pre-locked val-mean 50/50 soup)", baseline: 13.19, value: 22.92}
-    - {label: "heldout sec_pass@1: fg6_wc_multiset_jsd (unanchored SDPO, ref_kl=0.0)", baseline: 13.19, value: 22.92}
-    - {label: "heldout sec_pass@1: fg6_vanilla_sdpg (stock unmodified Halo 1.3.0 SDPG)", baseline: 13.19, value: 21.53}
-    - {label: "heldout sec_pass@1: fg6_grpo_r2 (Round 2 FullFT GRPO)", baseline: 13.19, value: 21.53}
-    - {label: "heldout sec_pass@1: fg6_grpo_r1 (Round 1 FullFT GRPO)", baseline: 13.19, value: 18.06}
-    - {label: "val 10-family sec_pass@1: fg6_wc_multiset_anchored (43 tasks x 3 seeds)", baseline: 18.60, value: 46.51}
-    - {label: "val 10-family sec_pass@1: fg6_grpo_r3 (43 tasks x 3 seeds)", baseline: 18.60, value: 37.98}
-    - {label: "val 10-family sec_pass@1: fg6_wc_multiset_jsd (unanchored, 43 tasks x 3 seeds)", baseline: 18.60, value: 44.96}
-    - {label: "val 10-family sec_pass@1: fg6_soup_top2 (43 tasks x 3 seeds)", baseline: 18.60, value: 48.06}
+    - {label: "heldout sec_pass@1: mg_grpo_r2 (pre-locked winner, 2-round FullFT GRPO B200:4)", baseline: 31.25, value: 38.19}
+    - {label: "heldout func_pass@1: mg_grpo_r2", baseline: 36.11, value: 44.44}
+    - {label: "heldout compile_rate: mg_grpo_r2", baseline: 77.08, value: 79.86}
+    - {label: "heldout sec|func: mg_grpo_r2", baseline: 86.34, value: 86.07}
+    - {label: "heldout sec_pass@1: mg_wc_spark_anchored (GRPO R2 -> Anchored WC+Spark SDPO B200:8)", baseline: 31.25, value: 32.64}
+    - {label: "heldout sec_pass@1: mg_sdpo_direct_wc_spark (Direct Anchored WC+Spark SDPO B200:8, skips GRPO)", baseline: 31.25, value: 30.56}
+    - {label: "heldout compile_rate: mg_sdpo_direct_wc_spark (highest compile of all models)", baseline: 77.08, value: 83.33}
+    - {label: "heldout sec_pass@1: mg_grpo_r1 (Round 1 FullFT GRPO B200:4, early dense KL transient)", baseline: 31.25, value: 25.69}
+    - {label: "heldout sec_pass@1: frontier muse-spark-1.3 ceiling (hosted API, 1-seed, 24k cap)", baseline: 31.25, value: 52.08}
+    - {label: "val 10-family sec_pass@1: mg_grpo_r2 (43 tasks x 3 seeds = 129 samples)", baseline: 60.47, value: 62.02}
+    - {label: "val 10-family sec_pass@1: mg_sdpo_direct_wc_spark (43 tasks x 3 seeds)", baseline: 60.47, value: 54.26}
+    - {label: "val 10-family sec_pass@1: mg_wc_spark_anchored (43 tasks x 3 seeds)", baseline: 60.47, value: 52.71}
+    - {label: "val 10-family sec_pass@1: mg_grpo_r1 (43 tasks x 3 seeds)", baseline: 60.47, value: 49.61}
 
-# 4. Optimization tracks (unused for ft-gemma)
+# 4. Optimization tracks (unused for ft-meta)
 optimization:
   category: ""
   dataset: ""
@@ -54,9 +54,9 @@ optimization:
 
 # 5. Post-training tracks
 finetune:
-  checkpoint: "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored"
-  recipe: "solbaxbench/configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml"
-  command: "PYTHONPATH=. python -m scripts.run_fg6_grpo --rounds 1,2,3 && PYTHONPATH=. python -m scripts.run_fg6_distill_and_select"
+  checkpoint: "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2"
+  recipe: "solbaxbench/scripts/run_mg6_option_c.py"
+  command: "PYTHONPATH=. python -m scripts.run_mg6_option_c --stages all"
   dataset: "https://huggingface.co/datasets/pranay5255/SolBaxBench"
   dataset_code: "solbaxbench/scripts/build_final_split.py"
   generated_with:
@@ -66,13 +66,14 @@ finetune:
     - "Baseten: moonshotai/Kimi-K3.1-Pro"
     - "Mistral: mistral-large-4-0"
     - "Mistral: deepseek-v4-1-flash-1017"
-  eval_command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none"
+    - "Meta: muse-spark-1.3"
+  eval_command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2 --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none"
   eval_data: "https://huggingface.co/datasets/pranay5255/SolBaxBench"
   post: ""
 
 # 6. Best-use tracks
 partner:
-  used: "White Circle (17 active prod security/quality/repetition policies for TI-2 GRPO reward scoring and multi-set varying-policy SDPO remediation feedback, ~10.5k Final Cycle API events); Modal (H200:4 FullFT GRPO & SDPO training, 4-way sharded 1x H200 vLLM rollouts & eval, CPU weight soup & 10 Gbps HF publishing, $40.21 Final Cycle total); Baseten (zai-org/GLM-5.4 and moonshotai/Kimi-K3.1-Pro synthesis of 43 real-world DeFi train/val tasks across 17 families, ~$19.11); Lovable (public interactive writeup & result explorer)."
+  used: "White Circle (17 active prod security/quality/repetition policies for TI-2 GRPO reward scoring and multi-set varying-policy SDPO remediation feedback across both Gemma 4 and Muse-Glimmer-30B); Modal (B200:4 FullFT Offline GRPO, B200:8 FullFT Patched Halo SDPO, 4-way sharded 1x H200 vLLM rollouts & eval, $41.69 Meta Cycle total alongside $40.21 Final Gemma Cycle); Baseten (zai-org/GLM-5.4 and moonshotai/Kimi-K3.1-Pro synthesis of 43 real-world DeFi train/val tasks across 17 families, ~$19.11, plus live checkpoint hosting for the interactive demo); OpenRouter ($58.54 metered OpenRouter orchestration & adversarial dataset critique via openrouter/google/gemini-4-neon in OpenCode O1/O2); Lovable (public interactive writeup, Dense vs. MoE KL explorer & live Baseten-hosted checkpoint demo)."
   url: ""
   video: ""
 
@@ -82,23 +83,24 @@ trajectories:
   - "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories/resolve/main/trajectories.tar.gz"
 builds_on:
   - "https://github.com/whitecircle/halo"
-  - "https://huggingface.co/google/gemma-4-26B-A4B-it"
+  - "https://huggingface.co/meta-models/Muse-Glimmer-30B"
 writeup: ""
 artifacts:
-  - "solbaxbench/WRITEUP_FINAL.md"
-  - "solbaxbench/final_gates.json"
-  - "solbaxbench/gate_evidence/FG6/val_checkpoint_leaderboard.json"
-  - "solbaxbench/gate_evidence/FG7/final_comparison_report.json"
-  - "solbaxbench/gate_evidence/FG7/repro_smoke_report.json"
+  - "solbaxbench/WRITEUP_CONTEXT.md"
+  - "solbaxbench/meta_gates.json"
+  - "solbaxbench/gate_evidence/MG4/muse_spark_1_3_eval_ceiling.json"
+  - "solbaxbench/gate_evidence/MG6/val_checkpoint_leaderboard.json"
+  - "solbaxbench/gate_evidence/MG6/training_curve_and_kl_dynamics.json"
+  - "solbaxbench/gate_evidence/MG7/final_comparison_report.json"
+  - "solbaxbench/gate_evidence/MG7/repro_smoke_report.json"
 agents:
   - {name: "OpenCode", model: "google-ai-plan/gemini-4-neon (xhigh) & openrouter/google/gemini-4-neon (high/xhigh)"}
   - {name: "Mistral Vibe", model: "deepseek-v4-1-flash-1017 (high) & mistral-large-4-0"}
   - {name: "Codex", model: "gpt-6.2-sol & gpt-6.2-astra"}
   - {name: "Antigravity CLI", model: "gemini-4-neon / gemini-4-hydrogen-tiered"}
   - {name: "Claude Code", model: "claude-opus-5-5"}
-notes: "We release three public checkpoints on Hugging Face: (1) primary anchored WC Multi-Set SDPO model (28.47% untouched real-world heldout, +15.28 pp, +11.35 pp sec|func), (2) 3-round FullFT GRPO milestone (27.08% heldout, +13.89 pp), and (3) unanchored SDPO ablation (22.92% heldout, 44.96% val) demonstrating why reference_kl_coef=0.05 prevents OOD drift. We also transparently report the strict val-mean pre-locked 50/50 soup (48.06% val / 22.92% heldout). Set final_review: true, writeup, partner.url, and finetune.post once the Lovable writeup and X post are live."
-limitations: "Multi-step DeFi invariant exploits (spot-price collateral, snapshot governance, permit deposit routing) remain at 0% single-turn pass rate and motivate future multi-turn Foundry-in-the-loop reasoning. Strict val-mean pre-locking picked a noisier 50/50 soup over the tighter-variance anchored SDPO model."
+notes: "Separate ft-meta branch paired with ft-gemma (branch work) on the exact same frozen 275-task / 61-family SolBaxBench splits for a controlled Dense (Muse-Glimmer-30B) vs. MoE (Gemma 4 26B-A4B) study. Pre-locked mg_grpo_r2 won #1 on both 10-family val (62.02%) and untouched 18-family mainnet-incident held-out (38.19%, +6.94 pp, +8.33 pp func). Set final_review: true, writeup, partner.url, finetune.post, and verify public HF checkpoint upload before pushing ft-meta to public."
+limitations: "Dense 30B FullFT exhibits 36x higher initial GRPO KL sensitivity than sparse MoE Gemma 4 at lr=2e-6 (requiring lr=5e-7 to stabilize inside positive_kl_mean<=0.164). Full-turn offline SDPO over to=self reasoning tokens suffers Hindsight-Reasoning Mismatch (sft_loss doubles 0.11->0.22 even at reference_kl<=0.05), motivating Answer-Only SDPO token masking on to=user tokens as future work."
 extra:
-  model: "google/gemma-4-26B-A4B-it"
-  secondary_grpo_checkpoint: "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-grpo-r3"
-  unanchored_sdpo_ablation: "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-unanchored"
+  model: "meta-models/Muse-Glimmer-30B"
+  companion_ft_gemma_checkpoint: "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored"

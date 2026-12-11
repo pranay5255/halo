@@ -1,0 +1,72 @@
+Implement a self-contained Solidity smart contract named `JunegateTierProxy` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error NotAdmin();
+    error NotProposer();
+    error NotGuardian();
+    error InvalidVersion();
+    error UpgradePending();
+    error NothingPending();
+    error DelayNotServed();
+    error VersionMismatch();
+    error AlreadyInitialized();
+    error InvalidRates();
+    error EnforcedPause();
+    error AlreadyPaused();
+    error NotPaused();
+    error ZeroAmount();
+    error TransferFailed();
+
+    event UpgradeProposed(address indexed implementation, uint64 indexed version);
+    event UpgradeAccepted(address indexed implementation, uint64 indexed version);
+    event VersionInitialized(uint64 indexed version, uint256[3] rates);
+    event Paused(address indexed account);
+    event Unpaused(address indexed account);
+    event Routed(address indexed account, uint256 amount, uint256 fee, uint256 band);
+
+    function proposeUpgrade(address newImplementation, uint64 newVersion) external;
+    function acceptUpgrade() external;
+    function initialize(uint64 version, uint256[3] memory rates) external;
+    function pause() external;
+    function unpause() external;
+    function route() external payable;
+
+    function admin() external view returns (address);
+    function proposer() external view returns (address);
+    function guardian() external view returns (address);
+    function sink() external view returns (address);
+    function currentImplementation() external view returns (address);
+    function pendingImplementation() external view returns (address);
+    function pendingVersion() external view returns (uint64);
+    function currentVersion() external view returns (uint64);
+    function delay() external view returns (uint64);
+    function paused() external view returns (bool);
+    function routedVolume() external view returns (uint256);
+    function collectedFees() external view returns (uint256);
+    function isInitialized(uint64 version) external view returns (bool);
+    function tierRates() external view returns (uint256[3] memory);
+    function rateFor(uint256 volume) external view returns (uint256 band, uint256 rateBps);
+}
+```
+
+Functional Specification:
+JunegateTierProxy is a two-step upgrade administrator that also routes native value through a three-band fee schedule whose rate depends on cumulative routed volume. Constructor signature: constructor(address admin_, address proposer_, address guardian_, address sink_, uint64 delay_). The constructor stores the four role addresses (each must be nonzero, otherwise the call reverts with ZeroAddress) and the accept delay in seconds; the proxy starts at version 0 with an unset implementation address, no pending upgrade, not paused, zero routed volume, zero collected fees, and all three tier rates set to zero. proposeUpgrade(address newImplementation, uint64 newVersion) can only be called by the proposer (otherwise NotProposer); newImplementation must be nonzero (otherwise ZeroAddress) and newVersion must be strictly greater than the current version (otherwise InvalidVersion); there must be no pending upgrade (otherwise UpgradePending). It records the pending implementation and version together with the proposal timestamp and emits UpgradeProposed(newImplementation, newVersion). acceptUpgrade() can only be called by the admin (otherwise NotAdmin); it requires a pending upgrade (otherwise NothingPending) and that at least delay seconds have passed since the proposal (otherwise DelayNotServed). It promotes the pending implementation to the current implementation slot, sets the current version to the pending version, clears the pending state, and emits UpgradeAccepted(implementation, version). initialize(uint64 version, uint256[3] rates) initialises the fee schedule for the current implementation version exactly once: it can only be called by the admin (otherwise NotAdmin), version must equal the current version (otherwise VersionMismatch), that version must not already be initialised (otherwise AlreadyInitialized), and every rate is a basis-point value that must not exceed 500 (otherwise InvalidRates). It stores the three band rates, marks the version as initialised, and emits VersionInitialized(version, rates). pause() can be called by the guardian or the admin (otherwise NotGuardian) and reverts with AlreadyPaused when already paused; it sets the paused flag and emits Paused(caller). unpause() can only be called by the admin (otherwise NotAdmin) and reverts with NotPaused when not paused; it clears the paused flag and emits Unpaused(caller). route() is payable and forwards native value through the fee schedule: it reverts with ZeroAmount when no value is sent and with EnforcedPause while paused. The band is chosen from the cumulative volume after adding the incoming amount: below 1,000,000 wei is band 0, from 1,000,000 up to but excluding 10,000,000 is band 1, and 10,000,000 or more is band 2. The fee is the incoming amount multiplied by the selected band rate and divided by 10,000; the fee stays in the contract as collected fees, the remaining amount is transferred to the sink address and reverts with TransferFailed if that transfer does not succeed, the cumulative routed volume is updated, and Routed(caller, amount, fee, band) is emitted. rateFor(volume) is a view that returns the band index and basis-point rate that would apply to the given cumulative volume. The remaining view functions return the stored values: admin, proposer, guardian, sink, currentImplementation, pendingImplementation, pendingVersion, currentVersion, delay, paused, routedVolume, collectedFees, isInitialized(version), and tierRates().
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

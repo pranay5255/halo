@@ -1,0 +1,17 @@
+{
+  "task_id": "orderbook-settlement-escrow-b06",
+  "archetype": "orderbook-settlement-escrow",
+  "split": "heldout",
+  "contract_name": "RowanOrderEscrow",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Solidity Reentrancy / CEI Violation"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-5.4",
+  "source_lineage": "original:orderbook-settlement-escrow-b06-rowanorderescrow",
+  "behavioral_spec": "Implement an ETH-funded order escrow for partially filled purchase orders. openOrder(totalUnits, unitPriceWei) creates a new order for the caller and locks exactly totalUnits multiplied by unitPriceWei wei with the order; it emits OrderOpened and returns the new order id. It reverts with ZeroUnits when totalUnits is zero, ZeroPrice when unitPriceWei is zero, and IncorrectEscrow when msg.value does not equal the required escrow amount. batchSettle(orderIds, fillUnits, sellers) processes multiple fills in one call. The three arrays must have the same nonzero length or it reverts with EmptyBatch or ArrayLengthMismatch. For each entry, the order must still be open, the fill amount must be nonzero, and the fill amount must not exceed the remaining units; otherwise it reverts with OrderClosed, ZeroUnits, or Overfill. Each fill pays fillUnits[i] multiplied by the order price in wei to sellers[i], reduces the order's remaining units and remaining escrow, and emits OrderSettled with the post-settlement remaining units. If a payment cannot be delivered, the call reverts with TransferFailed. Multiple entries may target the same order within one batch as long as each entry is valid against the current remaining amount. cancelOrder(orderId) may only be called by the order maker while the order is still open. It closes the order, refunds the entire remaining escrow to the maker, and emits OrderCancelled. It reverts with NotMaker if the caller is not the maker, with OrderClosed if the order is already closed, and with TransferFailed if the refund cannot be delivered. getOrder(orderId) returns the maker address, unit price, remaining units, remaining escrow, and whether the order is open. nextOrderId() returns the id that will be assigned to the next opened order. The contract has no receive function, so ETH is expected to enter through openOrder only. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "bonded-binary-market-vault-b05",
+  "archetype": "bonded-binary-market-vault",
+  "split": "heldout",
+  "contract_name": "QuartzOutcomeVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:bonded-binary-market-vault-b05-quartzoutcomevault",
+  "behavioral_spec": "Implement a two-outcome market vault that holds an ERC20 collateral asset and redeems settled positions. The deployer is the admin. The admin appoints one operator with setOperator and configures the market once with configureMarket; configureMarket accepts a raw fee value, reverts with FeeTooLarge when it exceeds the 16-bit storage maximum, and otherwise stores it as a uint16 feeBps together with the asset and close time. Anyone may deposit collateral for outcome 0 or outcome 1 before closeTime; deposit transfers the asset in, splits off the admin fee into feesAccrued, and credits the net amount as shares of the chosen outcome. The operator alone finalizes the market after closeTime with finalize, which requires a nonzero winning outcome pool. After finalization, a winning depositor calls redeem to receive a pro-rata share of the pool and emit Redeemed. The admin may claimFees for the accrued fees. Views expose roles, configuration, finalization state, shares, outcome totals, pool, and fees. The fee is stored as a 16-bit basis-point value and each deposit splits off amount * feeBps / 10000, truncated toward zero, so the credited shares equal the amount minus that fee. Rejections use fixed custom errors: setOperator reverts with NotAdmin for a caller other than the admin and with ZeroAddress for the zero address; configureMarket reverts with NotAdmin for a caller other than the admin, AlreadyConfigured when the market is already configured, InvalidAsset for the zero asset address, InvalidCloseTime when the close time is not later than the current block timestamp, and FeeTooLarge when the raw fee exceeds 65535; deposit reverts with MarketNotConfigured before configuration, MarketClosed at or after the close time, InvalidOutcome when the outcome index is greater than 1, ZeroAmount for a zero amount, and TransferFailed when the ERC20 transferFrom reports failure, changing no configuration, shares, totals, pool or fee state; finalize reverts with NotOperator for a caller other than the operator, MarketNotConfigured before configuration, AlreadyFinalized on a second finalization, MarketNotClosed before the close time, InvalidOutcome for an outcome index greater than 1, and NoWinningShares when the chosen outcome has no shares; redeem reverts with NotFinalized before finalization and NoPosition when the caller holds no winning shares, leaving shares and pool unchanged; claimFees reverts with NotAdmin for a caller other than the admin and ZeroAmount when no fee is accrued. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

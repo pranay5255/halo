@@ -1,0 +1,104 @@
+Implement a self-contained Solidity smart contract named `CobaltRangeFeeLedger` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAddress();
+    error ZeroAmount();
+    error OnlyCollector();
+    error InvalidRange();
+    error UnknownRange();
+    error TickOutsideRange();
+    error NoActiveRange();
+    error NoActiveLiquidity();
+    error InsufficientLiquidity();
+    error IncorrectFee(uint256 expected, uint256 actual);
+    error AccumulatorOverflow();
+    error NothingToCollect();
+    error TransferFailed();
+
+    event RangeRegistered(uint256 indexed rangeId, uint64 lowerTick, uint64 upperTick);
+    event RangeActivated(uint256 indexed rangeId, uint64 tick);
+    event LiquidityIncreased(address indexed account, uint256 indexed rangeId, uint256 amount, uint256 settledFees);
+    event LiquidityDecreased(address indexed account, uint256 indexed rangeId, uint256 amount, uint256 settledFees);
+    event VolumeProcessed(
+        address indexed payer,
+        uint256 indexed rangeId,
+        uint256 volume,
+        uint256 feeAmount,
+        uint256 growthDelta,
+        uint256 dust
+    );
+    event FeesCollected(address indexed account, uint256 amount);
+    event DustSwept(address indexed recipient, uint256 amount);
+
+    function registerRange(uint64 lowerTick, uint64 upperTick) external returns (uint256 rangeId);
+    function activateRange(uint256 rangeId, uint64 tick) external;
+    function increaseLiquidity(uint256 rangeId, uint256 amount) external;
+    function decreaseLiquidity(uint256 rangeId, uint256 amount) external;
+    function processVolume(uint256 volume) external payable;
+    function collectFees() external;
+    function sweepDust() external;
+
+    function previewFee(uint256 volume) external view returns (uint256);
+    function currentFeeBps() external view returns (uint256);
+    function pendingFees(uint256 rangeId, address account) external view returns (uint256);
+    function claimableFees(address account) external view returns (uint256);
+    function rangeInfo(uint256 rangeId)
+        external
+        view
+        returns (uint64 lowerTick, uint64 upperTick, uint256 liquidity, uint256 feeGrowthInside);
+    function positionInfo(uint256 rangeId, address account)
+        external
+        view
+        returns (uint256 liquidity, uint256 feeGrowthInsideLast);
+    function rangeCount() external view returns (uint256);
+    function activeRangeId() external view returns (uint256);
+    function tickCursor() external view returns (uint64);
+    function feeCollector() external view returns (address);
+    function globalFeeGrowth() external view returns (uint256);
+    function totalVolume() external view returns (uint256);
+    function totalFeesReceived() external view returns (uint256);
+    function totalFeesPaid() external view returns (uint256);
+    function protocolDust() external view returns (uint256);
+}
+```
+
+Functional Specification:
+CobaltRangeFeeLedger is a native-currency fee ledger for concentrated-liquidity-style positions. Liquidity is an accounting unit and does not require an asset transfer. Each position belongs to an account and a tick range. Fees are accepted with reported volume, converted into Q64 fixed-point fee growth for the active range, and settled into an account's claimable fee ledger whenever that account modifies its position.
+
+Constructor signature: constructor(address feeCollector)
+
+The constructor sets the fee collector and reverts with ZeroAddress if feeCollector is the zero address. Range identifiers start at 1. The initial tick cursor and active range identifier are zero, and all accumulators and accounting totals start at zero.
+
+The volume fee schedule uses lifetime reported volume before the current call. Below 1,000,000 volume units the rate is 40 basis points; from 1,000,000 through 4,999,999 it is 25 basis points; at 5,000,000 and above it is 10 basis points. currentFeeBps() returns the applicable rate. previewFee(volume) returns the fee at the current rate, rounded up to the next wei when the division has a remainder, and returns zero for zero volume. A volume call that crosses a threshold uses the rate in force at its start for the entire call.
+
+registerRange(lowerTick, upperTick) may only be called by the fee collector. It reverts with InvalidRange when lowerTick is greater than or equal to upperTick. Otherwise it creates an empty range with zero fee growth, emits RangeRegistered, and returns its identifier. activateRange(rangeId, tick) may only be called by the fee collector. It reverts with UnknownRange for an unregistered identifier and TickOutsideRange unless lowerTick <= tick < upperTick. It sets the active range and tick cursor without changing any accumulator and emits RangeActivated. Ranges need not be disjoint, but only the explicitly activated range receives new fee growth.
+
+increaseLiquidity(rangeId, amount) and decreaseLiquidity(rangeId, amount) modify the caller's own position. Both revert with ZeroAmount for a zero amount and UnknownRange for an unregistered range. Decrease also reverts with InsufficientLiquidity when amount exceeds the caller's current position liquidity. Before either liquidity change, the contract settles the position's unsettled fees into the caller's aggregate claimable ledger and updates the position's fee-growth snapshot. A position with zero current liquidity settles zero and simply snapshots the range's current fee growth, so it does not acquire earlier fees. Increase adds liquidity to both the position and range; decrease subtracts it. They emit LiquidityIncreased or LiquidityDecreased with the modification amount and the amount settled by that call.
+
+processVolume(volume) is payable and accepts the native-currency fee. It reverts with ZeroAmount for zero volume, NoActiveRange when no range is active, and NoActiveLiquidity when the active range has zero liquidity. It computes the expected fee from the current tier and reverts with IncorrectFee(expected, actual) unless msg.value equals that fee. For fee amount F and active range liquidity L, it computes growthDelta = floor(F * 2^64 / L), then distributed = floor(growthDelta * L / 2^64). The difference F - distributed is added to protocolDust. The global fee-growth accumulator increases by growthDelta, and the active range's accumulator increases by the same amount. If the new per-range value would exceed the maximum uint128 value, the call reverts with AccumulatorOverflow and accepts no state change. On success it adds volume to lifetime volume, adds F to total fees received, and emits VolumeProcessed with the call's volume, fee, growth delta, and dust. Native currency can enter the contract only through this function.
+
+Position settlement computes floor(positionLiquidity * (currentRangeGrowth - positionSnapshot) / 2^64). All fee-growth and settlement divisions round down. Undistributed value remains held by the contract; the per-call distribution remainder is explicitly tracked as protocolDust. pendingFees(rangeId, account) returns the currently unsettled amount for one position and excludes amounts already placed in the aggregate claimable ledger. It returns zero for a zero-liquidity position. claimableFees(account) returns the aggregate settled but uncollected amount across all ranges.
+
+collectFees() pays the caller's entire claimable ledger in native currency. It reverts with NothingToCollect when the amount is zero. It clears the ledger and adds the amount to total fees paid before attempting the native transfer, emits FeesCollected on success, and reverts with TransferFailed if the transfer does not succeed. sweepDust() may only be called by the fee collector, reverts with NothingToCollect when protocolDust is zero, and pays the entire current protocolDust to the fee collector. It clears protocolDust, includes the payment in total fees paid, emits DustSwept, and reverts with TransferFailed if the transfer does not succeed.
+
+rangeInfo(rangeId) returns the lower tick, upper tick, total liquidity, and current Q64 fee growth widened to uint256. positionInfo(rangeId, account) returns position liquidity and its Q64 snapshot widened to uint256. Both revert with UnknownRange for an unregistered range. rangeCount(), activeRangeId(), tickCursor(), feeCollector(), globalFeeGrowth(), totalVolume(), totalFeesReceived(), totalFeesPaid(), and protocolDust() expose their respective values. globalFeeGrowth is the sum of growth deltas accepted across all ranges, while each range accumulator records only growth assigned to that range. totalFeesPaid includes both position-fee collections and dust sweeps.
+
+OnlyCollector is used when an account other than the fee collector calls registerRange, activateRange, or sweepDust. RangeRegistered contains the range identifier and tick bounds. RangeActivated contains the range identifier and new tick cursor. VolumeProcessed contains the payer, range identifier, volume, fee amount, growth delta, and call dust. FeesCollected contains the account and amount. DustSwept contains the recipient and amount.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

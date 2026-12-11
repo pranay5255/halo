@@ -1,0 +1,70 @@
+Implement a self-contained Solidity smart contract named `BrinepoolOutcomeVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error InvalidDuration();
+    error NotOpen();
+    error NotClosed();
+    error AlreadySettled();
+    error NotSettled();
+    error InvalidOutcome();
+    error ZeroAmount();
+    error NothingStaked();
+    error NoWinningShares();
+    error InsufficientShares();
+    error NothingPending();
+    error TransferFailed();
+
+    event Staked(address indexed account, uint8 indexed outcome, uint256 amount);
+    event Settled(uint8 indexed winningOutcome, uint256 winningPool, uint256 losingPool);
+    event RedeemRequested(address indexed account, uint256 shares, uint256 payout);
+    event RedeemExecuted(address indexed account, uint256 payout);
+
+    function collateral() external view returns (address);
+    function closeTime() external view returns (uint256);
+    function settled() external view returns (bool);
+    function winningOutcome() external view returns (uint8);
+    function stakeOf(uint8 outcome, address account) external view returns (uint256);
+    function poolOf(uint8 outcome) external view returns (uint256);
+    function pendingOf(address account) external view returns (uint256);
+    function stake(uint8 outcome, uint256 amount) external;
+    function settle() external;
+    function requestRedeem(uint256 shares) external;
+    function executeRedeem() external;
+}
+```
+
+Functional Specification:
+Implement a two-outcome staking market that holds one ERC20 collateral token and settles once, with stake entry, on-chain resolution, and a two-step redemption. The constructor takes the collateral token address and a duration in seconds; a zero collateral reverts with ZeroAddress, a zero duration reverts with InvalidDuration, and closeTime() returns the deployment timestamp plus that duration. collateral() returns the collateral address.
+
+stake(outcome, amount) is accepted only while block.timestamp is below closeTime and the market has not settled, so all staking is locked once the market closes; it reverts with NotOpen after the close and after settlement, with InvalidOutcome when the outcome index is greater than 1, with ZeroAmount for a zero amount, and with TransferFailed when the collateral transferFrom returns false. On success it pulls the amount from the caller, adds it to that outcome's pool and to the caller's stake for that outcome, and emits Staked with the account, outcome and amount. poolOf(outcome) and stakeOf(outcome, account) return the recorded pool and per-account stake.
+
+settle() may be called by anyone at or after closeTime. It reverts with NotClosed before closeTime, with AlreadySettled on a second call, and with NothingStaked when both pools are empty. The resolved outcome is the outcome whose pool is the larger; when the two pools are exactly equal the resolved outcome is outcome 0 by a fixed rule, so resolution depends only on the recorded stake amounts and never on block.timestamp, block.number or block.prevrandao: settling the same stake totals in a different block must resolve the same outcome. settle() records the resolved outcome, stores the winning and losing pool totals, and emits Settled with the resolved outcome and both totals. settled() and winningOutcome() expose that state, and winningOutcome() is 0 before settlement.
+
+requestRedeem(shares) converts winning shares into a collectable credit and may be called in several partial amounts. It reverts with NotSettled before settlement, with ZeroAmount for zero shares, and with InsufficientShares when the caller holds fewer winning shares than requested. The payout for shares is shares multiplied by the sum of both pools divided by the winning pool, truncated toward zero, so winners share the losing pool pro rata. Each accepted request reduces the caller's stake for the resolved outcome by exactly the requested shares and adds the payout to the caller's pending credit, so repeated requests accumulate and can never overwrite or burn an earlier request; it emits RedeemRequested with the account, shares and payout. pendingOf(account) returns the accumulated credit.
+
+executeRedeem() pays the caller its whole pending credit and clears it before transferring, so a credit can be collected only once; it reverts with NothingPending when the credit is zero and with TransferFailed when the collateral transfer returns false, and emits RedeemExecuted with the account and amount. A failed transfer leaves the credit intact. Constructor signature: constructor(address collateral_, uint256 duration_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

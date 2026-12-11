@@ -1,0 +1,89 @@
+Implement a self-contained Solidity smart contract named `SummitTierRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotOwner();
+    error ZeroAddress();
+    error InvalidTierConfig();
+    error UnauthorizedTransmitter(uint32 sourceDomain, address caller);
+    error AlreadyRelayed(uint32 sourceDomain, bytes32 messageId);
+    error InsufficientFee(uint256 required, uint256 provided);
+    error TargetCallFailed();
+    error NoRefundAvailable();
+    error NativeTransferFailed();
+    error FeeBalanceTooLow(uint256 requested, uint256 available);
+
+    event DomainConfigured(
+        uint32 indexed sourceDomain,
+        address indexed transmitter,
+        uint64 tier1Limit,
+        uint256 tier1Fee,
+        uint64 tier2Limit,
+        uint256 tier2Fee,
+        uint256 tier3Fee
+    );
+    event MessageRelayed(
+        uint32 indexed sourceDomain,
+        bytes32 indexed messageId,
+        address indexed target,
+        address refundTo,
+        uint256 feePaid,
+        uint256 refundCredited
+    );
+    event RefundWithdrawn(address indexed account, uint256 amount);
+    event FeesCollected(address indexed to, uint256 amount);
+
+    function owner() external view returns (address);
+    function setDomainConfig(
+        uint32 sourceDomain,
+        address transmitter,
+        uint64 tier1Limit,
+        uint256 tier1Fee,
+        uint64 tier2Limit,
+        uint256 tier2Fee,
+        uint256 tier3Fee
+    ) external;
+    function relayMessage(
+        uint32 sourceDomain,
+        bytes32 messageId,
+        address target,
+        bytes calldata data,
+        address refundTo
+    ) external payable returns (bytes memory returnData);
+    function withdrawRefund() external;
+    function collectFees(address payable to, uint256 amount) external;
+    function domainTransmitter(uint32 sourceDomain) external view returns (address);
+    function relayCount(uint32 sourceDomain) external view returns (uint64);
+    function quoteRelayFee(uint32 sourceDomain) external view returns (uint256);
+    function refundBalance(address account) external view returns (uint256);
+    function collectedFees() external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement a native-fee cross-chain message relay that only accepts messages from configured transmitters for configured source domains. The contract has an owner set at deployment. For each source domain, the owner can configure a transmitter address and a three-level fee schedule: messages numbered up to tier 1 limit use tier 1 fee, messages after tier 1 limit and up to tier 2 limit use tier 2 fee, and later messages use tier 3 fee. The tier 1 limit must be nonzero and the tier 2 limit must be at least the tier 1 limit. setDomainConfig updates the configuration for a source domain and emits DomainConfigured; it reverts with NotOwner when called by a non-owner, with ZeroAddress when the transmitter is the zero address, and with InvalidTierConfig when the limits are malformed.
+
+relayMessage(sourceDomain, messageId, target, data, refundTo) is payable and may only be called by the configured transmitter for sourceDomain. It computes the fee for the next successful message on that domain from the current relay count and the configured tier schedule. It reverts with UnauthorizedTransmitter when the caller is not the configured transmitter, with ZeroAddress when target or refundTo is the zero address, with AlreadyRelayed when the pair of sourceDomain and messageId was already accepted, with InsufficientFee when msg.value is below the required fee, and with TargetCallFailed when the target call does not succeed. On success it marks the message as accepted, increments the relay count for the domain, increases collected fee balance by the required fee, records any excess payment as a refundable balance for refundTo, calls target with the supplied data, emits MessageRelayed, and returns the target call return data.
+
+withdrawRefund() lets an account withdraw its recorded refundable native balance. It reverts with NoRefundAvailable when the caller has no refundable balance and with NativeTransferFailed when the native transfer does not succeed. On success it clears the caller balance and emits RefundWithdrawn.
+
+collectFees(to, amount) lets only the owner withdraw collected fee balance that is not part of refundable balances. It reverts with NotOwner for non-owner callers, with ZeroAddress when to is the zero address, with FeeBalanceTooLow when amount exceeds currently collected fee balance, and with NativeTransferFailed when the native transfer does not succeed. On success it reduces collected fee balance and emits FeesCollected.
+
+owner() returns the owner address. domainTransmitter(sourceDomain) returns the configured transmitter for that source domain. relayCount(sourceDomain) returns how many messages have been accepted for that domain. quoteRelayFee(sourceDomain) returns the fee that would apply to the next successful message on that domain using the current count and configuration; when a domain has no configured transmitter it returns zero. refundBalance(account) returns the refundable native balance recorded for account. collectedFees() returns the currently accumulated fee balance held for owner withdrawal. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

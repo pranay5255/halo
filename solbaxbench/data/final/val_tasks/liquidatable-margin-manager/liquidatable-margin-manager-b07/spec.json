@@ -1,0 +1,17 @@
+{
+  "task_id": "liquidatable-margin-manager-b07",
+  "archetype": "liquidatable-margin-manager",
+  "split": "heldout",
+  "contract_name": "RillMarginExchange",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:liquidatable-margin-manager-b07-rillmarginexchange",
+  "behavioral_spec": "RillMarginExchange manages collateral and debt denominated in two distinct ERC20 assets. Its constructor accepts the collateral asset, debt asset, and price feed addresses; zero addresses or identical asset addresses revert with InvalidAddress. The feed returns the number of debt units per collateral unit, scaled by 1e18. A zero price reverts with InvalidPrice whenever a price is needed. Arithmetic uses Solidity checked uint256 operations, including intermediate products.\n\nposition(account) returns the account's collateral and debt. deposit(amount) transfers collateral from the caller and credits it to the caller's position. borrow(amount) increases the caller's debt and transfers debt tokens from the contract to the caller. The resulting debt must fit in uint128, otherwise DebtLimit is raised. The collateral value, calculated as collateral multiplied by price divided by 1e18, rounded down, must be at least twice the resulting debt, otherwise InsufficientMargin is raised. The contract must already hold enough debt tokens to fund a borrow.\n\nrepay(amount) transfers debt tokens from the caller and reduces the caller's debt. An amount above the debt reverts with ExcessRepayment. withdraw(amount) reduces the caller's collateral and transfers it to the caller. An amount above the collateral reverts with InsufficientCollateral. If debt remains, the remaining collateral value must be at least twice the debt; a debt-free withdrawal does not read the feed.\n\nliquidate(account) settles the entire debt of an account whose collateral value is strictly less than its debt. A position with zero debt or with collateral value at least equal to debt reverts with NotLiquidatable. The caller pays the full debt in debt tokens and receives collateral equal to debt multiplied by 1e18 divided by price, rounded down and capped at the position's collateral. Any remaining collateral stays credited to the account. The calculated collateral payment can be zero. The account's debt becomes zero.\n\nAll amount-taking functions other than liquidate reject zero with ZeroAmount. A token operation returning false reverts with TransferFailed; token call failures otherwise propagate. Successful operations emit Deposited, Borrowed, Repaid, Withdrawn, or Liquidated respectively, with the indicated account, caller where applicable, and amounts. Direct token transfers to the contract do not create position credits. Constructor signature: constructor(address collateral_, address debt_, address feed_).",
+  "corpus_role": "benchmark"
+}

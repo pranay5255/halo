@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `FernhillFeeVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error InsufficientShares();
+    error TransferFailed();
+    error CapExceeded();
+
+    event Deposited(address indexed account, uint256 assets, uint256 fee, uint256 shares);
+    event Redeemed(address indexed account, uint256 shares, uint256 assets, uint256 fee);
+
+    function asset() external view returns (address);
+    function feeRecipient() external view returns (address);
+    function accountCap() external view returns (uint256);
+    function totalShares() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function balanceOf(address account) external view returns (uint256);
+    function deposited(address account) external view returns (uint256);
+    function convertToShares(uint256 assets) external view returns (uint256);
+    function deposit(uint256 assets) external returns (uint256 shares);
+    function redeem(uint256 shares) external returns (uint256 assets);
+}
+```
+
+Functional Specification:
+Implement a single-asset share vault with an entry fee, an exit fee, a virtual share offset and a per-account cap that is enforced on every contribution. Constructor signature: constructor(address token, address recipient, uint256 cap). The vault holds the ERC20 token given at deployment; asset() returns the token address, feeRecipient() returns the fee recipient and accountCap() returns the per-account cap in token units. deposit(assets) pulls the full assets amount from the caller with transferFrom, takes an entry fee of 10 basis points (assets * 10 / 10000, rounded down) which is sent to the fee recipient, and mints shares to the caller on the remaining amount at the current share rate, rounding down against the caller. It returns the minted shares and emits Deposited(account, assets, fee, shares). Every contribution counts toward the per-account cap: if the caller's lifetime contributed amount plus assets exceeds accountCap, the call reverts with CapExceeded; contributed amounts are never reduced by redeem, so the cap keeps applying after a full redemption. deposit reverts with ZeroAmount when assets is zero or when the amount of shares to mint rounds down to zero, and with TransferFailed when a token transfer returns false. redeem(shares) burns the caller's shares and pays the corresponding assets at the current share rate, rounding down against the caller; an exit fee of 10 basis points of the gross payout (rounded down) is sent to the fee recipient and the remainder goes to the caller. It returns the net assets paid and emits Redeemed(account, shares, assets, fee). It reverts with ZeroAmount when shares is zero or when the gross payout rounds down to zero, with InsufficientShares when the caller holds fewer shares than requested, and with TransferFailed when a token transfer returns false. convertToShares(assets) returns the shares a deposit of assets would mint at the current rate, after deducting the entry fee. balanceOf(account) returns the share balance of an account, deposited(account) the gross assets an account has contributed over its lifetime, totalShares() the shares in circulation and totalAssets() the tokens held by the vault. The share rate uses a virtual offset of 1000000 shares paired with one virtual asset unit: on an empty vault a deposit mints shares equal to the net deposited amount multiplied by the offset, and convertToShares(400) on an empty vault is greater than zero, so the share price never starts at zero and no single depositor can fix the price for later ones. The rate is priced against the vault token balance, so tokens sent to the vault directly outside deposit raise the value of existing shares. Rounding is strictly directional: share amounts round down on deposit and asset amounts round down on redeem, in both cases against the caller. A sole depositor who deposits 10000 tokens and then redeems every share receives exactly 9981 tokens (10000 minus the entry fee of 10 and the exit fee of 9), and a full redemption by the only holder must not leave value behind. The tolerated value loss after a direct donation is 1 percent: when one account deposits 1 unit, 10000 tokens are then sent to the vault directly, and a second account deposits 5000 tokens, the second account must receive more than zero shares and redeeming all of those shares must return at least 4950 tokens, which is 99 percent of the 5000 deposited.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

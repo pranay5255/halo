@@ -1,0 +1,99 @@
+Implement a self-contained Solidity smart contract named `RimeMarginNetting` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IPriceOracle {
+    function latestRoundData()
+        external
+        view
+        returns (
+            uint80 roundId,
+            int256 answer,
+            uint256 startedAt,
+            uint256 updatedAt,
+            uint80 answeredInRound
+        );
+}
+
+interface IContract {
+    error ZeroAmount();
+    error EmptyBatch();
+    error LengthMismatch();
+    error ZeroAddress();
+    error InvalidPrice();
+    error StalePrice();
+    error InsufficientMargin();
+    error ExcessiveRepayment();
+    error PositionStillSafe();
+    error InsufficientCollateralBalance();
+    error TransferFailed();
+
+    event CollateralPosted(address indexed account, uint256 amount);
+    event DebtDrawn(address indexed account, uint256 amount);
+    event DebtRepaid(address indexed account, uint256 amount);
+    event CollateralPulled(address indexed account, uint256 amount);
+    event PositionSettled(
+        address indexed account,
+        address indexed payer,
+        address indexed collateralRecipient,
+        uint256 repaidDebt,
+        uint256 seizedCollateral
+    );
+
+    function collateralToken() external view returns (address);
+    function debtToken() external view returns (address);
+    function priceOracle() external view returns (address);
+    function maxPriceAge() external view returns (uint256);
+    function borrowLtvBps() external view returns (uint256);
+    function liquidationLtvBps() external view returns (uint256);
+    function liquidationBonusBps() external view returns (uint256);
+    function collateralOf(address account) external view returns (uint256);
+    function debtOf(address account) external view returns (uint256);
+    function postCollateral(uint256 amount) external;
+    function drawDebt(uint256 amount) external;
+    function repayDebt(uint256 amount) external;
+    function pullCollateral(uint256 amount) external;
+    function batchSettle(address[] calldata accounts, uint256[] calldata repayAmounts, address collateralRecipient) external;
+}
+```
+
+Functional Specification:
+Implement a margin manager for one collateral token and one debt token. The constructor takes the collateral token address, debt token address, and oracle address. collateralToken(), debtToken(), priceOracle(), maxPriceAge(), borrowLtvBps(), liquidationLtvBps(), and liquidationBonusBps() expose immutable configuration.
+
+Users maintain positions through recorded collateral and debt balances. collateralOf(account) returns the stored collateral amount for an account. debtOf(account) returns the stored debt amount.
+
+The oracle is consulted through latestRoundData() and provides the collateral price denominated in debt-token units with 8 decimals. A positive answer is required. In the reference behavior, a quote is accepted only when updatedAt is nonzero, not older than maxPriceAge seconds, and answeredInRound is at least roundId. Otherwise the call reverts.
+
+postCollateral(amount) pulls amount of collateral tokens from the caller into the contract, increases the caller's collateral, and emits CollateralPosted. A zero amount reverts with ZeroAmount. A failed token transfer reverts with TransferFailed.
+
+drawDebt(amount) borrows debt tokens against the caller's posted collateral and emits DebtDrawn. A zero amount reverts with ZeroAmount. The call reads the latest oracle quote, rejects an invalid or outdated quote, computes the caller's collateral value, and requires that existing debt plus amount does not exceed the borrow loan-to-value limit. Otherwise it reverts with InsufficientMargin. On success it increases the caller's debt and transfers debt tokens to the caller, reverting with TransferFailed if the transfer returns false.
+
+repayDebt(amount) pulls debt tokens from the caller, reduces the caller's debt by amount, and emits DebtRepaid. A zero amount reverts with ZeroAmount. If amount is greater than the caller's debt it reverts with ExcessiveRepayment. A failed token transfer reverts with TransferFailed.
+
+pullCollateral(amount) withdraws collateral for the caller and emits CollateralPulled. A zero amount reverts with ZeroAmount. If amount exceeds the caller's posted collateral it reverts with InsufficientCollateralBalance. The call reads the latest oracle quote, rejects an invalid or outdated quote, and requires the remaining collateral to still support the caller's full debt under the borrow loan-to-value limit. Otherwise it reverts with InsufficientMargin. On success it decreases recorded collateral and transfers collateral tokens to the caller, reverting with TransferFailed if the transfer returns false.
+
+batchSettle(accounts, repayAmounts, collateralRecipient) processes several positions in one call. accounts and repayAmounts must have the same nonzero length or the call reverts with LengthMismatch or EmptyBatch. collateralRecipient must not be the zero address or the call reverts with ZeroAddress. Each repayAmounts entry must be nonzero or the call reverts with ZeroAmount. The function first reads one oracle quote for the whole batch and rejects an invalid or outdated quote. It then verifies every listed account is below the liquidation loan-to-value threshold under that quote; otherwise it reverts with PositionStillSafe. Each repay amount must be no greater than that account's current debt or the call reverts with ExcessiveRepayment. For each entry, the function computes collateral seized as repayAmount converted through the oracle price and increased by the liquidation bonus, rounding up in favor of the settling side. If the computed seize amount exceeds the account's posted collateral, the call reverts with InsufficientCollateralBalance. After all entries are validated, the function pulls the total debt-token amount from msg.sender, reduces each account's debt and collateral, transfers the total seized collateral to collateralRecipient, and emits PositionSettled once per processed account with the repaid debt amount and seized collateral amount. A failed token transfer reverts with TransferFailed.
+
+All state-changing functions use the same oracle validation rules. Event fields are the caller or affected account together with the processed amounts. Custom errors are ZeroAmount, EmptyBatch, LengthMismatch, ZeroAddress, InvalidPrice, StalePrice, InsufficientMargin, ExcessiveRepayment, PositionStillSafe, InsufficientCollateralBalance, and TransferFailed. Constructor signature: constructor(address collateralToken_, address debtToken_, address oracle_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

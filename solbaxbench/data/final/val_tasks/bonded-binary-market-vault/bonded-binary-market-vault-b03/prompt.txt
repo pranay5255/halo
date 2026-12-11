@@ -1,0 +1,67 @@
+Implement a self-contained Solidity smart contract named `TidalBinaryVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IPriceFeed {
+    function latestRoundData() external view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);
+}
+
+interface IContract {
+    error ZeroAmount();
+    error OutcomeOutOfRange();
+    error AlreadySettled();
+    error NotSettled();
+    error InsufficientWinningShares();
+    error StalePrice();
+    error InvalidPrice();
+    error TransferFailed();
+
+    event Minted(address indexed account, uint8 outcome, uint256 amount);
+    event Settled(uint8 outcome, int256 price, uint256 updatedAt);
+    event Redeemed(address indexed account, uint256 amount, uint256 fee);
+
+    function asset() external view returns (address);
+    function priceFeed() external view returns (address);
+    function feeRecipient() external view returns (address);
+    function strike() external view returns (int256);
+    function maxPriceAge() external view returns (uint256);
+    function tierOneVolume() external view returns (uint256);
+    function tierTwoVolume() external view returns (uint256);
+    function settled() external view returns (bool);
+    function winningOutcome() external view returns (uint8);
+    function totalYesShares() external view returns (uint256);
+    function totalNoShares() external view returns (uint256);
+    function redeemedVolume() external view returns (uint256);
+    function yesSharesOf(address account) external view returns (uint256);
+    function noSharesOf(address account) external view returns (uint256);
+    function feeBpsForVolume(uint256 volume) external view returns (uint256);
+    function mint(uint8 outcome, uint256 amount) external;
+    function settle() external;
+    function redeem(uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a vault that holds one ERC20 asset as backing for a two-outcome market. The constructor takes the asset address, a price feed address, a fee recipient address, and a strike price, exposed via asset(), priceFeed(), feeRecipient(), strike(), maxPriceAge(), tierOneVolume(), and tierTwoVolume(). Anyone may mint outcome shares before settlement: mint(outcome, amount) reverts with OutcomeOutOfRange when outcome is greater than 2, ZeroAmount when amount is zero, AlreadySettled after settlement, and TransferFailed when the asset transferFrom returns false; on success it pulls amount asset from the caller, credits yesSharesOf or noSharesOf for outcome 1 or 2 one-for-one, increases totalYesShares or totalNoShares, and emits Minted. settle() can be called once: it reads the feed's latestRoundData, reverts with InvalidPrice when the answer is not positive or the round data is incomplete, StalePrice when the quote is older than maxPriceAge, and AlreadySettled when already settled; it sets settled and winningOutcome to 1 when the answer is at least the strike and otherwise 2, and emits Settled. redeem(amount) reverts with NotSettled before settlement, ZeroAmount for zero, and InsufficientWinningShares when amount exceeds the caller's winning-outcome shares; otherwise it burns amount winning shares, computes the fee from a tiered schedule based on cumulative redeemed volume using feeBpsForVolume(redeemedVolume + amount), where volume below tierOneVolume pays 0 bps, below tierTwoVolume pays 25 bps, and at or above tierTwoVolume pays 100 bps, adds amount to redeemedVolume, transfers amount minus fee to the caller and the fee to the fee recipient, reverts with TransferFailed if either transfer returns false, and emits Redeemed. View functions return the recorded shares, totals, redeemed volume, settlement state, and fee schedule. maxPriceAge() returns 1 hour (3600 seconds), tierOneVolume() returns 1000, and tierTwoVolume() returns 10000. Round data is incomplete when answeredInRound is less than roundId, and that condition also reverts settle() with InvalidPrice. settle() reverts with StalePrice whenever the current block timestamp minus the quote's updatedAt exceeds 3600 seconds, so a quote 3601 seconds old and a quote 2 hours old both block settlement and leave settled false and winningOutcome 0. feeBpsForVolume returns exactly 0 for a volume of 999, 25 for 1000, 25 for 9999, and 100 for 10000, and redeem charges a fee equal to amount multiplied by that basis-point rate divided by 10000 with any remainder discarded, so a single redemption of 1500 in the middle tier pays a fee of 3 and a single redemption of 10000 pays a fee of 100. Constructor signature: constructor(address asset_, address feed_, address recipient_, int256 strike_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.
