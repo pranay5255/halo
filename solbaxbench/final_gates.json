@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-11T09:25:56Z",
+  "updated_at_utc": "2026-12-11T13:15:41Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -726,7 +726,7 @@
         },
         {
           "path": "gate_evidence/FG8/manifest_validation.json",
-          "sha256": "fa60d3a27f319eee84bb4cbf6a837dd32846fe2871baac2f3c8cdbedf0d4fa3a"
+          "sha256": "49b9f1114e95ea83e24e41343240b2e247505635d2e087a7c89e6db91840ebe2"
         }
       ],
       "human_decision": {
@@ -737,7 +737,7 @@
         "evidence_bundle_sha256": null,
         "next_gate_authorized": null
       },
-      "evidence_bundle_sha256": "cd3e1bc254cd93c5c2a02f0085a35c286918c00b3252e860013494ba1f0d16c4",
+      "evidence_bundle_sha256": "e237497a7570831d5057c2f5ce3c9d699de28396344f5804f7fa83c0e8a50826",
       "summary": {
         "generated_at_utc": "2026-12-11T08:31:55Z",
         "hf_all_public": true,

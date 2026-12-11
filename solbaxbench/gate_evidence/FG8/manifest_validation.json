@@ -1,7 +1,7 @@
 {
   "schema_version": "solbaxbench.fg8_manifest_validation.v1",
-  "validated_at_utc": "2026-12-11T09:25:56Z",
-  "submission_yaml_sha256": "da38ddb94a28314d7a937781fd62b7a3031eec3ee869630bf417c12189bab8ba",
+  "validated_at_utc": "2026-12-11T13:15:41Z",
+  "submission_yaml_sha256": "e874ad14af4f20d04ef00ed670f6fb6c68b35a1892117914c29b50a1999e0cf7",
   "submission_md_sha256": "9f8809a6cf733f71e167b867458e7e4e0a2558b3b98649a28db7e136f24055d7",
   "unknown_top_keys": [],
   "missing_top_keys": [],

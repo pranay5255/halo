@@ -58,7 +58,7 @@ finetune:
   checkpoint: "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored"
   recipe: "solbaxbench/configs/gemma4-26b-a4b-solbaxbench-offline-grpo-nothink.yaml"
   command: "PYTHONPATH=. python -m scripts.run_fg6_grpo --rounds 1,2,3 && PYTHONPATH=. python -m scripts.run_fg6_distill_and_select"
-  dataset: "https://huggingface.co/datasets/pranay5255/SolBaxBench"
+  dataset: "https://huggingface.co/datasets/pranay5255/solbaxbench-rl-training"
   dataset_code: "solbaxbench/scripts/build_final_split.py"
   generated_with:
     - "OpenAI: gpt-5.4"
