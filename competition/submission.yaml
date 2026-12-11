@@ -57,8 +57,8 @@ finetune:
   checkpoint: "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2"
   recipe: "solbaxbench/scripts/run_mg6_option_c.py"
   command: "PYTHONPATH=. python -m scripts.run_mg6_option_c --stages all"
-  dataset: "https://huggingface.co/datasets/pranay5255/SolBaxBench"
-  dataset_code: "solbaxbench/scripts/build_final_split.py"
+  dataset: "https://huggingface.co/datasets/pranay5255/solbaxbench-rl-training"
+  dataset_code: "solbaxbench/scripts/publish_clean_hf_datasets.py"
   generated_with:
     - "OpenAI: gpt-5.4"
     - "OpenAI: gpt-6.1-terra"
