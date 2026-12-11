@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `WayfarerMessageRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotRelayer();
+    error DomainNotConfigured();
+    error DomainAlreadyConfigured();
+    error CapReached();
+    error ZeroCap();
+
+    event RelayerUpdated(address indexed account, bool allowed);
+    event SourceDomainAdded(uint256 indexed domain);
+    event SourceDomainRemoved(uint256 indexed domain);
+    event PerAccountCapUpdated(uint256 cap);
+    event MessageRelayed(uint256 indexed sourceDomain, address indexed contributor, address indexed relayer, uint256 messageId, bytes payload);
+
+    function admin() external view returns (address);
+    function isRelayer(address account) external view returns (bool);
+    function isSourceDomain(uint256 domain) external view returns (bool);
+    function perAccountCap() external view returns (uint256);
+    function contributionCount(address contributor) external view returns (uint256);
+    function messageCount() external view returns (uint256);
+    function setRelayer(address account, bool allowed) external;
+    function addSourceDomain(uint256 domain) external;
+    function removeSourceDomain(uint256 domain) external;
+    function setPerAccountCap(uint256 cap) external;
+    function relayMessage(uint256 sourceDomain, address contributor, bytes calldata payload) external;
+}
+```
+
+Functional Specification:
+Implement a cross-chain message relay that accepts authenticated messages from configured source domains. The account that deploys the contract is the admin. The admin may grant or revoke relayer status with setRelayer, add or remove source domains with addSourceDomain and removeSourceDomain, and set the per-account contribution cap with setPerAccountCap; each of these emits the corresponding event and any caller other than the admin reverts with NotAdmin. relayMessage accepts a source domain, a contributor address, and a payload; it may be called only by an account whose relayer status is true, otherwise it reverts with NotRelayer; it requires the source domain to be configured, otherwise it reverts with DomainNotConfigured; it requires the contributor's accepted message count to be below the current per-account cap, otherwise it reverts with CapReached. Each accepted message increments the contributor's count and the total message count, then emits MessageRelayed with the source domain, contributor, relayer, message id, and payload. addSourceDomain reverts with DomainAlreadyConfigured if the domain is already configured; removeSourceDomain reverts with DomainNotConfigured if the domain is not configured; setPerAccountCap reverts with ZeroCap when the cap is zero. The view functions admin, isRelayer, isSourceDomain, perAccountCap, contributionCount, and messageCount return the current state. Constructor signature: constructor(uint256 initialCap).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

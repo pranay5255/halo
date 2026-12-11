@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-proxy-admin-upgrade-gate-t01",
+  "archetype": "trw-proxy-admin-upgrade-gate",
+  "split": "train",
+  "contract_name": "CoppergateUpgradeDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unprotected Initializer or Storage Collision"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-proxy-admin-upgrade-gate-t01-coppergateupgradedesk",
+  "behavioral_spec": "Implement CoppergateUpgradeDesk, a desk that coordinates protocol upgrades through a two-step hand-off between two distinct roles and a version-gated initialiser, funded by capped contributions. Constructor signature: constructor(address proposer_, address acceptor_, uint256 cap_) sets the proposer role, the acceptor role, and the per-account contribution cap; the current version starts at 0 and no implementation is installed. contribute() is payable and accepts native ETH from any account. It reverts with ZeroAmount when no ETH is sent, and with ContributionCapExceeded when the sender's cumulative contributions plus msg.value would exceed the cap; the cap applies separately to each account and is enforced on every call. On success it adds msg.value to the sender's tally and emits Contributed(account, amount). Contributed ETH remains in the desk. proposeUpgrade(address newImplementation, uint64 newVersion) is callable only by the proposer role, otherwise it reverts with NotProposer. newImplementation must be non-zero, otherwise ZeroAddress, and newVersion must equal currentVersion() + 1, otherwise BadVersion. It records the pending implementation and pending version, replacing any earlier unaccepted proposal, and emits UpgradeProposed(newImplementation, newVersion). The installed version and implementation are unchanged until acceptance. acceptUpgrade() is callable only by the acceptor role, otherwise it reverts with NotAcceptor. It reverts with NoPendingUpgrade when no proposal is pending. Otherwise it installs the pending implementation, advances currentVersion() to the pending version, clears the pending slot, and emits UpgradeAccepted(implementation, version). initialize(uint64 version_) may be called by any account once the matching version has been accepted. It reverts with BadVersion when version_ is zero or differs from currentVersion(). Each version can be initialised at most once: a second call for the same version reverts with AlreadyInitialised. A successful call marks that version as initialised and emits Initialised(version_). View functions: currentVersion() returns the installed version, implementation() returns the installed implementation (address(0) before the first acceptance), pendingImplementation() returns the pending proposal (address(0) when none), contributionCap() returns the per-account cap, isInitialised(uint64 version_) returns whether that version has been initialised, and contributedBy(address account) returns the account's cumulative contributed amount.",
+  "corpus_role": "benchmark"
+}

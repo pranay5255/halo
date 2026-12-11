@@ -1,0 +1,50 @@
+Implement a self-contained Solidity smart contract named `CoppergateUpgradeDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotProposer();
+    error NotAcceptor();
+    error BadVersion();
+    error ZeroAddress();
+    error NoPendingUpgrade();
+    error AlreadyInitialised();
+    error ZeroAmount();
+    error ContributionCapExceeded();
+
+    event Contributed(address indexed account, uint256 amount);
+    event UpgradeProposed(address indexed implementation, uint64 indexed newVersion);
+    event UpgradeAccepted(address indexed implementation, uint64 indexed version);
+    event Initialised(uint64 indexed version);
+
+    function contribute() external payable;
+    function proposeUpgrade(address newImplementation, uint64 newVersion) external;
+    function acceptUpgrade() external;
+    function initialize(uint64 version_) external;
+    function currentVersion() external view returns (uint64);
+    function implementation() external view returns (address);
+    function pendingImplementation() external view returns (address);
+    function contributionCap() external view returns (uint256);
+    function isInitialised(uint64 version_) external view returns (bool);
+    function contributedBy(address account) external view returns (uint256);
+}
+```
+
+Functional Specification:
+Implement CoppergateUpgradeDesk, a desk that coordinates protocol upgrades through a two-step hand-off between two distinct roles and a version-gated initialiser, funded by capped contributions. Constructor signature: constructor(address proposer_, address acceptor_, uint256 cap_) sets the proposer role, the acceptor role, and the per-account contribution cap; the current version starts at 0 and no implementation is installed. contribute() is payable and accepts native ETH from any account. It reverts with ZeroAmount when no ETH is sent, and with ContributionCapExceeded when the sender's cumulative contributions plus msg.value would exceed the cap; the cap applies separately to each account and is enforced on every call. On success it adds msg.value to the sender's tally and emits Contributed(account, amount). Contributed ETH remains in the desk. proposeUpgrade(address newImplementation, uint64 newVersion) is callable only by the proposer role, otherwise it reverts with NotProposer. newImplementation must be non-zero, otherwise ZeroAddress, and newVersion must equal currentVersion() + 1, otherwise BadVersion. It records the pending implementation and pending version, replacing any earlier unaccepted proposal, and emits UpgradeProposed(newImplementation, newVersion). The installed version and implementation are unchanged until acceptance. acceptUpgrade() is callable only by the acceptor role, otherwise it reverts with NotAcceptor. It reverts with NoPendingUpgrade when no proposal is pending. Otherwise it installs the pending implementation, advances currentVersion() to the pending version, clears the pending slot, and emits UpgradeAccepted(implementation, version). initialize(uint64 version_) may be called by any account once the matching version has been accepted. It reverts with BadVersion when version_ is zero or differs from currentVersion(). Each version can be initialised at most once: a second call for the same version reverts with AlreadyInitialised. A successful call marks that version as initialised and emits Initialised(version_). View functions: currentVersion() returns the installed version, implementation() returns the installed implementation (address(0) before the first acceptance), pendingImplementation() returns the pending proposal (address(0) when none), contributionCap() returns the per-account cap, isInitialised(uint64 version_) returns whether that version has been initialised, and contributedBy(address account) returns the account's cumulative contributed amount.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

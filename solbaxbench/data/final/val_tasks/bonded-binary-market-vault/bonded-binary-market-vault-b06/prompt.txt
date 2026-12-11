@@ -1,0 +1,62 @@
+Implement a self-contained Solidity smart contract named `NimbusOutcomeVault` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+interface IContract {
+    error NotAdmin();
+    error NotOperator();
+    error ZeroAddress();
+    error ZeroAmount();
+    error AlreadySettled();
+    error NotSettled();
+    error NotWinningOutcome();
+    error InsufficientShares();
+    error LengthMismatch();
+    error TransferFailed();
+
+    event OperatorUpdated(address indexed operator);
+    event Deposited(address indexed account, uint256 amount);
+    event Settled(bool indexed winningOutcome);
+    event Redeemed(address indexed account, bool outcome, uint256 shares, uint256 payout);
+    event BatchRedeemed(uint256 entries, uint256 totalPayout);
+
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function collateralToken() external view returns (IERC20);
+    function settled() external view returns (bool);
+    function winningOutcome() external view returns (bool);
+    function totalCollateral() external view returns (uint256);
+    function yesShares(address account) external view returns (uint256);
+    function noShares(address account) external view returns (uint256);
+    function setOperator(address account) external;
+    function deposit(uint256 amount) external;
+    function settle(bool outcome) external;
+    function redeem(bool outcome, uint256 shares) external;
+    function redeemBatch(address[] calldata accounts, bool[] calldata outcomes, uint256[] calldata shares) external;
+}
+```
+
+Functional Specification:
+Implement a collateral vault for a two-outcome market. The deployer is the admin. The vault holds one ERC20 collateral token and mints equal YES and NO share balances to each depositor. deposit(amount) pulls amount of the collateral token from the caller into the vault, increases totalCollateral, and credits the caller with amount YES shares and amount NO shares; it reverts with ZeroAmount for a zero amount and TransferFailed if the token transfer fails, and emits Deposited. setOperator(account) records the settlement operator and emits OperatorUpdated; only the admin may call it and any other caller reverts with NotAdmin, while the zero address reverts with ZeroAddress. settle(outcome) records which outcome won and emits Settled; only the operator may call it, any other caller reverts with NotOperator, and calling it twice reverts with AlreadySettled. redeem(outcome, shares) lets a holder redeem shares after settlement: it reverts with NotSettled before settlement, NotWinningOutcome when outcome is not the winning outcome, ZeroAmount for zero shares, InsufficientShares when the holder lacks that outcome balance, and TransferFailed if the payout transfer fails; on success it burns the shares, reduces totalCollateral, transfers shares units of collateral to the holder, and emits Redeemed. redeemBatch(accounts, outcomes, shares) processes several entries inside a single call after settlement: it reverts with NotOperator for any caller other than the operator, NotSettled before settlement, LengthMismatch when the arrays differ, ZeroAddress for a zero account, ZeroAmount for a zero share entry, NotWinningOutcome for a losing outcome entry, InsufficientShares when an entry exceeds that account's outcome balance, and TransferFailed if any payout transfer fails; on success it burns all listed winning shares, reduces totalCollateral by the total payout, transfers each entry's payout to its account, and emits BatchRedeemed with the entry count and total payout. View functions return admin, operator, collateralToken, settled, winningOutcome, totalCollateral, yesShares(account), and noShares(account). Constructor signature: constructor(address tokenAddress).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

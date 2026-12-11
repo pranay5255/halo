@@ -1,0 +1,17 @@
+{
+  "task_id": "liquidatable-margin-manager-b04",
+  "archetype": "liquidatable-margin-manager",
+  "split": "heldout",
+  "contract_name": "IronvaleMarginDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Fee-on-Transfer or Accounting Mismatch"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:liquidatable-margin-manager-b04-ironvalemargindesk",
+  "behavioral_spec": "Implement a margin ledger denominated in one ERC20 token. The constructor takes a nonzero token address and a nonzero initial operator address; the deployer is the permanent administrator. The token is assumed to debit the sender by exactly the requested amount, while the recipient may receive less. token(), admin(), and operator() return the corresponding addresses. position(account) returns that account's collateral and debt. setOperator(next) is restricted to the administrator, requires a nonzero address, changes the operator, and emits OperatorChanged with the old and new addresses. deposit(amount) requires a nonzero amount, pulls tokens from the caller, and credits the actual increase in the desk's token balance as collateral for the caller. It emits Deposited with the caller, requested amount, and credited amount. assignDebt(account, amount) is restricted to the operator, requires a nonzero account and amount, adds debt to that account, and emits DebtAssigned. It is a ledger entry and does not transfer tokens. liquidate(account, amount) may be called by anyone when the account has debt strictly greater than its collateral. The requested amount must be nonzero and no greater than either the collateral or debt. The caller transfers tokens to the desk; the actual increase in the desk's balance is the amount of debt settled and collateral released. The desk reduces both values by that amount, transfers that amount of collateral to the caller, and emits Liquidated with the account, caller, requested amount, and settled amount. The caller may receive less than the released amount if the token deducts a portion on outgoing transfers. Both incoming operations reject a zero balance increase or an increase greater than the requested amount. ZeroAddress denotes a forbidden zero address, Unauthorized denotes a role violation, ZeroAmount denotes a zero amount, NotUndercollateralized denotes a position whose debt is not greater than its collateral, LimitExceeded denotes a liquidation request above the permitted amount, TransferFailed denotes a token call returning false, and InvalidReceipt denotes an incoming balance increase outside the permitted range. Token call reverts propagate. All failed operations leave the ledger unchanged. Constructor signature: constructor(address token_, address operator_).",
+  "corpus_role": "benchmark"
+}

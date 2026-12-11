@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-flash-mint-settlement-t01",
+  "archetype": "trw-flash-mint-settlement",
+  "split": "train",
+  "contract_name": "CopperBeechFlashMinter",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unchecked External Call or ERC20 Return Value"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: zai-org/GLM-5.4",
+  "source_lineage": "original:trw-flash-mint-settlement-t01-copperbeechflashminter",
+  "behavioral_spec": "CopperBeechFlashMinter is a flash-loan desk for a single ERC20 token. Lenders supply the pool through deposit(amount): the desk pulls amount tokens from the caller with transferFrom and requires the call to report success; it reverts with ZeroAmount when amount is zero and with TransferFailed when the token transfer does not report success, and it emits Deposited(account, amount). flashLoan(amount, data) lets the caller borrow amount tokens for the duration of one transaction. amount must be positive (ZeroAmount otherwise) and must not exceed the per-account cap fixed at deployment; the cap is enforced on every flash-loan request the same account makes, reverting with CapExceeded(requested, cap) when exceeded. The desk sends amount tokens to the caller, then calls onFlashLoan(account, amount, fee, data) on the caller, where fee equals amount multiplied by feeBps divided by 10000. After the callback returns, the desk pulls amount plus fee tokens back from the caller. The pool's token balance after the callback must cover amount plus fee: if the outbound loan transfer does not report success the desk reverts with TransferFailed, and if the repayment transfer does not report success the desk reverts with RepaymentFailed, so the pool is never left short. A completed flash loan emits FlashLoaned(account, amount, fee). token() returns the token address, perAccountCap() returns the cap, feeBps() returns the fee rate in basis points, and available() returns the pool's current token balance. Constructor signature: constructor(address token, uint256 perAccountCap, uint256 feeBps)",
+  "corpus_role": "benchmark"
+}

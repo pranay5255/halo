@@ -1,0 +1,17 @@
+{
+  "task_id": "bonded-binary-market-vault-b03",
+  "archetype": "bonded-binary-market-vault",
+  "split": "heldout",
+  "contract_name": "TidalBinaryVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Price Oracle Manipulation or Staleness"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:bonded-binary-market-vault-b03-tidalbinaryvault",
+  "behavioral_spec": "Implement a vault that holds one ERC20 asset as backing for a two-outcome market. The constructor takes the asset address, a price feed address, a fee recipient address, and a strike price, exposed via asset(), priceFeed(), feeRecipient(), strike(), maxPriceAge(), tierOneVolume(), and tierTwoVolume(). Anyone may mint outcome shares before settlement: mint(outcome, amount) reverts with OutcomeOutOfRange when outcome is greater than 2, ZeroAmount when amount is zero, AlreadySettled after settlement, and TransferFailed when the asset transferFrom returns false; on success it pulls amount asset from the caller, credits yesSharesOf or noSharesOf for outcome 1 or 2 one-for-one, increases totalYesShares or totalNoShares, and emits Minted. settle() can be called once: it reads the feed's latestRoundData, reverts with InvalidPrice when the answer is not positive or the round data is incomplete, StalePrice when the quote is older than maxPriceAge, and AlreadySettled when already settled; it sets settled and winningOutcome to 1 when the answer is at least the strike and otherwise 2, and emits Settled. redeem(amount) reverts with NotSettled before settlement, ZeroAmount for zero, and InsufficientWinningShares when amount exceeds the caller's winning-outcome shares; otherwise it burns amount winning shares, computes the fee from a tiered schedule based on cumulative redeemed volume using feeBpsForVolume(redeemedVolume + amount), where volume below tierOneVolume pays 0 bps, below tierTwoVolume pays 25 bps, and at or above tierTwoVolume pays 100 bps, adds amount to redeemedVolume, transfers amount minus fee to the caller and the fee to the fee recipient, reverts with TransferFailed if either transfer returns false, and emits Redeemed. View functions return the recorded shares, totals, redeemed volume, settlement state, and fee schedule. maxPriceAge() returns 1 hour (3600 seconds), tierOneVolume() returns 1000, and tierTwoVolume() returns 10000. Round data is incomplete when answeredInRound is less than roundId, and that condition also reverts settle() with InvalidPrice. settle() reverts with StalePrice whenever the current block timestamp minus the quote's updatedAt exceeds 3600 seconds, so a quote 3601 seconds old and a quote 2 hours old both block settlement and leave settled false and winningOutcome 0. feeBpsForVolume returns exactly 0 for a volume of 999, 25 for 1000, 25 for 9999, and 100 for 10000, and redeem charges a fee equal to amount multiplied by that basis-point rate divided by 10000 with any remainder discarded, so a single redemption of 1500 in the middle tier pays a fee of 3 and a single redemption of 10000 pays a fee of 100. Constructor signature: constructor(address asset_, address feed_, address recipient_, int256 strike_).",
+  "corpus_role": "benchmark"
+}

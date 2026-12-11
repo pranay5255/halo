@@ -1,0 +1,65 @@
+Implement a self-contained Solidity smart contract named `RillMarginExchange` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IPriceFeed {
+    function price() external view returns (uint256);
+}
+
+interface IContract {
+    error InvalidAddress();
+    error InvalidPrice();
+    error ZeroAmount();
+    error DebtLimit();
+    error InsufficientMargin();
+    error ExcessRepayment();
+    error InsufficientCollateral();
+    error NotLiquidatable();
+    error TransferFailed();
+
+    event Deposited(address indexed account, uint256 amount);
+    event Borrowed(address indexed account, uint256 amount);
+    event Repaid(address indexed account, uint256 amount);
+    event Withdrawn(address indexed account, uint256 amount);
+    event Liquidated(address indexed account, address indexed liquidator, uint256 debtPaid, uint256 collateralPaid);
+
+    function position(address account) external view returns (uint256 collateral, uint128 debt);
+    function deposit(uint256 amount) external;
+    function borrow(uint256 amount) external;
+    function repay(uint256 amount) external;
+    function withdraw(uint256 amount) external;
+    function liquidate(address account) external;
+}
+```
+
+Functional Specification:
+RillMarginExchange manages collateral and debt denominated in two distinct ERC20 assets. Its constructor accepts the collateral asset, debt asset, and price feed addresses; zero addresses or identical asset addresses revert with InvalidAddress. The feed returns the number of debt units per collateral unit, scaled by 1e18. A zero price reverts with InvalidPrice whenever a price is needed. Arithmetic uses Solidity checked uint256 operations, including intermediate products.
+
+position(account) returns the account's collateral and debt. deposit(amount) transfers collateral from the caller and credits it to the caller's position. borrow(amount) increases the caller's debt and transfers debt tokens from the contract to the caller. The resulting debt must fit in uint128, otherwise DebtLimit is raised. The collateral value, calculated as collateral multiplied by price divided by 1e18, rounded down, must be at least twice the resulting debt, otherwise InsufficientMargin is raised. The contract must already hold enough debt tokens to fund a borrow.
+
+repay(amount) transfers debt tokens from the caller and reduces the caller's debt. An amount above the debt reverts with ExcessRepayment. withdraw(amount) reduces the caller's collateral and transfers it to the caller. An amount above the collateral reverts with InsufficientCollateral. If debt remains, the remaining collateral value must be at least twice the debt; a debt-free withdrawal does not read the feed.
+
+liquidate(account) settles the entire debt of an account whose collateral value is strictly less than its debt. A position with zero debt or with collateral value at least equal to debt reverts with NotLiquidatable. The caller pays the full debt in debt tokens and receives collateral equal to debt multiplied by 1e18 divided by price, rounded down and capped at the position's collateral. Any remaining collateral stays credited to the account. The calculated collateral payment can be zero. The account's debt becomes zero.
+
+All amount-taking functions other than liquidate reject zero with ZeroAmount. A token operation returning false reverts with TransferFailed; token call failures otherwise propagate. Successful operations emit Deposited, Borrowed, Repaid, Withdrawn, or Liquidated respectively, with the indicated account, caller where applicable, and amounts. Direct token transfers to the contract do not create position credits. Constructor signature: constructor(address collateral_, address debt_, address feed_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

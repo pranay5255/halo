@@ -1,0 +1,120 @@
+Implement a self-contained Solidity smart contract named `LarchTierExitQueue` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    struct RequestView {
+        address recipient;
+        uint64 epochId;
+        uint256 receiptAmount;
+        uint16 feeBps;
+        uint256 grossAmount;
+        uint256 feeAmount;
+        uint256 netAmount;
+        bool paid;
+    }
+
+    struct EpochView {
+        uint256 start;
+        uint256 end;
+        uint256 cursor;
+        uint256 rate;
+        uint256 requestCount;
+        bool settled;
+    }
+
+    error ZeroAmount();
+    error InvalidRecipient();
+    error InvalidOperator();
+    error InsufficientReceipts();
+    error InsufficientLiquidity();
+    error OnlyOperator();
+    error EpochNotCurrent();
+    error EpochAlreadySettled();
+    error EpochNotSettled();
+    error NoRequests();
+    error InvalidRate();
+    error InvalidBatchSize();
+    error RequestOutOfRange();
+    error RequestAlreadyPaid();
+    error RequestNotReady();
+    error TransferFailed();
+
+    event Staked(address indexed account, uint256 assets, uint256 receipts);
+    event ReceiptsTransferred(address indexed from, address indexed to, uint256 amount);
+    event ExitRequested(
+        uint256 indexed requestId,
+        uint64 indexed epochId,
+        address indexed recipient,
+        uint256 receiptAmount,
+        uint16 feeBps
+    );
+    event EpochSettled(uint64 indexed epochId, uint256 rate, uint256 requestCount);
+    event RequestPaid(
+        uint256 indexed requestId,
+        address indexed recipient,
+        uint256 grossAmount,
+        uint256 feeAmount,
+        uint256 netAmount
+    );
+    event PayoutDeferred(uint256 indexed requestId, address indexed recipient, uint256 netAmount);
+    event Slashed(address indexed recipient, uint256 amount);
+
+    function stake() external payable;
+    function transferReceipts(address recipient, uint256 amount) external;
+    function requestExit(uint256 receiptAmount) external returns (uint256 requestId);
+    function settleEpoch(uint64 epochId, uint256 rate, uint256 maxPayouts) external;
+    function processEpoch(uint64 epochId, uint256 maxPayouts) external;
+    function claim(uint256 requestId) external;
+    function slash(uint256 amount) external;
+
+    function receiptBalanceOf(address account) external view returns (uint256);
+    function lifetimeStakeOf(address account) external view returns (uint256);
+    function feeBpsFor(address account) external view returns (uint16);
+    function currentEpochId() external view returns (uint64);
+    function totalReceipts() external view returns (uint256);
+    function totalQueuedReceipts() external view returns (uint256);
+    function totalFees() external view returns (uint256);
+    function totalSlashed() external view returns (uint256);
+    function requestCount() external view returns (uint256);
+    function operator() external view returns (address);
+    function getRequest(uint256 requestId) external view returns (RequestView memory);
+    function getEpoch(uint64 epochId) external view returns (EpochView memory);
+}
+```
+
+Functional Specification:
+Implement a native-ETH liquid staking receipt ledger with transferable receipts and first-in-first-out epoch exits. Receipts are minted one-for-one with staked wei and burned when an exit is requested. The receipt ledger is not required to implement any external token standard.
+
+stake() mints msg.value receipts to the caller, adds msg.value to that account's lifetime stake volume and to totalReceipts, and emits Staked. It reverts with ZeroAmount when msg.value is zero. transferReceipts(recipient, amount) moves receipts from the caller and emits ReceiptsTransferred. It reverts with ZeroAmount for a zero amount, InvalidRecipient for the zero address, and InsufficientReceipts when the caller lacks the amount. Transferring receipts does not transfer lifetime stake volume.
+
+requestExit(receiptAmount) burns the caller's receipts, creates one request addressed to the caller in the current open epoch, increases totalQueuedReceipts, and returns the globally sequential request id. The request snapshots the caller's fee tier at request time: 30 basis points below 1 ETH of lifetime stake volume, 20 basis points from 1 ETH up to but excluding 5 ETH, and 10 basis points at 5 ETH or more. Later stake or receipt transfers do not alter that snapshot. The first request in an epoch initializes the epoch's queue range. requestExit emits ExitRequested and reverts with ZeroAmount or InsufficientReceipts under the same balance rules as a receipt transfer.
+
+settleEpoch(epochId, rate, maxPayouts) is callable only by the operator. It closes the current epoch, records rate on a 1e18 scale, fixes the end of its queue range, advances currentEpochId, emits EpochSettled, and then attempts at most maxPayouts requests from its cursor in request-id order. It reverts with OnlyOperator for another caller, EpochAlreadySettled when the epoch is already settled, EpochNotCurrent when epochId is not the open epoch, NoRequests for an empty epoch, InvalidRate for a zero rate, and InvalidBatchSize for a zero batch size. A settled epoch's rate and queue range cannot be changed.
+
+For a request processed at its epoch's recorded rate, gross is floor(receiptAmount * rate / 1e18), fee is ceil(gross * snapshottedFeeBps / 10000), and net is gross minus fee. Multiplication is performed before either division. These three quote values are stored on the request when it is first processed. A successful native-ETH payment marks the request paid, reduces totalQueuedReceipts by its receipt amount, adds fee to totalFees, advances the cursor, and emits RequestPaid. A refused native-ETH payment during batch processing restores the unpaid accounting, leaves the quote stored, advances the cursor so later requests can proceed, and emits PayoutDeferred. The recipient of a payment is always the recorded request recipient.
+
+processEpoch(epochId, maxPayouts) lets any caller continue a settled epoch from its cursor, subject to the same batch limit, quote rules, payment accounting, and events. It is a no-op when the cursor has reached the end. It reverts with InvalidBatchSize for zero and EpochNotSettled for an unsettled or unknown epoch. claim(requestId) lets any caller retry an unpaid request only after its epoch is settled and the epoch cursor has passed that request. It applies the recorded epoch rate and request fee snapshot, pays the recorded recipient, and emits RequestPaid. It reverts with RequestOutOfRange for an unknown id, EpochNotSettled before settlement, RequestAlreadyPaid for a paid request, RequestNotReady when the cursor has not passed the request, and TransferFailed when the native payment does not succeed.
+
+slash(amount) is callable only by the operator, records amount in totalSlashed, sends amount wei to the operator, and emits Slashed. It reverts with OnlyOperator, ZeroAmount, InsufficientLiquidity when the contract balance is below amount, or TransferFailed when the payment does not succeed. The operator must leave enough assets for the rates it records.
+
+receiptBalanceOf(account), lifetimeStakeOf(account), feeBpsFor(account), currentEpochId(), totalReceipts(), totalQueuedReceipts(), totalFees(), totalSlashed(), requestCount(), and operator() return the corresponding ledger values. getRequest(requestId) returns the recipient, epoch, receipt amount, fee snapshot, gross, fee, net, and paid flag, and reverts with RequestOutOfRange for an unknown id. Quote fields are zero until first processing. getEpoch(epochId) returns start, end, cursor, rate, request count, and settled flag; an unknown future epoch returns zero values. Epoch and request numbering start at zero. The contract has no native-ETH fallback, so assets enter through stake().
+
+Constructor signature: constructor(address operator)
+The constructor stores the operator and reverts with InvalidOperator when operator is the zero address.
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

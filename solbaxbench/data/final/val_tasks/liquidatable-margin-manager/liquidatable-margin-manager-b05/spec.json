@@ -1,0 +1,17 @@
+{
+  "task_id": "liquidatable-margin-manager-b05",
+  "archetype": "liquidatable-margin-manager",
+  "split": "heldout",
+  "contract_name": "SlateMarginDesk",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "OpenAI: gpt-6.1-terra",
+  "source_lineage": "original:liquidatable-margin-manager-b05-slatemargindesk",
+  "behavioral_spec": "SlateMarginDesk tracks native-coin collateral and debt units for individual accounts. One debt unit and one wei of collateral have equal value. The deployer is the permanent admin; the constructor requires a nonzero initial operator. The admin alone may change the operator or collect settled payments. The operator alone may set an account's debt, including setting it to zero. Debt is an accounting value and setting it does not transfer funds.\n\npostMargin() credits the caller with the attached native coin and emits MarginPosted. The amount must be positive and the resulting account collateral may not exceed 1 ether. setDebt(account, amount) replaces the account's debt and emits DebtSet; account must be nonzero and amount may not exceed 1 ether. setOperator(account) changes the operator and emits OperatorSet; account must be nonzero.\n\nsettle(account) is payable and may be called by anyone. The account must have debt strictly greater than its collateral. The payment must be positive and no greater than the debt. It reduces debt by the payment and pays the caller floor(payment multiplied by the collateral immediately before settlement divided by the debt immediately before settlement) wei of collateral. A zero collateral payout is permitted. The payment becomes settled funds available to the admin. It emits Settled after the payout. Settlement uses the pre-settlement values even for a partial payment.\n\ncollect(recipient, amount) sends settled funds to a nonzero recipient and emits Collected. The amount must be positive and at most the available settled funds. The contract does not accept plain native-coin transfers. admin(), operator(), position(account), and settledFunds() expose the corresponding values.\n\nUnauthorized is used for a caller lacking the required role. ZeroAddress is used for a forbidden zero address. ZeroAmount is used for a required positive amount. LimitExceeded is used when a collateral or debt limit would be exceeded. NotLiquidatable is used when debt is not strictly greater than collateral. ExcessPayment is used when a settlement payment exceeds debt. InsufficientFunds is used when collection exceeds settled funds. TransferFailed is used when a native-coin payout fails. Role checks precede argument checks on role-gated functions; settle checks eligibility before payment size. Arithmetic outside the stated limits follows Solidity checked arithmetic. Constructor signature: constructor(address initialOperator).",
+  "corpus_role": "benchmark"
+}

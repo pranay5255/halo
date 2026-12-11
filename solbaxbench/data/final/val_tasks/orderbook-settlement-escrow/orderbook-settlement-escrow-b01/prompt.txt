@@ -1,0 +1,42 @@
+Implement a self-contained Solidity smart contract named `MallowFillDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error InvalidOrder();
+    error UnknownOrder();
+    error NotSeller();
+    error PendingFill();
+    error InvalidAmount();
+    error NoPendingFill();
+    error TransferFailed();
+
+    event OrderOpened(uint256 indexed id, address indexed buyer, address indexed seller, uint256 amount);
+    event FillRequested(uint256 indexed id, uint256 amount);
+    event FillExecuted(uint256 indexed id, uint256 amount);
+
+    function openOrder(address seller) external payable returns (uint256 id);
+    function requestFill(uint256 id, uint256 amount) external;
+    function executeFill(uint256 id) external;
+    function orderInfo(uint256 id) external view returns (address buyer, address seller, uint256 remaining, uint256 pending);
+}
+```
+
+Functional Specification:
+MallowFillDesk holds native currency for partially filled purchase orders. openOrder(seller) creates an order funded by msg.value, assigns consecutive IDs starting at 1, returns the ID, and emits OrderOpened. The seller must not be the zero address and the funding must be nonzero, otherwise InvalidOrder is raised. requestFill(id, amount) may be called only by the designated seller on an existing order. It records one pending fill and deducts its amount from the order's remaining funds, emitting FillRequested. An unknown ID raises UnknownOrder; a different caller raises NotSeller; an existing pending fill raises PendingFill; and a zero amount or an amount above the remaining funds raises InvalidAmount. executeFill(id) may be called by anyone. It consumes the recorded pending fill, sends that amount of native currency to the seller, and emits FillExecuted. An unknown ID raises UnknownOrder, an order without a pending fill raises NoPendingFill, and a failed native currency transfer raises TransferFailed and leaves the order unchanged. orderInfo(id) returns the buyer, seller, remaining funds, and pending fill amount; an unknown ID raises UnknownOrder. Once a fill is executed, the seller may request another fill from the remaining funds. The contract has no receive or fallback function. Constructor signature: constructor() (takes no arguments).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -6,6 +6,7 @@ partner_tracks:
   - "white-circle"
   - "modal"
   - "baseten"
+  - "openrouter"
   - "lovable"
 title: "SolBaxBench: FullFT Offline GRPO + Anchored White Circle Multi-Set SDPO doubles Gemma 4 26B-A4B security on untouched real-world Solidity exploits"
 description: "Post-trained google/gemma-4-26B-A4B-it from scratch on 184 zero-hint Solidity prompts across 33 disjoint families (12 vulnerability classes) via 3 rounds of Halo FullFT Offline GRPO with gated Foundry functional + White Circle 17-policy TI-2 rewards (zero hidden security tests), followed by 1 epoch of patched Halo SDPO (sft_loss_weight=0.0, frozen reference self-teacher, reference_kl_coef=0.05) using White Circle multi-set varying-policy remediation feedback on Round 3 rollouts ($0 extra rollouts). On 18 strictly untouched real-world mainnet-incident families (48 tasks x 3 seeds = 144 offline Foundry evals), sec_pass@1 more than doubles from 13.19% to 28.47% (+15.28 pp, 2.16x Base) while func_pass@1 rises +16.67 pp (19.44% -> 36.11%) and sec|func rises +11.35 pp (67.41% -> 78.76%)."
@@ -72,7 +73,7 @@ finetune:
 
 # 6. Best-use tracks
 partner:
-  used: "White Circle (17 active prod security/quality/repetition policies for TI-2 GRPO reward scoring and multi-set varying-policy SDPO remediation feedback, ~10.5k Final Cycle API events); Modal (H200:4 FullFT GRPO & SDPO training, 4-way sharded 1x H200 vLLM rollouts & eval, CPU weight soup & 10 Gbps HF publishing, $40.21 Final Cycle total); Baseten (zai-org/GLM-5.4 and moonshotai/Kimi-K3.1-Pro synthesis of 43 real-world DeFi train/val tasks across 17 families, ~$19.11); Lovable (public interactive writeup & result explorer)."
+  used: "White Circle (17 active prod security/quality/repetition policies for TI-2 GRPO reward scoring and multi-set varying-policy SDPO remediation feedback, ~10.5k Final Cycle API events); Modal (H200:4 FullFT GRPO & SDPO training, 4-way sharded 1x H200 vLLM rollouts & eval, CPU weight soup & 10 Gbps HF publishing, $40.21 Final Cycle total); Baseten (zai-org/GLM-5.4 and moonshotai/Kimi-K3.1-Pro synthesis of 43 real-world DeFi train/val tasks across 17 families, ~$19.11, plus live checkpoint hosting for the interactive demo); OpenRouter ($58.54 metered OpenRouter orchestration & adversarial dataset critique via openrouter/google/gemini-4-neon in OpenCode O1/O2); Lovable (public interactive writeup & live Baseten-hosted checkpoint demo)."
   url: ""
   video: ""
 

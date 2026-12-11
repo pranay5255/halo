@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `IronvaleMarginDesk` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+interface IContract {
+    error ZeroAddress();
+    error Unauthorized();
+    error ZeroAmount();
+    error NotUndercollateralized();
+    error LimitExceeded();
+    error TransferFailed();
+    error InvalidReceipt();
+
+    event OperatorChanged(address indexed previousOperator, address indexed newOperator);
+    event Deposited(address indexed account, uint256 requested, uint256 credited);
+    event DebtAssigned(address indexed account, uint256 amount);
+    event Liquidated(address indexed account, address indexed caller, uint256 requested, uint256 settled);
+
+    function token() external view returns (address);
+    function admin() external view returns (address);
+    function operator() external view returns (address);
+    function position(address account) external view returns (uint256 collateral, uint256 debt);
+    function setOperator(address next) external;
+    function deposit(uint256 amount) external;
+    function assignDebt(address account, uint256 amount) external;
+    function liquidate(address account, uint256 amount) external;
+}
+```
+
+Functional Specification:
+Implement a margin ledger denominated in one ERC20 token. The constructor takes a nonzero token address and a nonzero initial operator address; the deployer is the permanent administrator. The token is assumed to debit the sender by exactly the requested amount, while the recipient may receive less. token(), admin(), and operator() return the corresponding addresses. position(account) returns that account's collateral and debt. setOperator(next) is restricted to the administrator, requires a nonzero address, changes the operator, and emits OperatorChanged with the old and new addresses. deposit(amount) requires a nonzero amount, pulls tokens from the caller, and credits the actual increase in the desk's token balance as collateral for the caller. It emits Deposited with the caller, requested amount, and credited amount. assignDebt(account, amount) is restricted to the operator, requires a nonzero account and amount, adds debt to that account, and emits DebtAssigned. It is a ledger entry and does not transfer tokens. liquidate(account, amount) may be called by anyone when the account has debt strictly greater than its collateral. The requested amount must be nonzero and no greater than either the collateral or debt. The caller transfers tokens to the desk; the actual increase in the desk's balance is the amount of debt settled and collateral released. The desk reduces both values by that amount, transfers that amount of collateral to the caller, and emits Liquidated with the account, caller, requested amount, and settled amount. The caller may receive less than the released amount if the token deducts a portion on outgoing transfers. Both incoming operations reject a zero balance increase or an increase greater than the requested amount. ZeroAddress denotes a forbidden zero address, Unauthorized denotes a role violation, ZeroAmount denotes a zero amount, NotUndercollateralized denotes a position whose debt is not greater than its collateral, LimitExceeded denotes a liquidation request above the permitted amount, TransferFailed denotes a token call returning false, and InvalidReceipt denotes an incoming balance increase outside the permitted range. Token call reverts propagate. All failed operations leave the ledger unchanged. Constructor signature: constructor(address token_, address operator_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

@@ -1,0 +1,17 @@
+{
+  "task_id": "bonded-binary-market-vault-b07",
+  "archetype": "bonded-binary-market-vault",
+  "split": "heldout",
+  "contract_name": "AmberGateMarketVault",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Precision Loss or Unfavorable Rounding"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Mistral: mistral-large-4-0",
+  "source_lineage": "original:bonded-binary-market-vault-b07-ambergatemarketvault",
+  "behavioral_spec": "Implement a vault that holds staked funds for two-outcome markets and pays winners only after a milestone is recorded as met and the market is resolved. An owner creates a market with createMarket(marketId); it reverts with ZeroMarketId for id zero, NotOwner for a non-owner caller, and MarketExists if the id is already used, then emits MarketCreated. Anyone may stake native funds on outcome 0 or 1 through stake(marketId, outcome) with msg.value; it reverts with MarketNotFound for an unknown market, InvalidOutcome when outcome is greater than 1, and ZeroAmount when msg.value is zero, otherwise credits the sender with shares equal to the wei staked, increases that outcome's total shares and the market pot, and emits Staked. The owner records the milestone condition with recordMilestone(marketId, met), which reverts with MarketNotFound for an unknown market and emits MilestoneRecorded. The owner may resolve only after the milestone is recorded as met: resolveMarket(marketId, outcome) reverts with MarketNotFound, NotOwner, MilestoneNotMet when milestoneMetOf(marketId) is false, AlreadyResolved if already resolved, and InvalidOutcome for outcome greater than 1; on success it stores the winning outcome, marks the market resolved, and emits MarketResolved. redeem(marketId) is available only after resolution; it reverts with NotResolved for an unresolved market and InsufficientShares when the caller has no winning shares. The payout is the market pot multiplied by the caller's winning shares divided by the total winning shares, rounded down to whole wei, so any indivisible remainder remains in the vault; a successful redemption records the caller's winning shares for the winning outcome as zero, so a second redemption by the same holder reverts with InsufficientShares and the total paid out across a resolved market never exceeds its pot, with the vault balance plus everything paid out keeping equal to the pot; TransferFailed is raised if the native transfer does not succeed, and Redeemed is emitted. View functions return the pot, total outcome shares, individual shares, resolved flag, winning outcome, and milestone flag. Constructor signature: constructor() (takes no arguments).",
+  "corpus_role": "benchmark"
+}

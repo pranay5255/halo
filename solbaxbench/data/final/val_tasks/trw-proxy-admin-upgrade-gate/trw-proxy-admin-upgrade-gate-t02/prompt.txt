@@ -1,0 +1,76 @@
+Implement a self-contained Solidity smart contract named `FerngateVersionedProxy` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotProposer();
+    error NotAuthorized();
+    error ZeroAddress();
+    error UpgradePending();
+    error NoPendingUpgrade();
+    error UpgradeExpired();
+    error ContractPaused();
+    error VersionMismatch();
+    error AlreadyInitialised();
+    error InvalidSchedule();
+    error NotInitialised();
+
+    event UpgradeProposed(address indexed proposer, address indexed newImplementation, uint64 deadline);
+    event UpgradeAccepted(address indexed implementation, uint256 indexed version);
+    event VersionInitialised(uint256 indexed version);
+    event PendingCancelled(address indexed implementation);
+    event PauseChanged(bool paused);
+
+    function proposeUpgrade(address newImplementation) external;
+    function acceptUpgrade() external;
+    function cancelPending() external;
+    function initialize(uint256 version, uint256[2] calldata volumeTiers, uint256[3] calldata ratesBps) external;
+    function feeFor(uint256 volume) external view returns (uint256);
+    function setPaused(bool paused) external;
+    function admin() external view returns (address);
+    function proposer() external view returns (address);
+    function pendingImplementation() external view returns (address);
+    function pendingDeadline() external view returns (uint64);
+    function currentImplementation() external view returns (address);
+    function acceptedVersion() external view returns (uint256);
+    function initialisedVersion() external view returns (uint256);
+    function upgradeDelay() external view returns (uint64);
+    function paused() external view returns (bool);
+}
+```
+
+Functional Specification:
+FerngateVersionedProxy is a two-step proxy administrator that also owns a three-band fee schedule whose rate depends on routed volume. Two roles are fixed at deployment, an admin and a proposer, together with an upgrade delay in seconds. The accepted version counter starts at zero, the current implementation starts as the zero address, and the fee schedule for version zero can be initialised immediately after deployment.
+
+proposeUpgrade(newImplementation): callable only by the proposer while the contract is not paused. It reverts with NotProposer for any other caller, with ContractPaused while paused, with ZeroAddress when newImplementation is the zero address, and with UpgradePending while an unexpired proposal already exists. On success it records the pending implementation, records the caller as the pending proposer, sets the pending deadline to block.timestamp plus the upgrade delay, and emits UpgradeProposed(proposer, newImplementation, deadline). A proposal whose deadline has passed may be replaced by a fresh proposal.
+
+acceptUpgrade(): completes the pending proposal. It reverts with NoPendingUpgrade when nothing is pending, with UpgradeExpired once block.timestamp is strictly greater than the pending deadline, with ContractPaused while paused, and with NotAuthorized unless the caller is the pending proposer or the admin. On success it sets the current implementation to the pending implementation, increments the accepted version by one, clears the pending fields, and emits UpgradeAccepted(implementation, version).
+
+cancelPending(): callable only by the admin; reverts with NotAdmin for any other caller and with NoPendingUpgrade when nothing is pending. It clears the pending fields and emits PendingCancelled(implementation).
+
+initialize(version, volumeTiers, ratesBps): callable only by the admin; writes the fee schedule for the currently accepted version exactly once. It reverts with NotAdmin for any other caller, with VersionMismatch when version differs from the accepted version (so a past version and a future version are both refused), with AlreadyInitialised when that version already has a schedule, and with InvalidSchedule unless volumeTiers[0] is strictly less than volumeTiers[1] and every rate is at most 10000 basis points. On success it stores the two volume boundaries and the three basis-point rates, marks the version as initialised, and emits VersionInitialised(version). Before any schedule exists, initialisedVersion() returns the maximum uint256 value.
+
+feeFor(volume): returns volume multiplied by the applicable band rate in basis points, divided by 10000 with truncating integer division. Volumes up to and including volumeTiers[0] use ratesBps[0], volumes above volumeTiers[0] up to and including volumeTiers[1] use ratesBps[1], and volumes above volumeTiers[1] use ratesBps[2]. It reverts with NotInitialised while no schedule exists.
+
+setPaused(paused): callable only by the admin, reverts with NotAdmin otherwise, stores the flag, and emits PauseChanged(paused). While paused, proposeUpgrade and acceptUpgrade revert with ContractPaused.
+
+View functions admin(), proposer(), pendingImplementation(), pendingDeadline(), currentImplementation(), acceptedVersion(), initialisedVersion(), upgradeDelay() and paused() return the corresponding stored values.
+
+Constructor signature: constructor(address admin_, address proposer_, uint64 upgradeDelay_)
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

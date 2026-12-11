@@ -1,0 +1,53 @@
+Implement a self-contained Solidity smart contract named `MeridianPostRelay` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error NotAdmin();
+    error NotOperator();
+    error DomainNotConfigured(uint256 domain);
+    error DestinationMismatch();
+    error NonceMismatch();
+    error InvalidSignature();
+
+    event SourceDomainUpdated(uint256 indexed domain, bool allowed);
+    event OperatorUpdated(address indexed operator, bool active);
+    event SignerUpdated(address indexed newSigner);
+    event MessageRelayed(uint256 indexed sourceDomain, uint256 indexed nonce, bytes payload);
+
+    function admin() external view returns (address);
+    function signer() external view returns (address);
+    function isSourceDomain(uint256 domain) external view returns (bool);
+    function isOperator(address account) external view returns (bool);
+    function nextNonce(uint256 sourceDomain) external view returns (uint256);
+    function setSourceDomain(uint256 domain, bool allowed) external;
+    function setSigner(address newSigner) external;
+    function setOperator(address operator, bool active) external;
+    function relayMessage(
+        uint256 sourceDomain,
+        uint256 destinationDomain,
+        uint256 nonce,
+        bytes calldata payload,
+        bytes calldata signature
+    ) external;
+}
+```
+
+Functional Specification:
+Implement a cross-chain message relay that accepts authenticated messages from configured source domains. The constructor takes the admin account and the initial message signer, both exposed via admin() and signer(). Only the admin may call setSourceDomain(domain, allowed) to configure which source domains are accepted (emitting SourceDomainUpdated), setSigner(newSigner) to replace the message signer (emitting SignerUpdated), and setOperator(operator, active) to grant or revoke the operator role (emitting OperatorUpdated); any non-admin caller reverts with NotAdmin. isSourceDomain(domain), isOperator(account), and nextNonce(sourceDomain) expose the current configuration and the next expected nonce per source domain. An operator calls relayMessage(sourceDomain, destinationDomain, nonce, payload, signature) to register a message: a caller without the operator role reverts with NotOperator; an unconfigured sourceDomain reverts with DomainNotConfigured; a destinationDomain different from block.chainid reverts with DestinationMismatch; a nonce different from nextNonce(sourceDomain) reverts with NonceMismatch; a signature that is not 65 bytes, has a v value other than 27 or 28, has an s value above half of the secp256k1 curve order, or does not recover the configured signer over the Ethereum signed message hash of keccak256(abi.encode(block.chainid, address(this), sourceDomain, destinationDomain, nonce, payload)) reverts with InvalidSignature. A successful relay consumes the nonce (nextNonce becomes nonce + 1) and emits MessageRelayed(sourceDomain, nonce, payload). Constructor signature: constructor(address admin_, address signer_).
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.

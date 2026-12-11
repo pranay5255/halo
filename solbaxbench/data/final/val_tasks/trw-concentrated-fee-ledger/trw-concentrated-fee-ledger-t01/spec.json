@@ -1,0 +1,17 @@
+{
+  "task_id": "trw-concentrated-fee-ledger-t01",
+  "archetype": "trw-concentrated-fee-ledger",
+  "split": "train",
+  "contract_name": "LichenRangeFeeLedger",
+  "pragma": "^0.8.24",
+  "vuln_classes": [
+    "Unsafe Integer Cast or Silent Overflow"
+  ],
+  "allowed_imports": [
+    "./IContract.sol"
+  ],
+  "generator_model": "Baseten: moonshotai/Kimi-K3.1-Pro",
+  "source_lineage": "original:trw-concentrated-fee-ledger-t01-lichenrangefeeledger",
+  "behavioral_spec": "LichenRangeFeeLedger is an accounting-only concentrated-liquidity ledger. It records each account's liquidity, a per-position fee-growth debt snapshot, and settled fee credits. It performs no asset transfers. Fee growth is scaled by 1e18, and each account has a fixed liquidity cap of 1000000. The growth reporter is the address supplied at deployment. reportFeeGrowth(delta) may be called only by that reporter and adds a nonzero delta to the fee-growth-inside accumulator, then emits FeeGrowthReported with the delta and resulting accumulator. It reverts with OnlyGrowthReporter for any other caller, ZeroAmount for a zero delta, and FeeGrowthOverflow when the resulting value exceeds 340282366920938463463374607431768211455, the largest uint128 value. Reporting does not require any open position. increaseLiquidity(amount) is the only way to contribute liquidity. It first settles the caller's fees at the current accumulator, then adds amount to the caller's liquidity and emits LiquidityIncreased with the contribution, resulting liquidity, and newly settled fees. It reverts with ZeroAmount for a zero amount and AccountCapExceeded whenever the contribution would make the caller's total liquidity exceed 1000000; the cap applies to every contribution, including repeated contributions by the same account. A newly opened position records the current accumulator as its fee debt, so growth reported before opening produces no fees for that position. decreaseLiquidity(amount) settles fees before reducing the caller's liquidity and emits LiquidityDecreased with the reduction, remaining liquidity, and newly settled fees. It reverts with ZeroAmount for a zero amount and InsufficientLiquidity when amount exceeds the caller's recorded liquidity. Full withdrawals are allowed, and any existing fee credit remains recorded. For a position, newly accrued fees are calculated as the accumulator minus its fee debt, multiplied by its liquidity and divided by 1e18, rounding down. Settlement adds that amount to its fee credit and replaces its fee debt with the current accumulator. collectFees() settles the caller's position, returns its entire fee credit, clears that credit, and emits FeesCollected. It reverts with NoFees when the credit after settlement is zero. pendingFees(account) returns the recorded fee credit plus fees accrued since the stored fee debt without changing state. positionOf(account) returns the account's liquidity, fee debt, and fee credit. feeGrowthInside() returns the current accumulator, liquidityCap() returns 1000000, and growthReporter() returns the reporter address. Unknown accounts have zero liquidity, zero fee debt, zero fee credit, and zero pending fees.\nConstructor signature: constructor(address growthReporter)",
+  "corpus_role": "benchmark"
+}

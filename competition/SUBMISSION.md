@@ -6,7 +6,7 @@
 - Model: google/gemma-4-26B-A4B-it
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: white-circle, modal, baseten, lovable
+- Best-use tracks: white-circle, modal, baseten, openrouter, lovable
 - Team lead: @pranay5255
 - Branch of the public fork that holds the final code: work
 

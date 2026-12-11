@@ -1,8 +1,8 @@
 {
   "schema_version": "solbaxbench.fg8_manifest_validation.v1",
-  "validated_at_utc": "2026-12-10T19:47:28Z",
-  "submission_yaml_sha256": "6e6b1e7942be51ebed38470d6a580e4385cf1be27d4838cfc04c40573190eff9",
-  "submission_md_sha256": "c5e182b14d6462cd17d8401f3d89e957c9c2aaa409d0e308ab407c0d3f2dcfe2",
+  "validated_at_utc": "2026-12-11T09:25:56Z",
+  "submission_yaml_sha256": "da38ddb94a28314d7a937781fd62b7a3031eec3ee869630bf417c12189bab8ba",
+  "submission_md_sha256": "9f8809a6cf733f71e167b867458e7e4e0a2558b3b98649a28db7e136f24055d7",
   "unknown_top_keys": [],
   "missing_top_keys": [],
   "unknown_nested_keys": [],
@@ -19,5 +19,12 @@
   "schema_valid": true,
   "agents_count": 5,
   "generated_with_count": 6,
-  "trajectories_count": 1
+  "trajectories_count": 1,
+  "partner_tracks": [
+    "white-circle",
+    "modal",
+    "baseten",
+    "openrouter",
+    "lovable"
+  ]
 }

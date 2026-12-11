@@ -1,0 +1,70 @@
+Implement a self-contained Solidity smart contract named `HazelwoodExitQueue` using Solidity `^0.8.24` that satisfies the following specification and implements this exact interface:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IContract {
+    error ZeroAmount();
+    error ZeroShares();
+    error InsufficientShares();
+    error RateIsZero();
+    error QueueEmpty();
+    error ZeroEntries();
+    error NothingToClaim();
+    error TransferFailed();
+    error SlashExceedsPool();
+
+    event Staked(address indexed account, uint256 shares);
+    event ExitRequested(uint256 indexed index, address indexed account, uint256 shares);
+    event EpochSettled(uint256 rate);
+    event SlashRecorded(uint256 amount);
+    event ExitExecuted(uint256 indexed index, address indexed account, uint256 shares, uint256 payout);
+    event ExitCredited(uint256 indexed index, address indexed account, uint256 payout);
+    event Claimed(address indexed account, uint256 amount);
+
+    function stake() external payable;
+    function requestExit(uint256 shares) external;
+    function settleEpoch(uint256 newRate) external;
+    function recordSlash(uint256 amount) external;
+    function executeExits(uint256 maxEntries) external;
+    function claim() external;
+    function sharesOf(address account) external view returns (uint256);
+    function claimableOf(address account) external view returns (uint256);
+    function queueLength() external view returns (uint256);
+    function currentRate() external view returns (uint256);
+    function totalSlashed() external view returns (uint256);
+    function pendingExitShares() external view returns (uint256);
+}
+```
+
+Functional Specification:
+HazelwoodExitQueue is a native-ETH staking desk that issues share credits at a floating exchange rate and settles exits through a first-in-first-out queue priced at the rate fixed when the epoch settles. Constructor signature: constructor(). The desk starts with an exchange rate of 10^18 (one-to-one between wei and shares) and an empty queue.
+
+stake() accepts the ETH sent with the call, mints shares equal to msg.value * 10^18 / currentRate rounded down, credits them to the caller and emits Staked(account, shares); it reverts with ZeroAmount when no ETH is sent.
+
+requestExit(shares) burns shares from the caller's share balance, appends a request (caller, shares) to the end of the queue, adds the shares to the pending exit total and emits ExitRequested(index, account, shares) where index is the request's position in the queue; it reverts with ZeroShares when shares is zero and with InsufficientShares when the caller holds fewer shares.
+
+settleEpoch(newRate) fixes newRate as the exchange rate at which every request settled afterwards is priced and emits EpochSettled(rate); it reverts with RateIsZero when newRate is zero. A request that has already been settled keeps the payout it received; a later rate change never rewrites a completed payout.
+
+recordSlash(amount) records amount wei of stake as lost to slashing, adds it to the slashed total and emits SlashRecorded(amount); it reverts with ZeroAmount when amount is zero and with SlashExceedsPool when amount exceeds the ETH held by the desk.
+
+executeExits(maxEntries) settles requests from the front of the queue. Each settled request pays out shares * rate / 10^18 rounded down at the current epoch rate, removes its shares from the pending exit total and emits ExitExecuted(index, account, shares, payout) once the account has been paid. A single call settles at most the smaller of maxEntries and 16 requests, so the queue always advances by a bounded number of entries per call and long queues settle over successive calls. When a recipient cannot accept the native transfer, the payout is instead credited to a claimable balance for that account and ExitCredited(index, account, payout) is emitted, so one recipient can never stop the remaining requests from settling. It reverts with ZeroEntries when maxEntries is zero and with QueueEmpty when the queue holds no pending requests.
+
+claim() pays the caller's whole claimable balance as native ETH, clears it and emits Claimed(account, amount); it reverts with NothingToClaim when that balance is zero and with TransferFailed when the native transfer does not succeed.
+
+View functions: sharesOf(account) returns the account's share balance, claimableOf(account) returns its claimable ETH balance, queueLength() returns the number of unsettled requests, currentRate() returns the epoch rate, totalSlashed() returns the slashed total and pendingExitShares() returns the shares currently queued for exit. The desk holds real native ETH, has no receive() fallback, and ETH enters only through stake().
+
+Constraints:
+- Use only Solidity `^0.8.24` built-ins (no external imports unless explicitly listed below).
+- Allowed imports: ./IContract.sol
+- Every function, event, and custom error in the interface must be implemented with exact signatures.
+- The contract must compile cleanly with `forge build` (`solc 0.8.24`) with zero errors.
+
+Provide the complete Solidity source file in the following format:
+<CODE>
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+...
+</CODE>
+Do not return anything besides the code inside the `<CODE>` tags.
