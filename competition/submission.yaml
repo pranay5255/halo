@@ -104,3 +104,5 @@ limitations: "Dense 30B FullFT exhibits 36x higher initial GRPO KL sensitivity t
 extra:
   model: "meta-models/Muse-Glimmer-30B"
   companion_ft_gemma_checkpoint: "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored"
+  direct_sdpo_ablation: "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-sdpo-direct"
+  post_grpo_sdpo_ablation: "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-wc-spark-sdpo"

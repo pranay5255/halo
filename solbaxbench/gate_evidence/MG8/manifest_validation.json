@@ -1,0 +1,25 @@
+{
+  "schema_version": "solbaxbench.mg8_manifest_validation.v1",
+  "validated_at_utc": "2026-12-11T13:28:46Z",
+  "track": "ft-meta",
+  "partner_tracks": [
+    "white-circle",
+    "modal",
+    "baseten",
+    "openrouter",
+    "lovable"
+  ],
+  "submission_yaml_sha256": "acf3c517da84b77f0ebff285e4a93dad2aa0f9419e5ab66f2893f2f1ed0308df",
+  "submission_md_sha256": "7a6c83f496d6c27f3e630ae99bb218e4dcb0f6d354c37726fef7d74e3e79dab8",
+  "schema_valid": true,
+  "final_review": false,
+  "non_halo_symlinks": [],
+  "history_blobs_mb": 65.37,
+  "under_100mb_history": true,
+  "pending_before_public_push": [
+    "writeup",
+    "partner.url",
+    "finetune.post",
+    "final_review: true"
+  ]
+}

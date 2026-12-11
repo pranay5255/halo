@@ -1,0 +1,52 @@
+{
+  "schema_version": "solbaxbench.mg8_hf_models.v1",
+  "published_at_utc": "2026-12-11T13:28:25Z",
+  "all_public": true,
+  "models": [
+    {
+      "arm_id": "mg_grpo_r2",
+      "repo_id": "pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2",
+      "url": "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2",
+      "volume_path": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+      "private": false,
+      "sha": "000fcae8cd0237c2cc89b3218de02e0509fe2122",
+      "weights_commit_oid": "13d9798f5820397f41f6802bf7935d9ceda8189f",
+      "template_commit_oid": "000fcae8cd0237c2cc89b3218de02e0509fe2122",
+      "shards": 13,
+      "uploaded_bytes": 59589618477,
+      "uploaded_gb": 55.5,
+      "elapsed_seconds": 284.4,
+      "est_usd": 0.1138
+    },
+    {
+      "arm_id": "mg_sdpo_direct_wc_spark",
+      "repo_id": "pranay5255/solbaxbench-muse-glimmer-30b-sdpo-direct",
+      "url": "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-sdpo-direct",
+      "volume_path": "/mnt/halo/checkpoints/mg6-sdpo-direct/checkpoint-19",
+      "private": false,
+      "sha": "d09f668f450332529abe11b146b149c0bfac4a73",
+      "weights_commit_oid": "9fa2d0605bbb8c567869a9fbe3e4a1109c70be26",
+      "template_commit_oid": "d09f668f450332529abe11b146b149c0bfac4a73",
+      "shards": 13,
+      "uploaded_bytes": 59581801000,
+      "uploaded_gb": 55.49,
+      "elapsed_seconds": 146.2,
+      "est_usd": 0.0585
+    },
+    {
+      "arm_id": "mg_wc_spark_anchored",
+      "repo_id": "pranay5255/solbaxbench-muse-glimmer-30b-wc-spark-sdpo",
+      "url": "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-wc-spark-sdpo",
+      "volume_path": "/mnt/halo/checkpoints/mg6-wc-spark-anchored/checkpoint-19",
+      "private": false,
+      "sha": "fca8bbb0ec0170fd949eb46aba2fb13eafe593e3",
+      "weights_commit_oid": "74842d0db1e65346b6df8ca1a7a0016c115cd6ae",
+      "template_commit_oid": "fca8bbb0ec0170fd949eb46aba2fb13eafe593e3",
+      "shards": 13,
+      "uploaded_bytes": 59581801015,
+      "uploaded_gb": 55.49,
+      "elapsed_seconds": 197.4,
+      "est_usd": 0.079
+    }
+  ]
+}

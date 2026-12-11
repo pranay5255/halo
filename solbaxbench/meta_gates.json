@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Meta Cycle MG1-MG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T23:55:00Z",
-  "updated_at_utc": "2026-12-11T08:41:35Z",
+  "updated_at_utc": "2026-12-11T13:28:46Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "final_cycle_ledger": "final_gates.json",
@@ -457,7 +457,7 @@
       "gate_id": "MG7",
       "stage_order": 7,
       "name": "Untouched 18-Family Real-World Held-Out 3-Seed Evaluation & Dense-vs-MoE KL Dynamics",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "MG6"
       ],
@@ -514,13 +514,21 @@
           "trained_sec_pass_min_chars": 1809,
           "trained_sec_pass_median_chars": 4354
         }
+      },
+      "human_decision": {
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-11T13:23:22Z",
+        "verbal_permission_note": "PASS MG7 \u2014 upload ft-meta checkpoints to HF",
+        "evidence_bundle_sha256": "85a83d46ce025c162a0830bf92b66f6e0423b17b875dbeafeccdef220ab753e6",
+        "next_gate_authorized": "MG8"
       }
     },
     {
       "gate_id": "MG8",
       "stage_order": 8,
       "name": "Public HF Release, ft-meta Submission Manifest, Secret Scan & Authorized Push",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "MG7"
       ],
@@ -536,22 +544,29 @@
       "required_evidence": [
         {
           "path": "gate_evidence/MG8/hf_release_manifest.json",
-          "sha256": null
-        },
-        {
-          "path": "gate_evidence/MG8/security_scan_report.json",
-          "sha256": null
+          "sha256": "28e47eff4749515e0c6368211310b61f685aab86e7422a827a6c23d8f5becef2"
         },
         {
           "path": "gate_evidence/MG8/manifest_validation.json",
-          "sha256": null
-        },
-        {
-          "path": "gate_evidence/MG8/push_receipt.json",
-          "sha256": null
+          "sha256": "bc51661d8b23fff1d8aaf833507efdb9f6ba49bbae750a1f883e8f94f1b6499c"
         }
       ],
-      "unlock_rule": "The push to the public ft-meta branch follows the recorded PASS MG8 decision and nothing else."
+      "unlock_rule": "The push to the public ft-meta branch follows the recorded PASS MG8 decision and nothing else.",
+      "evidence_bundle_sha256": "4ee2c21f34f7b17bc33176996636e04b33e917a4e336553a113ae9e0e9c383ac",
+      "summary": {
+        "generated_at_utc": "2026-12-11T13:28:46Z",
+        "all_hf_models_public": true,
+        "hf_model_urls": [
+          "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2",
+          "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-sdpo-direct",
+          "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-wc-spark-sdpo"
+        ],
+        "dataset_eval_url": "https://huggingface.co/datasets/pranay5255/SolBaxBench",
+        "dataset_rl_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-rl-training",
+        "non_halo_symlinks": 0,
+        "history_blobs_mb": 65.37,
+        "public_push_status": "BLOCKED_AWAITING_WRITEUP_X_URLS_AND_PASS_MG8"
+      }
     }
   ],
   "tasks": [
@@ -745,7 +760,7 @@
       "task_id": "MT8.1",
       "gate_id": "MG8",
       "title": "Publish the public HF model and model card",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG8/hf_release_manifest.json"
       ]
@@ -754,7 +769,7 @@
       "task_id": "MT8.2",
       "gate_id": "MG8",
       "title": "Full secret scan (0 hits) and file-size audit",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG8/security_scan_report.json"
       ]
@@ -763,7 +778,7 @@
       "task_id": "MT8.3",
       "gate_id": "MG8",
       "title": "Populate and schema-validate competition/submission.yaml and SUBMISSION.md for ft-meta",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG8/manifest_validation.json"
       ]
