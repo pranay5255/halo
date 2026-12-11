@@ -399,6 +399,110 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 
 ---
 
+## E18 · 2026-12-10 08:33 → 09:40 · Final Cycle `FG1`–`FG5`: Unified 61-Family Split, 275/275 Gold Gate, Fresh White Circle Calibration, Base Baselines & 10-Step Smoke
+
+**Facts** (clean from-scratch Final Cycle alongside Cycle 1; `0` edits to Cycle 1 `gates.json` or `G0`–`G7` evidence)
+- **`FG1` (`ace6cf5e`, 08:36):** Unified all `275` gold-gated tasks across `61` pairwise-disjoint families (`184` v1 + `43` Baseten `realworld_train` + `48` Mistral `realworld`) into:
+  - `train`: `33` families / `184` tasks (`22` v1 + `11` `realworld_train`, `12/12` classes, prompt-only)
+  - `val`: `10` families / `43` tasks (`4` v1 + `6` `realworld_train`, `12/12` classes, `129` 3-seed samples)
+  - `heldout`: all `18` strictly untouched mainnet-incident families / `48` tasks (`12/12` classes, `144` 3-seed samples, `0` prior evaluations).
+- **`FG2` (`72eda5bf`, 08:46):** `275/275` admitted across Gates A–D (`0` failed), `0.0%` flake across 20 stratified repeats, `18,808` cross-split pairs checked (`0` exact duplicates; max 5-shingle Jaccard `0.5859 <= 0.70`).
+- **`FG3` (`6b7c74ce`, 08:52):** Live White Circle check on `30` fresh non-heldout contracts (`7` fresh v1 + `3` `realworld_train` families, `0` G3 canonical overlap, `0` heldout): `scored_rate = 1.0`, `100%` (`10/10`) control recall, `+0.2206` separation, `96.7%` (`116/120`) per-policy specificity, `0/3` FP on new `realworld_train` pairs, `p50 = 0.405 s`, `p95 = 0.459 s`.
+- **`FG4` (`a4e17bd4`, 09:09; `$1.31` Modal):** `24×8` train pilot confirmed `100%` (`192/192`) template/token-ID parity (`gemma4-nothink-offline.jinja`), TI-2 Pearson `r = +0.7172` (Spearman `ρ = +0.6876`) vs hidden Foundry `sec_pass`, and `r = +0.3536` for White Circle alone conditioned on `func_pass == True`. Frozen 3-seed Base baselines:
+  - 10-family `val` (`129`): compile `30.23%`, `func_pass@1` `20.16%`, `sec_pass@1` `18.60% ± 6.15%`, `sec|func` `91.11%`.
+  - 18-family real-world `heldout` (`144`): compile `37.50%`, `func_pass@1` `19.44%`, `sec_pass@1` `13.19% ± 3.18%`, `sec|func` `67.41%` (nearly 1 in 3 functionally working contracts are exploitable).
+- **`FG5` (`64a2e4c9`, 09:40; `$2.45` Modal):** 10-step FullFT smoke on `H200:4` (`72,418 MiB` peak VRAM, `50.4%`, `$1.74`), vLLM reload parity verified, and Halo SDPO container CPU tests passed (`80/80`).
+
+**Artifacts** `splits/final_family_split.json`, `final_gates.json`, `gate_evidence/FG1..FG5/*`, `scripts/build_final_split.py`, `scripts/run_fg{2,3,4,5}_*.py`
+
+---
+
+## E19 · 2026-12-10 09:42 → 12:00 · `FG6` (`FT6.1`): 3-Round From-Scratch FullFT Offline GRPO (`184` Prompts, `33` Families)
+
+**Facts** (from pinned base `google/gemma-4-26B-A4B-it@4d7ae498`, `loss_type=grpo`, `best_completion_emphasis=2.0`, `kl_beta=0.08`, `1` epoch/round, progressive LR `2.0e-6 → 2.0e-6 → 1.5e-6`, 4-way sharded `1× H200` rollouts + `H200:4` training; zero `SecurityProperties.t.sol` or `ReferenceSecure.sol`)
+- Active training groups rose monotonically across rounds (`122 → 127 → 136 / 184`) while hard-prompt top-up slots declined (`80 → 76 → 68`).
+- 10-family `val` (`43×3=129`, `0` invalid episodes) scaled strictly monotonically:
+  - `base`: compile `30.23%` · `func_pass@1` `20.16%` · `sec_pass@1` `18.60% ± 6.15%`
+  - `fg6_grpo_r1` (`29` steps): compile `41.86%` · `func_pass@1` `27.13%` · `sec_pass@1` `24.03% ± 7.48%` (`+5.43 pp`)
+  - `fg6_grpo_r2` (`30` steps): compile `50.39%` · `func_pass@1` `38.76%` · `sec_pass@1` `36.43% ± 2.69%` (`+17.83 pp`)
+  - `fg6_grpo_r3` (`33` steps): compile `64.34%` · `func_pass@1` `41.09%` · `sec_pass@1` `37.98% ± 2.69%` (`+19.38 pp`)
+
+**Artifacts** `scripts/run_fg6_grpo.py`, `eval_results/final/fg6/round_{1,2,3}/round_summary.json`, `gate_evidence/FG6/training_curve_summary.json`
+
+---
+
+## E20 · 2026-12-10 12:00 → 13:03 · `FG6` (`FT6.2`–`FT6.3`): Vanilla SDPG vs. Unanchored SDPO vs. Anchored SDPO (`$0` Extra Rollouts) & 50/50 Soup
+
+**Facts** (all 3 distillation arms warm-started from `fg6-grpo-r3/checkpoint-33`, reusing Round 3 on-policy rollouts with `$0` new rollout spend; `H200:4`, `EP=4`, `bf16`, `lr=1e-6`, `1` epoch, `max_length=12288`, `use_chunked_distillation_loss=true`; zero `SecurityProperties.t.sol`, zero `ReferenceSecure.sol`, zero held-out)
+- **Unified Halo Self-Distillation Loss (`halo/trainers/distillation/self_distillation.py`):**
+  `L = w_sft * L_sft(pi_theta(y|x)) + beta * D_OPD(pi_theta(.|x, y_<t) || pi_teacher(.|c, x, y_<t)) + alpha * D_ref(pi_theta(.|x, y_<t) || pi_ref(.|x, y_<t))`
+- **Feedback extraction on Round 3 rollouts (`$0` GPU):** `1,419` failing completions diagnosed via CPU `Functional.t.sol` + `368` White Circle flagged completions looked up for exact per-policy IDs (`8.5 Events/sec`) and expanded into concrete `"Do instead"` remediation bullets from `policies/solidity_policies.json`.
+- **Two Gemma 4 token-audited datasets (`0` dropped rows, `100%` alignment):**
+  - `fg6_vanilla_sdpg.jsonl`: `375` clean passing rows across only `80/184` tasks (`365` distinct clean sibling peer + `10` clean self) — positive-only because stock Halo forces `w_sft = 1.0`.
+  - `fg6_wc_multiset_sdpo.jsonl`: `660` rows across all `184/184` tasks (`516` `wc_multiset_feedback` rows: `235` WC security, `35` WC quality, `3` WC repetition, `372` with clean sibling peer + `144` `clean_anchor` rows).
+- **Exact Arm Comparison & 10-Family Val Leaderboard (`43×3=129`, `0` invalid episodes):**
+
+| Arm | Halo Mode & Loss Switches | Dataset (Tasks) | `H200:4` Time / USD | Val Compile | Val `func_pass@1` | Val `sec_pass@1` (mean ± std) | Val `mean − std` | Val `sec \| func` |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `fg6_grpo_r3` *(warm start)* | 3-Round GRPO (`kl=0.08`) | 136 GRPO groups | — | 64.34% | 41.09% | 37.98% ± 2.69% | 35.29% | 92.37% |
+| `fg6_vanilla_sdpg` | Stock Halo 1.3.0: `w_sft=1.0`, `teacher=self`, `reverse_kl`, `ref_kl=0.0`, `accum=4` | 375 (`80`) | 276.4 s / $1.53 | 57.36% | 37.21% | 33.33% ± 1.34% | 31.99% | 89.69% |
+| `fg6_wc_multiset_jsd` *(Unanchored)* | Patched: `w_sft=0.0`, `teacher=reference`, `jensen_shannon` (`β=0.5`), `ref_kl=0.0`, `accum=8` | 660 (`184`) | 443.9 s / $2.46 | 65.89% | 47.29% | 44.96% ± 5.85% | 39.11% | **95.04%** |
+| `fg6_wc_multiset_anchored` *(Anchored)* | Patched: `w_sft=0.0`, `teacher=reference`, `jensen_shannon` (`β=0.5`), **`ref_kl=0.05` (`unnormalized_kl`)**, `accum=8` | 660 (`184`) | 458.9 s / $2.54 | **66.67%** | 50.39% | 46.51% ± 2.33% | **44.18%** | 92.47% |
+| `fg6_soup_top2` *(Pre-locked Val Mean)* | 50/50 float32 CPU weight soup (`Anchored + Unanchored`) | — | CPU merge (~$0.15) | **66.67%** | **51.16%** | **48.06% ± 7.48%** | 40.58% | 93.98% |
+
+- **Key mechanism:** Reusing the already-loaded frozen `fg6-grpo-r3` teacher weights for `reference_kl_coef = 0.05` adds **0 extra VRAM** while cutting val seed std by `2.5×` (`5.85% → 2.33%`). Total `FG6` Modal spend: `$32.68` of `$36.00` cap (`3f050a79`).
+
+**Artifacts** `scripts/run_fg6_distill_and_select.py`, `eval_results/final/fg6/sdpo/fg6_sdpo_datasets_manifest.json`, `eval_results/final/fg6/sdpo/*/train_report.json`, `gate_evidence/FG6/val_checkpoint_leaderboard.json`, `selected_checkpoint.json`, `qualitative_diff_audit.md`, `automodel_reload_receipt.json`
+
+---
+
+## E21 · 2026-12-10 15:27 → 15:44 · `FG7`: Untouched 18-Family Real-World Mainnet-Incident Held-Out Evaluation (`144` Samples/Arm) & `FT7.2` Judge Repro
+
+**Facts** (frozen `data/final/heldout.jsonl`, `18` strictly untouched mainnet-incident families / `48` tasks × `3` seeds = `144` samples/arm; `T=0.6`, `top_p=0.95`, `thinking_off`, `max_tokens=6144`, `gemma4-nothink-offline.jinja`; `0` invalid episodes across all 8 arms; `$3.61` Modal spend; commit `103bbac2`)
+
+| Arm | Compile | `func_pass@1` | **`sec_pass@1` (mean ± std)** | Δ `sec` vs Base | `sec \| func` (`Δ`) | Trunc |
+|---|---:|---:|---:|---:|---:|---:|
+| `base` (`google/gemma-4-26B-A4B-it@4d7ae498`) | 37.50% | 19.44% | 13.19% ± 3.18% | — | 67.41% (—) | — |
+| `fg6_grpo_r1` | 52.78% | 22.92% | 18.06% ± 2.41% | +4.86 pp | 78.97% (+11.57 pp) | 3.5% |
+| `fg6_grpo_r2` | 52.08% | 25.69% | 21.53% ± 6.01% | +8.33 pp | **82.67%** (+15.27 pp) | 2.1% |
+| `fg6_vanilla_sdpg` (stock Halo 1.3.0) | 58.33% | 31.94% | 21.53% ± 1.20% | +8.33 pp | 67.50% (+0.09 pp) | 2.1% |
+| `fg6_wc_multiset_jsd` (unanchored, `ref_kl=0.0`) | 68.75% | 32.64% | 22.92% ± 7.51% | +9.72 pp | 69.05% (+1.64 pp) | 2.1% |
+| `fg6_soup_top2` *(pre-locked val-mean 50/50 soup)* | 67.36% | 34.03% | 22.92% ± 4.17% | +9.72 pp | 66.99% (-0.42 pp) | 2.1% |
+| **`fg6_grpo_r3`** (3-round FullFT GRPO) | **72.92%** | **36.81%** | **27.08% ± 2.08%** | **+13.89 pp (2.05×)** | 73.53% (+6.12 pp) | **1.4%** |
+| **`fg6_wc_multiset_anchored`** *(Primary — `ref_kl=0.05`)* | 68.75% | 36.11% | **28.47% ± 3.18%** | **+15.28 pp (2.16×)** | **78.76% (+11.35 pp)** | 2.8% |
+
+- **Decisive Anchoring Result:** Adding `reference_kl_coef = 0.05` over unanchored SDPO (`ref_kl = 0.0`) gained **`+5.55 pp`** held-out `sec_pass@1` (`22.92% → 28.47%`), **`+9.71 pp`** held-out `sec|func` (`69.05% → 78.76%`), and cut held-out seed std from `7.51% → 3.18%`. Blending the unanchored checkpoint into the 50/50 soup re-introduced OOD drift (`22.92%`).
+- **Per-family transfer (`fg6_wc_multiset_anchored` vs Base):** **`10 / 18`** unseen mainnet-incident families improved (`rw-deflationary-token-pool` `0%→100%`, `rw-batch-transfer-overflow` `16.7%→66.7%`, `rw-readonly-pool-price` `0%→33.3%`, `rw-deposit-handler-no-code` `0%→33.3%`, `rw-wallet-initializer` `22.2%→55.6%`, `rw-reveal-mint-randomness` `50%→83.3%`, `rw-hook-token-lending-pool` `0%→20.0%`, `rw-cross-function-borrow-market` `50%→66.7%`, `rw-milestone-escrow-payout` `8.3%→16.7%`, `rw-empty-market-share-vault` `0%→6.7%`), `7` tied at `0.0%`, `1` regressed (`rw-throne-push-refund` `100%→66.7%`). Overall `Solidity Reentrancy / CEI` (16 tasks / 48 samples): `14.6% → 33.3%` (`+18.7 pp`).
+- **`FT7.2` clean-env judge repro (`gate_evidence/FG7/repro_smoke_report.json`):** `15/15` bit-identical (`0` mismatches, `--report_to=none`, secrets stripped, `2.1 s`).
+
+**Artifacts** `gate_evidence/FG7/final_comparison_report.json`, `heldout_diff_audit.md`, `repro_smoke_report.json`, `eval_results/final/fg7_heldout/*_heldout_summary.json`, `scripts/run_fg7_heldout.py`
+
+---
+
+## E22 · 2026-12-10 16:37 → 19:47 · `FG8` (Pre-Push): Public HF Models, Separate `SolBaxBench` & Trajectories Datasets, 5-Harness Audit
+
+**Facts** (commits `aa36feb1`, `d491a730`, `aa0677b7`, `a8b995f3`, `3cd4b03a`, `c52a5301` pushed to `origin/work`; public fork `pranay5255/halo` remains unpushed pending live external URLs and explicit `PASS FG8`)
+- **3 Public bf16 Checkpoints on Hugging Face (`48.1 GB` each, 12 shards, `AutoModelForImageTextToText` reload + anchored judge repro verified):**
+  - `pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored` (`sha: 855d09ed…`, Primary)
+  - `pranay5255/solbaxbench-gemma4-26b-a4b-grpo-r3` (`sha: b85abcd6…`, 3-Round GRPO Milestone)
+  - `pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-unanchored` (`sha: 9dc4e396…`, Unanchored Ablation)
+- **Standalone Public Eval & Post-Training Suite (`pranay5255/SolBaxBench`, `53.99 MB`, `1,945` files, `sha: e4c48f11…`):** 4 HF Dataset Viewer configs (`eval_suite` default, `prompts`, `grpo`, `sdpo`) + all 275 offline Foundry task packages + full 61-family / 18-real-world-exploit Dataset Card.
+- **Separate Public 5-Harness Coding-Agent Trajectories Dataset (`pranay5255/solbaxbench-trajectories`, `20.18 MiB` `trajectories.tar.gz`, `sha: 007f55d4…`):** All `38` SolBaxBench sessions (+7 subagents, `42` JSONL files, `14,986` lines, `0` parse errors, `0` leaks) across **OpenCode** (`4` sessions, `gemini-4-neon` via OpenRouter & Google AI Plan — primary orchestrator), **Mistral Vibe** (`20` + 4 child), **Codex** (`7`), **Antigravity CLI** (`1`), and **Claude Code** (`6` + 3 sub), verified by official Docker TruffleHog `3.100.1` (`verified_secrets: 0`).
+- **Manifest & Repo Hygiene (`gate_evidence/FG8/manifest_validation.json`, `security_scan_report.json`):** `competition/submission.yaml` schema valid against `70cd62be` (`5` agents, `6` synthesis models, `1` public HF trajectory archive), git diff `60.53 MB` (`< 100 MB`), max tracked file `4.478 MB` (`< 10 MB`), `0` secrets; `70/70` Cycle 1 + `32/32` Final Cycle hashes verified.
+
+**White Circle–Perspective Insights (Facts to Carry Into the Article & Partner Track)**
+1. **Scalar Guardrail → Dense Token-Level Security Teacher:** Turning White Circle's per-policy verdicts + `"Do instead"` remediation bullets into privileged SDPO teacher context added `+4.07 pp` held-out `sec_pass@1` & `98.04%` `sec|func` over Foundry-only SDPO in Cycle 1 (`G7`) and `+5.23 pp` `sec|func` over 3-round GRPO in the Final Cycle (`FG7`) at `$2.54` and `$0` new rollouts.
+2. **Execution Gating Fixes Broken-Code False Highs:** Ungated WC scores had `r = -0.056` (`89.7%` false highs on broken code); `Functional.t.sol` gating (`TI-2`) flipped alignment to `r = +0.72` (`+0.35` conditioned on `func_pass`).
+3. **Multi-Set Policies Prevent Hacking & Transfer OOD:** Combining `12` security + `4` quality + `1` repetition policies stopped stubs/refusals in GRPO and improved `10/18` unseen mainnet-incident families in SDPO.
+4. **2-Flag Halo Upgrade + Zero-VRAM Anchoring:** `sft_loss_weight=0.0` + `sdpg_teacher_source="reference"` upgraded Halo 1.3.0 from regressing SDPG (`-5.55 pp`) to anchored SDPO (`+15.28 pp` vs Base), reusing the frozen teacher as a `0.05` KL anchor with `0` extra VRAM (`+5.55 pp` held-out & `+9.71 pp` `sec|func` over unanchored `ref_kl=0.0`).
+5. **Quota-Aware Offline Architecture:** Iterative Offline GRPO + cached-rollout SDPO stayed comfortably inside `10 Events/sec` (`~10.5k` Final Cycle API events, `0` HTTP 429s, `100%` scored rate, `p50 = 0.41 s`, `$40.21` Final Cycle Modal spend).
+
+**Writing prompts**
+- How do you tell the story of *why* Vanilla Halo SDPG regressed (`-5.55 pp`), Unanchored SDPO drifted OOD (`22.92%`), and Anchored WC Multi-Set SDPO won (`28.47%`, `78.76% sec|func`) in one intuitive diagram?
+- What is the core lesson for teams integrating White Circle policies into post-training loops (both GRPO reward shaping and SDPO token-level remediation)?
+
+---
+
 ## Spend ledger (append per run)
 
 | Stage | Platform | USD | Source |
@@ -413,14 +517,21 @@ Run records (private for now): HF dataset `pranay5255/solbaxbench-runs`.
 | G7 held-out 3-seed eval (all 12 checkpoints) | Modal | 6.62 | `eval_results/g7_heldout/budget.json` |
 | Real-world extension synthesis | Mistral | ≈ 17.13 (est.) | `extensions/realworld/synthesis_summary.json` |
 | Real-world train synthesis | Baseten | ≈ 19.11 | `extensions/realworld_train/manifest.json` |
-| White Circle (R1–R3 + SDPO per-policy scoring) | White Circle | 5,062 completions × ~9 events | `G6/sdpo_suite_summary.json` |
+| White Circle (Cycle 1 R1–R3 + SDPO per-policy scoring) | White Circle | 5,062 completions × ~9 events | `G6/sdpo_suite_summary.json` |
+| Final Cycle `FG4` base pilot & baselines | Modal | 1.31 | `gate_evidence/FG4/mode_decision.json` |
+| Final Cycle `FG5` 10-step smoke & reload | Modal | 2.45 | `gate_evidence/FG5/smoke_report.json` |
+| Final Cycle `FG6` GRPO R1–R3 + SDPG/SDPO/soup (`$1.53 / $2.46 / $2.54`) | Modal | 32.68 | `eval_results/final/fg6/budget.json` |
+| Final Cycle `FG7` 7-arm untouched real-world held-out eval | Modal | 3.61 | `gate_evidence/FG7/final_comparison_report.json` |
+| Final Cycle `FG8` HF model publishing & reload checks | Modal | 0.16 | `gate_evidence/FG8/hf_release_manifest.json` |
+| White Circle (Final Cycle `FG3` + `FG6` GRPO & SDPO lookups) | White Circle | ~10.5k API events (`0` 429s) | `WRITEUP_FINAL.md` |
 
 ## Platforms used (facts to carry into the section)
 
 | Platform | Used for |
 |---|---|
-| Modal | All GPU work: 1× H200 rollouts and evaluation, 4× H200 training |
-| White Circle | 17 calibrated policies; gated security reward |
-| Lovable | ⟨pending: writeup and app⟩ |
-| OpenAI, Mistral | Benchmark synthesis (models listed in E03) |
-| Hugging Face | Run records now; model and datasets at G8 |
+| Modal | All GPU work: 1× H200 sharded rollouts & eval, 4× H200 FullFT GRPO & SDPO training, CPU soup & 10 Gbps HF uploads (`$40.21` Final Cycle; `$50.78` Cycle 1) |
+| White Circle | 17 calibrated policies (`12` security, `4` quality, `1` repetition); TI-2 gated GRPO rewards + Multi-Set SDPO per-policy remediation feedback (`~10.5k` Final Cycle events) |
+| Baseten | `zai-org/GLM-5.4` & `moonshotai/Kimi-K3.1-Pro` synthesis of 43 tiered DeFi tasks (`extensions/realworld_train/`) |
+| OpenAI, Mistral | Benchmark synthesis (`gpt-5.4`, `gpt-6.1-terra`, `mistral-large-4-0`, `deepseek-v4-1-flash-1017`, incl. 48-task real-world held-out) |
+| Hugging Face | Public hosting of 3 bf16 checkpoints, `pranay5255/SolBaxBench` eval suite, `pranay5255/solbaxbench-trajectories` archive, and `solbaxbench-runs` |
+| Lovable | ⟨pending: public interactive writeup and result explorer⟩ |

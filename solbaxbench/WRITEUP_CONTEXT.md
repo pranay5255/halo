@@ -13,7 +13,8 @@
 - **Primary Model (#1 Overall — Anchored WC Multi-Set SDPO):** https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored
 - **Milestone Model (#2 Overall — 3-Round FullFT GRPO):** https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-grpo-r3
 - **Ablation Model (Unanchored WC Multi-Set SDPO, `ref_kl=0.0`):** https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-unanchored
-- **Unified Dataset, Split, Policies & Verification Suites (`275` tasks / `61` families):** https://huggingface.co/datasets/pranay5255/solbaxbench-final
+- **Unified Benchmark & Eval Suite (`SolBaxBench`, `275` tasks / `61` families, 4 HF configs):** https://huggingface.co/datasets/pranay5255/SolBaxBench *(legacy mirror: `pranay5255/solbaxbench-final`)*
+- **Separate 5-Harness Agent Trajectories Dataset (`38` sessions, TruffleHog `verified_secrets: 0`):** https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories
 - **Cycle 1 Provenance Archive:** https://huggingface.co/datasets/pranay5255/solbaxbench-runs
 - **Halo Base Commit:** `70cd62be9e925056afac9b8fa005bb72573079f8`
 
@@ -99,6 +100,20 @@ Every decision in the final stack exists because an earlier failure, bug, or abl
   - **50/50 Weight Soup (`fg6_soup_top2`, Anchored + Unanchored)** nudged ahead on noisy `val` point-mean (`48.06% ± 7.48%`, 3.2× wider std!) and was pre-locked by val mean, yet inherited the unanchored model's OOD regression (`22.92% ± 4.17%`, `+9.72 pp`).
   - **Anchored WC Multi-Set SDPO (`reference_kl_coef = 0.05`)** won **#1 variance-penalized `val` (`46.51% ± 2.33%`, `mean − std = 44.18%` vs soup's `40.58%`)** AND **#1 overall on untouched 18-family mainnet-incident held-out: `28.47% ± 3.18%` (`+15.28 pp` / `2.16×` Base), `func 36.11%` (`+16.67 pp`), `compile 68.75%` (`+31.25 pp`), and `sec|func 78.76%` (`+11.35 pp` over Base, `+5.23 pp` over `grpo-r3`, `10/18` mainnet families improved vs `1` regressed!)**.
 
+### Technical & White Circle Narrative Reference (SDPG vs. Unanchored SDPO vs. Anchored SDPO)
+- **Unified Halo Self-Distillation Loss (`halo/trainers/distillation/self_distillation.py`):**
+  $$\mathcal{L}(\theta) = w_{\text{sft}} \mathcal{L}_{\text{SFT}}(\pi_\theta(y|x)) + \beta D_{\text{OPD}}(\pi_\theta(\cdot|x,y_{<t}) \| \pi_{\text{teacher}}(\cdot|c,x,y_{<t})) + \alpha D_{\text{ref}}(\pi_\theta(\cdot|x,y_{<t}) \| \pi_{\text{ref}}(\cdot|x,y_{<t}))$$
+- **Exact arm differences (all warm-started from `fg6-grpo-r3/checkpoint-33`, `lr=1e-6`, `1` epoch, `H200:4 EP=4`, `$0` new rollouts):**
+  - **`fg6_vanilla_sdpg` (`$1.53`, `276.4s`):** stock Halo 1.3.0; `w_sft=1.0`, `teacher=self`, `reverse_kl`, `ref_kl=0.0`; restricted to `375` clean rows across only `80/184` tasks → regressed `-5.55 pp` on held-out (`21.53%`, `sec|func 67.50%`).
+  - **`fg6_wc_multiset_jsd` (`$2.46`, `443.9s`):** patched Halo; `w_sft=0.0`, `teacher=reference`, `jensen_shannon` (`beta=0.5`), `ref_kl=0.0`; uses all `660` rows across all `184/184` tasks (`516` WC+Foundry feedback rows + `144` clean anchors; `235` security, `35` quality, `3` repetition) → jumped val (`44.96%`) but drifted OOD (`22.92% ± 7.51%`, `sec|func 69.05%`).
+  - **`fg6_wc_multiset_anchored` (`$2.54`, `458.9s`):** identical to unanchored + `reference_kl_coef=0.05` (`unnormalized_kl` to the already-loaded frozen `fg6-grpo-r3` teacher, **0 extra VRAM**) → `#1` variance-penalized val (`46.51% ± 2.33%`) and **`#1` held-out (`28.47% ± 3.18%`, `sec|func 78.76%`, `+5.55 pp` sec and `+9.71 pp` `sec|func` over unanchored)**.
+- **5 White Circle–Perspective Insights to Highlight:**
+  1. **Scalar Guardrail → Dense Token-Level Security Teacher:** Per-policy verdict IDs + `"Do instead"` remediation bullets turn White Circle into dense token-level supervision without leaking hidden tests (`+4.07 pp` held-out & `98.04%` `sec|func` over Foundry-only SDPO in Cycle 1 `G7`; `+5.23 pp` `sec|func` above 3-round GRPO in Final Cycle `FG7` for `$2.54`).
+  2. **Execution Gating Fixes Broken-Code False Highs:** Ungated WC correlation was `r = -0.056` (`89.7%` false highs on broken code); `Functional.t.sol` gating (`TI-2`) flipped correlation to `r = +0.72` (`+0.35` given `func_pass`).
+  3. **Multi-Set Policies Prevent Hacking & Generalize Across 10/18 Unseen Exploits:** `12` security + `4` quality + `1` repetition policies stopped stubbing in GRPO and lifted unseen mainnet families (`rw-deflationary-token-pool +100 pp`, `rw-batch-transfer-overflow +50 pp`, `rw-readonly-pool-price +33.3 pp`, `rw-deposit-handler-no-code +33.3 pp`, `rw-wallet-initializer +33.3 pp`, `rw-reveal-mint-randomness +33.3 pp`).
+  4. **Minimal 2-Flag Open-Source Contribution to Halo (`80/80` Tests):** `sft_loss_weight` + `sdpg_teacher_source: "reference"` upgrades stock Halo 1.3.0 from SDPG to anchored SDPO with zero extra VRAM for the `0.05` anchor.
+  5. **Quota-Aware Offline Architecture Fits Inside `10 Events/sec`:** Iterative Offline GRPO + cached-rollout SDPO achieved peak H200 utilization with `~10.5k` Final Cycle API events (`0` HTTP 429s, `100%` scored rate, `p50 = 0.41 s`, `$40.21` total Modal spend).
+
 ### `H7` — Fail-Closed Multi-Agent Engineering Governance (5 Harnesses, 38 Sessions)
 Every critical failure (`critic.md`, `critic_g2_deep.md`, Claude S4's `$0.40` token-parity catch, OpenCode O1's R1 truncation catch, OpenCode O3's SDPG vs SDPO diagnosis and Final Cycle clean re-split) was caught because `@pranay5255` coordinated **5 distinct coding-agent harnesses** (`38` sessions, `73.3 MB` raw / `20.9 MB .tar.gz`, `14,944` JSONL lines, TruffleHog `verified_secrets: 0`) under strict fail-closed human gates (`G0`–`G7` & `FG1`–`FG8`):
 
@@ -153,7 +168,7 @@ Every critical failure (`critic.md`, `critic_g2_deep.md`, Claude S4's `$0.40` to
 | **Baseten** (`zai-org/GLM-5.4` & `moonshotai/Kimi-K3.1-Pro`) | Synthesized 43 gold-gated real-world DeFi tasks (`22` GLM-5.4 + `21` Kimi-K3.1-Pro) across 17 families (`extensions/realworld_train/`). | `43` tasks (`~$19.11`). | Diversified `FG` train (`11` families) and `val` (`6` families) across realistic DeFi primitives. |
 | **Mistral** (`mistral-large-4-0`, `deepseek-v4-1-flash-1017` via Mistral Vibe) | Synthesized the 48-task, 18-family untouched mainnet-incident held-out benchmark (`mistral-large-4-0`), v1 multi-model synthesis, and 20 delegated Vibe engineering runs. | `48` untouched held-out tasks + v1 synthesis & tooling. | Independent held-out synthesis provider + rapid delegated execution. |
 | **OpenAI** (`gpt-5.4`, `gpt-6.1-terra`) | Synthesized the foundational 184-task, 26-family v1 SolBaxBench dual-reference corpus (`$18.02`). | `184` tasks. | Foundational 12-class Solidity security taxonomy and anti-cheat verification harness. |
-| **Hugging Face** (`pranay5255/*`) | Public hosting of 3 full bf16 checkpoints (`wc-sdpo-anchored`, `grpo-r3`, `wc-sdpo-unanchored`), the 275-task dataset (`solbaxbench-final`), and Cycle 1 archive (`solbaxbench-runs`). | `3 × 48.1 GB` models + `44.5 MB` dataset. | Single-command open reproducibility. |
+| **Hugging Face** (`pranay5255/*`) | Public hosting of 3 full bf16 checkpoints (`wc-sdpo-anchored`, `grpo-r3`, `wc-sdpo-unanchored`), standalone **SolBaxBench** eval suite (`pranay5255/SolBaxBench`), separate 5-harness trajectories dataset (`pranay5255/solbaxbench-trajectories`), and Cycle 1 archive (`solbaxbench-runs`). | `3 × 48.1 GB` models + `54.0 MB` `SolBaxBench` + `20.2 MiB` trajectories. | Single-command open reproducibility. |
 | **Lovable** | Public interactive writeup & result explorer (no login wall). | Public writeup site. | Visual storytelling of scaling curves, ablations, and multi-agent trajectory provenance. |
 
 ---
