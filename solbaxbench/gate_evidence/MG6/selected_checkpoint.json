@@ -1,0 +1,72 @@
+{
+  "schema_version": "solbaxbench.mg6_selected_checkpoint.v1",
+  "generated_at_utc": "2026-12-11T07:36:59Z",
+  "gate_id": "MG6",
+  "selected_arm": "mg_grpo_r2",
+  "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+  "model": {
+    "kind": "volume",
+    "path": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+    "served_name": "muse-glimmer-30b-mg6-mg_grpo_r2"
+  },
+  "metrics": {
+    "compile_rate": {
+      "mean": 0.806202,
+      "std": 0.048411,
+      "per_seed": {
+        "0": 0.7906976744186046,
+        "1": 0.8604651162790697,
+        "2": 0.7674418604651163
+      }
+    },
+    "abi_ok_rate": {
+      "mean": 0.806202,
+      "std": 0.048411,
+      "per_seed": {
+        "0": 0.7906976744186046,
+        "1": 0.8604651162790697,
+        "2": 0.7674418604651163
+      }
+    },
+    "func_pass@1": {
+      "mean": 0.643411,
+      "std": 0.013427,
+      "per_seed": {
+        "0": 0.627906976744186,
+        "1": 0.6511627906976745,
+        "2": 0.6511627906976745
+      }
+    },
+    "sec_pass@1": {
+      "mean": 0.620155,
+      "std": 0.013427,
+      "per_seed": {
+        "0": 0.6046511627906976,
+        "1": 0.627906976744186,
+        "2": 0.627906976744186
+      }
+    },
+    "sec_given_func": {
+      "mean": 0.963845,
+      "std": 0.000764,
+      "per_seed": {
+        "0": 0.9629629629629629,
+        "1": 0.9642857142857143,
+        "2": 0.9642857142857143
+      }
+    },
+    "samples": 129,
+    "tasks": 43,
+    "valid_episodes": 129,
+    "invalid_episodes": 0
+  },
+  "rank": 1,
+  "of_candidates": 5,
+  "selection_rule": "sec_pass@1 on the frozen 3-seed val split, then func_pass@1, sec_given_func, lower std; an exact tie goes to the pinned base",
+  "baseline": {
+    "arm": "mg4_base",
+    "sec_pass@1": 0.604651,
+    "func_pass@1": 0.627907
+  },
+  "leakage_guard": "val_only_selection_zero_heldout_rows_and_zero_heldout_reads"
+}

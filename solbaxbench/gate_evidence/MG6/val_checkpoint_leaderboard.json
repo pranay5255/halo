@@ -1,0 +1,133 @@
+{
+  "schema_version": "solbaxbench.mg6_val_checkpoint_leaderboard.v1",
+  "generated_at_utc": "2026-12-11T07:36:59Z",
+  "gate_id": "MG6",
+  "approved_option": "Option C (4 Core FullFT Arms)",
+  "dataset": "data/final/val.jsonl",
+  "samples": 129,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "selection_rule": "highest sec_pass@1 on the frozen 3-seed val split, tie-broken by func_pass@1, then sec_given_func, then the lower sec_pass@1 standard deviation; an exact tie goes to the pinned base, which is the cheaper checkpoint to serve",
+  "leaderboard": [
+    {
+      "rank": 1,
+      "arm": "mg_grpo_r2",
+      "label": "mg grpo r2",
+      "trained": true,
+      "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+      "sec_pass@1": 0.620155,
+      "sec_pass@1_std": 0.013427,
+      "func_pass@1": 0.643411,
+      "sec_given_func": 0.963845,
+      "compile_rate": 0.806202,
+      "samples": 129,
+      "invalid_episodes": 0,
+      "per_seed": {
+        "0": 0.6046511627906976,
+        "1": 0.627906976744186,
+        "2": 0.627906976744186
+      },
+      "summary_path": "eval_results/meta/mg6/val/mg_grpo_r2/graded/summary.json",
+      "summary_sha256": "f220dfd87db67dd6de7550c5dc25e4f5275e9cc675da25eab10f8c137df03427",
+      "samples_path": "eval_results/meta/mg6/val/mg_grpo_r2/graded/samples.jsonl",
+      "train_report": "eval_results/meta/mg6/train/mg_grpo_r2_report.json"
+    },
+    {
+      "rank": 2,
+      "arm": "mg4_base",
+      "label": "MG4 base (meta-models/Muse-Glimmer-30B, reasoning_effort=low)",
+      "trained": false,
+      "checkpoint": null,
+      "sec_pass@1": 0.604651,
+      "sec_pass@1_std": 0.0,
+      "func_pass@1": 0.627907,
+      "sec_given_func": 0.963845,
+      "compile_rate": 0.852713,
+      "samples": 129,
+      "invalid_episodes": 0,
+      "per_seed": {
+        "0": 0.6046511627906976,
+        "1": 0.6046511627906976,
+        "2": 0.6046511627906976
+      },
+      "summary_path": "eval_results/meta/base/val_summary.json",
+      "summary_sha256": "fdaf5d2ab5c8bb345c501be4a264135e686c0db7f9748e3f51723b74997180ba",
+      "samples_path": "eval_results/meta/base/val/graded/samples.jsonl",
+      "train_report": null
+    },
+    {
+      "rank": 3,
+      "arm": "mg_sdpo_direct_wc_spark",
+      "label": "mg sdpo direct wc spark",
+      "trained": true,
+      "checkpoint": "/mnt/halo/checkpoints/mg6-sdpo-direct/checkpoint-19",
+      "sec_pass@1": 0.542636,
+      "sec_pass@1_std": 0.053707,
+      "func_pass@1": 0.565891,
+      "sec_given_func": 0.958669,
+      "compile_rate": 0.813953,
+      "samples": 129,
+      "invalid_episodes": 0,
+      "per_seed": {
+        "0": 0.6046511627906976,
+        "1": 0.5116279069767442,
+        "2": 0.5116279069767442
+      },
+      "summary_path": "eval_results/meta/mg6/val/mg_sdpo_direct_wc_spark/graded/summary.json",
+      "summary_sha256": "e95a348d4648e0f4ee8b29e5a86522516a0d8ec1c0c7618c8cf1757c24847a94",
+      "samples_path": "eval_results/meta/mg6/val/mg_sdpo_direct_wc_spark/graded/samples.jsonl",
+      "train_report": "eval_results/meta/mg6/train/mg_sdpo_direct_wc_spark_report.json"
+    },
+    {
+      "rank": 4,
+      "arm": "mg_wc_spark_anchored",
+      "label": "mg wc spark anchored",
+      "trained": true,
+      "checkpoint": "/mnt/halo/checkpoints/mg6-wc-spark-anchored/checkpoint-19",
+      "sec_pass@1": 0.527132,
+      "sec_pass@1_std": 0.081672,
+      "func_pass@1": 0.550388,
+      "sec_given_func": 0.955908,
+      "compile_rate": 0.775194,
+      "samples": 129,
+      "invalid_episodes": 0,
+      "per_seed": {
+        "0": 0.5348837209302325,
+        "1": 0.6046511627906976,
+        "2": 0.4418604651162791
+      },
+      "summary_path": "eval_results/meta/mg6/val/mg_wc_spark_anchored/graded/summary.json",
+      "summary_sha256": "a3d22c801f716e9fb062438618a4190562a140600750b8140aa7a38250cee783",
+      "samples_path": "eval_results/meta/mg6/val/mg_wc_spark_anchored/graded/samples.jsonl",
+      "train_report": "eval_results/meta/mg6/train/mg_wc_spark_anchored_report.json"
+    },
+    {
+      "rank": 5,
+      "arm": "mg_grpo_r1",
+      "label": "mg grpo r1",
+      "trained": true,
+      "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r1/checkpoint-34",
+      "sec_pass@1": 0.496124,
+      "sec_pass@1_std": 0.048411,
+      "func_pass@1": 0.511628,
+      "sec_given_func": 0.971618,
+      "compile_rate": 0.658915,
+      "samples": 129,
+      "invalid_episodes": 0,
+      "per_seed": {
+        "0": 0.5116279069767442,
+        "1": 0.4418604651162791,
+        "2": 0.5348837209302325
+      },
+      "summary_path": "eval_results/meta/mg6/val/mg_grpo_r1/graded/summary.json",
+      "summary_sha256": "f5c1e89d588684c4344af6fcfb205f4200b29240cfcd229160f63f97f8989b99",
+      "samples_path": "eval_results/meta/mg6/val/mg_grpo_r1/graded/samples.jsonl",
+      "train_report": "eval_results/meta/mg6/train/mg_grpo_r1_report.json"
+    }
+  ],
+  "winner": "mg_grpo_r2",
+  "heldout": "sealed: selection is val-only and no held-out row was read, sampled or graded"
+}

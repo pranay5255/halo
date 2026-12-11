@@ -1,0 +1,23 @@
+{
+  "schema_version": "solbaxbench.mg6_budget_receipt.v1",
+  "generated_at_utc": "2026-12-11T07:37:53Z",
+  "gate_id": "MG6",
+  "hard_cap_usd": 42.0,
+  "ledger": {
+    "path": "eval_results/meta/mg6/budget.json",
+    "cap_usd": 42.0,
+    "spent_usd": 34.2467,
+    "remaining_usd": 7.7533,
+    "entries": 17,
+    "spend_by_stage": {
+      "base_rollouts": 4.0759,
+      "direct_sdpo": 6.3785,
+      "finalize": 0.0568,
+      "grpo_r1": 5.6602,
+      "grpo_r2": 10.9765,
+      "post_sdpo": 7.0988
+    }
+  },
+  "projected_usd": 35.54,
+  "within_cap": true
+}

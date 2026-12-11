@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Meta Cycle MG1-MG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T23:55:00Z",
-  "updated_at_utc": "2026-12-10T23:45:04Z",
+  "updated_at_utc": "2026-12-11T07:41:23Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "final_cycle_ledger": "final_gates.json",
@@ -285,7 +285,7 @@
       "gate_id": "MG5",
       "stage_order": 5,
       "name": "Dense Integration Smoke (H200:4 LoRA vs B200:4 FullFT) & MG6 Cost Lock",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "MG4"
       ],
@@ -355,13 +355,21 @@
         "automodel_reload_ok": true,
         "mg6_projected_usd_all_7_arms": 54.93,
         "mg6_recommended_hard_cap_usd": 64.82
+      },
+      "human_decision": {
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-11T03:53:01Z",
+        "verbal_permission_note": "PASS MG5 \u2014 proceed to MG6 (Option C budget approved)",
+        "evidence_bundle_sha256": "105191059f21b29ae6a400cdaf184d0e63cc717551375ca21dbd187a7e1ecc7a",
+        "next_gate_authorized": "MG6"
       }
     },
     {
       "gate_id": "MG6",
       "stage_order": 6,
       "name": "Direct Anchored SDPO & Controlled Gemma-4-Equivalent Optimization Pressure",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "MG5"
       ],
@@ -375,24 +383,32 @@
       ],
       "required_evidence": [
         {
+          "path": "gate_evidence/MG6/automodel_reload_receipt.json",
+          "sha256": "c4080be3871dbafdf1a955169259da9891da806f0439b0772c0199ea9c19ac55"
+        },
+        {
+          "path": "gate_evidence/MG6/budget_receipt.json",
+          "sha256": "8e7d9638bb99dd35031819fd9c178403023a4b062fbe464185572e33f84424d8"
+        },
+        {
           "path": "gate_evidence/MG6/kl_trajectories.json",
-          "sha256": null
-        },
-        {
-          "path": "gate_evidence/MG6/val_checkpoint_leaderboard.json",
-          "sha256": null
-        },
-        {
-          "path": "gate_evidence/MG6/selected_checkpoint.json",
-          "sha256": null
+          "sha256": "bccd577003d0e4b10697f7bb04ba714042de93735bb19a0024a72f9ecaf47008"
         },
         {
           "path": "gate_evidence/MG6/qualitative_diff_audit.md",
-          "sha256": null
+          "sha256": "3b6bc87748f6f691cbd5df8c98a8ffb9f982c76925bdb84abcbd7210bce6f503"
         },
         {
-          "path": "gate_evidence/MG6/automodel_reload_receipt.json",
-          "sha256": null
+          "path": "gate_evidence/MG6/selected_checkpoint.json",
+          "sha256": "8c76dfec3c3ae2372492c68820f64f8201c1e55fe2585b9708fd7653c51dab4c"
+        },
+        {
+          "path": "gate_evidence/MG6/training_curve_and_kl_dynamics.json",
+          "sha256": "7b9ae8e16ae8cf00cad0d3b854d4c518fe8a5a2097ff9dbe00b4262349901930"
+        },
+        {
+          "path": "gate_evidence/MG6/val_checkpoint_leaderboard.json",
+          "sha256": "e3d7012f6ad4a6fe0bb0bf4fdc33528978712a065b78249cfed6a06c55fcb85e"
         }
       ],
       "arms": [
@@ -405,7 +421,29 @@
         "mg_wc_multiset_anchored",
         "mg_wc_spark_anchored"
       ],
-      "unlock_rule": "Unlocked only by PASS MG5 (budget approved). mg_sdpo_direct_wc_spark skips GRPO entirely: G=8 base rollouts + White Circle Multi-Set + muse-spark-1.3 critique/verified peer, anchored to the frozen reference. The GRPO/SDPG arms reproduce the FG6 optimization pressure exactly."
+      "unlock_rule": "Unlocked only by PASS MG5 (budget approved). mg_sdpo_direct_wc_spark skips GRPO entirely: G=8 base rollouts + White Circle Multi-Set + muse-spark-1.3 critique/verified peer, anchored to the frozen reference. The GRPO/SDPG arms reproduce the FG6 optimization pressure exactly.",
+      "approved_option": "Option C (4 Core FullFT Arms)",
+      "approved_hard_cap_usd": 42.0,
+      "evidence_bundle_sha256": "847a19100d8263e3b9f7a705ac365daf1a4e619f504a7a6ddab84235c7c48dbc",
+      "summary": {
+        "generated_at_utc": "2026-12-11T07:41:23Z",
+        "approved_option": "Option C (4 Core FullFT Arms)",
+        "heldout_touched": false,
+        "selected_arm": "mg_grpo_r2",
+        "selected_checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+        "base_val_sec_pass@1": 0.604651,
+        "winner_val_sec_pass@1": 0.620155,
+        "winner_val_sec_std": 0.013427,
+        "winner_val_func_pass@1": 0.643411,
+        "delta_val_sec_pp": 1.55,
+        "automodel_reload_verified": false,
+        "mg6_total_usd": 34.2467,
+        "mg6_hard_cap_usd": 42.0,
+        "key_kl_and_architecture_findings": [
+          "Dense 30B FullFT GRPO R1 (lr=6e-7) experienced an early KL/grad transient (positive_kl_mean max 0.463, grad_norm max 45.75) that dipped val to 49.61%, then GRPO R2 (lr=5e-7, 166 groups) stabilized tightly (positive_kl_mean max 0.164, med 0.033; grad_norm max 10.5, med 2.78) and surged +12.40 pp to 62.02%\u00b11.34% (beating Base 60.47%).",
+          "Both full-turn SDPO arms (mg_sdpo_direct_wc_spark 54.26%, mg_wc_spark_anchored 52.71%) kept reference_kl tiny (0.033-0.054) and grad_norm smooth (0.81-1.56), yet sft_loss nearly doubled (0.114->0.222) due to Hindsight-Reasoning Mismatch: hindsight-conditioned teacher logits penalize exploratory to=self CoT tokens, unlike non-thinking Gemma 4 where every supervised token is Solidity code."
+        ]
+      }
     },
     {
       "gate_id": "MG7",
@@ -617,7 +655,7 @@
       "task_id": "MT6.1",
       "gate_id": "MG6",
       "title": "Direct Anchored SDPO (mg_sdpo_direct_wc_spark) from G=8 base rollouts",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG6/kl_trajectories.json"
       ]
@@ -626,7 +664,7 @@
       "task_id": "MT6.2",
       "gate_id": "MG6",
       "title": "Controlled Gemma-4-equivalent arms: mg_grpo_r1/r2[/r3], mg_vanilla_sdpg, WC multi-set, spark",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG6/kl_trajectories.json"
       ]
@@ -635,7 +673,7 @@
       "task_id": "MT6.3",
       "gate_id": "MG6",
       "title": "10-family val-only selection and AutoModel reload check",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG6/selected_checkpoint.json",
         "gate_evidence/MG6/automodel_reload_receipt.json"

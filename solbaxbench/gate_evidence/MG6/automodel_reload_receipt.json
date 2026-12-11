@@ -1,0 +1,35 @@
+{
+  "schema_version": "solbaxbench.mg6_automodel_reload_receipt.v1",
+  "generated_at_utc": "2026-12-11T07:37:53Z",
+  "gate_id": "MG6",
+  "arm": "mg_grpo_r2",
+  "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+  "is_lora": false,
+  "expected_architecture": "MuseGlimmerForConditionalGeneration",
+  "receipt": {
+    "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+    "is_lora": false,
+    "status": "verified",
+    "expected_architecture": "MuseGlimmerForConditionalGeneration",
+    "volume_reloaded": true,
+    "architecture": "MuseGlimmerForConditionalGeneration",
+    "missing_keys": 0,
+    "unexpected_keys": 0,
+    "mismatched_keys": 0,
+    "loading_errors": [],
+    "parameter_count": 29776626688,
+    "forward_smoke": {
+      "input_tokens": 10,
+      "logits_shape": [
+        1,
+        10,
+        202048
+      ],
+      "logits_finite": true
+    },
+    "gpu_seconds": 41.0,
+    "est_usd": 0.0568,
+    "usd_basis": "h200_list_price_per_gpu_second"
+  },
+  "verdict": "verified"
+}
