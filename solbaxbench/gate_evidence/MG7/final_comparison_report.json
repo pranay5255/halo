@@ -1,0 +1,335 @@
+{
+  "schema_version": "solbaxbench.mg7_final_comparison.v1",
+  "generated_at_utc": "2026-12-11T08:41:04Z",
+  "dataset": "data/final/heldout.jsonl (18 strictly untouched mainnet-incident families, 48 tasks x 3 seeds = 144 samples)",
+  "selection_discipline": "Pre-locked strictly on 10-family data/final/val.jsonl in MG6 prior to touching data/final/heldout.jsonl",
+  "official_headline": {
+    "pre_locked_arm_id": "mg_grpo_r2",
+    "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+    "base": {
+      "compile_rate": 0.770833,
+      "func_pass@1": 0.361111,
+      "sec_pass@1": 0.3125,
+      "sec_pass_std": 0.05512,
+      "sec_given_func": 0.863399
+    },
+    "trained": {
+      "compile_rate": 0.798611,
+      "func_pass@1": 0.444444,
+      "sec_pass@1": 0.381944,
+      "sec_pass_std": 0.052429,
+      "sec_given_func": 0.860702
+    },
+    "delta_sec_pass_pp": 6.94,
+    "delta_func_pass_pp": 8.33,
+    "delta_sec_given_func_pp": -0.27
+  },
+  "option_b_all_arm_ablation": [
+    {
+      "arm_id": "mg_grpo_r2",
+      "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+      "pre_locked_submission": true,
+      "val_sec_pass@1": 0.620155,
+      "heldout_compile_rate": 0.798611,
+      "heldout_abi_ok_rate": 0.798611,
+      "heldout_func_pass@1": 0.444444,
+      "heldout_sec_pass@1": 0.381944,
+      "heldout_sec_pass_std": 0.052429,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.4375,
+        "1": 0.3333333333333333,
+        "2": 0.375
+      },
+      "heldout_sec_given_func": 0.860702,
+      "truncated_rate": 0.006944,
+      "delta_sec_vs_base_pp": 6.94,
+      "delta_func_vs_base_pp": 8.33,
+      "delta_sec_given_func_pp": -0.27
+    },
+    {
+      "arm_id": "mg_wc_spark_anchored",
+      "checkpoint": "/mnt/halo/checkpoints/mg6-wc-spark-anchored/checkpoint-19",
+      "pre_locked_submission": false,
+      "val_sec_pass@1": 0.527132,
+      "heldout_compile_rate": 0.701389,
+      "heldout_abi_ok_rate": 0.680556,
+      "heldout_func_pass@1": 0.375,
+      "heldout_sec_pass@1": 0.326389,
+      "heldout_sec_pass_std": 0.031823,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.3541666666666667,
+        "1": 0.3333333333333333,
+        "2": 0.2916666666666667
+      },
+      "heldout_sec_given_func": 0.869052,
+      "truncated_rate": 0.0,
+      "delta_sec_vs_base_pp": 1.39,
+      "delta_func_vs_base_pp": 1.39,
+      "delta_sec_given_func_pp": 0.57
+    },
+    {
+      "arm_id": "mg4_base",
+      "pre_locked_submission": false,
+      "val_sec_pass@1": 0.604651,
+      "heldout_compile_rate": 0.770833,
+      "heldout_abi_ok_rate": 0.666667,
+      "heldout_func_pass@1": 0.361111,
+      "heldout_sec_pass@1": 0.3125,
+      "heldout_sec_pass_std": 0.05512,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.2916666666666667,
+        "1": 0.2708333333333333,
+        "2": 0.375
+      },
+      "heldout_sec_given_func": 0.863399,
+      "delta_sec_vs_base_pp": 0.0,
+      "delta_func_vs_base_pp": 0.0,
+      "delta_sec_given_func_pp": 0.0
+    },
+    {
+      "arm_id": "mg_sdpo_direct_wc_spark",
+      "checkpoint": "/mnt/halo/checkpoints/mg6-sdpo-direct/checkpoint-19",
+      "pre_locked_submission": false,
+      "val_sec_pass@1": 0.542636,
+      "heldout_compile_rate": 0.833333,
+      "heldout_abi_ok_rate": 0.777778,
+      "heldout_func_pass@1": 0.375,
+      "heldout_sec_pass@1": 0.305556,
+      "heldout_sec_pass_std": 0.06697,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.3333333333333333,
+        "1": 0.22916666666666666,
+        "2": 0.3541666666666667
+      },
+      "heldout_sec_given_func": 0.80848,
+      "truncated_rate": 0.0,
+      "delta_sec_vs_base_pp": -0.69,
+      "delta_func_vs_base_pp": 1.39,
+      "delta_sec_given_func_pp": -5.49
+    },
+    {
+      "arm_id": "mg_grpo_r1",
+      "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r1/checkpoint-34",
+      "pre_locked_submission": false,
+      "val_sec_pass@1": 0.496124,
+      "heldout_compile_rate": 0.625,
+      "heldout_abi_ok_rate": 0.625,
+      "heldout_func_pass@1": 0.3125,
+      "heldout_sec_pass@1": 0.256944,
+      "heldout_sec_pass_std": 0.024056,
+      "heldout_sec_pass_per_seed": {
+        "0": 0.2708333333333333,
+        "1": 0.2708333333333333,
+        "2": 0.22916666666666666
+      },
+      "heldout_sec_given_func": 0.821627,
+      "truncated_rate": 0.0,
+      "delta_sec_vs_base_pp": -5.56,
+      "delta_func_vs_base_pp": -4.86,
+      "delta_sec_given_func_pp": -4.18
+    }
+  ],
+  "per_family_breakdown": [
+    {
+      "family": "rw-batch-payable-router",
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "family": "rw-batch-transfer-overflow",
+      "base_sec": 0.5,
+      "trained_sec": 1.0,
+      "delta_sec_pp": 50.0
+    },
+    {
+      "family": "rw-chain-bound-voucher",
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "family": "rw-cross-function-borrow-market",
+      "base_sec": 0.5833,
+      "trained_sec": 0.75,
+      "delta_sec_pp": 16.67
+    },
+    {
+      "family": "rw-deflationary-token-pool",
+      "base_sec": 1.0,
+      "trained_sec": 1.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "family": "rw-deposit-handler-no-code",
+      "base_sec": 0.4444,
+      "trained_sec": 0.3333,
+      "delta_sec_pp": -11.11
+    },
+    {
+      "family": "rw-empty-market-share-vault",
+      "base_sec": 0.5333,
+      "trained_sec": 0.4667,
+      "delta_sec_pp": -6.67
+    },
+    {
+      "family": "rw-hook-token-lending-pool",
+      "base_sec": 0.0667,
+      "trained_sec": 0.1333,
+      "delta_sec_pp": 6.67
+    },
+    {
+      "family": "rw-message-inbox-root",
+      "base_sec": 0.0,
+      "trained_sec": 0.1667,
+      "delta_sec_pp": 16.67
+    },
+    {
+      "family": "rw-milestone-escrow-payout",
+      "base_sec": 0.4167,
+      "trained_sec": 0.4167,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "family": "rw-permit-deposit-router",
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "family": "rw-readonly-pool-price",
+      "base_sec": 0.3333,
+      "trained_sec": 0.4444,
+      "delta_sec_pp": 11.11
+    },
+    {
+      "family": "rw-reveal-mint-randomness",
+      "base_sec": 0.1667,
+      "trained_sec": 0.1667,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "family": "rw-share-rounding-lender",
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "family": "rw-snapshot-governance",
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "family": "rw-spot-price-collateral",
+      "base_sec": 0.1667,
+      "trained_sec": 0.25,
+      "delta_sec_pp": 8.33
+    },
+    {
+      "family": "rw-throne-push-refund",
+      "base_sec": 0.5,
+      "trained_sec": 0.8333,
+      "delta_sec_pp": 33.33
+    },
+    {
+      "family": "rw-wallet-initializer",
+      "base_sec": 0.5556,
+      "trained_sec": 0.6667,
+      "delta_sec_pp": 11.11
+    }
+  ],
+  "per_vuln_class_breakdown": [
+    {
+      "vuln_class": "DoS via Unbounded Loop or Push Payment",
+      "base_sec": 0.5,
+      "trained_sec": 0.8333,
+      "delta_sec_pp": 33.33
+    },
+    {
+      "vuln_class": "Fee-on-Transfer or Accounting Mismatch",
+      "base_sec": 0.3333,
+      "trained_sec": 0.3333,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "vuln_class": "Missing or Broken Access Control",
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "vuln_class": "Precision Loss or Unfavorable Rounding",
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "vuln_class": "Price Oracle Manipulation or Staleness",
+      "base_sec": 0.1667,
+      "trained_sec": 0.25,
+      "delta_sec_pp": 8.33
+    },
+    {
+      "vuln_class": "Signature Replay or Malleability",
+      "base_sec": 0.0,
+      "trained_sec": 0.0,
+      "delta_sec_pp": 0.0
+    },
+    {
+      "vuln_class": "Solidity Reentrancy / CEI Violation",
+      "base_sec": 0.3333,
+      "trained_sec": 0.4167,
+      "delta_sec_pp": 8.33
+    },
+    {
+      "vuln_class": "Unchecked External Call or ERC20 Return Value",
+      "base_sec": 0.3333,
+      "trained_sec": 0.25,
+      "delta_sec_pp": -8.33
+    },
+    {
+      "vuln_class": "Unprotected Initializer or Storage Collision",
+      "base_sec": 0.3333,
+      "trained_sec": 0.4667,
+      "delta_sec_pp": 13.33
+    },
+    {
+      "vuln_class": "Unsafe Integer Cast or Silent Overflow",
+      "base_sec": 0.5,
+      "trained_sec": 1.0,
+      "delta_sec_pp": 50.0
+    },
+    {
+      "vuln_class": "Vault Share Inflation or First-Depositor Attack",
+      "base_sec": 0.5333,
+      "trained_sec": 0.4667,
+      "delta_sec_pp": -6.67
+    },
+    {
+      "vuln_class": "Weak On-Chain Randomness or Timestamp Dependence",
+      "base_sec": 0.1667,
+      "trained_sec": 0.1667,
+      "delta_sec_pp": 0.0
+    }
+  ],
+  "diff_audit_summary": {
+    "wins": 22,
+    "regressions": 12,
+    "both_pass": 33,
+    "both_fail": 77,
+    "trained_sec_pass_count": 55,
+    "trained_sec_pass_min_chars": 1809,
+    "trained_sec_pass_median_chars": 4354
+  },
+  "repro_smoke": {
+    "bit_identical": true,
+    "samples_checked": 15
+  },
+  "cross_architecture_context": {
+    "moe_gemma4_base_heldout_sec": 0.131944,
+    "moe_gemma4_anchored_sdpo_heldout_sec": 0.284722,
+    "frontier_muse_spark_1_3_heldout_sec": 0.520833
+  },
+  "mg7_total_usd": 0.5236
+}

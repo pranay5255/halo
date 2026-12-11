@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Meta Cycle MG1-MG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T23:55:00Z",
-  "updated_at_utc": "2026-12-11T07:41:23Z",
+  "updated_at_utc": "2026-12-11T08:41:35Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "final_cycle_ledger": "final_gates.json",
@@ -369,7 +369,7 @@
       "gate_id": "MG6",
       "stage_order": 6,
       "name": "Direct Anchored SDPO & Controlled Gemma-4-Equivalent Optimization Pressure",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "MG5"
       ],
@@ -443,13 +443,21 @@
           "Dense 30B FullFT GRPO R1 (lr=6e-7) experienced an early KL/grad transient (positive_kl_mean max 0.463, grad_norm max 45.75) that dipped val to 49.61%, then GRPO R2 (lr=5e-7, 166 groups) stabilized tightly (positive_kl_mean max 0.164, med 0.033; grad_norm max 10.5, med 2.78) and surged +12.40 pp to 62.02%\u00b11.34% (beating Base 60.47%).",
           "Both full-turn SDPO arms (mg_sdpo_direct_wc_spark 54.26%, mg_wc_spark_anchored 52.71%) kept reference_kl tiny (0.033-0.054) and grad_norm smooth (0.81-1.56), yet sft_loss nearly doubled (0.114->0.222) due to Hindsight-Reasoning Mismatch: hindsight-conditioned teacher logits penalize exploratory to=self CoT tokens, unlike non-thinking Gemma 4 where every supervised token is Solidity code."
         ]
+      },
+      "human_decision": {
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-11T08:29:39Z",
+        "verbal_permission_note": "PASS MG6 \u2014 proceed to MG7 (Option B: pre-locked mg_grpo_r2 + all 4 Option C arms)",
+        "evidence_bundle_sha256": "847a19100d8263e3b9f7a705ac365daf1a4e619f504a7a6ddab84235c7c48dbc",
+        "next_gate_authorized": "MG7"
       }
     },
     {
       "gate_id": "MG7",
       "stage_order": 7,
       "name": "Untouched 18-Family Real-World Held-Out 3-Seed Evaluation & Dense-vs-MoE KL Dynamics",
-      "status": "LOCKED",
+      "status": "PENDING_HUMAN_REVIEW",
       "depends_on": [
         "MG6"
       ],
@@ -463,23 +471,50 @@
       ],
       "required_evidence": [
         {
+          "path": "eval_results/meta/base/heldout_3seed_summary.json",
+          "sha256": "6951a158ab6029bde46124ed60002898bd27dc8d466e941833d8938e4d266889"
+        },
+        {
           "path": "eval_results/meta/trained/heldout_3seed_summary.json",
-          "sha256": null
+          "sha256": "a2c27e312fbc7171cc67705a4f6c13b40e715526efe82237295eefe30b72113e"
         },
         {
           "path": "gate_evidence/MG7/final_comparison_report.json",
-          "sha256": null
-        },
-        {
-          "path": "gate_evidence/MG7/kl_dynamics_comparison.json",
-          "sha256": null
+          "sha256": "ed79e229fc92bd4dec03aa1a3c28a3de200d2201dcaaac250acff7d8ffd1c6f7"
         },
         {
           "path": "gate_evidence/MG7/repro_smoke_report.json",
-          "sha256": null
+          "sha256": "157a04c3788979c4e3f5d645876d105fc9b853e936613830c659a1b48fe75934"
+        },
+        {
+          "path": "gate_evidence/MG7/heldout_diff_audit.md",
+          "sha256": "174a2e9b4f96f9522c304d0011d1d246763b71920e5d5d57e0752ed7fda4f925"
         }
       ],
-      "unlock_rule": "The MG6 winner is locked on val before this gate opens. 144 held-out samples, aggregates only, beside the frozen MG4 base dictionary and the FG6/FG7 MoE dictionary."
+      "unlock_rule": "The MG6 winner is locked on val before this gate opens. 144 held-out samples, aggregates only, beside the frozen MG4 base dictionary and the FG6/FG7 MoE dictionary.",
+      "evidence_bundle_sha256": "85a83d46ce025c162a0830bf92b66f6e0423b17b875dbeafeccdef220ab753e6",
+      "summary": {
+        "generated_at_utc": "2026-12-11T08:41:35Z",
+        "dataset": "data/final/heldout.jsonl (18 strictly untouched mainnet-incident families, 48 tasks x 3 seeds = 144 samples)",
+        "official_pre_locked_arm": "mg_grpo_r2",
+        "base_heldout_sec_pass@1": 0.3125,
+        "trained_heldout_sec_pass@1": 0.381944,
+        "trained_heldout_sec_std": 0.052429,
+        "delta_sec_pass_pp": 6.94,
+        "trained_heldout_func_pass@1": 0.444444,
+        "delta_func_pass_pp": 8.33,
+        "families_improved_tied_regressed": "8/8/2",
+        "repro_smoke_bit_identical": true,
+        "diff_audit_summary": {
+          "wins": 22,
+          "regressions": 12,
+          "both_pass": 33,
+          "both_fail": 77,
+          "trained_sec_pass_count": 55,
+          "trained_sec_pass_min_chars": 1809,
+          "trained_sec_pass_median_chars": 4354
+        }
+      }
     },
     {
       "gate_id": "MG8",
@@ -683,7 +718,7 @@
       "task_id": "MT7.1",
       "gate_id": "MG7",
       "title": "Untouched 18-family heldout 3-seed evaluation (144 samples, aggregate only)",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "eval_results/meta/trained/heldout_3seed_summary.json"
       ]
@@ -692,7 +727,7 @@
       "task_id": "MT7.2",
       "gate_id": "MG7",
       "title": "Dense-vs-MoE per-step KL dynamics comparison report",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG7/kl_dynamics_comparison.json"
       ]
@@ -701,7 +736,7 @@
       "task_id": "MT7.3",
       "gate_id": "MG7",
       "title": "Clean-environment judge reproducibility smoke (--report_to=none)",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG7/repro_smoke_report.json"
       ]

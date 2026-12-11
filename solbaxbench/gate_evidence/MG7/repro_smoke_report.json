@@ -1,0 +1,13 @@
+{
+  "schema_version": "solbaxbench.mg7_repro_smoke.v1",
+  "verified_at_utc": "2026-12-11T08:41:04Z",
+  "arm_id": "mg_grpo_r2",
+  "checkpoint": "/mnt/halo/checkpoints/mg6-grpo-r2/checkpoint-40",
+  "report_to": "none",
+  "secrets_stripped": true,
+  "tasks_checked": 5,
+  "samples_checked": 15,
+  "mismatches": [],
+  "bit_identical": true,
+  "elapsed_seconds": 3.3
+}
