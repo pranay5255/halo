@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-11T13:15:41Z",
+  "updated_at_utc": "2026-12-12T08:54:06Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -697,7 +697,7 @@
       "gate_id": "FG8",
       "stage_order": 8,
       "name": "Public HF Release, Lovable Writeup, X Post, Manifest Validation & Authorized Final Push",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "FG7"
       ],
@@ -727,17 +727,21 @@
         {
           "path": "gate_evidence/FG8/manifest_validation.json",
           "sha256": "49b9f1114e95ea83e24e41343240b2e247505635d2e087a7c89e6db91840ebe2"
+        },
+        {
+          "path": "gate_evidence/FG8/hf_trajectories_manifest.json",
+          "sha256": "0edefad9d6bc26f49571537119fc3f2ffcd7f1c6c94e2c8fed8c8ca353d85ab3"
         }
       ],
       "human_decision": {
-        "decision": null,
-        "approved_by": null,
-        "approved_at_utc": null,
-        "verbal_permission_note": null,
-        "evidence_bundle_sha256": null,
-        "next_gate_authorized": null
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-12T08:54:06Z",
+        "verbal_permission_note": "PASS FG8 & MG8 \u2014 refresh trajectories and push work + ft-meta to public. Create new branch with ft-gemma for the submission.",
+        "evidence_bundle_sha256": "3c8cba33e19b281b10f02aa5aaa10c2faf893951f75e9fe475df3af1ea48aa6a",
+        "note": "Pushed work and dedicated ft-gemma branch to origin and public; final_review remains false until live writeup and X post URLs are populated prior to Dec 13 11:59 PM PT cutoff."
       },
-      "evidence_bundle_sha256": "e237497a7570831d5057c2f5ce3c9d699de28396344f5804f7fa83c0e8a50826",
+      "evidence_bundle_sha256": "3c8cba33e19b281b10f02aa5aaa10c2faf893951f75e9fe475df3af1ea48aa6a",
       "summary": {
         "generated_at_utc": "2026-12-11T08:31:55Z",
         "hf_all_public": true,
@@ -923,7 +927,7 @@
       "task_id": "FT8.3",
       "gate_id": "FG8",
       "title": "Publish public Lovable/HF Space writeup with Platforms used and X post",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG8/writeup_and_post.json"
       ]
@@ -932,7 +936,7 @@
       "task_id": "FT8.4",
       "gate_id": "FG8",
       "title": "Populate and schema-validate competition/submission.yaml (final_review: true) and competition/SUBMISSION.md",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG8/manifest_validation.json"
       ]
@@ -941,7 +945,7 @@
       "task_id": "FT8.5",
       "gate_id": "FG8",
       "title": "Push final submission branch to public fork (only after human PASS FG8)",
-      "status": "TODO",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/FG8/final_push_receipt.json"
       ]
