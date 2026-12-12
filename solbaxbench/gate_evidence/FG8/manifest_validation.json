@@ -1,8 +1,8 @@
 {
   "schema_version": "solbaxbench.fg8_manifest_validation.v1",
-  "validated_at_utc": "2026-12-11T13:15:41Z",
+  "validated_at_utc": "2026-12-12T08:54:10Z",
   "submission_yaml_sha256": "e874ad14af4f20d04ef00ed670f6fb6c68b35a1892117914c29b50a1999e0cf7",
-  "submission_md_sha256": "9f8809a6cf733f71e167b867458e7e4e0a2558b3b98649a28db7e136f24055d7",
+  "submission_md_sha256": "e0be32030481c50d4ab98dd7523478beec626f29f613f2ec8c8f244e1456db0f",
   "unknown_top_keys": [],
   "missing_top_keys": [],
   "unknown_nested_keys": [],
@@ -26,5 +26,6 @@
     "baseten",
     "openrouter",
     "lovable"
-  ]
+  ],
+  "submission_branch": "ft-gemma"
 }

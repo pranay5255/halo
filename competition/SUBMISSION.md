@@ -8,7 +8,7 @@
 - Reference row (optimization tracks): n/a
 - Best-use tracks: white-circle, modal, baseten, openrouter, lovable
 - Team lead: @pranay5255
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: ft-gemma
 
 ## What changed and why
 
