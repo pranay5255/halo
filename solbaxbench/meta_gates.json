@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Meta Cycle MG1-MG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T23:55:00Z",
-  "updated_at_utc": "2026-12-11T13:28:46Z",
+  "updated_at_utc": "2026-12-12T08:53:57Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "final_cycle_ledger": "final_gates.json",
@@ -528,7 +528,7 @@
       "gate_id": "MG8",
       "stage_order": 8,
       "name": "Public HF Release, ft-meta Submission Manifest, Secret Scan & Authorized Push",
-      "status": "PENDING_HUMAN_REVIEW",
+      "status": "PASS",
       "depends_on": [
         "MG7"
       ],
@@ -549,10 +549,14 @@
         {
           "path": "gate_evidence/MG8/manifest_validation.json",
           "sha256": "bc51661d8b23fff1d8aaf833507efdb9f6ba49bbae750a1f883e8f94f1b6499c"
+        },
+        {
+          "path": "gate_evidence/MG8/hf_trajectories_manifest.json",
+          "sha256": "0edefad9d6bc26f49571537119fc3f2ffcd7f1c6c94e2c8fed8c8ca353d85ab3"
         }
       ],
       "unlock_rule": "The push to the public ft-meta branch follows the recorded PASS MG8 decision and nothing else.",
-      "evidence_bundle_sha256": "4ee2c21f34f7b17bc33176996636e04b33e917a4e336553a113ae9e0e9c383ac",
+      "evidence_bundle_sha256": "b23a618e0371948e8769316a214f3c9dabda750bc8cac8341b51aa36c1d237eb",
       "summary": {
         "generated_at_utc": "2026-12-11T13:28:46Z",
         "all_hf_models_public": true,
@@ -566,6 +570,14 @@
         "non_halo_symlinks": 0,
         "history_blobs_mb": 65.37,
         "public_push_status": "BLOCKED_AWAITING_WRITEUP_X_URLS_AND_PASS_MG8"
+      },
+      "human_decision": {
+        "decision": "PASS",
+        "approved_by": "pranay5255",
+        "approved_at_utc": "2026-12-12T08:53:57Z",
+        "verbal_permission_note": "PASS FG8 & MG8 \u2014 refresh trajectories and push work + ft-meta to public. Create new branch with ft-gemma for the submission.",
+        "evidence_bundle_sha256": "b23a618e0371948e8769316a214f3c9dabda750bc8cac8341b51aa36c1d237eb",
+        "note": "Pushed ft-meta to origin and public; final_review remains false until live writeup and X post URLs are populated prior to Dec 13 11:59 PM PT cutoff."
       }
     }
   ],
@@ -787,7 +799,7 @@
       "task_id": "MT8.4",
       "gate_id": "MG8",
       "title": "Authorized push to the public ft-meta branch",
-      "status": "LOCKED",
+      "status": "DONE",
       "outputs": [
         "gate_evidence/MG8/push_receipt.json"
       ]

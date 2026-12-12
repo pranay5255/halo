@@ -1,0 +1,21 @@
+{
+  "schema_version": "solbaxbench.fg8_hf_trajectories.v1",
+  "published_at_utc": "2026-12-12T08:53:15Z",
+  "repo_id": "pranay5255/solbaxbench-trajectories",
+  "repo_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories",
+  "archive_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories/resolve/main/trajectories.tar.gz",
+  "private": false,
+  "sha": "02ce9a49d53c015bca7f865f7bb4c86ec38aca24",
+  "commit_oid": "02ce9a49d53c015bca7f865f7bb4c86ec38aca24",
+  "tar_sha256": "c1d721471bbb0e206138b686e02e1143f69a43f022d70bb987cac13af4813614",
+  "tar_bytes": 23206402,
+  "tar_mb": 22.13,
+  "harnesses": 5,
+  "sessions": 41,
+  "jsonl_files": 45,
+  "jsonl_lines": 15816,
+  "trufflehog_version": "3.100.1",
+  "trufflehog_bytes_scanned": 110751069,
+  "trufflehog_verified_secrets": 0,
+  "elapsed_seconds": 9.0
+}
