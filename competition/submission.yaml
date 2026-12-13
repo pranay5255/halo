@@ -84,7 +84,7 @@ trajectories:
 builds_on:
   - "https://github.com/whitecircle/halo"
   - "https://huggingface.co/meta-models/Muse-Glimmer-30B"
-writeup: ""
+writeup: "https://huggingface.co/spaces/pranay5255/solbaxbench-writeup"
 artifacts:
   - "solbaxbench/WRITEUP_CONTEXT.md"
   - "solbaxbench/meta_gates.json"

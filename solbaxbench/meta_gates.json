@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Meta Cycle MG1-MG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T23:55:00Z",
-  "updated_at_utc": "2026-12-12T08:53:57Z",
+  "updated_at_utc": "2026-12-13T11:28:47Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "final_cycle_ledger": "final_gates.json",
@@ -548,7 +548,7 @@
         },
         {
           "path": "gate_evidence/MG8/manifest_validation.json",
-          "sha256": "bc51661d8b23fff1d8aaf833507efdb9f6ba49bbae750a1f883e8f94f1b6499c"
+          "sha256": "584d9cecf6896d8a94e7b5484037da3d0c09a08a09451c4f7613b0c172f8fef8"
         },
         {
           "path": "gate_evidence/MG8/hf_trajectories_manifest.json",
@@ -556,7 +556,7 @@
         }
       ],
       "unlock_rule": "The push to the public ft-meta branch follows the recorded PASS MG8 decision and nothing else.",
-      "evidence_bundle_sha256": "b23a618e0371948e8769316a214f3c9dabda750bc8cac8341b51aa36c1d237eb",
+      "evidence_bundle_sha256": "fadbac555d00cc1158bafc7b4e529409180d936533c9469977ce540a869659ba",
       "summary": {
         "generated_at_utc": "2026-12-11T13:28:46Z",
         "all_hf_models_public": true,
