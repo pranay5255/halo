@@ -84,7 +84,7 @@ trajectories:
 builds_on:
   - "https://github.com/whitecircle/halo"
   - "https://huggingface.co/google/gemma-4-26B-A4B-it"
-writeup: ""
+writeup: "https://huggingface.co/spaces/pranay5255/solbaxbench-writeup"
 artifacts:
   - "solbaxbench/WRITEUP_FINAL.md"
   - "solbaxbench/final_gates.json"

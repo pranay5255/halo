@@ -1,7 +1,7 @@
 {
   "schema_version": "solbaxbench.fg8_manifest_validation.v1",
-  "validated_at_utc": "2026-12-11T13:15:41Z",
-  "submission_yaml_sha256": "e874ad14af4f20d04ef00ed670f6fb6c68b35a1892117914c29b50a1999e0cf7",
+  "validated_at_utc": "2026-12-13T11:28:43Z",
+  "submission_yaml_sha256": "5ca50b1932531584b35887ec7733868e431f7091419f3a9ce4ffeb527fdc7aeb",
   "submission_md_sha256": "9f8809a6cf733f71e167b867458e7e4e0a2558b3b98649a28db7e136f24055d7",
   "unknown_top_keys": [],
   "missing_top_keys": [],
@@ -12,7 +12,6 @@
   "points_count": 14,
   "final_review_flag": false,
   "pending_external_urls_before_final_push": [
-    "writeup",
     "finetune.post",
     "partner.url"
   ],

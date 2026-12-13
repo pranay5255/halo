@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-12T08:54:06Z",
+  "updated_at_utc": "2026-12-13T11:28:43Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -718,19 +718,15 @@
         },
         {
           "path": "gate_evidence/FG8/security_scan_report.json",
-          "sha256": "d29cbf461bb9245b4f44ed08c6726d2bf27f8ce3cd3a1238982777e0d6116f68"
+          "sha256": "467b421ac7fc95985775f297ba0e214e360edc0ec0b7f5d450f6d4fe1979f965"
         },
         {
           "path": "gate_evidence/FG8/writeup_and_post.json",
-          "sha256": "e8daf96e588ba103ce345b88e35ff4e2bcda189ca70697056d57da98b1f98b86"
+          "sha256": "b9c48f00913a01dc9a94eee0bb0848b464f0f6397a48734f2aa4e45e8f99ab04"
         },
         {
           "path": "gate_evidence/FG8/manifest_validation.json",
-          "sha256": "49b9f1114e95ea83e24e41343240b2e247505635d2e087a7c89e6db91840ebe2"
-        },
-        {
-          "path": "gate_evidence/FG8/hf_trajectories_manifest.json",
-          "sha256": "0edefad9d6bc26f49571537119fc3f2ffcd7f1c6c94e2c8fed8c8ca353d85ab3"
+          "sha256": "b2614f5907758b7f8bb7eabf2b60cf03bc16452cf7349d043d14f787f0213de5"
         }
       ],
       "human_decision": {
@@ -741,7 +737,7 @@
         "evidence_bundle_sha256": "3c8cba33e19b281b10f02aa5aaa10c2faf893951f75e9fe475df3af1ea48aa6a",
         "note": "Pushed work and dedicated ft-gemma branch to origin and public; final_review remains false until live writeup and X post URLs are populated prior to Dec 13 11:59 PM PT cutoff."
       },
-      "evidence_bundle_sha256": "3c8cba33e19b281b10f02aa5aaa10c2faf893951f75e9fe475df3af1ea48aa6a",
+      "evidence_bundle_sha256": "b57a596fd335ab750485aac58ee48248c3a7d747575a8442cb8a56222e9bad1b",
       "summary": {
         "generated_at_utc": "2026-12-11T08:31:55Z",
         "hf_all_public": true,
@@ -756,13 +752,13 @@
         "security_scan_all_pass": true,
         "manifest_schema_valid": true,
         "pending_external_urls": [
-          "writeup",
           "finetune.post",
           "partner.url"
         ],
         "public_push_status": "BLOCKED_AWAITING_URLS_AND_EXPLICIT_PASS_FG8",
         "hf_trajectories_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories/resolve/main/trajectories.tar.gz",
-        "hf_trajectories_repo_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories"
+        "hf_trajectories_repo_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories",
+        "live_writeup_url": "https://huggingface.co/spaces/pranay5255/solbaxbench-writeup"
       }
     }
   ],
