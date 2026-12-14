@@ -1,25 +1,22 @@
 {
   "schema_version": "solbaxbench.mg8_manifest_validation.v1",
-  "validated_at_utc": "2026-12-13T11:28:47Z",
+  "validated_at_utc": "2026-12-14T02:08:13Z",
   "track": "ft-meta",
   "partner_tracks": [
     "white-circle",
     "modal",
     "baseten",
-    "openrouter",
-    "lovable"
+    "openrouter"
   ],
-  "submission_yaml_sha256": "29baf7791f96cbce45024110e3ce3f3b23532eb55540c76987fec588fba0d104",
-  "submission_md_sha256": "7a6c83f496d6c27f3e630ae99bb218e4dcb0f6d354c37726fef7d74e3e79dab8",
+  "submission_yaml_sha256": "539f59327aae48c0b634668688ca2b9827058f66c3713ac5617231f9410b7897",
+  "submission_md_sha256": "f817dcb8a01ce8a251fc24fb0b2e2ac5192aa7de168c24f60f20deb03d64cda6",
   "schema_valid": true,
-  "final_review": false,
+  "final_review": true,
   "non_halo_symlinks": [],
   "history_blobs_mb": 65.37,
   "under_100mb_history": true,
-  "pending_before_public_push": [
-    "partner.url",
-    "finetune.post",
-    "final_review: true"
-  ],
-  "live_writeup_url": "https://huggingface.co/spaces/pranay5255/solbaxbench-writeup"
+  "pending_before_public_push": [],
+  "live_writeup_url": "https://huggingface.co/spaces/pranay5255/solbaxbench-writeup",
+  "live_x_post_url": "https://x.com/pranay5255/status/2132093371321872737",
+  "live_x_article_url": "https://x.com/pranay5255/status/2132092337920860439"
 }

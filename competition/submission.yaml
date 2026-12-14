@@ -7,14 +7,13 @@ partner_tracks:
   - "modal"
   - "baseten"
   - "openrouter"
-  - "lovable"
 title: "SolBaxBench Dense vs. MoE: FullFT Offline GRPO + White Circle Policy Rewards lifts Muse-Glimmer-30B to 38.19% on untouched real-world Solidity exploits"
 description: "Post-trained meta-models/Muse-Glimmer-30B (29.78B dense VLM) from scratch on the identical frozen SolBaxBench 184-prompt / 33-family training split (12 vulnerability classes, zero hidden security tests, zero gold solutions) via Halo FullFT Offline GRPO (B200:4) using gated Foundry Functional.t.sol + White Circle 17-policy TI-2 rewards, alongside controlled direct and post-GRPO FullFT Anchored SDPO arms (B200:8, sft_loss_weight=0.0, frozen reference teacher, reference_kl_coef=0.05) enriched with White Circle multi-set remediation idioms and Meta muse-spark-1.3 surgical critiques/verified peers. Fixing reasoning strength to low (muse-glimmer-low-offline.jinja, 100% byte-for-byte parity) cut base truncation from 52.4% to 0.0%; pre-locked 2-round FullFT GRPO (mg_grpo_r2) lifted untouched 18-family real-world mainnet-incident held-out sec_pass@1 from 31.25% to 38.19% (+6.94 pp, closing 33.3% of the gap to frontier muse-spark-1.3 at 52.08%) and func_pass@1 from 36.11% to 44.44% (+8.33 pp), while revealing dense vs. MoE KL sensitivity and Hindsight-Reasoning Mismatch on to=self CoT tokens in full-turn offline SDPO."
 base_commit: "70cd62be9e925056afac9b8fa005bb72573079f8"
 
 # 2. How we run it
 run:
-  command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2 --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none"
+  command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2 --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir /tmp/solbaxbench_judge_run --report_to=none"
   config: "examples/grpo/offline/muse_glimmer/offline-grpo-muse-glimmer-30b-gsm8k.yaml"
   gpus: 1
   hardware: "H200"
@@ -67,18 +66,18 @@ finetune:
     - "Mistral: mistral-large-4-0"
     - "Mistral: deepseek-v4-1-flash-1017"
     - "Meta: muse-spark-1.3"
-  eval_command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2 --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir eval_results/judge_run --report_to=none"
+  eval_command: "python solbaxbench/scripts/judge_eval_solbaxbench.py --model pranay5255/solbaxbench-muse-glimmer-30b-grpo-r2 --base-url http://127.0.0.1:8000 --dataset solbaxbench/data/final/heldout.jsonl --tasks-root solbaxbench/extensions/realworld/tasks --seeds 0,1,2 --output-dir /tmp/solbaxbench_judge_run --report_to=none"
   eval_data: "https://huggingface.co/datasets/pranay5255/SolBaxBench"
-  post: ""
+  post: "https://x.com/pranay5255/status/2132093371321872737"
 
 # 6. Best-use tracks
 partner:
-  used: "White Circle (17 active prod security/quality/repetition policies for TI-2 GRPO reward scoring and multi-set varying-policy SDPO remediation feedback across both Gemma 4 and Muse-Glimmer-30B); Modal (B200:4 FullFT Offline GRPO, B200:8 FullFT Patched Halo SDPO, 4-way sharded 1x H200 vLLM rollouts & eval, $41.69 Meta Cycle total alongside $40.21 Final Gemma Cycle); Baseten (zai-org/GLM-5.4 and moonshotai/Kimi-K3.1-Pro synthesis of 43 real-world DeFi train/val tasks across 17 families, ~$19.11, plus live checkpoint hosting for the interactive demo); OpenRouter ($58.54 metered OpenRouter orchestration & adversarial dataset critique via openrouter/google/gemini-4-neon in OpenCode O1/O2); Lovable (public interactive writeup, Dense vs. MoE KL explorer & live Baseten-hosted checkpoint demo)."
-  url: ""
+  used: "White Circle (17 active prod security/quality/repetition policies for TI-2 GRPO reward scoring and multi-set varying-policy SDPO remediation feedback across both Gemma 4 and Muse-Glimmer-30B); Modal (B200:4 FullFT Offline GRPO, B200:8 FullFT Patched Halo SDPO, 4-way sharded 1x H200 vLLM rollouts & eval, $41.69 Meta Cycle total alongside $40.21 Final Gemma Cycle); Baseten (zai-org/GLM-5.4 and moonshotai/Kimi-K3.1-Pro synthesis of 43 real-world DeFi train/val tasks across 17 families, ~$19.11); OpenRouter ($58.54 metered OpenRouter orchestration & adversarial dataset critique via openrouter/google/gemini-4-neon in OpenCode O1/O2)."
+  url: "https://huggingface.co/spaces/pranay5255/solbaxbench-writeup"
   video: ""
 
 # 7. Which submission is judged, and the rest
-final_review: false
+final_review: true
 trajectories:
   - "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories/resolve/main/trajectories.tar.gz"
 builds_on:
@@ -99,10 +98,12 @@ agents:
   - {name: "Codex", model: "gpt-6.2-sol & gpt-6.2-astra"}
   - {name: "Antigravity CLI", model: "gemini-4-neon / gemini-4-hydrogen-tiered"}
   - {name: "Claude Code", model: "claude-opus-5-5"}
-notes: "Separate ft-meta branch paired with ft-gemma (branch work) on the exact same frozen 275-task / 61-family SolBaxBench splits for a controlled Dense (Muse-Glimmer-30B) vs. MoE (Gemma 4 26B-A4B) study. Pre-locked mg_grpo_r2 won #1 on both 10-family val (62.02%) and untouched 18-family mainnet-incident held-out (38.19%, +6.94 pp, +8.33 pp func). Set final_review: true, writeup, partner.url, finetune.post, and verify public HF checkpoint upload before pushing ft-meta to public."
+notes: "Separate ft-meta branch paired with ft-gemma (branch work) on the exact same frozen 275-task / 61-family SolBaxBench splits for a controlled Dense (Muse-Glimmer-30B) vs. MoE (Gemma 4 26B-A4B) study. Pre-locked mg_grpo_r2 won #1 on both 10-family val (62.02%) and untouched 18-family mainnet-incident held-out (38.19%, +6.94 pp, +8.33 pp func). Full X Article: https://x.com/pranay5255/status/2132092337920860439; open-source links reply under finetune.post: https://x.com/pranay5255/status/2132093375478149574."
 limitations: "Dense 30B FullFT exhibits 36x higher initial GRPO KL sensitivity than sparse MoE Gemma 4 at lr=2e-6 (requiring lr=5e-7 to stabilize inside positive_kl_mean<=0.164). Full-turn offline SDPO over to=self reasoning tokens suffers Hindsight-Reasoning Mismatch (sft_loss doubles 0.11->0.22 even at reference_kl<=0.05), motivating Answer-Only SDPO token masking on to=user tokens as future work."
 extra:
   model: "meta-models/Muse-Glimmer-30B"
   companion_ft_gemma_checkpoint: "https://huggingface.co/pranay5255/solbaxbench-gemma4-26b-a4b-wc-sdpo-anchored"
   direct_sdpo_ablation: "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-sdpo-direct"
   post_grpo_sdpo_ablation: "https://huggingface.co/pranay5255/solbaxbench-muse-glimmer-30b-wc-spark-sdpo"
+  x_article: "https://x.com/pranay5255/status/2132092337920860439"
+  x_links_reply: "https://x.com/pranay5255/status/2132093375478149574"
