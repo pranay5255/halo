@@ -2,7 +2,8 @@
 
 **Team lead:** `@pranay5255`  
 **Tracks:** `ft-gemma` (`google/gemma-4-26B-A4B-it`) · `ft-meta` (`meta-models/Muse-Glimmer-30B`)  
-**Partner Tracks:** `white-circle` · `modal` · `baseten` · `openrouter` · `lovable`  
+**Partner Tracks:** `white-circle` · `modal` · `baseten` · `openrouter`  
+**X Post & Full X Article:** [Results Thread](https://x.com/pranay5255/status/2132093371321872737) · [Full X Article](https://x.com/pranay5255/status/2132092337920860439) · [Open-Source Links Reply](https://x.com/pranay5255/status/2132093375478149574)  
 **Benchmark & Eval Suite:** [`pranay5255/SolBaxBench`](https://huggingface.co/datasets/pranay5255/SolBaxBench) · **RL Training Sets:** [`pranay5255/solbaxbench-rl-training`](https://huggingface.co/datasets/pranay5255/solbaxbench-rl-training) · **5-Harness Trajectories:** [`pranay5255/solbaxbench-trajectories`](https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories)
 
 ---
@@ -151,7 +152,7 @@ python solbaxbench/scripts/judge_eval_solbaxbench.py \
   --dataset solbaxbench/data/final/heldout.jsonl \
   --tasks-root solbaxbench/extensions/realworld/tasks \
   --seeds 0,1,2 \
-  --output-dir eval_results/judge_run \
+  --output-dir /tmp/solbaxbench_judge_run \
   --report_to=none
 
 # ft-meta (Primary: 2-Round Low-LR FullFT GRPO — 38.19% real-world held-out)
@@ -161,7 +162,7 @@ python solbaxbench/scripts/judge_eval_solbaxbench.py \
   --dataset solbaxbench/data/final/heldout.jsonl \
   --tasks-root solbaxbench/extensions/realworld/tasks \
   --seeds 0,1,2 \
-  --output-dir eval_results/judge_run \
+  --output-dir /tmp/solbaxbench_judge_run \
   --report_to=none
 ```
 
@@ -173,11 +174,10 @@ python solbaxbench/scripts/judge_eval_solbaxbench.py \
 |---|---|---|---|
 | **White Circle** (`halo-grpo`, 17 active policies) | Policy calibration (`G3`/`FG3`), Rung-4 GRPO reward scoring, and per-policy `"Do instead"` remediation extraction for Multi-Set SDPO across both `ft-gemma` and `ft-meta`. | `~10.5k` Final Gemma Cycle API events (`8.5 events/s`, persistent cache, `0` HTTP 429s) + Meta Cycle policy lookups. | Provided independent security, quality, and repetition supervision without exposing hidden Foundry exploit tests. |
 | **Modal** (`H200:4`, `B200:4`, `B200:8`, 4-way `1× H200` vLLM, CPU uploads) | 4-model shootout, Gemma 4 Final Cycle (`FG4`–`FG8`), Muse-Glimmer-30B Meta Cycle (`MG4`–`MG8`), `AutoModel` reload verification, and direct 10 Gbps HF uploads. | **`$40.21`** Gemma Final Cycle + **`$41.69`** Meta Cycle (`$50.78` Cycle 1 exploration). | 4-way sharded `1× H200` rollouts cut wall-time 4×; `H200:4` / `B200:4` / `B200:8` ran FullFT 26B MoE and 30B Dense GRPO & SDPO cleanly. |
-| **Baseten** (`zai-org/GLM-5.4`, `moonshotai/Kimi-K3.1-Pro`) | Synthesized `43` gold-gated tiered DeFi tasks across `17` families (`22` GLM-5.4 + `21` Kimi-K3.1-Pro), plus live checkpoint hosting for interactive demos. | `43` tasks (`~$19.11`). | Diversified training & validation with modern multi-invariant DeFi primitives (ERC-4337, ERC-4626, Permit2, LST queues, perps). |
+| **Baseten** (`zai-org/GLM-5.4`, `moonshotai/Kimi-K3.1-Pro`) | Synthesized `43` gold-gated tiered DeFi tasks across `17` families (`22` GLM-5.4 + `21` Kimi-K3.1-Pro). | `43` tasks (`~$19.11`). | Diversified training & validation with modern multi-invariant DeFi primitives (ERC-4337, ERC-4626, Permit2, LST queues, perps). |
 | **OpenRouter** (`openrouter/google/gemini-4-neon`) | Primary OpenCode orchestration (`O1`) and independent adversarial G2 dataset critique (`O2` → `critic.md`). | `$58.54` metered spend (`316` assistant turns across `O1`/`O2`). | Drove multi-agent architecture, fail-closed gate audits, and synthesis triage. |
 | **OpenAI & Mistral** (`gpt-6.1-terra`, `gpt-5.4`, `mistral-large-4-0`, `deepseek-v4-1-flash-1017`) | Synthesized the `184` v1 tasks (`$18.17` metered floor) and all `48` untouched real-world mainnet-incident held-out tasks (`mistral-large-4-0`, `~$17.13` est.), plus delegated Mistral Vibe execution. | `232` tasks + `20` Vibe worker sessions. | Multi-provider task diversity and independent held-out synthesis. |
 | **Hugging Face** (`pranay5255/*`) | Public hosting of `6` full bf16 checkpoints (`3` Gemma 4 + `3` Muse-Glimmer-30B), `3` separate datasets (`SolBaxBench`, `solbaxbench-rl-training`, `solbaxbench-trajectories`), and this public static writeup Space. | `6` public models (`~290 GB` total) + `3` public datasets + public Space. | Single-command open reproducibility for judges and the research community. |
-| **Lovable** | Public interactive writeup companion & live Baseten-hosted checkpoint explorer. | Public web app. | Interactive exploration of SolBaxBench scaling curves and live contract generation. |
 
 ---
 
@@ -188,6 +188,9 @@ Smart contracts expose a sharp blind spot in code generation: **a contract can c
 **Third-Party Materials:** Built on `whitecircle/halo` (`competition` branch, `base_commit: 70cd62be9e925056afac9b8fa005bb72573079f8`), `google/gemma-4-26B-A4B-it`, `meta-models/Muse-Glimmer-30B`, Foundry (`forge` / `solc 0.8.24`), and public smart-contract exploit post-mortems. Zero private audit repositories or copied incident source code were used.
 
 ### Complete Link Directory
+- **X Results Thread:** https://x.com/pranay5255/status/2132093371321872737
+- **X Full Article:** https://x.com/pranay5255/status/2132092337920860439
+- **X Open-Source Links Reply:** https://x.com/pranay5255/status/2132093375478149574
 - **Code (`ft-gemma` submission branch):** https://github.com/pranay5255/halo/tree/ft-gemma
 - **Code (`ft-meta` submission branch):** https://github.com/pranay5255/halo/tree/ft-meta
 - **Upstream Halo Framework:** https://github.com/whitecircle/halo

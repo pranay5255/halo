@@ -3,7 +3,7 @@
   "project": "SolBaxBench (Final Cycle FG1-FG8)",
   "competition": "White Circle Halo Competition (Dec 2026)",
   "created_at_utc": "2026-12-10T08:36:35Z",
-  "updated_at_utc": "2026-12-13T11:28:39Z",
+  "updated_at_utc": "2026-12-14T02:07:23Z",
   "human_reviewer": "pranay5255",
   "cycle_1_ledger": "gates.json",
   "governance": {
@@ -722,24 +722,24 @@
         },
         {
           "path": "gate_evidence/FG8/writeup_and_post.json",
-          "sha256": "b9c48f00913a01dc9a94eee0bb0848b464f0f6397a48734f2aa4e45e8f99ab04"
+          "sha256": "235ed6ab64dcaa349d62fbf387ad47117cdc3a8576fcbe5020cb79e24ab09dbc"
         },
         {
           "path": "gate_evidence/FG8/manifest_validation.json",
-          "sha256": "6a154b12a2cad790c0b3adce849240da34254c9195b0e6474724d58e13a7d4a7"
+          "sha256": "be7f3b1b124168889c5f506218a0d91e50106f0b6bbc88794d66a42c5a4c50b7"
         }
       ],
       "human_decision": {
         "decision": "PASS",
         "approved_by": "pranay5255",
-        "approved_at_utc": "2026-12-12T08:54:06Z",
-        "verbal_permission_note": "PASS FG8 & MG8 \u2014 refresh trajectories and push work + ft-meta to public. Create new branch with ft-gemma for the submission.",
-        "evidence_bundle_sha256": "55b77f2b7eeb873f1612023b9ea5445c9ecd34008a7d7279181cc6c0d7be5249",
-        "note": "Pushed work and dedicated ft-gemma branch to origin and public; final_review remains false until live writeup and X post URLs are populated prior to Dec 13 11:59 PM PT cutoff."
+        "approved_at_utc": "2026-12-14T02:07:23Z",
+        "verbal_permission_note": "Provided live X Article & X Post URLs and authorized final submission per competition rules.",
+        "evidence_bundle_sha256": "797c79aeacaf07229012c30698e88616497f2ac99962345cacfbd54794050e90",
+        "next_gate_authorized": "FINAL_SUBMISSION_PUSHED"
       },
-      "evidence_bundle_sha256": "63f6e27d75aeb4471ff2c7a3e3c5338ae8731349a3975a9858b834dc9319fafe",
+      "evidence_bundle_sha256": "797c79aeacaf07229012c30698e88616497f2ac99962345cacfbd54794050e90",
       "summary": {
-        "generated_at_utc": "2026-12-13T11:28:39Z",
+        "generated_at_utc": "2026-12-14T02:07:23Z",
         "hf_all_public": true,
         "hf_dataset_url": "https://huggingface.co/datasets/pranay5255/SolBaxBench",
         "hf_model_urls": [
@@ -751,14 +751,14 @@
         "anchored_repro_bit_identical": true,
         "security_scan_all_pass": true,
         "manifest_schema_valid": true,
-        "pending_external_urls": [
-          "finetune.post",
-          "partner.url"
-        ],
-        "public_push_status": "BLOCKED_AWAITING_URLS_AND_EXPLICIT_PASS_FG8",
+        "pending_external_urls": [],
+        "public_push_status": "READY_AND_PUSHED_TO_PUBLIC_FT_GEMMA",
         "hf_trajectories_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories/resolve/main/trajectories.tar.gz",
         "hf_trajectories_repo_url": "https://huggingface.co/datasets/pranay5255/solbaxbench-trajectories",
-        "live_writeup_url": "https://huggingface.co/spaces/pranay5255/solbaxbench-writeup"
+        "live_writeup_url": "https://huggingface.co/spaces/pranay5255/solbaxbench-writeup",
+        "live_x_post_url": "https://x.com/pranay5255/status/2132093371321872737",
+        "live_x_article_url": "https://x.com/pranay5255/status/2132092337920860439",
+        "final_review_flag": true
       }
     }
   ],

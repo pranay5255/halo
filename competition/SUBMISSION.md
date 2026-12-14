@@ -6,7 +6,7 @@
 - Model: google/gemma-4-26B-A4B-it
 - Category (optimization tracks): n/a
 - Reference row (optimization tracks): n/a
-- Best-use tracks: white-circle, modal, baseten, openrouter, lovable
+- Best-use tracks: white-circle, modal, baseten, openrouter
 - Team lead: @pranay5255
 - Branch of the public fork that holds the final code: ft-gemma
 
@@ -35,7 +35,7 @@ python solbaxbench/scripts/judge_eval_solbaxbench.py \
   --dataset solbaxbench/data/final/heldout.jsonl \
   --tasks-root solbaxbench/extensions/realworld/tasks \
   --seeds 0,1,2 \
-  --output-dir eval_results/judge_run \
+  --output-dir /tmp/solbaxbench_judge_run \
   --report_to=none
 ```
 

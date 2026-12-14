@@ -1,8 +1,8 @@
 {
   "schema_version": "solbaxbench.fg8_manifest_validation.v1",
-  "validated_at_utc": "2026-12-13T11:28:39Z",
-  "submission_yaml_sha256": "5ca50b1932531584b35887ec7733868e431f7091419f3a9ce4ffeb527fdc7aeb",
-  "submission_md_sha256": "e0be32030481c50d4ab98dd7523478beec626f29f613f2ec8c8f244e1456db0f",
+  "validated_at_utc": "2026-12-14T02:07:23Z",
+  "submission_yaml_sha256": "d8dc25f571284806fffc57cfcbad581e9583a33a027d0dd2ccc4ca8c5104724a",
+  "submission_md_sha256": "f49da950c1f9f321630e3091d692678acd3931f9d8bed187d3c82c80123ef1f4",
   "unknown_top_keys": [],
   "missing_top_keys": [],
   "unknown_nested_keys": [],
@@ -10,11 +10,8 @@
   "numeric_types_valid": true,
   "base_commit_is_ancestor": true,
   "points_count": 14,
-  "final_review_flag": false,
-  "pending_external_urls_before_final_push": [
-    "finetune.post",
-    "partner.url"
-  ],
+  "final_review_flag": true,
+  "pending_external_urls_before_final_push": [],
   "schema_valid": true,
   "agents_count": 5,
   "generated_with_count": 6,
@@ -26,5 +23,6 @@
     "openrouter",
     "lovable"
   ],
-  "submission_branch": "ft-gemma"
+  "submission_branch": "ft-gemma",
+  "validated_against_upstream_competition_tip": true
 }
